@@ -4,6 +4,11 @@ The site signs in with Supabase Auth using PKCE. A successful sign-in creates a
 session even for someone outside the whitelist. The WIP screen then asks
 `public.has_tournament_access()` for the current user's access status.
 
+The browser exchanges each Telegram callback code once. If another tab has
+already finished the exchange, the page checks the stored session and asks the
+database for access again. Without a session it keeps the sign-in button
+available and listens for sign-in events from other tabs.
+
 ## Configure the project
 
 1. Apply the [migration](../supabase/migrations/20261215000000_telegram_whitelist.sql)
@@ -61,16 +66,22 @@ JS
 )
 ```
 
-Sign out and sign in again after changing the provider. Existing identity
-data is refreshed on a new Telegram login. If access remains denied, the
-following query in the Dashboard SQL Editor checks claim capture without
-printing any IDs.
+Sign out and sign in again after changing the provider. Reloading the page
+only rechecks access. A fresh Telegram login updates the stored identity.
+To distinguish a missing claim from an unlisted ID, run this query in the
+Dashboard SQL Editor immediately after sign-in. It checks the most recent
+Telegram login across the project without printing any IDs.
 
 ```sql
-select count(*) as telegram_identities,
-       count(identity_data #>> '{custom_claims,id}') as with_peer_id
-from auth.identities
-where provider = 'custom:telegram';
+select i.identity_data #>> '{custom_claims,id}' is not null as has_peer_id,
+       exists (
+         select 1 from private.telegram_whitelist w
+         where w.telegram_id::text = i.identity_data #>> '{custom_claims,id}'
+       ) as matches_list
+from auth.identities i
+where i.provider = 'custom:telegram'
+order by i.last_sign_in_at desc nulls last
+limit 1;
 ```
 
 ## Access boundary and local checks
@@ -82,6 +93,8 @@ authorization. Keep the private schema outside the Data API. Future protected
 tables and functions must enforce the same check in their RLS policies or
 server-side code.
 
-Run `make check` from the repository root for local database tests. For the
+Run `make check` from the repository root for local database and browser tests.
+The browser tests use an installed Google Chrome and mocked Supabase responses.
+To run them separately, use `npm ci` and `npm test` in `frontend`. For the
 site, run `npm ci` and `npm run build` in `frontend` and serve `dist/`.
 Use only local Supabase settings for tests.
