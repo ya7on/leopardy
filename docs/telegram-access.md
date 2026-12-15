@@ -34,38 +34,32 @@ available and listens for sign-in events from other tabs.
    Deleting a row revokes access **and removes that player's balance and position**.
    Refresh the page to see changes.
 
-## Roles and coin balances
+## Roles and player state
 
 The [standings migration](../supabase/migrations/20261216000000_player_standings.sql)
-adds roles, coin balances and board positions. New and existing whitelist
-entries default to `player`. The website does not request or display standings.
+adds roles and creates `private.player_state`. New and existing whitelist
+entries default to `player`. Each player starts with one row for the current
+game, with `coins` and `cell` both set to zero. Admins have no game state.
+
+Use the Dashboard Table Editor to update the row for a player's `telegram_id`.
+A move can change both fields in one update. Coin balances are signed integers.
+Cell numbers are nonnegative integers, and multiple players can share a cell.
+Leave the generated `role` column alone. The website cannot edit state or roles.
+
+Both values belong to the current game. To start a fresh game with the same
+roster, reset both columns to zero together. There is no game history.
+Re-saving the player role preserves progress. Changing a player to an admin
+requires a zero balance and removes the state row. Switching back to player
+starts a new row at zero.
+
+## Standings
 
 Both roles can call `public.get_standings()`. It checks access on the server
 and returns only `player` and `coins`, highest balance first. Admins never
 appear. Players without a balance have zero coins. The function uses the
 Telegram profile name when available and otherwise assigns a temporary
-number based on the current roster. Telegram peer IDs stay private.
-
-Use the Dashboard Table Editor to insert or update a row in
-`private.player_balances`. Enter the whitelisted `telegram_id` and the new
-integer balance in `coins`. Negative balances are allowed.
-Leave the generated `role` column alone.
-There is no transaction history. Deleting a row resets the balance
-to zero. Before making a player an admin, remove their balance row.
-The foreign key prevents a balance from belonging to an admin.
-Neither role can edit balances or roles through the website.
-
-## Board positions
-
-All existing and new players start on cell `0`.
-In the Dashboard Table Editor, update `cell` in `private.player_positions`
-for the player's `telegram_id`. Each player has one current cell. Cell
-numbers are nonnegative integers, and multiple players can share a cell.
-
-Changing a player to an admin removes their position. Switching back to
-player starts them at `0`. Re-saving the same role preserves their cell.
-Positions stay private and have no effect on coin balances or leaderboard
-rank. The website does not move players or display a board yet.
+number based on the current roster. Telegram peer IDs and board positions
+stay private. The website does not request or display standings.
 
 ## Configure custom claims with the Admin API
 

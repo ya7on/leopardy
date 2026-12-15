@@ -4,43 +4,34 @@ alter table private.telegram_whitelist
   add column role private.tournament_role not null default 'player',
   add unique (telegram_id, role);
 
-create table private.player_balances (
+create table private.player_state (
   telegram_id bigint primary key,
   coins integer not null default 0,
+  cell integer not null default 0 check (cell >= 0),
   -- Keep the player-only rule valid even if the whitelist role changes.
   role private.tournament_role generated always as ('player'::private.tournament_role) stored,
   foreign key (telegram_id, role)
     references private.telegram_whitelist (telegram_id, role) on delete cascade
 );
 
-alter table private.player_balances enable row level security;
-revoke all on private.player_balances from public, anon, authenticated;
+alter table private.player_state enable row level security;
+revoke all on private.player_state from public, anon, authenticated;
 
-create table private.player_positions (
-  telegram_id bigint primary key,
-  cell integer not null default 0 check (cell >= 0),
-  role private.tournament_role generated always as ('player'::private.tournament_role) stored,
-  foreign key (telegram_id, role)
-    references private.telegram_whitelist (telegram_id, role) on delete cascade
-);
-
-alter table private.player_positions enable row level security;
-revoke all on private.player_positions from public, anon, authenticated;
-
-insert into private.player_positions (telegram_id)
+insert into private.player_state (telegram_id)
 select telegram_id from private.telegram_whitelist where role = 'player';
 
-create function private.sync_player_position()
+create function private.sync_player_state()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
   if new.role = 'player' then
-    insert into private.player_positions (telegram_id) values (new.telegram_id)
+    insert into private.player_state (telegram_id) values (new.telegram_id)
     on conflict (telegram_id) do nothing;
   else
-    delete from private.player_positions where telegram_id = old.telegram_id;
+    -- Leave nonzero balances in place so the foreign key blocks accidental loss.
+    delete from private.player_state where telegram_id = old.telegram_id and coins = 0;
   end if;
   return new;
 end;
@@ -50,12 +41,12 @@ $$;
 create trigger start_player
 after insert or update of role on private.telegram_whitelist
 for each row when (new.role = 'player')
-execute function private.sync_player_position();
+execute function private.sync_player_state();
 
 create trigger remove_player_before_promotion
 before update of role on private.telegram_whitelist
 for each row when (old.role = 'player' and new.role = 'admin')
-execute function private.sync_player_position();
+execute function private.sync_player_state();
 
 create function public.get_standings()
 returns table (player text, coins integer)
@@ -75,9 +66,9 @@ as $$
            nullif(trim(profile.data ->> 'preferred_username'), ''),
            'Игрок ' || p.number
          ) as player,
-         coalesce(b.coins, 0) as coins
+         coalesce(s.coins, 0) as coins
   from players p
-  left join private.player_balances b using (telegram_id)
+  left join private.player_state s using (telegram_id)
   left join lateral (
     select i.identity_data as data
     from auth.identities i
