@@ -1,0 +1,12 @@
+.DS_Store
+.brooks-lint-history.json
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+supabase/.temp/
+supabase/.branches/
+supabase/.cache/
+test-results/
+playwright-report/

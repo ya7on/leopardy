@@ -1,0 +1,4 @@
+project_id = "leopardy"
+
+[db.migrations]
+enabled = false
