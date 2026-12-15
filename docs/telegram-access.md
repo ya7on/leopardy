@@ -36,7 +36,9 @@ available and listens for sign-in events from other tabs.
 
 ## Roles and coin balances
 
-New and existing whitelist entries default to `player`. Both roles can read
+The [standings migration](../supabase/migrations/20261216000000_player_standings.sql)
+adds roles, coin balances and board positions. New and existing whitelist
+entries default to `player`. Both roles can read
 `public.get_standings()`. It checks access again on the server and returns
 only `player` and `coins`, highest balance first. Admins never appear.
 Players without a balance show up with zero coins. The name comes from their
@@ -45,9 +47,8 @@ number based on the current roster. Telegram peer IDs stay private.
 
 Use the Dashboard Table Editor to insert or update a row in
 `private.player_balances`. Enter the whitelisted `telegram_id` and the new
-integer balance in `coins`. Leave the generated `role` column alone.
-The [coin migration](../supabase/migrations/20261216000100_player_coins.sql)
-preserves existing totals one for one, including negative balances.
+integer balance in `coins`. Negative balances are allowed.
+Leave the generated `role` column alone.
 There is no transaction history. Deleting a row resets the displayed balance
 to zero. Before making a player an admin, remove their balance row.
 The foreign key prevents a balance from belonging to an admin.
@@ -55,8 +56,7 @@ Neither role can edit balances or roles through the website.
 
 ## Board positions
 
-The [position migration](../supabase/migrations/20261216000200_player_positions.sql)
-starts every existing player on cell `0`. New players also start there.
+All existing and new players start on cell `0`.
 In the Dashboard Table Editor, update `cell` in `private.player_positions`
 for the player's `telegram_id`. Each player has one current cell. Cell
 numbers are nonnegative integers, and multiple players can share a cell.

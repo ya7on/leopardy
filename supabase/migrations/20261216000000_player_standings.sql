@@ -4,20 +4,61 @@ alter table private.telegram_whitelist
   add column role private.tournament_role not null default 'player',
   add unique (telegram_id, role);
 
-create table private.player_scores (
+create table private.player_balances (
   telegram_id bigint primary key,
-  points integer not null default 0,
+  coins integer not null default 0,
   -- Keep the player-only rule valid even if the whitelist role changes.
   role private.tournament_role generated always as ('player'::private.tournament_role) stored,
   foreign key (telegram_id, role)
     references private.telegram_whitelist (telegram_id, role) on delete cascade
 );
 
-alter table private.player_scores enable row level security;
-revoke all on private.player_scores from public, anon, authenticated;
+alter table private.player_balances enable row level security;
+revoke all on private.player_balances from public, anon, authenticated;
+
+create table private.player_positions (
+  telegram_id bigint primary key,
+  cell integer not null default 0 check (cell >= 0),
+  role private.tournament_role generated always as ('player'::private.tournament_role) stored,
+  foreign key (telegram_id, role)
+    references private.telegram_whitelist (telegram_id, role) on delete cascade
+);
+
+alter table private.player_positions enable row level security;
+revoke all on private.player_positions from public, anon, authenticated;
+
+insert into private.player_positions (telegram_id)
+select telegram_id from private.telegram_whitelist where role = 'player';
+
+create function private.sync_player_position()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.role = 'player' then
+    insert into private.player_positions (telegram_id) values (new.telegram_id)
+    on conflict (telegram_id) do nothing;
+  else
+    delete from private.player_positions where telegram_id = old.telegram_id;
+  end if;
+  return new;
+end;
+$$;
+
+-- The player reference must exist before insertion and be released before promotion.
+create trigger start_player
+after insert or update of role on private.telegram_whitelist
+for each row when (new.role = 'player')
+execute function private.sync_player_position();
+
+create trigger remove_player_before_promotion
+before update of role on private.telegram_whitelist
+for each row when (old.role = 'player' and new.role = 'admin')
+execute function private.sync_player_position();
 
 create function public.get_standings()
-returns table (player text, points integer)
+returns table (player text, coins integer)
 language sql
 stable
 security definer
@@ -34,9 +75,9 @@ as $$
            nullif(trim(profile.data ->> 'preferred_username'), ''),
            'Игрок ' || p.number
          ) as player,
-         coalesce(s.points, 0) as points
+         coalesce(b.coins, 0) as coins
   from players p
-  left join private.player_scores s using (telegram_id)
+  left join private.player_balances b using (telegram_id)
   left join lateral (
     select i.identity_data as data
     from auth.identities i
@@ -45,7 +86,7 @@ as $$
     order by i.last_sign_in_at desc nulls last, i.id
     limit 1
   ) profile on true
-  order by points desc, player, p.telegram_id;
+  order by coins desc, player, p.telegram_id;
 $$;
 
 revoke all on function public.get_standings() from public, anon, authenticated;
