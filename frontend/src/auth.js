@@ -14,6 +14,25 @@ function show(message, ...visible) {
   }
 }
 
+async function finishSignIn(auth) {
+  const params = new URLSearchParams(location.search)
+  const code = params.get('code')
+  const failed = params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
+  if (!failed && !code) return ''
+
+  try {
+    if (failed) return 'Вход не завершён. Попробуй ещё раз.'
+    const { error } = await auth.exchangeCodeForSession(code)
+    if (!error) return ''
+    if (error.code === 'pkce_code_verifier_not_found') {
+      return 'Начни вход заново в том же браузере.'
+    }
+    return 'Не удалось получить сессию. Войди ещё раз.'
+  } finally {
+    history.replaceState(null, '', '/')
+  }
+}
+
 async function start() {
   const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { flowType: 'pkce', detectSessionInUrl: false },
@@ -21,12 +40,12 @@ async function start() {
   const { auth } = client
   let revision = 0
 
-  async function checkAccess() {
+  async function checkAccess(signedOutMessage = '') {
     const current = ++revision
     const { data, error } = await auth.getSession()
     if (current !== revision) return
     if (error) return show('Не удалось восстановить вход.', retry, logout)
-    if (!data.session) return show('', login)
+    if (!data.session) return show(signedOutMessage, login)
 
     const result = await client.rpc('has_tournament_access')
     if (current !== revision) return
@@ -57,17 +76,10 @@ async function start() {
     checkAccess()
   }
 
-  const params = new URLSearchParams(location.search)
-  const code = params.get('code')
-  const failed = params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
-  if (failed || code) {
-    const error = failed || (await auth.exchangeCodeForSession(code)).error
-    history.replaceState(null, '', '/')
-    if (error) {
-      return show('Вход не завершён. Попробуй ещё раз.', login)
-    }
-  }
+  const callbackMessage = await finishSignIn(auth)
 
+  // Another tab may have completed sign-in while this callback was in flight.
+  // Keep listening even if this tab could not exchange the single-use code.
   auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT') {
       ++revision
@@ -80,7 +92,7 @@ async function start() {
   window.addEventListener('pageshow', event => {
     if (event.persisted) checkAccess()
   })
-  await checkAccess()
+  await checkAccess(callbackMessage)
 }
 
 if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {

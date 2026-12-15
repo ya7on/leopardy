@@ -7,3 +7,5 @@ check:
 	$(SUPABASE) migration up --local
 	$(SUPABASE) db lint --schema public --fail-on warning
 	$(SUPABASE) test db
+	npm --prefix frontend ci
+	npm --prefix frontend test
