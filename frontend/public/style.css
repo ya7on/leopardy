@@ -25,9 +25,21 @@ h1 {
   letter-spacing: -0.04em;
 }
 h1 span { color: #ffca58; }
+.badge {
+  display: inline-block;
+  margin-top: 8px;
+  border: 1px solid #ffca584d;
+  border-radius: 100px;
+  padding: 8px 16px 8px 18px;
+  color: #ffca58;
+  background: #ffca580a;
+  font: bold 0.8rem monospace;
+  letter-spacing: 0.17em;
+}
 section { margin-top: 32px; min-height: 88px; }
 #status { max-width: 22rem; margin: 0 auto; color: #e3ddee; }
-#status:not([hidden]) ~ button { margin-top: 16px; }
+#status:not([hidden]) + button { margin-top: 16px; }
+#retry { margin-top: 16px; }
 button:not([hidden]) {
   display: flex;
   align-items: center;
@@ -55,28 +67,3 @@ button.secondary {
   margin-top: 4px;
 }
 .secondary:hover { text-decoration: underline; }
-
-main:has(table:not([hidden])) .logo { width: 64px; height: auto; }
-main:has(table:not([hidden])) h1 { font-size: 2rem; margin-top: 8px; }
-table {
-  width: min(30rem, 100vw - 48px);
-  margin-bottom: 12px;
-  border-spacing: 0;
-  border: 1px solid #ffffff24;
-  border-radius: 18px;
-  background: #18132fcc;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-caption { font-size: 1.5rem; font-weight: 800; margin-bottom: 16px; }
-th, td { padding: 14px 18px; }
-th { color: #dcd3ef; font-size: 0.875rem; background: #ffffff0d; }
-.coin { margin-right: 6px; vertical-align: -3px; }
-th:first-child { border-top-left-radius: 17px; }
-th:last-child { border-top-right-radius: 17px; }
-td { border-top: 1px solid #ffffff12; font-weight: 600; }
-.player { display: flex; align-items: baseline; gap: 12px; }
-.rank { flex: 0 0 2ch; color: #b7aaca; font-size: 0.875rem; }
-bdi { overflow-wrap: anywhere; }
-th:last-child, td:last-child { text-align: right; white-space: nowrap; }
-td:last-child { color: #ffca58; font-weight: 800; }

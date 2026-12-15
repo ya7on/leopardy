@@ -1,4 +1,3 @@
-import { renderStandings } from './standings.js'
 import { createClient } from '@supabase/supabase-js'
 
 const provider = 'custom:telegram'
@@ -6,13 +5,11 @@ const status = document.querySelector('#status')
 const login = document.querySelector('#login')
 const logout = document.querySelector('#logout')
 const retry = document.querySelector('#retry')
-const standings = document.querySelector('#standings')
 
 function show(message, ...visible) {
   status.textContent = message
   status.hidden = !message
-  if (!visible.includes(standings)) standings.tBodies[0].replaceChildren()
-  for (const element of [login, logout, retry, standings]) {
+  for (const element of [login, logout, retry]) {
     element.hidden = !visible.includes(element)
   }
 }
@@ -53,14 +50,7 @@ async function start() {
     const result = await client.rpc('has_tournament_access')
     if (current !== revision) return
     if (result.error) return show('Не удалось проверить доступ. Попробуй ещё раз.', retry, logout)
-    if (result.data !== true) return show('Доступа нет', logout)
-
-    const balances = await client.rpc('get_standings')
-    if (current !== revision) return
-    if (balances.error) return show('Не удалось загрузить топ игроков.', retry, logout)
-    if (!balances.data.length) return show('В топе пока нет игроков.', logout)
-    renderStandings(standings, balances.data)
-    show('', standings, logout)
+    show(result.data === true ? 'Доступ есть' : 'Доступа нет', logout)
   }
 
   login.onclick = async () => {

@@ -1,8 +1,8 @@
 # Telegram access
 
 The site signs in with Supabase Auth using PKCE. A successful sign-in creates a
-session even for someone outside the whitelist. The site checks
-`public.has_tournament_access()` before loading the standings.
+session even for someone outside the whitelist. The WIP screen then asks
+`public.has_tournament_access()` for the current user's access status.
 
 The browser exchanges each Telegram callback code once. If another tab has
 already finished the exchange, the page checks the stored session and asks the
@@ -38,18 +38,19 @@ available and listens for sign-in events from other tabs.
 
 The [standings migration](../supabase/migrations/20261216000000_player_standings.sql)
 adds roles, coin balances and board positions. New and existing whitelist
-entries default to `player`. Both roles can read
-`public.get_standings()`. It checks access again on the server and returns
-only `player` and `coins`, highest balance first. Admins never appear.
-Players without a balance show up with zero coins. The name comes from their
-Telegram identity. Until a name is available, the site uses a temporary
+entries default to `player`. The website does not request or display standings.
+
+Both roles can call `public.get_standings()`. It checks access on the server
+and returns only `player` and `coins`, highest balance first. Admins never
+appear. Players without a balance have zero coins. The function uses the
+Telegram profile name when available and otherwise assigns a temporary
 number based on the current roster. Telegram peer IDs stay private.
 
 Use the Dashboard Table Editor to insert or update a row in
 `private.player_balances`. Enter the whitelisted `telegram_id` and the new
 integer balance in `coins`. Negative balances are allowed.
 Leave the generated `role` column alone.
-There is no transaction history. Deleting a row resets the displayed balance
+There is no transaction history. Deleting a row resets the balance
 to zero. Before making a player an admin, remove their balance row.
 The foreign key prevents a balance from belonging to an admin.
 Neither role can edit balances or roles through the website.
