@@ -25,7 +25,7 @@ before(async () => {
 after(async () => browser?.close())
 
 // Exercise the bundled SDK with a fresh browser profile and no live credentials.
-async function openSite(t, players = [{ player: 'Аня', points: 0 }]) {
+async function openSite(t, players = [{ player: 'Аня', coins: 0 }]) {
   const context = await browser.newContext()
   t.after(() => context.close())
   const page = await context.newPage()
@@ -103,17 +103,17 @@ test('a callback without a session cannot grant access, but a later sign-in work
   await page.getByRole('table', { name: 'Топ игроков' }).waitFor()
 })
 
-test('standings show names as text, tied places, and zero scores on mobile', async t => {
+test('standings show names as text, tied places, and zero balances on mobile', async t => {
   const { page } = await openSite(t, [
-    { player: 'Аня', points: 12000 },
-    { player: '<b>Саша</b>', points: 12000 },
-    { player: 'Я'.repeat(60), points: 0 },
+    { player: 'Аня', coins: 12000 },
+    { player: '<b>Саша</b>', coins: 12000 },
+    { player: 'Я'.repeat(60), coins: 0 },
   ])
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(site)
   await page.getByRole('button', { name: 'Войти через Telegram' }).click()
   await page.getByRole('table').waitFor()
-  assert.deepEqual(await page.getByRole('columnheader').allTextContents(), ['Игрок', 'Очки'])
+  assert.deepEqual(await page.getByRole('columnheader').allTextContents(), ['Игрок', 'Coins'])
   assert.deepEqual(await page.locator('tbody bdi').allTextContents(), ['Аня', '<b>Саша</b>', 'Я'.repeat(60)])
   assert.deepEqual(await page.locator('.rank').allTextContents(), ['1', '1', '3'])
   assert.deepEqual(await page.locator('td:last-child').allTextContents(), ['12\u00a0000', '12\u00a0000', '0'])
@@ -124,7 +124,7 @@ test('an empty standings list is distinct from a loading error', async t => {
   const { page } = await openSite(t, [])
   await page.goto(site)
   await page.getByRole('button', { name: 'Войти через Telegram' }).click()
-  await page.getByText('В зачёте пока нет игроков.').waitFor()
+  await page.getByText('В топе пока нет игроков.').waitFor()
   assert.equal(await page.getByRole('table').count(), 0)
 })
 
@@ -132,7 +132,7 @@ test('standings failures offer a retry', async t => {
   const { page } = await openSite(t, null)
   await page.goto(site)
   await page.getByRole('button', { name: 'Войти через Telegram' }).click()
-  await page.getByText('Не удалось загрузить зачёт.').waitFor()
+  await page.getByText('Не удалось загрузить топ игроков.').waitFor()
   await page.getByRole('button', { name: 'Повторить проверку' }).waitFor()
 })
 

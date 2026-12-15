@@ -55,11 +55,11 @@ async function start() {
     if (result.error) return show('Не удалось проверить доступ. Попробуй ещё раз.', retry, logout)
     if (result.data !== true) return show('Доступа нет', logout)
 
-    const scores = await client.rpc('get_standings')
+    const balances = await client.rpc('get_standings')
     if (current !== revision) return
-    if (scores.error) return show('Не удалось загрузить зачёт.', retry, logout)
-    if (!scores.data.length) return show('В зачёте пока нет игроков.', logout)
-    renderStandings(standings, scores.data)
+    if (balances.error) return show('Не удалось загрузить топ игроков.', retry, logout)
+    if (!balances.data.length) return show('В топе пока нет игроков.', logout)
+    renderStandings(standings, balances.data)
     show('', standings, logout)
   }
 

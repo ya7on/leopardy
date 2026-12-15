@@ -4,8 +4,8 @@ export function renderStandings(table, players) {
   const body = table.tBodies[0]
   body.replaceChildren()
   let place = 1
-  players.forEach(({ player, points }, index) => {
-    if (index && points !== players[index - 1].points) place = index + 1
+  players.forEach(({ player, coins }, index) => {
+    if (index && coins !== players[index - 1].coins) place = index + 1
     const row = body.insertRow()
     const rank = document.createElement('span')
     rank.className = 'rank'
@@ -16,6 +16,6 @@ export function renderStandings(table, players) {
     label.className = 'player'
     label.append(rank, name)
     row.insertCell().append(label)
-    row.insertCell().textContent = format.format(points)
+    row.insertCell().textContent = format.format(coins)
   })
 }

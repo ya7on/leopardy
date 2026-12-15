@@ -31,25 +31,27 @@ available and listens for sign-in events from other tabs.
 5. In Supabase Dashboard → Table Editor, select the `private` schema, open
    `telegram_whitelist`, and insert the numeric user peer ID in `telegram_id`.
    The table starts empty. Set `role` to `admin` for non-playing organizers.
-   Deleting a row revokes access **and removes that player's score**.
+   Deleting a row revokes access **and removes that player's balance**.
    Refresh the page to see changes.
 
-## Roles and standings
+## Roles and coin balances
 
 New and existing whitelist entries default to `player`. Both roles can read
 `public.get_standings()`. It checks access again on the server and returns
-only player names and point totals, highest first. Admins never appear.
-Players without a score show up with zero points. The name comes from their
+only `player` and `coins`, highest balance first. Admins never appear.
+Players without a balance show up with zero coins. The name comes from their
 Telegram identity. Until a name is available, the site uses a temporary
 number based on the current roster. Telegram peer IDs stay private.
 
 Use the Dashboard Table Editor to insert or update a row in
-`private.player_scores`. Enter the whitelisted `telegram_id` and the new
-integer total in `points`. Leave the generated `role` column alone.
-There is no score history. Deleting a score resets the displayed total to
-zero. Before making a player an admin, remove any score row for that player.
-The foreign key prevents a score from belonging to an admin.
-Neither role can edit scores or roles through the website.
+`private.player_balances`. Enter the whitelisted `telegram_id` and the new
+integer balance in `coins`. Leave the generated `role` column alone.
+The [coin migration](../supabase/migrations/20261216000100_player_coins.sql)
+preserves existing totals one for one, including negative balances.
+There is no transaction history. Deleting a row resets the displayed balance
+to zero. Before making a player an admin, remove their balance row.
+The foreign key prevents a balance from belonging to an admin.
+Neither role can edit balances or roles through the website.
 
 ## Configure custom claims with the Admin API
 
