@@ -31,7 +31,7 @@ available and listens for sign-in events from other tabs.
 5. In Supabase Dashboard → Table Editor, select the `private` schema, open
    `telegram_whitelist`, and insert the numeric user peer ID in `telegram_id`.
    The table starts empty. Set `role` to `admin` for non-playing organizers.
-   Deleting a row revokes access **and removes that player's balance**.
+   Deleting a row revokes access **and removes that player's balance and position**.
    Refresh the page to see changes.
 
 ## Roles and coin balances
@@ -52,6 +52,19 @@ There is no transaction history. Deleting a row resets the displayed balance
 to zero. Before making a player an admin, remove their balance row.
 The foreign key prevents a balance from belonging to an admin.
 Neither role can edit balances or roles through the website.
+
+## Board positions
+
+The [position migration](../supabase/migrations/20261216000200_player_positions.sql)
+starts every existing player on cell `0`. New players also start there.
+In the Dashboard Table Editor, update `cell` in `private.player_positions`
+for the player's `telegram_id`. Each player has one current cell. Cell
+numbers are nonnegative integers, and multiple players can share a cell.
+
+Changing a player to an admin removes their position. Switching back to
+player starts them at `0`. Re-saving the same role preserves their cell.
+Positions stay private and have no effect on coin balances or leaderboard
+rank. The website does not move players or display a board yet.
 
 ## Configure custom claims with the Admin API
 
