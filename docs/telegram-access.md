@@ -1,8 +1,8 @@
 # Telegram access
 
 The site signs in with Supabase Auth using PKCE. A successful sign-in creates a
-session even for someone outside the whitelist. The WIP screen then asks
-`public.has_tournament_access()` for the current user's access status.
+session even for someone outside the whitelist. The site checks
+`public.has_tournament_access()` before loading the standings.
 
 The browser exchanges each Telegram callback code once. If another tab has
 already finished the exchange, the page checks the stored session and asks the
@@ -11,7 +11,7 @@ available and listens for sign-in events from other tabs.
 
 ## Configure the project
 
-1. Apply the [migration](../supabase/migrations/20261215000000_telegram_whitelist.sql)
+1. Apply the [migrations](../supabase/migrations/)
    using your Supabase migration workflow. A Vercel deployment only builds the site.
 2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
    as a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers)
@@ -30,8 +30,26 @@ available and listens for sign-in events from other tabs.
    secret keys out of the frontend. Rebuild after changing either variable.
 5. In Supabase Dashboard → Table Editor, select the `private` schema, open
    `telegram_whitelist`, and insert the numeric user peer ID in `telegram_id`.
-   The table starts empty. Delete a row to revoke access. Refresh the page
-   to see the result of the next check.
+   The table starts empty. Set `role` to `admin` for non-playing organizers.
+   Deleting a row revokes access **and removes that player's score**.
+   Refresh the page to see changes.
+
+## Roles and standings
+
+New and existing whitelist entries default to `player`. Both roles can read
+`public.get_standings()`. It checks access again on the server and returns
+only player names and point totals, highest first. Admins never appear.
+Players without a score show up with zero points. The name comes from their
+Telegram identity. Until a name is available, the site uses a temporary
+number based on the current roster. Telegram peer IDs stay private.
+
+Use the Dashboard Table Editor to insert or update a row in
+`private.player_scores`. Enter the whitelisted `telegram_id` and the new
+integer total in `points`. Leave the generated `role` column alone.
+There is no score history. Deleting a score resets the displayed total to
+zero. Before making a player an admin, remove any score row for that player.
+The foreign key prevents a score from belonging to an admin.
+Neither role can edit scores or roles through the website.
 
 ## Configure custom claims with the Admin API
 
