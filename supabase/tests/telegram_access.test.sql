@@ -15,16 +15,16 @@ insert into auth.identities (user_id, provider_id, provider, identity_data) valu
    '{"sub":"subject-b","custom_claims":{"id":5000000001}}');
 
 select throws_ok(
-  $$insert into private.telegram_whitelist values (0)$$,
+  $$insert into private.participants (telegram_id) values (0)$$,
   '23514', null, 'Invalid peer IDs are rejected'
 );
 
 set local role anon;
 select throws_ok($$select public.has_tournament_access()$$,
   '42501', null, 'Anonymous users cannot call the access check');
-select throws_ok($$select * from private.telegram_whitelist$$,
+select throws_ok($$select * from private.participants$$,
   '42501', null, 'Anonymous users cannot read the list');
-select throws_ok($$insert into private.telegram_whitelist values (5000000002)$$,
+select throws_ok($$insert into private.participants (telegram_id) values (5000000002)$$,
   '42501', null, 'Anonymous users cannot add entries');
 
 set local role authenticated;
@@ -33,30 +33,30 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-a000-000000000001"}';
 select ok(not public.has_tournament_access(), 'The list starts empty');
 reset role;
 
-insert into private.telegram_whitelist values (5000000001);
-select throws_ok($$insert into private.telegram_whitelist values (5000000001)$$,
+insert into private.participants (telegram_id) values (5000000001);
+select throws_ok($$insert into private.participants (telegram_id) values (5000000001)$$,
   '23505', null, 'Duplicate entries are rejected');
 set local role authenticated;
 select ok(public.has_tournament_access(), 'The matching Telegram identity gets access');
-select throws_ok($$select * from private.telegram_whitelist$$,
+select throws_ok($$select * from private.participants$$,
   '42501', null, 'Even participants cannot read the list');
-select throws_ok($$delete from private.telegram_whitelist$$,
+select throws_ok($$delete from private.participants$$,
   '42501', null, 'Even participants cannot remove entries');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-a000-000000000002","user_metadata":{"custom_claims":{"id":5000000001}}}';
 select ok(not public.has_tournament_access(),
   'Subject, user metadata and other providers cannot grant access');
-select throws_ok($$insert into private.telegram_whitelist values (5000000002)$$,
+select throws_ok($$insert into private.participants (telegram_id) values (5000000002)$$,
   '42501', null, 'Users cannot add themselves');
 reset role;
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-a000-000000000001"}';
-delete from private.telegram_whitelist;
+delete from private.participants;
 set local role authenticated;
 select ok(not public.has_tournament_access(), 'Removal revokes access in the same session');
 reset role;
 
-insert into private.telegram_whitelist values (5000000001);
+insert into private.participants (telegram_id) values (5000000001);
 update auth.identities set identity_data = '{"sub":"subject-a"}' where provider_id = 'subject-a';
 set local role authenticated;
 select ok(not public.has_tournament_access(), 'Missing Telegram claim denies access');

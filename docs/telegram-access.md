@@ -1,7 +1,7 @@
 # Telegram access
 
 The site signs in with Supabase Auth using PKCE. A successful sign-in creates a
-session even for someone outside the whitelist. The WIP screen then asks
+session even for someone outside the participant list. The WIP screen then asks
 `public.has_tournament_access()` for the current user's access status.
 
 The browser exchanges each Telegram callback code once. If another tab has
@@ -29,37 +29,38 @@ available and listens for sign-in events from other tabs.
    Both values are public. Keep the bot token, OAuth secret and Supabase
    secret keys out of the frontend. Rebuild after changing either variable.
 5. In Supabase Dashboard → Table Editor, select the `private` schema, open
-   `telegram_whitelist`, and insert the numeric user peer ID in `telegram_id`.
-   The table starts empty. Set `role` to `admin` for non-playing organizers.
+   `participants`, and insert the numeric user peer ID in `telegram_id`.
+   Set `role` to `admin` for non-playing organizers.
    Deleting a row revokes access **and removes that player's balance and position**.
    Refresh the page to see changes.
 
-## Roles and player state
+## Participants
 
 The [standings migration](../supabase/migrations/20261216000000_player_standings.sql)
-adds roles and creates `private.player_state`. New and existing whitelist
-entries default to `player`. Each player starts with one row for the current
-game, with `coins` and `cell` both set to zero. Admins have no game state.
+renames `private.telegram_whitelist` to `private.participants` and preserves
+existing entries. Each row grants access and stores the participant's role,
+coin balance and board cell for the current game. New and existing entries
+default to `player` with zero coins on cell zero. Telegram sign-in does not
+create or change participant rows.
 
 Use the Dashboard Table Editor to update the row for a player's `telegram_id`.
 A move can change both fields in one update. Coin balances are signed integers.
 Cell numbers are nonnegative integers, and multiple players can share a cell.
-Leave the generated `role` column alone. The website cannot edit state or roles.
+Admins must have zero coins and cell zero. To make a player an admin, set
+`role` to `admin` and reset `coins` and `cell` to zero in the same update.
+The website cannot edit state or roles.
 
 Both values belong to the current game. To start a fresh game with the same
 roster, reset both columns to zero together. There is no game history.
-Re-saving the player role preserves progress. Changing a player to an admin
-requires a zero balance and removes the state row. Switching back to player
-starts a new row at zero.
 
 ## Standings
 
 Both roles can call `public.get_standings()`. It checks access on the server
 and returns only `player` and `coins`, highest balance first. Admins never
-appear. Players without a balance have zero coins. The function uses the
-Telegram profile name when available and otherwise assigns a temporary
-number based on the current roster. Telegram peer IDs and board positions
-stay private. The website does not request or display standings.
+appear. The function uses the Telegram profile name when available and
+otherwise assigns a temporary number based on the current roster. Telegram
+peer IDs and board positions stay private. The website does not request or
+display standings.
 
 ## Configure custom claims with the Admin API
 
@@ -103,8 +104,8 @@ Telegram login across the project without printing any IDs.
 ```sql
 select i.identity_data #>> '{custom_claims,id}' is not null as has_peer_id,
        exists (
-         select 1 from private.telegram_whitelist w
-         where w.telegram_id::text = i.identity_data #>> '{custom_claims,id}'
+         select 1 from private.participants p
+         where p.telegram_id::text = i.identity_data #>> '{custom_claims,id}'
        ) as matches_list
 from auth.identities i
 where i.provider = 'custom:telegram'
@@ -114,8 +115,8 @@ limit 1;
 
 ## Access boundary and local checks
 
-Only the server reads the list. The RPC joins the caller's Auth-managed
-Telegram identity to the whitelist. It takes no arguments and returns a
+Only the server reads the table. The access RPC joins the caller's Auth-managed
+Telegram identity to the participant list. It takes no arguments and returns a
 boolean. Missing claims deny access. Editable user metadata has no role in
 authorization. Keep the private schema outside the Data API. Future protected
 tables and functions must enforce the same check in their RLS policies or

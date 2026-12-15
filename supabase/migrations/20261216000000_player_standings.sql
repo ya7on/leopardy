@@ -1,52 +1,33 @@
 create type private.tournament_role as enum ('player', 'admin');
 
-alter table private.telegram_whitelist
+-- Renaming keeps current members, grants and row level security intact.
+alter table private.telegram_whitelist rename to participants;
+alter table private.participants rename constraint telegram_whitelist_pkey to participants_pkey;
+alter table private.participants rename constraint telegram_whitelist_telegram_id_check
+  to participants_telegram_id_check;
+
+alter table private.participants
   add column role private.tournament_role not null default 'player',
-  add unique (telegram_id, role);
+  add column coins integer not null default 0,
+  add column cell integer not null default 0 check (cell >= 0),
+  add constraint admins_do_not_play check (role = 'player' or (coins = 0 and cell = 0));
 
-create table private.player_state (
-  telegram_id bigint primary key,
-  coins integer not null default 0,
-  cell integer not null default 0 check (cell >= 0),
-  -- Keep the player-only rule valid even if the whitelist role changes.
-  role private.tournament_role generated always as ('player'::private.tournament_role) stored,
-  foreign key (telegram_id, role)
-    references private.telegram_whitelist (telegram_id, role) on delete cascade
-);
-
-alter table private.player_state enable row level security;
-revoke all on private.player_state from public, anon, authenticated;
-
-insert into private.player_state (telegram_id)
-select telegram_id from private.telegram_whitelist where role = 'player';
-
-create function private.sync_player_state()
-returns trigger
-language plpgsql
+create or replace function public.has_tournament_access()
+returns boolean
+language sql
+stable
+security definer
 set search_path = ''
 as $$
-begin
-  if new.role = 'player' then
-    insert into private.player_state (telegram_id) values (new.telegram_id)
-    on conflict (telegram_id) do nothing;
-  else
-    -- Leave nonzero balances in place so the foreign key blocks accidental loss.
-    delete from private.player_state where telegram_id = old.telegram_id and coins = 0;
-  end if;
-  return new;
-end;
+  select exists (
+    select 1
+    from auth.identities i
+    join private.participants p
+      on p.telegram_id::text = i.identity_data #>> '{custom_claims,id}'
+    where i.user_id = auth.uid()
+      and i.provider = 'custom:telegram'
+  );
 $$;
-
--- The player reference must exist before insertion and be released before promotion.
-create trigger start_player
-after insert or update of role on private.telegram_whitelist
-for each row when (new.role = 'player')
-execute function private.sync_player_state();
-
-create trigger remove_player_before_promotion
-before update of role on private.telegram_whitelist
-for each row when (old.role = 'player' and new.role = 'admin')
-execute function private.sync_player_state();
 
 create function public.get_standings()
 returns table (player text, coins integer)
@@ -55,20 +36,14 @@ stable
 security definer
 set search_path = ''
 as $$
-  with players as (
-    select w.telegram_id, row_number() over (order by w.telegram_id) as number
-    from private.telegram_whitelist w
-    where w.role = 'player' and public.has_tournament_access()
-  )
   select coalesce(
            nullif(trim(profile.data ->> 'full_name'), ''),
            nullif(trim(profile.data ->> 'name'), ''),
            nullif(trim(profile.data ->> 'preferred_username'), ''),
-           'Игрок ' || p.number
+           'Игрок ' || row_number() over (order by p.telegram_id)
          ) as player,
-         coalesce(s.coins, 0) as coins
-  from players p
-  left join private.player_state s using (telegram_id)
+         p.coins
+  from private.participants p
   left join lateral (
     select i.identity_data as data
     from auth.identities i
@@ -77,7 +52,8 @@ as $$
     order by i.last_sign_in_at desc nulls last, i.id
     limit 1
   ) profile on true
-  order by coins desc, player, p.telegram_id;
+  where p.role = 'player' and public.has_tournament_access()
+  order by p.coins desc, player, p.telegram_id;
 $$;
 
 revoke all on function public.get_standings() from public, anon, authenticated;
