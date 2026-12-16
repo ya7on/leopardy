@@ -10,7 +10,9 @@
 ## Code organization
 
 - Keep modules small and focused. The static site lives in `frontend/public/`.
-- Put schema changes in `supabase/migrations/` so a clean database can reproduce them.
+- Edit database objects in `supabase/schemas/`. Run `make migration name=describe_change`
+  and commit the reviewed SQL in `supabase/migrations/` with the declarations.
+  Keep data changes in migrations. See [database workflow](docs/database.md).
 
 ## Supabase testing and CI
 
@@ -19,7 +21,8 @@
   Cover allowed and denied operations for each policy under the relevant roles.
 - Run tests only against local Supabase. Never use production credentials.
 - Run `make check` from the repository root after database changes. It starts
-  local PostgreSQL, lints the public schema, and runs pgTAP. Keep CI and local
+  local PostgreSQL, checks declarations against migrations, lints the public
+  schema, and runs pgTAP and browser tests. Keep CI and local
   checks in the same Makefile target.
 
 ## Git workflow
