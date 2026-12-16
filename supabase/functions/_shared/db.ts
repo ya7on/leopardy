@@ -1,14 +1,14 @@
 import type { PostgresApi } from 'npm:@supabase/server@1.10.0/middleware/postgres'
-import { handleError } from './errors.ts'
+import { Err, Ok, type Result } from './result.ts'
 
 export async function query<T>(
   postgres: Pick<PostgresApi, 'queryRaw'>,
   sql: string,
   params: unknown[] = [],
-): Promise<T[] | Response> {
+): Promise<Result<T[]>> {
   try {
-    return await postgres.queryRaw<T>(sql, params)
+    return Ok(await postgres.queryRaw<T>(sql, params))
   } catch (error) {
-    return handleError(error)
+    return Err(error instanceof Error ? error : new Error('Unknown database error', { cause: error }))
   }
 }

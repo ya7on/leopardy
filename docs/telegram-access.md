@@ -89,11 +89,11 @@ Handled errors and Supabase middleware errors return JSON with two strings,
 `message` may change. Use [`errorResponse`](../supabase/functions/_shared/errors.ts)
 for application errors and `middlewareErrors` for Supabase middleware.
 
-The `query` helper returns rows on success and calls `handleError` on SQL
-failures. Return the resulting `Response` immediately with
-`if (rows instanceof Response) return rows`. Only exceptions from
-`postgres.queryRaw` are caught. Other exceptions may have a different
-response format.
+The `query` helper returns a [`Result<T[], Error>`](../supabase/functions/_shared/result.ts)
+as `Ok(rows)` or `Err(error)`. The HTTP handler checks
+`if (!result.ok) return handleError(result.error)` before reading
+`result.value`. Only exceptions from `postgres.queryRaw` are caught.
+Other exceptions may have a different response format.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
