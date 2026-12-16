@@ -1,5 +1,5 @@
 create type private.tournament_role as enum ('player');
-create type public.tournament_permission as enum ('game.play');
+create type private.tournament_permission as enum ('game.play');
 
 create table private.user_roles (
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -9,7 +9,7 @@ create table private.user_roles (
 
 create table private.role_permissions (
   role private.tournament_role not null,
-  permission public.tournament_permission not null,
+  permission private.tournament_permission not null,
   primary key (role, permission)
 );
 
@@ -19,9 +19,9 @@ revoke all on private.user_roles, private.role_permissions from public, anon, au
 
 insert into private.role_permissions (role, permission) values ('player', 'game.play');
 
--- Resolve the caller once for both the Edge Function and SQL authorization.
+-- Keep roles with no permissions and hide all assignments outside the whitelist.
 create or replace function private.my_role_permissions()
-returns table (role private.tournament_role, permission public.tournament_permission)
+returns table (role private.tournament_role, permission private.tournament_permission)
 language sql
 stable
 security definer
@@ -42,16 +42,3 @@ create view public.my_role_permissions with (security_invoker = true) as
 
 revoke all on public.my_role_permissions from public, anon, authenticated;
 grant select on public.my_role_permissions to authenticated;
-
-create or replace function public.authorize(requested_permission public.tournament_permission)
-returns boolean
-language sql
-stable
-security invoker
-return exists (
-  select 1 from private.my_role_permissions() p
-  where p.permission = requested_permission
-);
-
-revoke all on function public.authorize(public.tournament_permission) from public, anon, authenticated;
-grant execute on function public.authorize(public.tournament_permission) to authenticated;

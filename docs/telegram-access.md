@@ -52,22 +52,13 @@ access only.
 3. Delete the matching row to revoke just that role. Removing the Telegram ID
    from the whitelist blocks access while preserving assigned roles.
 
-### Check permissions
-
-The SQL function `public.authorize()` and the `get-me` Edge Function read
-current assignments from the database. Role grants, revocations and mapping
-changes apply on the next request without a token refresh.
-
-Use `(select public.authorize('game.play'))` in game RLS policies or call
-the same function inside protected RPCs. It requires an active whitelist
-entry and a matching permission from at least one of the caller's roles.
-
 ### Get the current user
 
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. It reads `public.my_role_permissions` with the
-caller's credentials. This read-only view and `authorize()` use the same private
-function to limit results to the current user and check whitelist membership.
+caller's credentials. This read-only view shows only the current user's
+assignments while their Telegram ID is on the whitelist. Each request reads
+current grants without waiting for a token refresh.
 The response contains the UUID and distinct lists of roles and permissions.
 An unlisted account and a listed account without roles both receive their
 own UUID and two empty lists. Use `public.has_tournament_access()` to check
