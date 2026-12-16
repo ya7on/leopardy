@@ -1,5 +1,8 @@
 project_id = "leopardy"
 
+[edge_runtime]
+policy = "oneshot"
+
 [functions.get-me]
 enabled = true
 verify_jwt = true

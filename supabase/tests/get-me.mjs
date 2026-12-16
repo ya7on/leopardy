@@ -28,7 +28,7 @@ test('get-me requires a session and returns only the current user and live grant
   assert.ok(signup.ok)
   const { user: { id }, access_token } = await signup.json()
   assert.match(id, /^[a-f0-9-]{36}$/)
-  t.after(() => sql(`delete from auth.users where id = '${id}'`))
+  t.after(() => sql(`DELETE FROM auth.users WHERE id = '${id}'`))
 
   async function check(roles, permissions) {
     const response = await post(path, { id: randomUUID(), roles: ['player'] }, access_token)
@@ -39,14 +39,23 @@ test('get-me requires a session and returns only the current user and live grant
   await check([], [])
   const peer = randomInt(5_000_000_000, 9_000_000_000)
   sql(`
-    insert into auth.identities (user_id, provider_id, provider, identity_data)
-      values ('${id}', '${id}', 'custom:telegram', '{"sub":"${id}","custom_claims":{"id":${peer}}}');
-    insert into private.user_roles values ('${id}', 'player');
+    INSERT INTO auth.identities (user_id, provider_id, provider, identity_data)
+      VALUES ('${id}', '${id}', 'custom:telegram', '{"sub":"${id}","custom_claims":{"id":${peer}}}');
+    INSERT INTO private.user_roles VALUES ('${id}', 'player');
   `)
   await check([], [])
-  sql(`insert into private.telegram_whitelist values (${peer})`)
-  t.after(() => sql(`delete from private.telegram_whitelist where telegram_id = ${peer}`))
+  sql(`INSERT INTO private.telegram_whitelist VALUES (${peer})`)
+  t.after(() => sql(`DELETE FROM private.telegram_whitelist WHERE telegram_id = ${peer}`))
   await check(['player'], ['game.play'])
-  sql(`delete from private.user_roles where user_id = '${id}'`)
+
+  sql("DELETE FROM private.role_permissions WHERE role = 'player' AND permission = 'game.play'")
+  try {
+    await check(['player'], [])
+  } finally {
+    sql("INSERT INTO private.role_permissions (role, permission) VALUES ('player', 'game.play') ON CONFLICT DO NOTHING")
+  }
+  await check(['player'], ['game.play'])
+
+  sql(`DELETE FROM private.user_roles WHERE user_id = '${id}'`)
   await check([], [])
 })

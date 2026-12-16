@@ -117,15 +117,15 @@ Dashboard SQL Editor immediately after sign-in. It checks the most recent
 Telegram login across the project without printing any IDs.
 
 ```sql
-select i.identity_data #>> '{custom_claims,id}' is not null as has_peer_id,
-       exists (
-         select 1 from private.telegram_whitelist w
-         where w.telegram_id::text = i.identity_data #>> '{custom_claims,id}'
-       ) as matches_list
-from auth.identities i
-where i.provider = 'custom:telegram'
-order by i.last_sign_in_at desc nulls last
-limit 1;
+SELECT i.identity_data #>> '{custom_claims,id}' IS NOT NULL AS has_peer_id,
+       EXISTS (
+         SELECT 1 FROM private.telegram_whitelist w
+         WHERE w.telegram_id::TEXT = i.identity_data #>> '{custom_claims,id}'
+       ) AS matches_list
+FROM auth.identities i
+WHERE i.provider = 'custom:telegram'
+ORDER BY i.last_sign_in_at DESC NULLS LAST
+LIMIT 1;
 ```
 
 ## Access boundary and local checks
@@ -140,8 +140,14 @@ server-side code.
 Run `make check` from the repository root with Docker, Node.js, `psql` and
 Chrome installed. It starts local Supabase, runs pgTAP, and calls `get-me`
 with a disposable local Auth user before running the browser tests.
-If a database-only stack is already running, stop it with `supabase stop`
-first so the local Auth, API and Edge services can start.
+The Edge test temporarily removes and restores the local `player` role's
+`game.play` permission to check that the role stays visible.
+
+Local Edge Runtime uses `oneshot` so each request loads the current code.
+If a database-only stack or a stack with the previous runtime policy is
+already running, run `supabase stop` once before `make check` to pick up the
+new local configuration.
+
 The browser tests use an installed Google Chrome and mocked Supabase responses.
 To run them separately, use `npm ci` and `npm test` in `frontend`. For the
 site, run `npm ci` and `npm run build` in `frontend` and serve `dist/`.
