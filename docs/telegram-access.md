@@ -60,14 +60,14 @@ to query Postgres directly with the caller's role and verified claims.
 The shared [`withDatabase` helper](../supabase/functions/_shared/db.ts)
 handles query failures once per callback. Pass SQL as a fixed string to
 `query` and supply dynamic values separately as parameters (`$1`, `$2`, etc.).
-Keep the error message safe for clients. Pool errors return HTTP 503 and
-other failures return HTTP 500.
 
 RLS on `private.user_roles` limits reads to the caller's assignments while
 their Telegram ID is on the whitelist. RLS on `private.role_permissions`
 allows only mappings for those visible roles. Both tables are read-only for
-signed-in users and stay outside the Data API. Changes take effect on the
-next request without a token refresh.
+signed-in users and stay outside the Data API. The migration assumes that
+default privileges in `private` grant no additional table access to `PUBLIC`,
+`anon` or `authenticated`. Role changes take effect on the next request
+without a token refresh.
 The response contains the UUID and distinct lists of roles and permissions.
 An unlisted account and a listed account without roles both receive their
 own UUID and two empty lists. Use `public.has_tournament_access()` to check
@@ -82,6 +82,22 @@ if (error) throw error
 
 The snapshot stays unchanged until fetched again. Always enforce permissions
 on the server when performing a protected action.
+
+### Edge Function errors
+
+Function handlers and Supabase middleware return JSON with two strings,
+`code` and `message`. Branch on the HTTP status and `code`. The human-readable
+`message` may change. Use [`errorResponse`](../supabase/functions/_shared/errors.ts)
+for application errors and `middlewareErrors` for Supabase middleware.
+
+| HTTP status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `UNAUTHORIZED` or a Supabase auth code | A valid user session is required. |
+| 500 | `INTERNAL_ERROR` | The database callback failed. |
+| 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
+
+The platform can reject requests before the handler runs. Clients should
+fall back to the HTTP status when the response lacks this JSON shape.
 
 ## Configure custom claims with the Admin API
 

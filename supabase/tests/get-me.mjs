@@ -20,7 +20,12 @@ function post(path, body, token) {
 
 test('get-me requires a session and returns only the current user and live grants', async t => {
   const path = '/functions/v1/get-me'
-  assert.equal((await post(path, {})).status, 401)
+  const unauthorized = await post(path, {})
+  assert.equal(unauthorized.status, 401)
+  const error = await unauthorized.json()
+  assert.deepEqual(Object.keys(error).sort(), ['code', 'message'])
+  assert.match(error.code, /^[A-Z_]+$/)
+  assert.ok(typeof error.message === 'string' && error.message.length > 0)
 
   const signup = await post('/auth/v1/signup', {
     email: `${randomUUID()}@example.com`, password: randomUUID(),
