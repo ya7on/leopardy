@@ -48,8 +48,9 @@ function `public.custom_access_token_hook`. The local stack uses the hook
 configured in [config.toml](../supabase/config.toml). The hosted project
 requires this setup separately.
 
-Following the [Supabase RBAC guide](https://supabase.com/docs/guides/api/custom-claims-and-role-based-access-control-rbac),
-the hook sets `user_role` in the access token to `player` or JSON null.
+The hook adapts the [Supabase RBAC guide](https://supabase.com/docs/guides/api/custom-claims-and-role-based-access-control-rbac)
+to multiple roles. It sets `user_roles` in the access token to an array of
+all assigned roles, such as `["player"]`, or `[]` for an unassigned account.
 It preserves the built-in `role` claim. Supabase Auth can read assignments
 but cannot change them. Keep the `private` schema outside the Data API.
 
@@ -57,10 +58,11 @@ but cannot change them. Keep the `private` schema outside the Data API.
 
 1. After the user's first sign-in, copy their UUID from **Authentication → Users**.
 2. In **Table Editor → private → user_roles**, insert a row with that UUID
-   in `user_id` and `player` in `role`. Each account can have one role.
-3. Delete the assignment to revoke the role. Assignment changes take effect
-   when Auth issues a new access token. Sign out and back in to test immediately.
-   An existing token can retain its old role until it expires. Removing the
+   in `user_id` and `player` in `role`. Each distinct role gets its own row
+   for the same UUID. Currently only `player` is defined.
+3. Delete the matching row to revoke just that role. Assignment changes take
+   effect when Auth issues a new access token. Sign out and back in to test
+   immediately. A token can retain old roles until it expires. Removing the
    Telegram ID from the whitelist blocks the next authorization check even
    with an existing token.
 
@@ -68,8 +70,10 @@ but cannot change them. Keep the `private` schema outside the Data API.
 
 Use `(select public.authorize('game.play'))` in game RLS policies or check
 the same function inside protected RPCs. It requires both a matching Telegram
-whitelist entry and a permission for the token's `user_role`. It returns
-false for missing roles. The current WIP screen checks site access only.
+whitelist entry and a permission granted by any role in `user_roles`.
+An empty or missing array grants nothing. Changing a role's permissions
+affects the next check, even with the same token. The current WIP screen
+checks site access only.
 
 The signed-in Supabase client can also check the current user's permission.
 

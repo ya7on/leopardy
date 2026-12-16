@@ -1,10 +1,10 @@
 create type private.tournament_role as enum ('player');
 create type public.tournament_permission as enum ('game.play');
 
--- A token carries one tournament role per account.
 create table private.user_roles (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  role private.tournament_role not null
+  user_id uuid not null references auth.users (id) on delete cascade,
+  role private.tournament_role not null,
+  primary key (user_id, role)
 );
 
 create table private.role_permissions (
@@ -32,11 +32,13 @@ stable
 security invoker
 set search_path = ''
 as $$
-  select jsonb_set(event, '{claims,user_role}', coalesce((
-    select to_jsonb(r.role)
-    from private.user_roles r
-    where r.user_id = (event ->> 'user_id')::uuid
-  ), 'null'::jsonb));
+  select jsonb_set(
+    event #- '{claims,user_role}',
+    '{claims,user_roles}',
+    coalesce(jsonb_agg(r.role order by r.role), '[]'::jsonb)
+  )
+  from private.user_roles r
+  where r.user_id = (event ->> 'user_id')::uuid;
 $$;
 
 revoke all on function public.custom_access_token_hook(jsonb) from public, anon, authenticated, service_role;
@@ -53,8 +55,8 @@ as $$
   select public.has_tournament_access() and exists (
     select 1
     from private.role_permissions rp
-    where rp.role::text = auth.jwt() ->> 'user_role'
-      and rp.permission = requested_permission
+    where rp.permission = requested_permission
+      and (auth.jwt() -> 'user_roles') @> jsonb_build_array(rp.role)
   );
 $$;
 
