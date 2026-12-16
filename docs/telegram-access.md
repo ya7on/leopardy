@@ -57,6 +57,12 @@ access only.
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
 to query Postgres directly with the caller's role and verified claims.
+The shared [`withDatabase` helper](../supabase/functions/_shared/db.ts)
+handles query failures once per callback. Pass SQL as a fixed string to
+`query` and supply dynamic values separately as parameters (`$1`, `$2`, etc.).
+Keep the error message safe for clients. Pool errors return HTTP 503 and
+other failures return HTTP 500.
+
 RLS on `private.user_roles` limits reads to the caller's assignments while
 their Telegram ID is on the whitelist. RLS on `private.role_permissions`
 allows only mappings for those visible roles. Both tables are read-only for
