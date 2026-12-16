@@ -1,14 +1,78 @@
 import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { json } from 'node:stream/consumers'
 import { after, before, test } from 'node:test'
 import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
 
-const site = 'http://localhost:9000/'
-const api = 'http://127.0.0.1:54321'
 let browser
-let script
-
 before(async () => {
+  browser = await chromium.launch({ channel: 'chrome' })
+})
+after(async () => browser?.close())
+
+async function listen(t, handler) {
+  const server = createServer(handler)
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server[Symbol.asyncDispose]())
+  return `http://127.0.0.1:${server.address().port}`
+}
+
+// Serve both ends of the redirect so Chrome follows the 302 across origins.
+async function openSite(t) {
+  const context = await browser.newContext()
+  context.setDefaultTimeout(10000)
+  t.after(() => context.close())
+
+  const checks = []
+  const codes = new Map()
+  let allowed = true
+  const api = await listen(t, async (request, response) => {
+    const url = new URL(request.url, api)
+    response.setHeader('Access-Control-Allow-Origin', '*')
+    response.setHeader('Access-Control-Allow-Headers', '*')
+    if (request.method === 'OPTIONS') return response.writeHead(204).end()
+
+    if (url.pathname === '/auth/v1/authorize') {
+      if (url.searchParams.get('redirect_to') !== site) return response.writeHead(400).end()
+      const code = randomUUID()
+      codes.set(code, url.searchParams.get('code_challenge'))
+      const redirect = new URL(site)
+      redirect.searchParams.set('code', code)
+      return response.writeHead(302, { location: redirect.href }).end()
+    }
+
+    response.setHeader('Content-Type', 'application/json')
+    if (url.pathname === '/auth/v1/token') {
+      const { auth_code, code_verifier } = await json(request)
+      const challenge = code_verifier && createHash('sha256')
+        .update(code_verifier).digest('base64url')
+      if (!challenge || codes.get(auth_code) !== challenge) {
+        return response.writeHead(400).end(JSON.stringify({ error: 'invalid_grant' }))
+      }
+      codes.delete(auth_code)
+      return response.end(JSON.stringify({
+        access_token: 'test.access.token', refresh_token: 'test-refresh',
+        expires_in: 3600, token_type: 'bearer', user: { id: 'fixture' },
+      }))
+    }
+    if (url.pathname === '/rest/v1/rpc/has_tournament_access') {
+      checks.push(request.headers.authorization)
+      return response.end(JSON.stringify(allowed))
+    }
+    response.writeHead(404).end()
+  })
+
+  const site = await serveSite(t, api)
+  const page = await context.newPage()
+  return { page, site, api, checks, revoke: () => { allowed = false } }
+}
+
+async function serveSite(t, api) {
   const bundle = await build({
     entryPoints: ['src/auth.js'],
     bundle: true,
@@ -18,85 +82,88 @@ before(async () => {
       SUPABASE_PUBLISHABLE_KEY: JSON.stringify('sb_publishable_local_test'),
     },
   })
-  script = bundle.outputFiles[0].text
-  browser = await chromium.launch({ channel: 'chrome' })
-})
-
-after(async () => browser?.close())
-
-// Exercise the bundled SDK with a fresh browser profile and no live credentials.
-async function openSite(t) {
-  const context = await browser.newContext()
-  t.after(() => context.close())
-  const page = await context.newPage()
-  page.setDefaultTimeout(10000)
-  const checks = []
-  let allowed = true
-  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
-  await context.route('**/*', route => {
-    const request = route.request()
-    const url = new URL(request.url())
-    if (url.origin + '/' === site) {
-      if (url.pathname === '/auth.js') {
-        return route.fulfill({ body: script, contentType: 'application/javascript' })
-      }
-      const file = url.pathname === '/' ? '/index.html' : url.pathname
-      return route.fulfill({ path: 'public' + file })
-    }
-    if (url.origin !== api) return route.abort()
-    if (request.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 })
-    if (url.pathname === '/auth/v1/authorize') {
-      const redirect = new URL(url.searchParams.get('redirect_to'))
-      redirect.searchParams.set('code', 'single-use-code')
-      return route.fulfill({ status: 302, headers: { location: redirect.href } })
-    }
-    if (url.pathname === '/auth/v1/token') {
-      const { auth_code, code_verifier } = request.postDataJSON()
-      if (auth_code !== 'single-use-code' || !code_verifier) return route.abort()
-      return route.fulfill({ headers, json: {
-        access_token: 'test.access.token', refresh_token: 'test-refresh',
-        expires_in: 3600, token_type: 'bearer', user: { id: 'fixture' },
-      } })
-    }
-    if (url.pathname === '/rest/v1/rpc/has_tournament_access') {
-      checks.push(request.headers().authorization)
-      return route.fulfill({ headers, json: allowed })
-    }
-    return route.abort()
+  const assets = new Map([
+    ['/', ['text/html; charset=utf-8', readFileSync('public/index.html')]],
+    ['/style.css', ['text/css', readFileSync('public/style.css')]],
+    ['/leopard.svg', ['image/svg+xml', readFileSync('public/leopard.svg')]],
+    ['/auth.js', ['application/javascript', bundle.outputFiles[0].text]],
+  ])
+  const origin = await listen(t, (request, response) => {
+    const asset = assets.get(new URL(request.url, origin).pathname)
+    if (!asset) return response.writeHead(404).end()
+    const [type, body] = asset
+    response.writeHead(200, { 'Content-Type': type }).end(body)
   })
-  return { page, checks, revoke: () => { allowed = false } }
+  return origin + '/'
+}
+
+async function expectResponse(page, url, status) {
+  const response = await page.waitForResponse(url)
+  assert.equal(response.status(), status, url)
+  return response
+}
+
+async function signIn(page, site, api) {
+  await page.goto(site)
+  const [authorize, callback, token] = await Promise.all([
+    expectResponse(page, api + '/auth/v1/authorize?*', 302),
+    expectResponse(page, site + '?code=*', 200),
+    expectResponse(page, api + '/auth/v1/token?grant_type=pkce', 200),
+    expectResponse(page, api + '/rest/v1/rpc/has_tournament_access', 200),
+    page.getByRole('button', { name: 'Войти через Telegram' }).click(),
+  ])
+  const params = new URL(authorize.url()).searchParams
+  assert.equal(params.get('provider'), 'custom:telegram')
+  assert.equal(params.get('redirect_to'), site)
+  assert.equal(params.get('code_challenge_method'), 's256')
+  assert.equal(callback.url(), authorize.headers().location)
+  const code = new URL(callback.url()).searchParams.get('code')
+  assert.equal(token.request().postDataJSON().auth_code, code)
+  await page.getByText('Доступ есть', { exact: true }).waitFor()
+  assert.equal(page.url(), site)
+  return { callback, token }
 }
 
 test('returning twice with one code rechecks the saved session and current access', async t => {
-  const { page, checks, revoke } = await openSite(t)
-  await page.goto(site)
-  await page.getByRole('button', { name: 'Войти через Telegram' }).click()
-  await page.getByText('Доступ есть', { exact: true }).waitFor()
-  assert.equal(page.url(), site)
+  const { page, site, api, checks, revoke } = await openSite(t)
+  const { callback, token } = await signIn(page, site, api)
+  assert.deepEqual(checks, ['Bearer test.access.token'])
+
+  // The SDK removes the verifier after exchange, so replay the original POST directly.
+  const replay = await page.request.post(token.url(), { data: token.request().postDataJSON() })
+  assert.equal(replay.status(), 400)
+  assert.deepEqual(await replay.json(), { error: 'invalid_grant' })
 
   revoke()
-  await page.goto(site + '?code=single-use-code')
+  await page.goto(callback.url())
   await page.getByText('Доступа нет', { exact: true }).waitFor()
   assert.equal(page.url(), site)
   assert.deepEqual(checks, ['Bearer test.access.token', 'Bearer test.access.token'])
 })
 
-test('a callback without a session cannot grant access, but a later sign-in works', async t => {
-  const { page, checks } = await openSite(t)
+test('a callback without a session cannot grant access', async t => {
+  const { page, site, checks } = await openSite(t)
   await page.goto(site + '?code=orphan')
   await page.getByText('Начни вход заново в том же браузере.').waitFor()
   await page.getByRole('button', { name: 'Войти через Telegram' }).waitFor()
   assert.equal(page.url(), site)
   assert.deepEqual(checks, [])
+})
+
+test('a tab with a failed callback receives the session from another tab', async t => {
+  const { page, site, api, checks } = await openSite(t)
+  await page.goto(site + '?code=orphan')
+  await page.getByText('Начни вход заново в том же браузере.').waitFor()
+  assert.deepEqual(checks, [])
 
   const other = await page.context().newPage()
-  await other.goto(site)
-  await other.getByRole('button', { name: 'Войти через Telegram' }).click()
+  await signIn(other, site, api)
   await page.getByText('Доступ есть', { exact: true }).waitFor()
+  assert.deepEqual(checks, ['Bearer test.access.token', 'Bearer test.access.token'])
 })
 
 test('a cancelled login clears the callback and does not check access', async t => {
-  const { page, checks } = await openSite(t)
+  const { page, site, checks } = await openSite(t)
   await page.goto(site + '#error=access_denied&error_description=ignored')
   await page.getByText('Вход не завершён. Попробуй ещё раз.').waitFor()
   assert.equal(page.url(), site)
