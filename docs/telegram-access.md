@@ -35,24 +35,10 @@ available and listens for sign-in events from other tabs.
 
 ## Game permissions
 
-The whitelist controls site access. Playing also requires the `player` role.
-The [RBAC migration](../supabase/migrations/20261216000000_tournament_rbac.sql)
-maps `player` to `game.play` in `private.role_permissions`. Signing in and
-adding a Telegram ID to the whitelist leave the account without a role.
-
-### Enable the access token hook
-
-After applying the migration, open **Authentication → Hooks** in the hosted
-Supabase Dashboard. Enable the **Custom Access Token** hook using the Postgres
-function `public.custom_access_token_hook`. The local stack uses the hook
-configured in [config.toml](../supabase/config.toml). The hosted project
-requires this setup separately.
-
-The hook adapts the [Supabase RBAC guide](https://supabase.com/docs/guides/api/custom-claims-and-role-based-access-control-rbac)
-to multiple roles. It sets `user_roles` in the access token to an array of
-all assigned roles, such as `["player"]`, or `[]` for an unassigned account.
-It preserves the built-in `role` claim. Supabase Auth can read assignments
-but cannot change them. Keep the `private` schema outside the Data API.
+The whitelist controls site access. The [RBAC migration](../supabase/migrations/20261216000000_tournament_rbac.sql)
+maps `player` to `game.play` in `private.role_permissions`. Signing in or
+joining the whitelist grants no roles. The current WIP screen checks site
+access only.
 
 ### Assign or revoke a role
 
@@ -60,30 +46,33 @@ but cannot change them. Keep the `private` schema outside the Data API.
 2. In **Table Editor → private → user_roles**, insert a row with that UUID
    in `user_id` and `player` in `role`. Each distinct role gets its own row
    for the same UUID. Currently only `player` is defined.
-3. Delete the matching row to revoke just that role. Assignment changes take
-   effect when Auth issues a new access token. Sign out and back in to test
-   immediately. A token can retain old roles until it expires. Removing the
-   Telegram ID from the whitelist blocks the next authorization check even
-   with an existing token.
+3. Delete the matching row to revoke just that role. Removing the Telegram ID
+   from the whitelist blocks access while preserving assigned roles.
 
-### Check permission
+### Check permissions
 
-Use `(select public.authorize('game.play'))` in game RLS policies or check
-the same function inside protected RPCs. It requires both a matching Telegram
-whitelist entry and a permission granted by any role in `user_roles`.
-An empty or missing array grants nothing. Changing a role's permissions
-affects the next check, even with the same token. The current WIP screen
-checks site access only.
+Both RPCs identify the caller with `auth.uid()` and read the current database
+assignments. Role grants, revocations and mapping changes apply on the next
+request without a token refresh. No custom access token hook is required.
 
-The signed-in Supabase client can also check the current user's permission.
+Use `(select public.authorize('game.play'))` in game RLS policies or call
+the same function inside protected RPCs. It requires an active whitelist
+entry and a matching permission from at least one of the caller's roles.
+
+For display, a signed-in client can request a snapshot of its own roles and
+permissions. Each list contains distinct values. An unlisted account or an
+account without roles receives two empty lists. A role with no permissions
+still appears in the roles list.
 
 ```js
-const { data, error } = await client.rpc('authorize', {
-  requested_permission: 'game.play',
-})
+const { data, error } = await client.rpc('get_my_permissions')
 if (error) throw error
-console.log(data)
+// Example result for a whitelisted player
+// { roles: ['player'], permissions: ['game.play'] }
 ```
+
+The snapshot stays unchanged until fetched again. Always enforce permissions
+on the server when performing a protected action.
 
 ## Configure custom claims with the Admin API
 

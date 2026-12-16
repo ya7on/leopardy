@@ -19,46 +19,51 @@ revoke all on private.user_roles, private.role_permissions from public, anon, au
 
 insert into private.role_permissions (role, permission) values ('player', 'game.play');
 
--- Supabase Auth reads assignments when issuing or refreshing a token.
-grant usage on schema private to supabase_auth_admin;
-grant select on private.user_roles to supabase_auth_admin;
-create policy "Auth can read tournament roles"
-  on private.user_roles for select to supabase_auth_admin using (true);
-
-create function public.custom_access_token_hook(event jsonb)
-returns jsonb
-language sql
-stable
-security invoker
-set search_path = ''
-as $$
-  select jsonb_set(
-    event #- '{claims,user_role}',
-    '{claims,user_roles}',
-    coalesce(jsonb_agg(r.role order by r.role), '[]'::jsonb)
-  )
-  from private.user_roles r
-  where r.user_id = (event ->> 'user_id')::uuid;
-$$;
-
-revoke all on function public.custom_access_token_hook(jsonb) from public, anon, authenticated, service_role;
-grant usage on schema public to supabase_auth_admin;
-grant execute on function public.custom_access_token_hook(jsonb) to supabase_auth_admin;
-
-create function public.authorize(requested_permission public.tournament_permission)
-returns boolean
+-- Both RPCs use the same caller and whitelist check. Keep roles without permissions.
+create function private.my_role_permissions()
+returns table (role private.tournament_role, permission public.tournament_permission)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select public.has_tournament_access() and exists (
-    select 1
-    from private.role_permissions rp
-    where rp.permission = requested_permission
-      and (auth.jwt() -> 'user_roles') @> jsonb_build_array(rp.role)
-  );
+  select ur.role, rp.permission
+  from private.user_roles ur
+  left join private.role_permissions rp on rp.role = ur.role
+  where ur.user_id = auth.uid() and public.has_tournament_access();
 $$;
+
+revoke all on function private.my_role_permissions() from public, anon, authenticated;
+grant execute on function private.my_role_permissions() to authenticated;
+
+-- SQL-standard bodies bind the private helper at creation time. Callers do
+-- not need USAGE on the private schema or SELECT on the underlying tables.
+create function public.authorize(requested_permission public.tournament_permission)
+returns boolean
+language sql
+stable
+security invoker
+return exists (
+  select 1 from private.my_role_permissions() p
+  where p.permission = requested_permission
+);
+
+create function public.get_my_permissions()
+returns jsonb
+language sql
+stable
+security invoker
+return (
+  with assigned as (select * from private.my_role_permissions())
+  select jsonb_build_object(
+    'roles', array(select distinct role from assigned order by role),
+    'permissions', array(
+      select distinct permission from assigned where permission is not null order by permission
+    )
+  )
+);
 
 revoke all on function public.authorize(public.tournament_permission) from public, anon, authenticated;
 grant execute on function public.authorize(public.tournament_permission) to authenticated;
+revoke all on function public.get_my_permissions() from public, anon, authenticated;
+grant execute on function public.get_my_permissions() to authenticated;
