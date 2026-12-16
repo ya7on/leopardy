@@ -4,6 +4,8 @@
 
 - Use English for all documentation, including `README.md`, `docs/`, and this file,
   as well as code comments and identifiers. Preserve the current UI language.
+- Write SQL keywords and built-in data types in UPPERCASE, including in migrations,
+  tests and embedded SQL. Keep identifiers and string literals in their original case.
 - Keep the root README focused on current user-facing behavior. Put development
   and architecture notes in `docs/`. Update affected documentation with the code.
 
