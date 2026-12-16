@@ -30,10 +30,16 @@ available and listens for sign-in events from other tabs.
    secret keys out of the frontend. Rebuild after changing either variable.
 5. In Supabase Dashboard → Table Editor, select the `private` schema, open
    `telegram_whitelist`, and insert the numeric user peer ID in `telegram_id`.
-   The [role migration](../supabase/migrations/20261216000000_whitelist_role.sql)
-   defaults existing and new entries to `player`. Set `role` to `admin` for
-   organizers. Both roles pass the same access check. Delete a row to revoke
-   access. Refresh the page to see the result of the next check.
+   The table starts empty. Delete a row to revoke access. Refresh the page
+   to see the result of the next check.
+
+## Game permissions
+
+The whitelist stores only Telegram IDs and controls site access.
+The [permission migration](../supabase/migrations/20261216000000_tournament_permission.sql)
+defines `game.play` in `private.tournament_permission` for future game registration.
+Adding an ID or signing in grants no game permissions. Role assignment through
+the admin interface and permission checks are planned for a later change.
 
 ## Configure custom claims with the Admin API
 
