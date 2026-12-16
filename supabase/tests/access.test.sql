@@ -15,7 +15,7 @@ select is_empty(
 select columns_are('private', 'telegram_whitelist', array['telegram_id'],
   'The whitelist stores only Telegram IDs');
 
-select enum_has_labels('private', 'tournament_permission', array['game.play'],
+select enum_has_labels('public', 'tournament_permission', array['game.play'],
   'The only tournament permission is game.play');
 
 select * from finish();
