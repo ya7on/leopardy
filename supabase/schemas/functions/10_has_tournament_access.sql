@@ -1,5 +1,5 @@
 -- Only Auth manages identities. Never accept a peer ID from the caller or user_metadata.
-create function public.has_tournament_access()
+create or replace function public.has_tournament_access()
 returns boolean
 language sql
 stable

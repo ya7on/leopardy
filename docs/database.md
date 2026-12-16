@@ -1,28 +1,54 @@
 # Database workflow
 
-The [declarative schema](../supabase/schemas/) describes the current application
-objects. Each file contains one object and its access rules. For example, edit
-[`authorize.sql`](../supabase/schemas/public/functions/authorize.sql) to change
-the permission check. Supabase manages the underlying Auth schema.
+Use Node.js, Docker and the PostgreSQL client (`psql`). Run `make check` from
+the repository root to start local Supabase, apply migrations and functions,
+check the schema, lint it and run pgTAP and the browser tests.
 
-## Change the schema
+## SQL functions
 
-1. Edit the relevant SQL files in `supabase/schemas/`. Keep grants and RLS
-   settings next to the object. Add or update pgTAP tests in `supabase/tests/`.
-2. From the repository root, run `make migration name=change_authorize` with a
-   descriptive name. The pinned Supabase CLI compares the declarations with
-   [migration history](../supabase/migrations/) and writes the difference
-   without applying it. Edits made only in Studio are invisible to this step.
-3. Review the generated SQL, especially drops and privilege changes. Keep data
-   changes in versioned migrations. For example, the
-   [RBAC migration](../supabase/migrations/20261216000000_tournament_rbac.sql)
-   inserts the initial `player` → `game.play` mapping. Schema diffs omit rows.
-4. Run `make check`. It applies pending migrations locally, checks for any
-   remaining schema differences, lints the public schema and runs the tests.
-   CI runs the same command and fails if a schema change lacks a migration.
-5. Commit the declarations, migration and tests together. Keep deployed
-   migrations intact. Apply pending migrations through the project's Supabase
-   deployment process. CI and Vercel do not update the hosted database.
+Edit the [function files](../supabase/schemas/functions/) and their tests.
+Run `make functions` to refresh a running local database, or `make check` for
+the full suite. Commit the SQL and tests. Body changes need no migration.
 
-See [Supabase declarative database schemas](https://supabase.com/docs/guides/local-development/declarative-database-schemas)
-for the `pg-delta` workflow and its limitations.
+Each file contains `CREATE OR REPLACE FUNCTION` and its grants. Numeric prefixes
+put dependencies first. Local checks and deployment run all files with `psql`
+in one transaction. A failure rolls back the whole function update. Migrations
+that completed before that transaction remain applied.
+
+Deleting a file leaves its function in an existing database. Use a versioned
+migration to retire old signatures when removing or renaming a function,
+changing argument types or replacing a return type. Account for dependent
+objects before dropping a function.
+
+## Tables, types and data
+
+1. Edit the [schema declarations](../supabase/schemas/). Keep RLS and grants
+   with the object. Generate structural migrations before editing functions
+   that depend on the new structure.
+2. Run `make migration name=describe_change` and review the generated SQL in
+   [migrations](../supabase/migrations/). Keep deployed migrations intact.
+   Write data changes such as the initial `player` → `game.play` mapping in
+   versioned migrations.
+3. Update pgTAP tests and run `make check`. Commit the declarations, migrations
+   and tests together.
+
+Use the Make targets for [declarative sync](https://supabase.com/docs/guides/local-development/declarative-database-schemas).
+The [wrapper](../supabase/sync-schema.sh) adds current functions to a temporary
+copy of migration history for comparison. This keeps body edits out of generated
+migrations while CI still detects missing structural changes. Running raw
+`supabase db schema declarative sync` would include the functions.
+
+## Deployment
+
+Set the GitHub Actions repository secret `SUPABASE_DB_URL` to the target
+project's PostgreSQL session pooler URI from Supabase Connect. Use a URL-encoded
+password and require TLS (`sslmode=require`). Keep it out of the frontend.
+
+After checks pass on a push to `main`, GitHub Actions runs `make deploy` for
+the current branch head. It pushes pending migrations and then applies all
+functions, even when there are no new migrations. A missing secret skips
+deployment with a warning. After configuring it, push to `main` or rerun the
+latest main push workflow. Pull requests only run local checks.
+
+A plain `supabase db push` or `db reset` only installs the migration history.
+Follow a local reset with `make functions`. Vercel only builds the site.

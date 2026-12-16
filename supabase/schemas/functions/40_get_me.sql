@@ -1,4 +1,4 @@
-create function public.get_me()
+create or replace function public.get_me()
 returns jsonb
 language sql
 stable

@@ -1,5 +1,5 @@
 -- Both RPCs use the same caller and whitelist check. Keep roles without permissions.
-create function private.my_role_permissions()
+create or replace function private.my_role_permissions()
 returns table (role private.tournament_role, permission public.tournament_permission)
 language sql
 stable

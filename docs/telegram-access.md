@@ -11,8 +11,8 @@ available and listens for sign-in events from other tabs.
 
 ## Configure the project
 
-1. Apply the [migrations](../supabase/migrations/) using the
-   [database workflow](database.md). A Vercel deployment only builds the site.
+1. Apply migrations and SQL functions using the [database workflow](database.md).
+   A Vercel deployment only builds the site.
 2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
    as a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers)
    with identifier `custom:telegram`, issuer `https://oauth.telegram.org`,

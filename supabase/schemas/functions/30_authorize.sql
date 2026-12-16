@@ -1,6 +1,6 @@
 -- SQL-standard bodies bind the private helper at creation time. Callers do
 -- not need USAGE on the private schema or SELECT on the underlying tables.
-create function public.authorize(requested_permission public.tournament_permission)
+create or replace function public.authorize(requested_permission public.tournament_permission)
 returns boolean
 language sql
 stable
