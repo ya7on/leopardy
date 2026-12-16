@@ -55,10 +55,13 @@ access only.
 ### Get the current user
 
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
-UUID from the verified session. It reads `public.my_role_permissions` with the
-caller's credentials. This read-only view shows only the current user's
-assignments while their Telegram ID is on the whitelist. Each request reads
-current grants without waiting for a token refresh.
+UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
+to query Postgres directly with the caller's role and verified claims.
+RLS on `private.user_roles` limits reads to the caller's assignments while
+their Telegram ID is on the whitelist. RLS on `private.role_permissions`
+allows only mappings for those visible roles. Both tables are read-only for
+signed-in users and stay outside the Data API. Changes take effect on the
+next request without a token refresh.
 The response contains the UUID and distinct lists of roles and permissions.
 An unlisted account and a listed account without roles both receive their
 own UUID and two empty lists. Use `public.has_tournament_access()` to check

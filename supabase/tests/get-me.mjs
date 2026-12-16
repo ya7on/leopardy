@@ -41,9 +41,10 @@ test('get-me requires a session and returns only the current user and live grant
   sql(`
     insert into auth.identities (user_id, provider_id, provider, identity_data)
       values ('${id}', '${id}', 'custom:telegram', '{"sub":"${id}","custom_claims":{"id":${peer}}}');
-    insert into private.telegram_whitelist values (${peer});
     insert into private.user_roles values ('${id}', 'player');
   `)
+  await check([], [])
+  sql(`insert into private.telegram_whitelist values (${peer})`)
   t.after(() => sql(`delete from private.telegram_whitelist where telegram_id = ${peer}`))
   await check(['player'], ['game.play'])
   sql(`delete from private.user_roles where user_id = '${id}'`)

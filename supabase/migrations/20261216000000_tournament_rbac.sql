@@ -19,26 +19,14 @@ revoke all on private.user_roles, private.role_permissions from public, anon, au
 
 insert into private.role_permissions (role, permission) values ('player', 'game.play');
 
--- Keep roles with no permissions and hide all assignments outside the whitelist.
-create or replace function private.my_role_permissions()
-returns table (role private.tournament_role, permission private.tournament_permission)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select ur.role, rp.permission
-  from private.user_roles ur
-  left join private.role_permissions rp on rp.role = ur.role
-  where ur.user_id = auth.uid() and public.has_tournament_access();
-$$;
+grant usage on schema private to authenticated;
+grant select on private.user_roles, private.role_permissions to authenticated;
 
-revoke all on function private.my_role_permissions() from public, anon, authenticated;
-grant execute on function private.my_role_permissions() to authenticated;
+create policy "Read own roles while on the whitelist"
+on private.user_roles for select to authenticated
+using (user_id = (select auth.uid()) and (select public.has_tournament_access()));
 
--- The Data API can read only the caller's rows, without access to private tables.
-create view public.my_role_permissions with (security_invoker = true) as
-  select role::text, permission::text from private.my_role_permissions();
-
-revoke all on public.my_role_permissions from public, anon, authenticated;
-grant select on public.my_role_permissions to authenticated;
+-- RLS on user_roles limits this subquery to the caller's active assignments.
+create policy "Read permissions for own roles"
+on private.role_permissions for select to authenticated
+using (role in (select ur.role from private.user_roles ur));
