@@ -1,9 +1,9 @@
 import 'npm:pg@8.23.1'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
-import { withPostgresClient } from 'npm:@supabase/server@1.10.0/middleware/postgres'
-import { type Query, withDatabase } from '../_shared/db.ts'
+import { type PostgresApi, withPostgresClient } from 'npm:@supabase/server@1.10.0/middleware/postgres'
 import { errorResponse, middlewareErrors } from '../_shared/errors.ts'
+import { withErrorHandling } from '../_shared/handler.ts'
 
 type GrantRow = { role: string; permission: string | null }
 
@@ -13,8 +13,8 @@ type GetMeResponse = {
   permissions: string[]
 }
 
-async function loadGrants(query: Query) {
-  const rows = await query<GrantRow>(`
+async function loadGrants(postgres: PostgresApi) {
+  const rows = await postgres.queryRaw<GrantRow>(`
     SELECT ur.role, rp.permission
     FROM private.user_roles ur
     LEFT JOIN private.role_permissions rp USING (role)
@@ -30,20 +30,18 @@ async function loadGrants(query: Query) {
   return { roles: [...roles].sort(), permissions: [...permissions].sort() }
 }
 
-export default {
-  fetch: pipeline(
-    [
-      withSupabase({ auth: 'user', errors: middlewareErrors }),
-      withPostgresClient({ errors: middlewareErrors }),
-    ],
-    async (_req, { postgres, userClaims }): Promise<Response> => {
-      if (!userClaims) return errorResponse('UNAUTHORIZED')
+const getMe = pipeline(
+  [
+    withSupabase({ auth: 'user', errors: middlewareErrors }),
+    withPostgresClient({ errors: middlewareErrors }),
+  ],
+  async (_req, { postgres, userClaims }): Promise<Response> => {
+    if (!userClaims) return errorResponse('UNAUTHORIZED')
 
-      return withDatabase(postgres, async query => {
-        const { roles, permissions } = await loadGrants(query)
-        const body: GetMeResponse = { id: userClaims.id, roles, permissions }
-        return Response.json(body, { headers: { 'Cache-Control': 'no-store' } })
-      })
-    },
-  ),
-}
+    const { roles, permissions } = await loadGrants(postgres)
+    const body: GetMeResponse = { id: userClaims.id, roles, permissions }
+    return Response.json(body, { headers: { 'Cache-Control': 'no-store' } })
+  },
+)
+
+export default { fetch: withErrorHandling(getMe) }
