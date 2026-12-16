@@ -48,7 +48,11 @@ async function openSite(t) {
     if (url.pathname === '/auth/v1/authorize') {
       const redirect = new URL(url.searchParams.get('redirect_to'))
       redirect.searchParams.set('code', 'single-use-code')
-      return route.fulfill({ status: 302, headers: { location: redirect.href } })
+      // A new navigation lets Playwright intercept the callback as well.
+      return route.fulfill({
+        contentType: 'text/html',
+        body: `<script>location.replace(${JSON.stringify(redirect.href)})</script>`,
+      })
     }
     if (url.pathname === '/auth/v1/token') {
       const { auth_code, code_verifier } = request.postDataJSON()
