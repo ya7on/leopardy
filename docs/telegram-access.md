@@ -57,8 +57,8 @@ access only.
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
 to query Postgres directly with the caller's role and verified claims.
-Pass fixed SQL to `postgres.queryRaw` and supply dynamic values separately
-as parameters (`$1`, `$2`, etc.).
+Pass fixed SQL to [`query`](../supabase/functions/_shared/db.ts) and supply
+dynamic values separately as parameters (`$1`, `$2`, etc.).
 
 RLS on `private.user_roles` limits reads to the caller's assignments while
 their Telegram ID is on the whitelist. RLS on `private.role_permissions`
@@ -84,20 +84,21 @@ on the server when performing a protected action.
 
 ### Edge Function errors
 
-Function handlers and Supabase middleware return JSON with two strings,
+Handled errors and Supabase middleware errors return JSON with two strings,
 `code` and `message`. Branch on the HTTP status and `code`. The human-readable
 `message` may change. Use [`errorResponse`](../supabase/functions/_shared/errors.ts)
 for application errors and `middlewareErrors` for Supabase middleware.
 
-Wrap the complete request pipeline in [`withErrorHandling`](../supabase/functions/_shared/handler.ts).
-It passes responses through unchanged and forwards thrown errors to
-`handleError`. That function maps exceptions to public errors and logs
-only a diagnostic code and HTTP status.
+The `query` helper returns rows on success and calls `handleError` on SQL
+failures. Return the resulting `Response` immediately with
+`if (rows instanceof Response) return rows`. Only exceptions from
+`postgres.queryRaw` are caught. Other exceptions may have a different
+response format.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
 | 401 | `UNAUTHORIZED` or a Supabase auth code | A valid user session is required. |
-| 500 | `INTERNAL_ERROR` | The request failed unexpectedly. |
+| 500 | `INTERNAL_ERROR` | The SQL query failed. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
 
 The platform can reject requests before the handler runs. Clients should
@@ -164,7 +165,7 @@ tables and functions must enforce the same check in their RLS policies or
 server-side code.
 
 Run `make check` from the repository root with Docker, Node.js, `psql` and
-Chrome installed. It starts local Supabase, runs pgTAP and Deno handler
+Chrome installed. It starts local Supabase, runs pgTAP and Deno query
 tests, then calls `get-me` with a disposable local Auth user before running
 the browser tests. The target uses `npx` to run Deno.
 The Edge test temporarily removes and restores the local `player` role's
