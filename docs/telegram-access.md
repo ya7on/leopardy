@@ -165,11 +165,12 @@ tables and functions must enforce the same check in their RLS policies or
 server-side code.
 
 Run `make check` from the repository root with Docker, Node.js, `psql` and
-Chrome installed. It starts local Supabase, runs pgTAP and Deno query
-tests, then calls `get-me` with a disposable local Auth user before running
-the browser tests. The target uses `npx` to run Deno.
-The Edge test temporarily removes and restores the local `player` role's
-`game.play` permission to check that the role stays visible.
+Chrome installed. The target uses Deno via `npx` to type-check `get-me`
+before starting local Supabase. It then runs pgTAP, Deno tests, a live
+`get-me` test with a disposable local Auth user and the browser tests.
+The Deno test runs the grant query against session-local PostgreSQL
+tables to cover roles without permissions and overlapping grants.
+The live test changes only the test user's assignments and whitelist entry.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is

@@ -53,14 +53,6 @@ test('get-me requires a session and returns only the current user and live grant
   t.after(() => sql(`DELETE FROM private.telegram_whitelist WHERE telegram_id = ${peer}`))
   await check(['player'], ['game.play'])
 
-  sql("DELETE FROM private.role_permissions WHERE role = 'player' AND permission = 'game.play'")
-  try {
-    await check(['player'], [])
-  } finally {
-    sql("INSERT INTO private.role_permissions (role, permission) VALUES ('player', 'game.play') ON CONFLICT DO NOTHING")
-  }
-  await check(['player'], ['game.play'])
-
   sql(`DELETE FROM private.user_roles WHERE user_id = '${id}'`)
   await check([], [])
 })
