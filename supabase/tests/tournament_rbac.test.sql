@@ -1,5 +1,9 @@
 begin;
-select plan(26);
+select plan(27);
+
+-- Keep an unrelated assignment throughout the account lifecycle tests.
+insert into auth.users (id) values ('00000000-0000-4000-a000-000000000099');
+insert into private.user_roles values ('00000000-0000-4000-a000-000000000099', 'player');
 
 insert into auth.users (id) values
   ('00000000-0000-4000-a000-000000000001'),
@@ -21,7 +25,10 @@ select col_is_pk('private', 'user_roles', array['user_id', 'role']::name[],
   'Each assignment is identified by both the account and the role');
 select results_eq($$select role::text, permission::text from private.role_permissions$$,
   $$values ('player', 'game.play')$$, 'Only the player permission is seeded');
-select is_empty($$select * from private.user_roles$$,
+select is_empty($$
+  select 1 from private.user_roles
+  where user_id in ('00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002')
+$$,
   'Creating an account and adding its Telegram ID grants no role');
 select throws_ok($$insert into private.user_roles values (gen_random_uuid(), 'player')$$,
   '23503', null, 'A role must belong to an Auth user');
@@ -96,7 +103,12 @@ select is_empty($$select * from public.my_role_permissions$$,
 reset role;
 
 delete from auth.users where id = '00000000-0000-4000-a000-000000000001';
-select is_empty($$select * from private.user_roles$$, 'Deleting an Auth user clears their roles');
+select is_empty($$
+  select 1 from private.user_roles where user_id = '00000000-0000-4000-a000-000000000001'
+$$, 'Deleting an Auth user clears their roles');
+select results_eq($$
+  select role::text from private.user_roles where user_id = '00000000-0000-4000-a000-000000000099'
+$$, $$values ('player')$$, 'Deleting one account preserves another player''s role');
 
 select * from finish();
 rollback;
