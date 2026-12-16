@@ -15,7 +15,6 @@ CREATE TABLE private.role_permissions (
 
 ALTER TABLE private.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE private.role_permissions ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON private.user_roles, private.role_permissions FROM PUBLIC, anon, authenticated;
 
 INSERT INTO private.role_permissions (role, permission) VALUES ('player', 'game.play');
 

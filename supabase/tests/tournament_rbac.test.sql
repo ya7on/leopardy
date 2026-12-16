@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(32);
+SELECT plan(34);
 
 -- Keep an unrelated assignment throughout the account lifecycle tests.
 INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000099');
@@ -17,6 +17,10 @@ INSERT INTO private.telegram_whitelist (telegram_id) VALUES (5000000001), (50000
 
 SELECT columns_are('private', 'telegram_whitelist', ARRAY['telegram_id'],
   'The whitelist stores only Telegram IDs');
+SELECT table_privs_are('private', 'user_roles', 'authenticated', ARRAY['SELECT'],
+  'Signed-in users only have SELECT on user_roles');
+SELECT table_privs_are('private', 'role_permissions', 'authenticated', ARRAY['SELECT'],
+  'Signed-in users only have SELECT on role_permissions');
 SELECT enum_has_labels('private', 'tournament_permission', ARRAY['game.play'],
   'The only tournament permission is game.play');
 SELECT enum_has_labels('private', 'tournament_role', ARRAY['player'],
