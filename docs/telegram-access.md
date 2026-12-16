@@ -11,8 +11,11 @@ available and listens for sign-in events from other tabs.
 
 ## Configure the project
 
-1. Apply migrations and SQL functions using the [database workflow](database.md).
-   A Vercel deployment only builds the site.
+1. In the Supabase Dashboard [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration),
+   set the working directory to `.` and enable **Deploy to production** for
+   `main`. Supabase applies the [migrations](../supabase/migrations/) and deploys
+   the `get-me` Edge Function declared in [config.toml](../supabase/config.toml).
+   GitHub Actions runs local tests. Vercel only builds the site.
 2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
    as a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers)
    with identifier `custom:telegram`, issuer `https://oauth.telegram.org`,
@@ -51,9 +54,9 @@ access only.
 
 ### Check permissions
 
-`public.authorize()` and `public.get_me()` identify the caller with `auth.uid()`
-and read current assignments from the database. Role grants, revocations and
-mapping changes apply on the next request without a token refresh.
+The SQL function `public.authorize()` and the `get-me` Edge Function read
+current assignments from the database. Role grants, revocations and mapping
+changes apply on the next request without a token refresh.
 
 Use `(select public.authorize('game.play'))` in game RLS policies or call
 the same function inside protected RPCs. It requires an active whitelist
@@ -61,14 +64,17 @@ entry and a matching permission from at least one of the caller's roles.
 
 ### Get the current user
 
-The signed-in client calls `public.get_me()` without arguments. It returns
-the caller's Supabase Auth UUID and distinct lists of roles and permissions.
+The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
+UUID from the verified session. It reads `public.my_role_permissions` with the
+caller's credentials. This read-only view and `authorize()` use the same private
+function to limit results to the current user and check whitelist membership.
+The response contains the UUID and distinct lists of roles and permissions.
 An unlisted account and a listed account without roles both receive their
 own UUID and two empty lists. Use `public.has_tournament_access()` to check
 site access separately. A role with no permissions still appears in `roles`.
 
 ```js
-const { data, error } = await client.rpc('get_me')
+const { data, error } = await client.functions.invoke('get-me')
 if (error) throw error
 // Example result for a whitelisted player
 // { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play'] }
@@ -137,7 +143,11 @@ authorization. Keep the private schema outside the Data API. Future protected
 tables and functions must enforce the same check in their RLS policies or
 server-side code.
 
-Run `make check` from the repository root for local database and browser tests.
+Run `make check` from the repository root with Docker, Node.js, `psql` and
+Chrome installed. It starts local Supabase, runs pgTAP, and calls `get-me`
+with a disposable local Auth user before running the browser tests.
+If a database-only stack is already running, stop it with `supabase stop`
+first so the local Auth, API and Edge services can start.
 The browser tests use an installed Google Chrome and mocked Supabase responses.
 To run them separately, use `npm ci` and `npm test` in `frontend`. For the
 site, run `npm ci` and `npm run build` in `frontend` and serve `dist/`.
