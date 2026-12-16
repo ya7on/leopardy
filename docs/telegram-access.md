@@ -51,24 +51,27 @@ access only.
 
 ### Check permissions
 
-Both RPCs identify the caller with `auth.uid()` and read the current database
-assignments. Role grants, revocations and mapping changes apply on the next
-request without a token refresh. No custom access token hook is required.
+`public.authorize()` and `public.get_me()` identify the caller with `auth.uid()`
+and read current assignments from the database. Role grants, revocations and
+mapping changes apply on the next request without a token refresh.
 
 Use `(select public.authorize('game.play'))` in game RLS policies or call
 the same function inside protected RPCs. It requires an active whitelist
 entry and a matching permission from at least one of the caller's roles.
 
-For display, a signed-in client can request a snapshot of its own roles and
-permissions. Each list contains distinct values. An unlisted account or an
-account without roles receives two empty lists. A role with no permissions
-still appears in the roles list.
+### Get the current user
+
+The signed-in client calls `public.get_me()` without arguments. It returns
+the caller's Supabase Auth UUID and distinct lists of roles and permissions.
+An unlisted account and a listed account without roles both receive their
+own UUID and two empty lists. Use `public.has_tournament_access()` to check
+site access separately. A role with no permissions still appears in `roles`.
 
 ```js
-const { data, error } = await client.rpc('get_my_permissions')
+const { data, error } = await client.rpc('get_me')
 if (error) throw error
 // Example result for a whitelisted player
-// { roles: ['player'], permissions: ['game.play'] }
+// { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play'] }
 ```
 
 The snapshot stays unchanged until fetched again. Always enforce permissions

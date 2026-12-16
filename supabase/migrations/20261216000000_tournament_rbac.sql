@@ -48,7 +48,7 @@ return exists (
   where p.permission = requested_permission
 );
 
-create function public.get_my_permissions()
+create function public.get_me()
 returns jsonb
 language sql
 stable
@@ -56,6 +56,7 @@ security invoker
 return (
   with assigned as (select * from private.my_role_permissions())
   select jsonb_build_object(
+    'id', auth.uid(),
     'roles', array(select distinct role from assigned order by role),
     'permissions', array(
       select distinct permission from assigned where permission is not null order by permission
@@ -65,5 +66,5 @@ return (
 
 revoke all on function public.authorize(public.tournament_permission) from public, anon, authenticated;
 grant execute on function public.authorize(public.tournament_permission) to authenticated;
-revoke all on function public.get_my_permissions() from public, anon, authenticated;
-grant execute on function public.get_my_permissions() to authenticated;
+revoke all on function public.get_me() from public, anon, authenticated;
+grant execute on function public.get_me() to authenticated;
