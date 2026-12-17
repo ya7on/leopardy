@@ -21,10 +21,10 @@ SELECT table_privs_are('private', 'user_roles', 'authenticated', ARRAY['SELECT']
   'Signed-in users only have SELECT on user_roles');
 SELECT table_privs_are('private', 'role_permissions', 'authenticated', ARRAY['SELECT'],
   'Signed-in users only have SELECT on role_permissions');
-SELECT enum_has_labels('private', 'tournament_permission', ARRAY['game.play'],
-  'The only tournament permission is game.play');
-SELECT enum_has_labels('private', 'tournament_role', ARRAY['player'],
-  'Player is the only tournament role');
+SELECT enum_has_labels('private', 'app_permission', ARRAY['game.play'],
+  'The only app permission is game.play');
+SELECT enum_has_labels('private', 'app_role', ARRAY['player'],
+  'Player is the only app role');
 SELECT col_is_pk('private', 'user_roles', ARRAY['user_id', 'role']::NAME[],
   'Each assignment is identified by both the account and the role');
 SELECT results_eq($$SELECT role::TEXT, permission::TEXT FROM private.role_permissions$$,

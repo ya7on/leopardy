@@ -38,7 +38,7 @@ available and listens for sign-in events from other tabs.
 
 ## Game permissions
 
-The whitelist controls site access. The [RBAC migration](../supabase/migrations/20261216000000_tournament_rbac.sql)
+The whitelist controls site access. The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql)
 maps `player` to `game.play` in `private.role_permissions`. Signing in or
 joining the whitelist grants no roles. The current WIP screen checks site
 access only.
