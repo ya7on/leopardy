@@ -38,12 +38,21 @@ available and listens for sign-in events from other tabs.
 
 ## Game permissions
 
-The whitelist controls site access. The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql)
-sets the initial mapping from `player` to `game.play` in `private.role_permissions`.
-Removing that mapping leaves the role assigned and removes the permission
-from the next `get-me` response unless another role grants it. Signing in or
-joining the whitelist grants no roles. The current WIP screen checks site
-access only.
+The whitelist controls site access. Signing in or joining the whitelist
+grants no roles. The current WIP screen checks site access only.
+
+### Configure role permissions
+
+The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) creates
+the tables and policies. Local Supabase and new GitHub preview branches load
+the [RBAC seed](../supabase/seeds/rbac.sql) to grant `game.play` to `player`.
+
+Production deployments skip the seed. To grant `game.play` in production,
+run the seed in **Dashboard → SQL Editor** after the migration. It adds
+the mapping only if missing and leaves other grants and assignments intact.
+To revoke it, remove the row in **Table Editor → private → role_permissions**.
+Players keep their role. The next `get-me` response omits the permission
+unless another role grants it.
 
 ### Assign or revoke a role
 
