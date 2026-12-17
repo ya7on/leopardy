@@ -26,8 +26,6 @@ CREATE TABLE public.dice_rolls (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX dice_rolls_player_created_at_idx ON public.dice_rolls (player_id, created_at);
-
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
