@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 INSERT INTO auth.users (id) VALUES
   ('00000000-0000-4000-a000-000000000001'),
@@ -16,10 +16,10 @@ INSERT INTO public.players (game_id, user_id) VALUES
 SELECT col_is_pk('public', 'players', ARRAY['game_id', 'user_id']::NAME[],
   'A player is identified by game and user');
 SELECT results_eq($$
-  SELECT position, coins, joined_at FROM public.players
+  SELECT position, coins, created_at, updated_at FROM public.players
   WHERE game_id = '10000000-0000-4000-a000-000000000001'
     AND user_id = '00000000-0000-4000-a000-000000000001'
-$$, $$VALUES (0, 0, NOW())$$, 'Joining records the time and starts the player at zero');
+$$, $$VALUES (0, 0, NOW(), NOW())$$, 'Joining sets both timestamps and starts the player at zero');
 
 SELECT throws_ok($$
   INSERT INTO public.players (game_id, user_id)
@@ -34,7 +34,7 @@ SELECT throws_ok($$
   VALUES ('10000000-0000-4000-a000-000000000001', gen_random_uuid())
 $$, '23503', NULL, 'A player needs an existing Auth user');
 
-UPDATE public.players SET position = 7, coins = 12
+UPDATE public.players SET position = 7, coins = 12, updated_at = NOW()
 WHERE game_id = '10000000-0000-4000-a000-000000000001'
   AND user_id = '00000000-0000-4000-a000-000000000001';
 SELECT results_eq($$
@@ -51,8 +51,10 @@ SELECT throws_ok($$UPDATE public.players SET position = NULL$$,
   '23502', NULL, 'A position is required');
 SELECT throws_ok($$UPDATE public.players SET coins = NULL$$,
   '23502', NULL, 'A balance is required');
-SELECT throws_ok($$UPDATE public.players SET joined_at = NULL$$,
+SELECT throws_ok($$UPDATE public.players SET created_at = NULL$$,
   '23502', NULL, 'A join time is required');
+SELECT throws_ok($$UPDATE public.players SET updated_at = NULL$$,
+  '23502', NULL, 'A player needs an update time');
 
 SELECT table_privs_are('public', 'players', 'anon', ARRAY[]::TEXT[],
   'Anonymous users have no direct access to players');

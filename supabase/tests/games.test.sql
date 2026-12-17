@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(13);
+SELECT plan(16);
 
 SELECT col_is_pk('public', 'games', 'id', 'The game ID is the primary key');
 SELECT col_type_is('public', 'games', 'id', 'uuid', 'Game IDs are UUIDs');
@@ -10,7 +10,7 @@ WITH unnamed AS (
 )
 SELECT ok(name IS NULL, 'A game can be created without a name') FROM unnamed;
 WITH named AS (
-  UPDATE public.games SET name = 'Winter Cup'
+  UPDATE public.games SET name = 'Winter Cup', updated_at = NOW()
   WHERE id = '10000000-0000-4000-a000-000000000001' RETURNING name
 )
 SELECT is(name, 'Winter Cup', 'An existing game can be named later') FROM named;
@@ -30,6 +30,17 @@ SELECT ok(
     AND COUNT(*) FILTER (WHERE starts_at <= NOW()) = 2,
   'Past, present and future games get distinct IDs and start with no finish time'
 ) FROM inserted;
+
+WITH scheduled AS (
+  INSERT INTO public.games (starts_at) VALUES (NOW() + INTERVAL '1 day')
+  RETURNING created_at, updated_at
+)
+SELECT ok(created_at = NOW() AND updated_at = NOW(),
+  'Both timestamps default to insertion time regardless of the game start') FROM scheduled;
+SELECT throws_ok($$INSERT INTO public.games (starts_at, created_at) VALUES (NOW(), NULL)$$,
+  '23502', NULL, 'A game needs a creation time');
+SELECT throws_ok($$INSERT INTO public.games (starts_at, updated_at) VALUES (NOW(), NULL)$$,
+  '23502', NULL, 'A game needs an update time');
 
 SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NULL)$$,
   '23502', NULL, 'A game needs a start time');

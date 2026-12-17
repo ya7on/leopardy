@@ -3,6 +3,8 @@ CREATE TABLE public.games (
   name TEXT,
   starts_at TIMESTAMPTZ NOT NULL,
   finished_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CHECK (finished_at >= starts_at)
 );
 
@@ -11,7 +13,8 @@ CREATE TABLE public.players (
   user_id UUID NOT NULL REFERENCES auth.users (id),
   position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0),
   coins INTEGER NOT NULL DEFAULT 0 CHECK (coins >= 0),
-  joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (game_id, user_id)
 );
 
