@@ -1,8 +1,26 @@
 BEGIN;
-SELECT plan(10);
+SELECT plan(15);
 
 SELECT col_is_pk('public', 'games', 'id', 'The game ID is the primary key');
 SELECT col_type_is('public', 'games', 'id', 'uuid', 'Game IDs are UUIDs');
+
+WITH unnamed AS (
+  INSERT INTO public.games (id, starts_at)
+  VALUES ('10000000-0000-4000-a000-000000000001', NOW()) RETURNING name
+)
+SELECT ok(name IS NULL, 'A game can be created without a name') FROM unnamed;
+WITH named AS (
+  UPDATE public.games SET name = 'Winter Cup'
+  WHERE id = '10000000-0000-4000-a000-000000000001' RETURNING name
+)
+SELECT is(name, 'Winter Cup', 'An existing game can be named later') FROM named;
+SELECT lives_ok($$
+  INSERT INTO public.games (starts_at, name) VALUES (NOW() + INTERVAL '1 day', 'Winter Cup')
+$$, 'Games can share a name');
+SELECT throws_ok($$INSERT INTO public.games (starts_at, name) VALUES (NOW(), '')$$,
+  '23514', NULL, 'An empty name is invalid');
+SELECT throws_ok($$INSERT INTO public.games (starts_at, name) VALUES (NOW(), E' \t ')$$,
+  '23514', NULL, 'A whitespace-only name is invalid');
 
 WITH inserted AS (
   INSERT INTO public.games (starts_at) VALUES

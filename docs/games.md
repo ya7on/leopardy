@@ -1,16 +1,21 @@
 # Games and players
 
-## Game timing
-
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.games`. PostgreSQL generates a UUID when the caller omits `id`.
+`public.games` and `public.players`.
+
+## Games
+
+PostgreSQL generates a UUID when the caller omits `id`. The display name
+(`name`) is optional. Use `NULL` for an unnamed game. Names can repeat and
+must contain at least one non-whitespace character.
+
 Supply `starts_at` as an instant in the past, present or future. Both timestamps
 use `TIMESTAMPTZ`. Include a UTC offset or `Z` when passing timestamps as text.
 
 A game starts as soon as its start time arrives. To find games in progress, use
 
 ```sql
-SELECT id, starts_at
+SELECT id, name, starts_at
 FROM public.games
 WHERE starts_at <= NOW() AND finished_at IS NULL;
 ```
@@ -20,8 +25,7 @@ at or after `starts_at`. No scheduled job or stored status is needed.
 
 ## Players
 
-The [players migration](../supabase/migrations/20261217000100_players.sql)
-stores one row per game and Auth user in `public.players`. The primary key
+`public.players` stores one row per game and Auth user. The primary key
 is `(game_id, user_id)`. Inserting a player sets `joined_at` to `NOW()` by
 default. A user starts each game on cell zero with zero coins.
 
