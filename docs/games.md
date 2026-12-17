@@ -1,9 +1,9 @@
-# Games, players and dice rolls
+# Games, players and movements
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.games`, `public.players` and `public.dice_rolls`. All three tables
-have row level security enabled. The `anon` and `authenticated` roles have
-no direct access to them.
+`public.games`, `public.players`, `public.dice_rolls` and `public.player_movements`.
+All four tables have row level security enabled. The `anon` and
+`authenticated` roles have no direct access to them.
 
 ## Games
 
@@ -51,17 +51,22 @@ SET position = $1, coins = $2, updated_at = NOW()
 WHERE game_id = $3 AND user_id = $4;
 ```
 
-## Dice rolls
+## Dice rolls and movements
 
 Each row in `public.dice_rolls` records one integer result in `value`.
-`player_id` references `players.id`, keeping each user's history separate
-across games. The database generates a UUID for each roll and defaults
-`created_at` to `NOW()`. A player with recorded rolls cannot be deleted
-while those rolls reference it.
+`public.player_movements` links a player to a roll through `player_id` and
+`dice_roll_id`. Both tables generate UUIDs and default `created_at` to `NOW()`.
+Recording a movement leaves the player's position unchanged until the
+application updates it explicitly.
+
+Each player can move once per UTC calendar day. The unique index uses the
+movement's `created_at` in UTC, independently of the roll time and session
+time zone. The same user can move in different games on the same day.
 
 ```sql
-SELECT id, value, created_at
-FROM public.dice_rolls
-WHERE player_id = $1
-ORDER BY created_at DESC, id DESC;
+SELECT m.id, m.created_at, r.value
+FROM public.player_movements AS m
+JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
+WHERE m.player_id = $1
+ORDER BY m.created_at DESC;
 ```
