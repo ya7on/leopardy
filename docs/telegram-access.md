@@ -11,8 +11,11 @@ available and listens for sign-in events from other tabs.
 
 ## Configure the project
 
-1. Apply the [migration](../supabase/migrations/20261215000000_telegram_whitelist.sql)
-   using your Supabase migration workflow. A Vercel deployment only builds the site.
+1. In the Supabase Dashboard [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration),
+   set the working directory to `.` and enable **Deploy to production** for
+   `main`. Supabase applies the [migrations](../supabase/migrations/) and deploys
+   the `get-me` Edge Function declared in [config.toml](../supabase/config.toml).
+   GitHub Actions runs local tests. Vercel only builds the site.
 2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
    as a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers)
    with identifier `custom:telegram`, issuer `https://oauth.telegram.org`,
@@ -32,6 +35,90 @@ available and listens for sign-in events from other tabs.
    `telegram_whitelist`, and insert the numeric user peer ID in `telegram_id`.
    The table starts empty. Delete a row to revoke access. Refresh the page
    to see the result of the next check.
+
+## Game permissions
+
+The whitelist controls site access. Signing in or joining the whitelist
+grants no roles. The current WIP screen checks site access only.
+
+### Configure role permissions
+
+The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) creates
+the tables and policies. Local Supabase and new GitHub preview branches load
+the [RBAC seed](../supabase/seeds/rbac.sql) to grant `game.play` to `player`.
+
+Production deployments skip the seed. To grant `game.play` in production,
+run the seed in **Dashboard → SQL Editor** after the migration. It adds
+the mapping only if missing and leaves other grants and assignments intact.
+To revoke it, remove the row in **Table Editor → private → role_permissions**.
+Players keep their role. The next `get-me` response omits the permission
+unless another role grants it.
+
+### Assign or revoke a role
+
+1. After the user's first sign-in, copy their UUID from **Authentication → Users**.
+2. In **Table Editor → private → user_roles**, insert a row with that UUID
+   in `user_id` and `player` in `role`. Each distinct role gets its own row
+   for the same UUID. Currently only `player` is defined.
+3. Delete the matching row to revoke just that role. Removing the Telegram ID
+   from the whitelist revokes site access. The user can still read their
+   assigned roles and permissions through `get-me`.
+
+### Get the current user
+
+The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
+UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
+to query Postgres directly with the caller's role and verified claims.
+[`getGrants`](../supabase/functions/_shared/repo/rbac/get-grants.ts) loads the
+caller's roles and permissions.
+Pass fixed SQL to [`query`](../supabase/functions/_shared/db.ts) and supply
+dynamic values separately as parameters (`$1`, `$2`, etc.).
+
+RLS on `private.user_roles` limits reads to the caller's own assignments.
+RLS on `private.role_permissions` allows only mappings for those roles.
+Neither policy requires a Telegram identity or whitelist membership.
+Both tables are read-only for signed-in users and stay outside the Data API.
+The migration assumes that
+default privileges in `private` grant no additional table access to `PUBLIC`,
+`anon` or `authenticated`. Role changes take effect on the next request
+without a token refresh.
+
+The response contains the UUID and distinct lists of roles and permissions.
+An account without roles receives its UUID and two empty lists. A role
+with no permissions still appears in `roles`. Check site access separately
+with `public.has_tournament_access()`.
+
+```js
+const { data, error } = await client.functions.invoke('get-me')
+if (error) throw error
+// Example result for a player with game.play
+// { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play'] }
+```
+
+The snapshot stays unchanged until fetched again. Always enforce permissions
+on the server when performing a protected action.
+
+### Edge Function errors
+
+Handled errors and Supabase middleware errors return JSON with two strings,
+`code` and `message`. Branch on the HTTP status and `code`. The human-readable
+`message` may change. Use [`errorResponse`](../supabase/functions/_shared/error.ts)
+for application errors and `middlewareErrors` for Supabase middleware.
+
+The `query` helper returns a [`Result<T[], Error>`](../supabase/functions/_shared/result.ts)
+as `Ok(rows)` or `Err(error)`. The HTTP handler checks
+`if (!result.ok) return handleError(result.error)` before reading
+`result.value`. Only exceptions from `postgres.queryRaw` are caught.
+Other exceptions may have a different response format.
+
+| HTTP status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `UNAUTHORIZED` or a Supabase auth code | A valid user session is required. |
+| 500 | `INTERNAL_ERROR` | The SQL query failed. |
+| 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
+
+The platform can reject requests before the handler runs. Clients should
+fall back to the HTTP status when the response lacks this JSON shape.
 
 ## Configure custom claims with the Admin API
 
@@ -73,15 +160,15 @@ Dashboard SQL Editor immediately after sign-in. It checks the most recent
 Telegram login across the project without printing any IDs.
 
 ```sql
-select i.identity_data #>> '{custom_claims,id}' is not null as has_peer_id,
-       exists (
-         select 1 from private.telegram_whitelist w
-         where w.telegram_id::text = i.identity_data #>> '{custom_claims,id}'
-       ) as matches_list
-from auth.identities i
-where i.provider = 'custom:telegram'
-order by i.last_sign_in_at desc nulls last
-limit 1;
+SELECT i.identity_data #>> '{custom_claims,id}' IS NOT NULL AS has_peer_id,
+       EXISTS (
+         SELECT 1 FROM private.telegram_whitelist w
+         WHERE w.telegram_id::TEXT = i.identity_data #>> '{custom_claims,id}'
+       ) AS matches_list
+FROM auth.identities i
+WHERE i.provider = 'custom:telegram'
+ORDER BY i.last_sign_in_at DESC NULLS LAST
+LIMIT 1;
 ```
 
 ## Access boundary and local checks
@@ -89,11 +176,22 @@ limit 1;
 Only the server reads the list. The RPC joins the caller's Auth-managed
 Telegram identity to the whitelist. It takes no arguments and returns a
 boolean. Missing claims deny access. Editable user metadata has no role in
-authorization. Keep the private schema outside the Data API. Future protected
-tables and functions must enforce the same check in their RLS policies or
-server-side code.
+authorization. Keep the private schema outside the Data API. For game actions
+that require site access, enforce whitelist membership and the required
+permission separately in RLS or server-side code.
 
-Run `make check` from the repository root for local database and browser tests.
+Run `make check` from the repository root with Docker, Node.js, `psql` and
+Chrome installed. The target uses Deno via `npx` to type-check `get-me`
+before starting local Supabase. It then runs pgTAP, Deno tests, a live
+`get-me` test with a disposable local Auth user and the browser tests.
+The live test assigns and revokes a role without adding a Telegram identity
+or whitelist entry.
+
+Local Edge Runtime uses `oneshot` so each request loads the current code.
+If a database-only stack or a stack with the previous runtime policy is
+already running, run `supabase stop` once before `make check` to pick up the
+new local configuration.
+
 The browser tests use an installed Google Chrome and mocked Supabase responses.
 To run them separately, use `npm ci` and `npm test` in `frontend`. For the
 site, run `npm ci` and `npm run build` in `frontend` and serve `dist/`.

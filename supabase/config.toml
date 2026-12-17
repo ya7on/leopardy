@@ -1,1 +1,12 @@
 project_id = "leopardy"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seeds/rbac.sql"]
+
+[edge_runtime]
+policy = "oneshot"
+
+[functions.get-me]
+enabled = true
+verify_jwt = true

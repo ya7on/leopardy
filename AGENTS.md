@@ -4,12 +4,17 @@
 
 - Use English for all documentation, including `README.md`, `docs/`, and this file,
   as well as code comments and identifiers. Preserve the current UI language.
+- Write SQL keywords and built-in data types in UPPERCASE, including in migrations,
+  tests and embedded SQL. Keep identifiers and string literals in their original case.
 - Keep the root README focused on current user-facing behavior. Put development
   and architecture notes in `docs/`. Update affected documentation with the code.
 
 ## Code organization
 
 - Keep modules small and focused. The static site lives in `frontend/public/`.
+- For Edge Functions, use the repository pattern in `supabase/functions/_shared/repo/<domain>/`.
+  Put one query function and its row type per file. Call `query` from `db.ts`
+  and return its `Result`. Build HTTP responses in the handler.
 - Put schema changes in `supabase/migrations/` so a clean database can reproduce them.
 
 ## Supabase testing and CI
