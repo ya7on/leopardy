@@ -32,7 +32,7 @@ CREATE TABLE public.player_movements (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX player_movements_player_utc_date_idx
+CREATE UNIQUE INDEX unique_daily_movement
   ON public.player_movements (player_id, ((created_at AT TIME ZONE 'UTC')::DATE));
 
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
