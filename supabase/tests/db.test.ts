@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Errors } from 'npm:@supabase/server@1.10.0'
 import { query } from '../functions/_shared/db.ts'
-import { handleError } from '../functions/_shared/errors.ts'
+import { handleError } from '../functions/_shared/error.ts'
 
 Deno.test('passes SQL and values separately and returns the rows', async () => {
   const postgres = {

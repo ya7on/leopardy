@@ -68,6 +68,8 @@ unless another role grants it.
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
 to query Postgres directly with the caller's role and verified claims.
+[`getGrants`](../supabase/functions/_shared/repo/rbac/get-grants.ts) loads the
+caller's roles and permissions.
 Pass fixed SQL to [`query`](../supabase/functions/_shared/db.ts) and supply
 dynamic values separately as parameters (`$1`, `$2`, etc.).
 
@@ -97,7 +99,7 @@ on the server when performing a protected action.
 
 Handled errors and Supabase middleware errors return JSON with two strings,
 `code` and `message`. Branch on the HTTP status and `code`. The human-readable
-`message` may change. Use [`errorResponse`](../supabase/functions/_shared/errors.ts)
+`message` may change. Use [`errorResponse`](../supabase/functions/_shared/error.ts)
 for application errors and `middlewareErrors` for Supabase middleware.
 
 The `query` helper returns a [`Result<T[], Error>`](../supabase/functions/_shared/result.ts)

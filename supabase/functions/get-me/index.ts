@@ -2,10 +2,8 @@ import 'npm:pg@8.23.1'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { withPostgresClient } from 'npm:@supabase/server@1.10.0/middleware/postgres'
-import { query } from '../_shared/db.ts'
-import { errorResponse, handleError, middlewareErrors } from '../_shared/errors.ts'
-
-type GrantRow = { role: string; permission: string | null }
+import { errorResponse, handleError, middlewareErrors } from '../_shared/error.ts'
+import { getGrants } from '../_shared/repo/rbac/get-grants.ts'
 
 type GetMeResponse = {
   id: string
@@ -22,11 +20,7 @@ export default {
     async (_req, { postgres, userClaims }): Promise<Response> => {
       if (!userClaims) return errorResponse('UNAUTHORIZED')
 
-      const result = await query<GrantRow>(postgres, `
-        SELECT ur.role, rp.permission
-        FROM private.user_roles ur
-        LEFT JOIN private.role_permissions rp USING (role)
-      `)
+      const result = await getGrants(postgres)
       if (!result.ok) return handleError(result.error)
 
       const roles = new Set<string>()

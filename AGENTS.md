@@ -12,6 +12,9 @@
 ## Code organization
 
 - Keep modules small and focused. The static site lives in `frontend/public/`.
+- For Edge Functions, use the repository pattern in `supabase/functions/_shared/repo/<domain>/`.
+  Put one query function and its row type per file. Call `query` from `db.ts`
+  and return its `Result`. Build HTTP responses in the handler.
 - Put schema changes in `supabase/migrations/` so a clean database can reproduce them.
 
 ## Supabase testing and CI
