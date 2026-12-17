@@ -15,19 +15,14 @@ export function errorResponse(code: keyof typeof errors): Response {
   return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } })
 }
 
-function apiErrorCode(error: unknown): keyof typeof errors {
-  if (error instanceof PostgresPoolError) return 'SERVICE_UNAVAILABLE'
-  return 'INTERNAL_ERROR'
-}
-
-function diagnosticCode(error: unknown): string {
-  if (!(error instanceof Error) || !('code' in error)) return 'UNKNOWN'
-  const { code } = error
-  return typeof code === 'string' && /^[A-Z0-9_]{1,64}$/.test(code) ? code : 'UNKNOWN'
-}
-
-export function handleError(error: unknown): Response {
-  const response = errorResponse(apiErrorCode(error))
-  console.error('Request failed', { code: diagnosticCode(error), status: response.status })
+export function handleError(error: Error): Response {
+  const response = errorResponse(
+    error instanceof PostgresPoolError ? 'SERVICE_UNAVAILABLE' : 'INTERNAL_ERROR',
+  )
+  const code = 'code' in error ? error.code : undefined
+  console.error('Request failed', {
+    code: typeof code === 'string' && /^[A-Z0-9_]{1,64}$/.test(code) ? code : 'UNKNOWN',
+    status: response.status,
+  })
   return response
 }

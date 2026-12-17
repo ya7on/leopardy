@@ -39,7 +39,9 @@ available and listens for sign-in events from other tabs.
 ## Game permissions
 
 The whitelist controls site access. The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql)
-maps `player` to `game.play` in `private.role_permissions`. Signing in or
+sets the initial mapping from `player` to `game.play` in `private.role_permissions`.
+Removing that mapping leaves the role assigned and removes the permission
+from the next `get-me` response unless another role grants it. Signing in or
 joining the whitelist grants no roles. The current WIP screen checks site
 access only.
 
@@ -168,8 +170,6 @@ Run `make check` from the repository root with Docker, Node.js, `psql` and
 Chrome installed. The target uses Deno via `npx` to type-check `get-me`
 before starting local Supabase. It then runs pgTAP, Deno tests, a live
 `get-me` test with a disposable local Auth user and the browser tests.
-The Deno test runs the grant query against session-local PostgreSQL
-tables to cover roles without permissions and overlapping grants.
 The live test changes only the test user's assignments and whitelist entry.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.

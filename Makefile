@@ -9,7 +9,7 @@ check:
 	$(SUPABASE) migration up --local
 	$(SUPABASE) db lint --schema public --fail-on warning
 	$(SUPABASE) test db
-	$(SUPABASE) status -o json | $(DENO) test --no-lock --allow-env --allow-net=127.0.0.1 supabase/tests/*.test.ts
+	$(DENO) test --no-lock --allow-env supabase/tests/*.test.ts
 	$(SUPABASE) status -o json | node supabase/tests/get-me.mjs
 	npm --prefix frontend ci
 	npm --prefix frontend test
