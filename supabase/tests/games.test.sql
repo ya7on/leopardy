@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(13);
 
 SELECT col_is_pk('public', 'games', 'id', 'The game ID is the primary key');
 SELECT col_type_is('public', 'games', 'id', 'uuid', 'Game IDs are UUIDs');
@@ -17,10 +17,6 @@ SELECT is(name, 'Winter Cup', 'An existing game can be named later') FROM named;
 SELECT lives_ok($$
   INSERT INTO public.games (starts_at, name) VALUES (NOW() + INTERVAL '1 day', 'Winter Cup')
 $$, 'Games can share a name');
-SELECT throws_ok($$INSERT INTO public.games (starts_at, name) VALUES (NOW(), '')$$,
-  '23514', NULL, 'An empty name is invalid');
-SELECT throws_ok($$INSERT INTO public.games (starts_at, name) VALUES (NOW(), E' \t ')$$,
-  '23514', NULL, 'A whitespace-only name is invalid');
 
 WITH inserted AS (
   INSERT INTO public.games (starts_at) VALUES

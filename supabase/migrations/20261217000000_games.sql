@@ -1,6 +1,6 @@
 CREATE TABLE public.games (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT CHECK (name ~ '[^[:space:]]'),
+  name TEXT,
   starts_at TIMESTAMPTZ NOT NULL,
   finished_at TIMESTAMPTZ,
   CHECK (finished_at >= starts_at)

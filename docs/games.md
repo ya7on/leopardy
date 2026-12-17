@@ -6,8 +6,8 @@ The [games migration](../supabase/migrations/20261217000000_games.sql) creates
 ## Games
 
 PostgreSQL generates a UUID when the caller omits `id`. The display name
-(`name`) is optional. Use `NULL` for an unnamed game. Names can repeat and
-must contain at least one non-whitespace character.
+(`name`) is optional. Use `NULL` for an unnamed game. Names can repeat.
+Leave name validation to the Edge Functions that create or edit games.
 
 Supply `starts_at` as an instant in the past, present or future. Both timestamps
 use `TIMESTAMPTZ`. Include a UTC offset or `Z` when passing timestamps as text.
