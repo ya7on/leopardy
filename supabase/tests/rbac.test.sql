@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(34);
+SELECT plan(36);
 
 -- Keep an unrelated assignment throughout the account lifecycle tests.
 INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000099');
@@ -106,14 +106,17 @@ INSERT INTO private.user_roles VALUES ('00000000-0000-4000-a000-000000000001', '
 SET LOCAL ROLE authenticated;
 SELECT results_eq($$SELECT role::TEXT, permission::TEXT FROM private.role_permissions$$,
   $$VALUES ('player', 'game.play')$$, 'Reassignment restores permissions in the same session');
+SELECT ok(public.has_tournament_access(), 'The listed player has site access');
 RESET ROLE;
 
 DELETE FROM private.telegram_whitelist WHERE telegram_id = 5000000001;
 SET LOCAL ROLE authenticated;
-SELECT is_empty($$SELECT * FROM private.user_roles$$,
-  'Unlisted users see no assignments');
-SELECT is_empty($$SELECT * FROM private.role_permissions$$,
-  'Removing a player from the whitelist also hides permission mappings');
+SELECT ok(NOT public.has_tournament_access(), 'Whitelist removal revokes site access');
+SELECT results_eq($$SELECT user_id, role::TEXT FROM private.user_roles$$,
+  $$VALUES ('00000000-0000-4000-a000-000000000001'::UUID, 'player')$$,
+  'An unlisted player still sees only their own assignment');
+SELECT results_eq($$SELECT role::TEXT, permission::TEXT FROM private.role_permissions$$,
+  $$VALUES ('player', 'game.play')$$, 'Whitelist removal preserves permission visibility');
 RESET ROLE;
 
 DELETE FROM auth.users WHERE id = '00000000-0000-4000-a000-000000000001';

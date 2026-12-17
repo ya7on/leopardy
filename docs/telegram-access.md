@@ -61,7 +61,8 @@ unless another role grants it.
    in `user_id` and `player` in `role`. Each distinct role gets its own row
    for the same UUID. Currently only `player` is defined.
 3. Delete the matching row to revoke just that role. Removing the Telegram ID
-   from the whitelist blocks access while preserving assigned roles.
+   from the whitelist revokes site access. The user can still read their
+   assigned roles and permissions through `get-me`.
 
 ### Get the current user
 
@@ -73,22 +74,24 @@ caller's roles and permissions.
 Pass fixed SQL to [`query`](../supabase/functions/_shared/db.ts) and supply
 dynamic values separately as parameters (`$1`, `$2`, etc.).
 
-RLS on `private.user_roles` limits reads to the caller's assignments while
-their Telegram ID is on the whitelist. RLS on `private.role_permissions`
-allows only mappings for those visible roles. Both tables are read-only for
-signed-in users and stay outside the Data API. The migration assumes that
+RLS on `private.user_roles` limits reads to the caller's own assignments.
+RLS on `private.role_permissions` allows only mappings for those roles.
+Neither policy requires a Telegram identity or whitelist membership.
+Both tables are read-only for signed-in users and stay outside the Data API.
+The migration assumes that
 default privileges in `private` grant no additional table access to `PUBLIC`,
 `anon` or `authenticated`. Role changes take effect on the next request
 without a token refresh.
+
 The response contains the UUID and distinct lists of roles and permissions.
-An unlisted account and a listed account without roles both receive their
-own UUID and two empty lists. Use `public.has_tournament_access()` to check
-site access separately. A role with no permissions still appears in `roles`.
+An account without roles receives its UUID and two empty lists. A role
+with no permissions still appears in `roles`. Check site access separately
+with `public.has_tournament_access()`.
 
 ```js
 const { data, error } = await client.functions.invoke('get-me')
 if (error) throw error
-// Example result for a whitelisted player
+// Example result for a player with game.play
 // { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play'] }
 ```
 
@@ -173,15 +176,16 @@ LIMIT 1;
 Only the server reads the list. The RPC joins the caller's Auth-managed
 Telegram identity to the whitelist. It takes no arguments and returns a
 boolean. Missing claims deny access. Editable user metadata has no role in
-authorization. Keep the private schema outside the Data API. Future protected
-tables and functions must enforce the same check in their RLS policies or
-server-side code.
+authorization. Keep the private schema outside the Data API. For game actions
+that require site access, enforce whitelist membership and the required
+permission separately in RLS or server-side code.
 
 Run `make check` from the repository root with Docker, Node.js, `psql` and
 Chrome installed. The target uses Deno via `npx` to type-check `get-me`
 before starting local Supabase. It then runs pgTAP, Deno tests, a live
 `get-me` test with a disposable local Auth user and the browser tests.
-The live test changes only the test user's assignments and whitelist entry.
+The live test assigns and revokes a role without adding a Telegram identity
+or whitelist entry.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is
