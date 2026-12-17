@@ -13,8 +13,7 @@ INSERT INTO public.players (game_id, user_id) VALUES
   ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002'),
   ('10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
 
-SELECT col_is_pk('public', 'players', ARRAY['game_id', 'user_id']::NAME[],
-  'A player is identified by game and user');
+SELECT col_is_pk('public', 'players', 'id', 'Each player has a primary key for referencing rolls');
 SELECT results_eq($$
   SELECT position, coins, created_at, updated_at FROM public.players
   WHERE game_id = '10000000-0000-4000-a000-000000000001'

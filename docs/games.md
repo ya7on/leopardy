@@ -1,7 +1,9 @@
-# Games and players
+# Games, players and dice rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.games` and `public.players`.
+`public.games`, `public.players` and `public.dice_rolls`. All three tables
+have row level security enabled. The `anon` and `authenticated` roles have
+no direct access to them.
 
 ## Games
 
@@ -25,20 +27,19 @@ at or after `starts_at`. No scheduled job or stored status is needed.
 
 ## Players
 
-`public.players` stores one row per game and Auth user. The primary key
-is `(game_id, user_id)`. A user starts each game on cell zero with zero coins.
+`public.players` stores one row per game and Auth user. Each row has a
+generated UUID. A unique constraint on `(game_id, user_id)` prevents a user
+from joining the same game twice. A user starts each game on cell zero
+with zero coins.
 
 `position` is the current cell on a linear board, counting from zero.
 The database enforces a nonnegative position and coin balance. The schema
 does not yet define the last cell. Foreign keys prevent deletion of a game
 or Auth user while any player row references it.
 
-Both tables have row level security enabled. The `anon` and `authenticated`
-roles have no direct access to either table.
-
 ## Row timestamps
 
-Both tables default `created_at` and `updated_at` to `NOW()` on insert.
+`games` and `players` default `created_at` and `updated_at` to `NOW()` on insert.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 
@@ -48,4 +49,19 @@ Set `updated_at` explicitly in each update. No trigger changes it automatically.
 UPDATE public.players
 SET position = $1, coins = $2, updated_at = NOW()
 WHERE game_id = $3 AND user_id = $4;
+```
+
+## Dice rolls
+
+Each row in `public.dice_rolls` records one integer result in `value`.
+`player_id` references `players.id`, keeping each user's history separate
+across games. The database generates a UUID for each roll and defaults
+`created_at` to `NOW()`. A player with recorded rolls cannot be deleted
+while those rolls reference it.
+
+```sql
+SELECT id, value, created_at
+FROM public.dice_rolls
+WHERE player_id = $1
+ORDER BY created_at DESC, id DESC;
 ```
