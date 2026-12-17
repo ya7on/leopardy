@@ -22,7 +22,8 @@
 - Test observable behavior. Add regression tests for bug fixes.
 - Use pgTAP in `supabase/tests/` for functions, constraints, triggers, and RLS.
   Cover allowed and denied operations for each policy under the relevant roles.
-- Run tests only against local Supabase. Never use production credentials.
+- Run tests only against local services, including local Supabase. Mock external
+  providers such as Telegram. Never use production credentials.
 - Run `make check` from the repository root after database changes. It starts
   local PostgreSQL, lints the public schema, and runs pgTAP. Keep CI and local
   checks in the same Makefile target.

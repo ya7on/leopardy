@@ -15,7 +15,9 @@ function sql(statement) {
 function post(path, body, token) {
   const headers = { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  return fetch(API_URL + path, { method: 'POST', headers, body: JSON.stringify(body) })
+  return fetch(API_URL + path, {
+    method: 'POST', redirect: 'error', headers, body: JSON.stringify(body),
+  })
 }
 
 test('get-me requires a session and returns live grants for an unlisted user', async t => {
