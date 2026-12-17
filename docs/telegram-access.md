@@ -192,7 +192,12 @@ If a database-only stack or a stack with the previous runtime policy is
 already running, run `supabase stop` once before `make check` to pick up the
 new local configuration.
 
-The browser tests use an installed Google Chrome and mocked Supabase responses.
-To run them separately, use `npm ci` and `npm test` in `frontend`. For the
-site, run `npm ci` and `npm run build` in `frontend` and serve `dist/`.
-Use only local Supabase settings for tests.
+Tests must use local services only. The browser tests run in Google Chrome.
+Two HTTP servers on `127.0.0.1` serve the site and simulate Supabase,
+including the Telegram sign-in redirect. A local proxy blocks requests to
+other destinations, including redirects, and unexpected requests fail the
+test. Direct HTTP requests from the Node.js tests reject redirects.
+
+To run the browser tests separately, use `npm ci` and `npm test` in
+`frontend`. For the site, run `npm ci` and `npm run build` in `frontend`
+and serve `dist/`.
