@@ -68,15 +68,15 @@ unless another role grants it.
 ### Get the current user
 
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
-UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
-to query Postgres directly with the caller's role and verified claims.
-[`rbac.listGrants`](../supabase/functions/_shared/repo/rbac.ts) loads the
-caller's roles and permissions. It returns an empty array for a caller with no roles.
-Pass fixed SQL to `db.queryRaw()` and supply
-dynamic values separately as parameters (`$1`, `$2`, etc.).
+UUID from the verified session. [`rbac.listGrants`](../supabase/functions/_shared/repo/rbac.ts)
+uses the shared [`pg` pool](../supabase/functions/_shared/db.ts) for a single
+query. The server connection can bypass RLS, so the query filters by
+`ur.user_id = $1` with `userClaims.id` as the bound value. It returns an
+empty array for a caller with no roles.
 
-RLS on `private.user_roles` limits reads to the caller's own assignments.
-RLS on `private.role_permissions` allows only mappings for those roles.
+For direct reads as `authenticated`, RLS on `private.user_roles` limits
+reads to the caller's own assignments. RLS on `private.role_permissions`
+allows only mappings for those roles.
 Neither policy requires a Telegram identity or whitelist membership.
 Both tables are read-only for signed-in users and stay outside the Data API.
 The migration assumes that
@@ -201,7 +201,8 @@ before starting local Supabase. It then runs pgTAP, Deno tests and live
 local Edge Function tests. The Deno database tests read the local connection
 URL from `supabase status -o json` on stdin. They exercise repositories and
 transaction rollback against PostgreSQL and close the pool after each test.
-The `get-me` test assigns and revokes a role for an unlisted user.
+The `get-me` test assigns and revokes a role for an unlisted user and
+checks that submitting another user's ID cannot expose their grants.
 The `daily-roll` test uses a player without a Telegram
 identity or role to check ownership, concurrent rolls and rollback.
 

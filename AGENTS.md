@@ -30,9 +30,16 @@
 - Keep modules small and focused. The static site lives in `frontend/public/`.
 - For Edge Functions, keep one file per entity in `supabase/functions/_shared/repo/`.
   Group its row types, input types and SQL query functions in that file.
-  Use namespace imports so callers can write `players.move(db, { playerId, steps })`.
-  Give each query with parameters beyond `db` a named input type. Call
-  `db.queryRaw()` and return models directly.
+  Use namespace imports such as `rbac.listGrants(db, { userId })`.
+  Give each query with parameters beyond `db` a named input type.
+- Use `pg` from `_shared/db.ts` for all Edge Function SQL. For a single
+  statement, use `connect()` and release the client in `finally`.
+  Use `transaction()` for atomic steps on one client.
+  Call `db.query()` with bound parameters and return models directly.
+- Server connections can bypass RLS. Take the caller's ID from verified
+  `userClaims.id` and filter user-owned reads and updates by `user_id` in SQL.
+  Derive IDs for related writes from those scoped queries. Never trust an
+  owner ID from the request body.
 - Name repository reads by the result the caller expects. Add only the
   methods needed by current callers.
   - `get...` returns `Promise<T>` and throws `NotFoundError` if no row matches.

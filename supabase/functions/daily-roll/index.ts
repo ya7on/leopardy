@@ -26,11 +26,12 @@ export default {
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
+      const userId = userClaims.id
       const result = await transaction(async db => {
-        const player = await players.getByUserId(db, { userId: userClaims.id, gameId })
+        const player = await players.getByUserId(db, { userId, gameId })
         const roll = await diceRolls.create(db, { min: MIN_ROLL, max: MAX_ROLL })
         await playerMovements.create(db, { playerId: player.id, diceRollId: roll.id })
-        const updated = await players.move(db, { playerId: player.id, steps: roll.value })
+        const updated = await players.move(db, { playerId: player.id, userId, steps: roll.value })
 
         return { value: roll.value, position: updated.position }
       })

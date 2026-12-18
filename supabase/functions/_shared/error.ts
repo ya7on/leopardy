@@ -1,4 +1,4 @@
-import { type MinimalErrorPayload, PostgresPoolError } from 'npm:@supabase/server@1.10.0'
+import type { MinimalErrorPayload } from 'npm:@supabase/server@1.10.0'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.1/cors'
 
 export const middlewareErrors = { detailed: false }
@@ -46,14 +46,7 @@ export class ServiceUnavailableError extends AppError {
 }
 
 export function handleError(error: unknown): Response {
-  let appError: AppError
-  if (error instanceof AppError) {
-    appError = error
-  } else if (error instanceof PostgresPoolError) {
-    appError = new ServiceUnavailableError()
-  } else {
-    appError = new InternalServerError()
-  }
+  const appError = error instanceof AppError ? error : new InternalServerError()
 
   if (appError.status >= 500) console.error(error)
   else console.warn(error)

@@ -109,7 +109,8 @@ reads or updates.
 3. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
    linking the player to the roll.
 4. [Move the player](../supabase/functions/_shared/repo/players.ts)
-   by the rolled value.
+   by the rolled value. The update checks both the player ID and the
+   verified user ID. If ownership has changed, the transaction rolls back.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL`. Deno uses

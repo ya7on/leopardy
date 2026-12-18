@@ -1,9 +1,8 @@
 // @ts-types="npm:@types/pg@8.23.1"
 import pg from 'npm:pg@8.23.1'
-import type { PostgresApi } from 'npm:@supabase/server@1.10.0/middleware/postgres'
 import { ServiceUnavailableError } from './error.ts'
 
-export type Database = Pick<PostgresApi, 'queryRaw'>
+export type Database = Pick<pg.PoolClient, 'query'>
 
 let pool: pg.Pool | undefined
 
@@ -22,22 +21,20 @@ export async function closePool() {
 }
 
 // Runs as the server role. Callers must scope queries to the verified user.
-export async function transaction<T>(run: (db: Database) => Promise<T>): Promise<T> {
-  let client: pg.PoolClient
+export async function connect(): Promise<pg.PoolClient> {
   try {
-    client = await (pool ??= createPool()).connect()
+    return await (pool ??= createPool()).connect()
   } catch (cause) {
     throw new ServiceUnavailableError('Database connection unavailable', { cause })
   }
+}
 
+export async function transaction<T>(run: (db: Database) => Promise<T>): Promise<T> {
+  const client = await connect()
   let discard = false
   try {
     await client.query('BEGIN')
-    const result = await run({
-      async queryRaw<Row>(sql: string, params?: unknown[]) {
-        return (await client.query(sql, params)).rows as Row[]
-      },
-    })
+    const result = await run(client)
     await client.query('COMMIT')
     return result
   } catch (error) {

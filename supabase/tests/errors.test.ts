@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { Errors } from 'npm:@supabase/server@1.10.0'
 import {
   BadRequestError,
   ForbiddenError,
@@ -49,16 +48,4 @@ Deno.test('middleware handles non-Error rejections', async () => {
   const response = await handler(new Request('http://localhost/'))
   assert.equal(response.status, 500)
   assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
-})
-
-Deno.test('middleware reports an unavailable Supabase pool as HTTP 503', async () => {
-  const handler = pipeline([withErrors()], async () => {
-    throw Errors.POSTGRES_POOL_BUSY({ max: 1, waitedMs: 20 })
-  })
-  const response = await handler(new Request('http://localhost/'))
-  assert.equal(response.status, 503)
-  assert.deepEqual(await response.json(), {
-    code: 'SERVICE_UNAVAILABLE',
-    message: 'Service temporarily unavailable',
-  })
 })

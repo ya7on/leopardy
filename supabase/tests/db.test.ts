@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { closePool, type Database, transaction } from '../functions/_shared/db.ts'
-import { InternalServerError, NotFoundError } from '../functions/_shared/error.ts'
+import { closePool, connect, type Database, transaction } from '../functions/_shared/db.ts'
+import { InternalServerError, NotFoundError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as diceRolls from '../functions/_shared/repo/dice-rolls.ts'
 import * as playerMovements from '../functions/_shared/repo/player-movements.ts'
@@ -21,8 +21,17 @@ function dbTest(name: string, run: () => Promise<void>) {
   })
 }
 
+dbTest('an unconfigured pool raises ServiceUnavailableError', async () => {
+  Deno.env.delete('SUPABASE_DB_URL')
+  try {
+    await assert.rejects(connect(), ServiceUnavailableError)
+  } finally {
+    Deno.env.set('SUPABASE_DB_URL', DB_URL)
+  }
+})
+
 dbTest('transaction returns query rows with bound values intact', async () => {
-  const rows = await transaction(db => db.queryRaw('SELECT $1::TEXT AS name', ["O'Brien"]))
+  const { rows } = await transaction(db => db.query('SELECT $1::TEXT AS name', ["O'Brien"]))
   assert.deepEqual(rows, [{ name: "O'Brien" }])
 })
 
@@ -33,8 +42,22 @@ dbTest('a missing player raises NotFoundError on lookup and fails the update on 
   })), NotFoundError)
   await assert.rejects(transaction(db => players.move(db, {
     playerId: crypto.randomUUID(),
+    userId: crypto.randomUUID(),
     steps: 1,
   })), InternalServerError)
+})
+
+dbTest('move rejects a valid player ID belonging to another user', async () => {
+  await assert.rejects(transaction(async db => {
+    const owner = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const playerId = crypto.randomUUID()
+    await db.query('INSERT INTO auth.users (id) VALUES ($1)', [owner])
+    await db.query('INSERT INTO public.games (id, starts_at) VALUES ($1, NOW())', [gameId])
+    await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])
+    await players.move(db, { playerId, userId: crypto.randomUUID(), steps: 1 })
+    assert.fail('Moved another user’s player')
+  }), InternalServerError)
 })
 
 dbTest('a thrown application error rolls back a successful insert and preserves the error', async () => {
@@ -47,7 +70,7 @@ dbTest('a thrown application error rolls back a successful insert and preserves 
   }), cause => cause === error)
 
   assert.ok(rollId)
-  const rows = await transaction(db => db.queryRaw('SELECT id FROM public.dice_rolls WHERE id = $1', [rollId]))
+  const { rows } = await transaction(db => db.query('SELECT id FROM public.dice_rolls WHERE id = $1', [rollId]))
   assert.deepEqual(rows, [])
 })
 
@@ -70,7 +93,11 @@ async function captureFailure(run: (db: Database) => Promise<unknown>) {
 }
 
 dbTest('a missing player update is identified only in server logs', async () => {
-  const error = await captureFailure(db => players.move(db, { playerId: crypto.randomUUID(), steps: 1 }))
+  const error = await captureFailure(db => players.move(db, {
+    playerId: crypto.randomUUID(),
+    userId: crypto.randomUUID(),
+    steps: 1,
+  }))
   assert.ok(error instanceof InternalServerError)
   assert.equal(error.message, 'Player was not updated')
 })
