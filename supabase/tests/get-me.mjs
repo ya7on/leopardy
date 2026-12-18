@@ -18,6 +18,8 @@ test('get-me requires a session and returns only the signed-in user’s current 
   async function check(roles, permissions) {
     const response = await post(path, { id: other.id, userId: other.id, roles: ['player'] }, access_token)
     assert.equal(response.status, 200)
+    assert.equal(response.headers.get('Cache-Control'), 'no-store')
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*')
     assert.deepEqual(await response.json(), { id, roles, permissions })
   }
 

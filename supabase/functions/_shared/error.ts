@@ -1,5 +1,5 @@
 import type { MinimalErrorPayload } from 'npm:@supabase/server@1.10.0'
-import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.1/cors'
+import { jsonResponse } from './response.ts'
 
 export const middlewareErrors = { detailed: false }
 
@@ -52,8 +52,5 @@ export function handleError(error: unknown): Response {
   else console.warn(error)
 
   const body: MinimalErrorPayload = { code: appError.code, message: appError.publicMessage }
-  return Response.json(body, {
-    status: appError.status,
-    headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
-  })
+  return jsonResponse(body, appError.status)
 }

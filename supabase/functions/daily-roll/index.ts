@@ -7,10 +7,16 @@ import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
+import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
 
 const MIN_ROLL = 1
 const MAX_ROLL = 3
+
+type DailyRollResponse = {
+  value: number
+  position: number
+}
 
 export default {
   fetch: pipeline(
@@ -27,7 +33,7 @@ export default {
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
       const userId = userClaims.id
-      const result = await transaction(async db => {
+      const result = await transaction<DailyRollResponse>(async db => {
         const player = await players.getByUserId(db, { userId, gameId })
         const roll = await diceRolls.create(db, { min: MIN_ROLL, max: MAX_ROLL })
         await playerMovements.create(db, { playerId: player.id, diceRollId: roll.id })
@@ -36,7 +42,7 @@ export default {
         return { value: roll.value, position: updated.position }
       })
 
-      return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
+      return jsonResponse(result)
     },
   ),
 }

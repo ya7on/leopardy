@@ -4,6 +4,7 @@ import { connect } from '../_shared/db.ts'
 import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import * as rbac from '../_shared/repo/rbac.ts'
+import { jsonResponse } from '../_shared/response.ts'
 
 type GetMeResponse = {
   id: string
@@ -34,7 +35,7 @@ export default {
         roles: [...roles].sort(),
         permissions: [...permissions].sort(),
       }
-      return Response.json(body, { headers: { 'Cache-Control': 'no-store' } })
+      return jsonResponse(body)
     },
   ),
 }

@@ -67,6 +67,10 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
 
   const responses = await Promise.all([roll(), roll()])
   assert.deepEqual(responses.map(r => r.status).sort(), [200, 500])
+  for (const response of responses) {
+    assert.equal(response.headers.get('Cache-Control'), 'no-store')
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*')
+  }
   const failure = await responses.find(r => r.status === 500).json()
   assert.deepEqual(failure, { code: 'INTERNAL_ERROR', message: 'Internal server error' })
   const result = await responses.find(r => r.status === 200).json()

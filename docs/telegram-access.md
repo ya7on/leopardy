@@ -95,6 +95,13 @@ if (error) throw error
 The snapshot stays unchanged until fetched again. Always enforce permissions
 on the server when performing a protected action.
 
+### Edge Function responses
+
+Both Edge Functions and `handleError()` use
+[`jsonResponse()`](../supabase/functions/_shared/response.ts) for JSON responses
+with shared CORS headers and `Cache-Control: no-store`. The default status is
+200.
+
 ### Edge Function errors
 
 Handled errors and Supabase middleware errors return JSON with two strings,
