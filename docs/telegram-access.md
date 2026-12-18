@@ -124,13 +124,14 @@ fall back to the HTTP status when the response lacks this JSON shape.
 
 ## Local checks
 
-Run `make check` from the repository root with Docker, Node.js 24 and `psql`
-installed. The target uses Deno via `npx` to type-check the Edge Functions
-before starting local Supabase. pgTAP covers access controls, role assignments
-and game rules, including the UTC day boundary. The Deno error tests use
-local PostgreSQL to check ownership, rollback and which details stay in
-server logs. Node runs the `*.test.mjs` files in one process so the HTTP
-tests read the local Supabase settings from stdin once.
+Run `make check` from the repository root with Docker and Node.js 24 installed.
+The target runs Deno and the Supabase CLI via `npx`. Deno type-checks the Edge
+Functions before local Supabase starts. pgTAP covers access controls, role
+assignments and game rules, including the UTC day boundary.
+
+Deno runs all `*.test.ts` files against local Supabase using `pg` for database
+access. The error tests check ownership, rollback and which details stay in
+server logs.
 The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
 The `daily-roll` test uses a player without a Telegram
@@ -141,8 +142,7 @@ If a database-only stack or a stack with the previous runtime policy is
 already running, run `supabase stop` once before `make check` to pick up the
 new local configuration.
 
-Tests must use local services only. Direct HTTP requests from the Node.js
-tests reject redirects.
+Tests must use local services only. HTTP tests reject redirects.
 
 To build the site, run `npm ci` and `npm run build` in `frontend` and serve
 `dist/`.

@@ -13,6 +13,7 @@ import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as diceRolls from '../functions/_shared/repo/dice-rolls.ts'
 import * as playerMovements from '../functions/_shared/repo/player-movements.ts'
 import * as players from '../functions/_shared/repo/players.ts'
+import { DB_URL } from './local-supabase.ts'
 
 for (const [ErrorType, status, code, message] of [
   [BadRequestError, 400, 'BAD_REQUEST', 'Bad request'],
@@ -35,10 +36,6 @@ for (const [ErrorType, status, code, message] of [
     }
   })
 }
-
-const { DB_URL } = await new Response(Deno.stdin.readable).json()
-assert.equal(new URL(DB_URL).hostname, '127.0.0.1')
-Deno.env.set('SUPABASE_DB_URL', DB_URL)
 
 Deno.test('an unconfigured pool raises ServiceUnavailableError', async () => {
   Deno.env.delete('SUPABASE_DB_URL')
