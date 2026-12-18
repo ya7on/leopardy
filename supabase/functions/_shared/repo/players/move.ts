@@ -2,7 +2,7 @@ import { type Database, query } from '../../db.ts'
 
 type PositionRow = { position: number }
 
-export function movePlayer(db: Database, playerId: string, steps: number) {
+export function move(db: Database, playerId: string, steps: number) {
   return query<PositionRow>(db, `
     UPDATE public.players
     SET position = position + $2, updated_at = NOW()

@@ -96,11 +96,11 @@ on one connection. Each query lives with the model it reads or updates.
 1. [Find the caller's player](../supabase/functions/_shared/repo/players/get-by-user-id.ts)
    in an active game. This query takes no row locks, so the game can finish
    while a roll is in progress.
-2. [Roll a six-sided die](../supabase/functions/_shared/repo/dice-rolls/create-dice-roll.ts)
+2. [Roll a six-sided die](../supabase/functions/_shared/repo/dice-rolls/create.ts)
    and save the result.
-3. [Record a movement](../supabase/functions/_shared/repo/player-movements/create-player-movement.ts)
+3. [Record a movement](../supabase/functions/_shared/repo/player-movements/create.ts)
    linking the player to the roll.
-4. [Move the player](../supabase/functions/_shared/repo/players/move-player.ts)
+4. [Move the player](../supabase/functions/_shared/repo/players/move.ts)
    by the rolled value.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
