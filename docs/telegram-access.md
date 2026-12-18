@@ -125,10 +125,10 @@ fall back to the HTTP status when the response lacks this JSON shape.
 
 Run `make check` from the repository root with Docker, Node.js and `psql`
 installed. The target uses Deno via `npx` to type-check the Edge Functions
-before starting local Supabase. It then runs pgTAP, Deno tests and live
-local Edge Function tests. The Deno database tests read the local connection
-URL from `supabase status -o json` on stdin. They exercise repositories and
-transaction rollback against PostgreSQL and close the pool after each test.
+before starting local Supabase. pgTAP covers access controls, role assignments
+and game rules, including the UTC day boundary. The Deno error tests use
+local PostgreSQL to check ownership, rollback and which details stay in
+server logs. Both Edge Functions run against the local stack.
 The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
 The `daily-roll` test uses a player without a Telegram
