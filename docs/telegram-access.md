@@ -185,8 +185,9 @@ Run `make check` from the repository root with Docker, Node.js, `psql` and
 Chrome installed. The target uses Deno via `npx` to type-check the Edge
 Functions before starting local Supabase. It then runs pgTAP, Deno tests,
 live local Edge Function tests and browser tests. The `get-me` test assigns
-and revokes a role for an unlisted user. The `daily-roll` test uses a local
-Telegram identity fixture to check access, concurrent rolls and rollback.
+and revokes a role for an unlisted user. The `daily-roll` test uses a player
+without a Telegram identity or role to check ownership, concurrent rolls
+and rollback.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is

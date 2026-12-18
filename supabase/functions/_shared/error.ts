@@ -6,7 +6,6 @@ export const middlewareErrors = { detailed: false }
 const errors = {
   INVALID_GAME_ID: { status: 400, message: 'Expected a game UUID' },
   UNAUTHORIZED: { status: 401, message: 'Authentication required' },
-  FORBIDDEN: { status: 403, message: 'Game access required' },
   PLAYER_NOT_FOUND: { status: 404, message: 'No player in an active game' },
   METHOD_NOT_ALLOWED: { status: 405, message: 'POST required' },
   ALREADY_ROLLED: { status: 409, message: 'Already rolled today' },

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomInt, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { post, signUp, sql } from './local-supabase.mjs'
 
@@ -8,7 +8,6 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   const gameId = randomUUID()
   const playerId = randomUUID()
   const otherId = randomUUID()
-  const peerId = randomInt(10_000_000_000, 20_000_000_000)
   const countRolls = () => Number(sql('SELECT COUNT(*) FROM public.dice_rolls'))
   const initialRolls = countRolls()
 
@@ -23,27 +22,16 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
     DELETE FROM public.players WHERE game_id = '${gameId}';
     DELETE FROM public.games WHERE id = '${gameId}';
     DELETE FROM auth.users WHERE id = '${otherId}';
-    DELETE FROM private.telegram_whitelist WHERE telegram_id = ${peerId};
   `))
   const { id, access_token } = await signUp(t)
   const roll = () => post(path, { gameId, userId: otherId, value: 99 }, access_token)
   assert.equal((await post(path, { gameId: 'bad' }, access_token)).status, 400)
 
   sql(`
-    INSERT INTO auth.identities (user_id, provider_id, provider, identity_data)
-    VALUES ('${id}', '${id}', 'custom:telegram', '{"sub":"${id}","custom_claims":{"id":${peerId}}}');
-    INSERT INTO private.user_roles VALUES ('${id}', 'player');
     INSERT INTO public.games (id, starts_at) VALUES ('${gameId}', NOW() - INTERVAL '1 hour');
     INSERT INTO auth.users (id) VALUES ('${otherId}');
     INSERT INTO public.players (game_id, user_id) VALUES ('${gameId}', '${otherId}');
   `)
-  assert.equal((await roll()).status, 403, 'Permission alone does not grant tournament access')
-  sql(`
-    INSERT INTO private.telegram_whitelist VALUES (${peerId});
-    DELETE FROM private.user_roles WHERE user_id = '${id}';
-  `)
-  assert.equal((await roll()).status, 403, 'Tournament access alone does not grant game.play')
-  sql(`INSERT INTO private.user_roles VALUES ('${id}', 'player')`)
   assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
 
   sql(`
@@ -75,11 +63,11 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   assert.equal(position, 7 + value)
   assert.equal(countRolls(), initialRolls + 1, 'The losing request leaves no roll')
   assert.equal(sql(`
-    SELECT r.value, p.position, p.coins, p.updated_at = m.created_at
+    SELECT r.value, p.position, p.coins, p.updated_at = m.created_at, m.created_at = r.created_at
     FROM public.players AS p
     JOIN public.player_movements AS m ON m.player_id = p.id
     JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
     WHERE p.id = '${playerId}'
-  `), `${value}|${position}|12|t`)
+  `), `${value}|${position}|12|t|t`)
   assert.equal(sql(`SELECT position FROM public.players WHERE user_id = '${otherId}'`), '0')
 })

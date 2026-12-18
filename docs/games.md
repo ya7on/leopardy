@@ -56,7 +56,7 @@ WHERE game_id = $3 AND user_id = $4;
 Each row in `public.dice_rolls` records one integer result in `value`.
 `public.player_movements` links a player to a roll through `player_id` and
 `dice_roll_id`. Both tables generate UUIDs and default `created_at` to `NOW()`.
-The daily roll updates the player's position in the same SQL statement
+The daily roll updates the player's position in the same transaction
 that records the movement.
 
 Each player can move once per UTC calendar day. The unique index uses the
@@ -85,24 +85,27 @@ if (error) throw error
 // { value: 4, position: 11 }
 ```
 
-The function checks [tournament access and game.play](telegram-access.md#game-permissions)
-under the caller's role. The caller must already have a player in a game
-that has started and has no finish time. The server selects the player
-using the verified user ID and rolls a six-sided die. Coins stay unchanged.
+The caller must already have a player in a game that has started and has
+no finish time. This endpoint currently skips the Telegram whitelist and
+`game.play` checks. The server identifies the player from the verified
+user ID and the requested game UUID. Coins stay unchanged.
 
-The [write query](../supabase/functions/_shared/repo/games/daily-roll.ts)
-uses `postgresAdmin` because clients have no direct table access. It locks
-the matching player and game, then passes the inserted rows through
-`RETURNING` to the next write. PostgreSQL commits the whole statement or
-rolls it back, including the roll if the daily movement conflicts.
-Keep all three writes in one `queryRaw` call. Separate calls can use
-different pooled connections.
+The [daily roll](../supabase/functions/daily-roll/roll.ts) runs four
+[queries](../supabase/functions/_shared/repo/games/) on one connection.
+The first locks the player's row and takes a shared lock on the active game.
+The others insert a six-sided roll, link it to the player through a movement
+and advance the player's position by the rolled value.
+
+The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
+`pg` client using `SUPABASE_DB_URL`. It runs as the server role, so every
+operation must stay scoped to the verified caller. It commits on `Ok` and
+rolls back on `Err` or an exception. A duplicate movement rolls back the
+new roll too.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
 | 400 | `INVALID_GAME_ID` | Supply a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
-| 403 | `FORBIDDEN` | The caller lacks tournament access or permission to play. |
 | 404 | `PLAYER_NOT_FOUND` | The caller has no player in the requested active game. |
 | 405 | `METHOD_NOT_ALLOWED` | Use POST. |
 | 409 | `ALREADY_ROLLED` | The player has already moved on this UTC date. |

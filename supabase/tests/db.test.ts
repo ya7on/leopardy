@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { Errors } from 'npm:@supabase/server@1.10.0'
-import { query } from '../functions/_shared/db.ts'
+import { query, transaction } from '../functions/_shared/db.ts'
 import { handleError } from '../functions/_shared/error.ts'
+import { Err } from '../functions/_shared/result.ts'
 
 Deno.test('passes SQL and values separately and returns the rows', async () => {
   const postgres = {
@@ -49,4 +50,47 @@ Deno.test('reports an unavailable Postgres pool as a temporary failure', async (
     code: 'SERVICE_UNAVAILABLE',
     message: 'Service temporarily unavailable',
   })
+})
+
+Deno.test('transaction rolls back a returned Err even when the SQL succeeded', async () => {
+  const events: string[] = []
+  const client = {
+    async query(sql: string) {
+      events.push(sql)
+      return { rows: [] }
+    },
+    release(discard = false) {
+      events.push(discard ? 'discard' : 'release')
+    },
+  }
+  const error = new Error('Missing row')
+  const result = await transaction(async db => {
+    const rows = await query(db, 'SELECT 1 WHERE FALSE')
+    assert.deepEqual(rows, { ok: true, value: [] })
+    return Err(error)
+  }, async () => client)
+
+  assert.ok(!result.ok)
+  assert.equal(result.error, error)
+  assert.deepEqual(events, ['BEGIN', 'SELECT 1 WHERE FALSE', 'ROLLBACK', 'release'])
+})
+
+Deno.test('transaction preserves a thrown error and discards a connection if rollback fails', async () => {
+  const error = new Error('Interrupted operation')
+  let discarded = false
+  const result = await transaction(async () => {
+    throw error
+  }, async () => ({
+    async query(sql: string) {
+      if (sql === 'ROLLBACK') throw new Error('Connection lost')
+      return { rows: [] }
+    },
+    release(discard) {
+      discarded = discard === true
+    },
+  }))
+
+  assert.ok(!result.ok)
+  assert.equal(result.error, error)
+  assert.ok(discarded)
 })
