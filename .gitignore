@@ -8,5 +8,3 @@ dist/
 supabase/.temp/
 supabase/.branches/
 supabase/.cache/
-test-results/
-playwright-report/
