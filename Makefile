@@ -1,12 +1,10 @@
 SUPABASE := npx --yes supabase@3.6.0
 DENO := npx --yes deno@2.7.11
 TYPES := supabase/functions/_shared/database.types.ts
-GENERATED_TYPES := supabase/.temp/database.types.ts
 
 .PHONY: check start types
 
 check: start
-	$(MAKE) types CHECK_TYPES=1
 	$(DENO) check --no-lock supabase/functions/*/index.ts
 	$(SUPABASE) db lint --schema public --fail-on warning
 	$(SUPABASE) test db
@@ -17,11 +15,5 @@ start:
 	$(SUPABASE) db push --local --include-seed --yes
 
 types:
-	mkdir -p supabase/.temp
-	$(SUPABASE) gen types --schema private --agent=no > $(GENERATED_TYPES)
-	$(DENO) fmt --no-semicolons --single-quote --line-width 120 $(GENERATED_TYPES)
-ifeq ($(CHECK_TYPES),1)
-	diff -u $(TYPES) $(GENERATED_TYPES) || { echo 'Run make types to update database types.'; exit 1; }
-else
-	cp $(GENERATED_TYPES) $(TYPES)
-endif
+	$(SUPABASE) gen types --schema private --agent=no > $(TYPES)
+	$(DENO) fmt --no-semicolons --single-quote --line-width 120 $(TYPES)

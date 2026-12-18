@@ -156,12 +156,16 @@ They use Deno and the Supabase CLI via `npx`.
 - `make start` starts local Supabase and applies pending migrations and seeds.
 - `make types` reads the `private` schema from the running database and updates
   [database.types.ts](../supabase/functions/_shared/database.types.ts). After
-  changing a PostgreSQL enum, run `make start` first and commit the updated types.
-- `make check` runs `make start` automatically, then runs `make types` in
-  check mode. It fails on any difference and leaves the tracked file intact.
+  changing the schema, run `make start` followed by `make types` and commit the
+  updated types.
+- `make check` runs `make start`, type-checks the Edge Functions, lints the
+  public schema and runs the pgTAP and Deno tests.
 
-Deno type-checks the Edge Functions. pgTAP covers access controls, role
-assignments and game rules, including the UTC day boundary.
+After `make check`, CI runs `make types` and fails if the generated file
+differs from the committed version.
+
+pgTAP covers access controls, role assignments and game rules, including
+the UTC day boundary.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
 access. The error tests check that another user cannot move a player and
