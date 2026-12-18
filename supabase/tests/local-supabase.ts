@@ -12,6 +12,8 @@ assert.equal(new URL(API_URL).hostname, '127.0.0.1')
 assert.equal(new URL(DB_URL).hostname, '127.0.0.1')
 Deno.env.set('SUPABASE_DB_URL', DB_URL)
 
+Deno.test.afterEach(closePool)
+
 export async function request(path: string, body: unknown, token?: string, method = 'POST') {
   const headers = new Headers({ apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' })
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -42,6 +44,5 @@ export async function withUsers(run: (db: Database, users: Users) => Promise<voi
     }
   } finally {
     db.release()
-    await closePool()
   }
 }
