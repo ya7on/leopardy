@@ -35,7 +35,8 @@ Data API and enforce permissions on the server for protected actions.
 ### Configure role permissions
 
 The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) creates
-the tables. Local Supabase and new GitHub preview branches load
+the `private` schema and the role and permission tables. Local Supabase and
+new GitHub preview branches load
 the [RBAC seed](../supabase/seeds/rbac.sql) to grant `game.play` to `player`.
 
 Production deployments skip the seed. To grant `game.play` in production,

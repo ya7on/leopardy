@@ -1,3 +1,6 @@
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+
 CREATE TYPE private.app_role AS ENUM ('player');
 CREATE TYPE private.app_permission AS ENUM ('game.play');
 
