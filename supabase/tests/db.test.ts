@@ -4,8 +4,6 @@ import { Errors } from 'npm:@supabase/server@1.10.0'
 import { query, transaction } from '../functions/_shared/db.ts'
 import { NotFoundError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
-import * as diceRolls from '../functions/_shared/repo/dice-rolls.ts'
-import * as playerMovements from '../functions/_shared/repo/player-movements.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 
 function runHandler(run: () => Promise<unknown>) {
@@ -24,14 +22,9 @@ Deno.test('passes SQL and values separately and returns the rows', async () => {
   assert.deepEqual(await query(postgres, 'SELECT $1::TEXT', ["O'Brien"]), [])
 })
 
-Deno.test('only a lookup may return no rows', async () => {
+Deno.test('a missing player returns null on lookup and throws on move', async () => {
   const db = { queryRaw: async () => [] }
   assert.equal(await players.getByUserId(db, { userId: 'user', gameId: 'game' }), null)
-  await assert.rejects(diceRolls.create(db, { min: 1, max: 3 }), /Roll was not created/)
-  await assert.rejects(
-    playerMovements.create(db, { playerId: 'player', diceRollId: 'roll' }),
-    /Movement was not created/,
-  )
   await assert.rejects(players.move(db, { playerId: 'player', steps: 1 }), /Player was not updated/)
 })
 

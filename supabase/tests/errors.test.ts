@@ -63,23 +63,20 @@ async function captureFailure(run: () => Promise<unknown>) {
   }
 }
 
-Deno.test('failed daily roll writes identify the operation only in server logs', async () => {
+Deno.test('a missing player update is identified only in server logs', async () => {
   const db = { queryRaw: async () => [] }
-  const roll = await captureFailure(() => diceRolls.create(db, { min: 1, max: 3 }))
-  const movement = await captureFailure(() =>
-    playerMovements.create(db, { playerId: 'player', diceRollId: 'roll' }))
   const move = await captureFailure(() => players.move(db, { playerId: 'player', steps: 1 }))
-  assert.match(roll, /Roll was not created/)
-  assert.match(movement, /Movement was not created/)
   assert.match(move, /Player was not updated/)
 })
 
-Deno.test('an exception without a code identifies the failing repository by its stack', async () => {
+Deno.test('insert failures without error codes identify the repository in server logs', async () => {
   const db = { queryRaw: async () => { throw new Error('private details') } }
-  const log = await captureFailure(() =>
+  const roll = await captureFailure(() => diceRolls.create(db, { min: 1, max: 3 }))
+  const movement = await captureFailure(() =>
     playerMovements.create(db, { playerId: 'player', diceRollId: 'roll' }))
-  assert.match(log, /player-movements\.ts:\d+:\d+/)
-  assert.doesNotMatch(log, /private details/)
+  assert.match(roll, /dice-rolls\.ts:\d+:\d+/)
+  assert.match(movement, /player-movements\.ts:\d+:\d+/)
+  assert.doesNotMatch(roll + movement, /private details/)
 })
 
 Deno.test('Postgres logs retain SQLSTATE without database messages or details', async () => {
