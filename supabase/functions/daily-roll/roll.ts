@@ -2,14 +2,14 @@ import { transaction } from '../_shared/db.ts'
 import { advancePlayer } from '../_shared/repo/games/advance-player.ts'
 import { createDiceRoll } from '../_shared/repo/games/create-dice-roll.ts'
 import { createPlayerMovement } from '../_shared/repo/games/create-player-movement.ts'
-import { lockActivePlayer } from '../_shared/repo/games/lock-active-player.ts'
+import { getActivePlayer } from '../_shared/repo/games/get-active-player.ts'
 import { Err, Ok } from '../_shared/result.ts'
 
 type DailyRoll = { value: number; position: number }
 
 export function dailyRoll(userId: string, gameId: string) {
   return transaction<DailyRoll | null>(async db => {
-    const players = await lockActivePlayer(db, userId, gameId)
+    const players = await getActivePlayer(db, userId, gameId)
     if (!players.ok) return players
     const [player] = players.value
     if (!player) return Ok(null)

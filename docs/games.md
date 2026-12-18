@@ -92,9 +92,10 @@ user ID and the requested game UUID. Coins stay unchanged.
 
 The [daily roll](../supabase/functions/daily-roll/roll.ts) runs four
 [queries](../supabase/functions/_shared/repo/games/) on one connection.
-The first locks the player's row and takes a shared lock on the active game.
-The others insert a six-sided roll, link it to the player through a movement
-and advance the player's position by the rolled value.
+The first finds the caller's player in an active game without taking row
+locks. A game can finish while a roll is in progress. The remaining queries
+insert a six-sided roll, link it to the player through a movement and
+advance the player's position by the rolled value.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
 `pg` client using `SUPABASE_DB_URL`. It runs as the server role, so every
