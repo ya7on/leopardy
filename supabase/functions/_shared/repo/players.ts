@@ -1,4 +1,4 @@
-import { type Database, query } from '../db.ts'
+import type { Database } from '../db.ts'
 import { InternalServerError, NotFoundError } from '../error.ts'
 
 export type Player = {
@@ -14,7 +14,7 @@ export type Player = {
 type GetByUserIdInput = { userId: string; gameId: string }
 
 export async function getByUserId(db: Database, { userId, gameId }: GetByUserIdInput): Promise<Player> {
-  const [player] = await query<Player>(db, `
+  const [player] = await db.queryRaw<Player>(`
     SELECT p.*
     FROM public.players AS p
     JOIN public.games AS g ON g.id = p.game_id
@@ -28,7 +28,7 @@ export async function getByUserId(db: Database, { userId, gameId }: GetByUserIdI
 type MoveInput = { playerId: string; steps: number }
 
 export async function move(db: Database, { playerId, steps }: MoveInput): Promise<Player> {
-  const [player] = await query<Player>(db, `
+  const [player] = await db.queryRaw<Player>(`
     UPDATE public.players
     SET position = position + $2, updated_at = NOW()
     WHERE id = $1

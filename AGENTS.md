@@ -31,8 +31,8 @@
 - For Edge Functions, keep one file per entity in `supabase/functions/_shared/repo/`.
   Group its row types, input types and SQL query functions in that file.
   Use namespace imports so callers can write `players.move(db, { playerId, steps })`.
-  Give each query with parameters beyond `db` a named input type. Call `query`
-  from `db.ts` and return models directly.
+  Give each query with parameters beyond `db` a named input type. Call
+  `db.queryRaw()` and return models directly.
 - Name repository reads by the result the caller expects. Add only the
   methods needed by current callers.
   - `get...` returns `Promise<T>` and throws `NotFoundError` if no row matches.

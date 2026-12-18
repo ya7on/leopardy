@@ -5,10 +5,6 @@ import { ServiceUnavailableError } from './error.ts'
 
 export type Database = Pick<PostgresApi, 'queryRaw'>
 
-export function query<T>(db: Database, sql: string, params: unknown[] = []): Promise<T[]> {
-  return db.queryRaw<T>(sql, params)
-}
-
 let pool: pg.Pool | undefined
 
 function createPool(): pg.Pool {

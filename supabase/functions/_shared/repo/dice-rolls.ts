@@ -1,4 +1,4 @@
-import { type Database, query } from '../db.ts'
+import type { Database } from '../db.ts'
 
 export type DiceRoll = {
   id: string
@@ -11,7 +11,7 @@ export type DiceRoll = {
 type CreateInput = { min: number; max: number }
 
 export async function create(db: Database, { min, max }: CreateInput): Promise<DiceRoll> {
-  const [roll] = await query<DiceRoll>(db, `
+  const [roll] = await db.queryRaw<DiceRoll>(`
     INSERT INTO public.dice_rolls (min, max, value)
     VALUES ($1, $2, RANDOM($1::INTEGER, $2::INTEGER))
     RETURNING *

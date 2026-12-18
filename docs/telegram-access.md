@@ -72,7 +72,7 @@ UUID from the verified session. It uses [`withPostgresClient`](https://github.co
 to query Postgres directly with the caller's role and verified claims.
 [`rbac.listGrants`](../supabase/functions/_shared/repo/rbac.ts) loads the
 caller's roles and permissions. It returns an empty array for a caller with no roles.
-Pass fixed SQL to [`query`](../supabase/functions/_shared/db.ts) and supply
+Pass fixed SQL to `db.queryRaw()` and supply
 dynamic values separately as parameters (`$1`, `$2`, etc.).
 
 RLS on `private.user_roles` limits reads to the caller's own assignments.
@@ -111,7 +111,7 @@ request data, credentials and SQL details. For example, throwing
 `new NotFoundError('Player not found')` returns HTTP 404 with
 `{"code":"NOT_FOUND","message":"Not found"}`.
 
-The `query` helper returns rows directly. [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
+[withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 catches exceptions from downstream middleware and the handler, including
 database errors. It maps them to HTTP responses without exposing SQL details.
 Supabase authentication runs first and uses `middlewareErrors` for its own

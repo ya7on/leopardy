@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { closePool, type Database, query, transaction } from '../functions/_shared/db.ts'
+import { closePool, type Database, transaction } from '../functions/_shared/db.ts'
 import { InternalServerError, NotFoundError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as diceRolls from '../functions/_shared/repo/dice-rolls.ts'
@@ -22,7 +22,7 @@ function dbTest(name: string, run: () => Promise<void>) {
 }
 
 dbTest('transaction returns query rows with bound values intact', async () => {
-  const rows = await transaction(db => query(db, 'SELECT $1::TEXT AS name', ["O'Brien"]))
+  const rows = await transaction(db => db.queryRaw('SELECT $1::TEXT AS name', ["O'Brien"]))
   assert.deepEqual(rows, [{ name: "O'Brien" }])
 })
 
@@ -47,7 +47,7 @@ dbTest('a thrown application error rolls back a successful insert and preserves 
   }), cause => cause === error)
 
   assert.ok(rollId)
-  const rows = await transaction(db => query(db, 'SELECT id FROM public.dice_rolls WHERE id = $1', [rollId]))
+  const rows = await transaction(db => db.queryRaw('SELECT id FROM public.dice_rolls WHERE id = $1', [rollId]))
   assert.deepEqual(rows, [])
 })
 
