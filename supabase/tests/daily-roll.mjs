@@ -25,9 +25,11 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   `))
   const { id, access_token } = await signUp(t)
   const roll = () => post(path, { gameId, userId: otherId, min: 99, max: 99, value: 99 }, access_token)
-  const invalid = await post(path, { gameId: 'bad' }, access_token)
-  assert.equal(invalid.status, 400)
-  assert.equal((await invalid.json()).code, 'BAD_REQUEST')
+  for (const body of [{}, { gameId: 'bad' }, { gameId: [gameId] }]) {
+    const invalid = await post(path, body, access_token)
+    assert.equal(invalid.status, 400)
+    assert.equal((await invalid.json()).code, 'BAD_REQUEST')
+  }
 
   sql(`
     INSERT INTO public.games (id, starts_at) VALUES ('${gameId}', NOW() - INTERVAL '1 hour');

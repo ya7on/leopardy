@@ -2,13 +2,13 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { transaction } from '../_shared/db.ts'
 import { errorResponse, handleError, middlewareErrors } from '../_shared/error.ts'
+import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
 import { Err, Ok } from '../_shared/result.ts'
-import { withMethod } from '../_shared/with-method.ts'
+import { isUuid } from '../_shared/utils/uuid.ts'
 
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 type DailyRoll = { value: number; position: number }
 
 export default {
@@ -22,7 +22,7 @@ export default {
 
       const body = await req.json().catch(() => null)
       const gameId = body?.gameId
-      if (typeof gameId !== 'string' || !uuid.test(gameId)) return errorResponse('BAD_REQUEST')
+      if (!isUuid(gameId)) return errorResponse('BAD_REQUEST')
 
       const result = await transaction<DailyRoll | null>(async db => {
         const lookup = await players.getByUserId(db, { userId: userClaims.id, gameId })

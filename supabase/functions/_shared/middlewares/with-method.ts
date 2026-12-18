@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'npm:@supabase/middleware@1.0.0'
-import { errorResponse } from './error.ts'
+import { errorResponse } from '../error.ts'
 
 export const withMethod = defineMiddleware({
   key: 'method',
