@@ -113,11 +113,15 @@ reads or updates.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
 `pg` client using `SUPABASE_DB_URL`. It runs as the server role, so every
-operation must stay scoped to the verified caller. It commits on `Ok` and
-rolls back on `Err` or an exception. If the lookup finds no player in an
-active game, the handler returns `Err(new NotFoundError(...))` from the
-transaction callback. The transaction rolls back before the HTTP 404 response.
-A duplicate movement rolls back the new roll too.
+operation must stay scoped to the verified caller. When the callback returns,
+the helper commits and returns the value. If the callback throws, the helper
+rolls back and rethrows the original exception. A duplicate movement rolls
+back the new roll too.
+
+If the lookup finds no player in an active game, the callback throws
+`NotFoundError`. After rollback, [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
+returns HTTP 404. A write that returns no row also triggers a rollback and
+produces HTTP 500.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |

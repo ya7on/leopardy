@@ -9,10 +9,12 @@ export type PlayerMovement = {
 
 type CreateInput = { playerId: string; diceRollId: string }
 
-export function create(db: Database, { playerId, diceRollId }: CreateInput) {
-  return query<PlayerMovement>(db, `
+export async function create(db: Database, { playerId, diceRollId }: CreateInput): Promise<PlayerMovement> {
+  const [movement] = await query<PlayerMovement>(db, `
     INSERT INTO public.player_movements (player_id, dice_roll_id)
     VALUES ($1, $2)
     RETURNING *
   `, [playerId, diceRollId])
+  if (!movement) throw new Error('Movement was not created')
+  return movement
 }

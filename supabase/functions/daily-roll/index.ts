@@ -1,54 +1,40 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { transaction } from '../_shared/db.ts'
-import { errorResponse, handleError, middlewareErrors, NotFoundError } from '../_shared/error.ts'
+import { middlewareErrors, NotFoundError } from '../_shared/error.ts'
+import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
-import { Err, Ok } from '../_shared/result.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
-
-type DailyRollResult = { value: number; position: number }
 
 export default {
   fetch: pipeline(
     [
       withSupabase({ auth: 'user', errors: middlewareErrors }),
+      withErrors(),
       withMethod('POST'),
     ],
-    async (req, { userClaims }): Promise<Response> => {
+    async (req, { userClaims, errorResponse }): Promise<Response> => {
       if (!userClaims) return errorResponse('UNAUTHORIZED')
 
       const body = await req.json().catch(() => null)
       const gameId = body?.gameId
       if (!isUuid(gameId)) return errorResponse('BAD_REQUEST')
 
-      const result = await transaction<DailyRollResult>(async db => {
-        const lookup = await players.getByUserId(db, { userId: userClaims.id, gameId })
-        if (!lookup.ok) return lookup
-        const [player] = lookup.value
-        if (!player) return Err(new NotFoundError('Player not found'))
+      const result = await transaction(async db => {
+        const player = await players.getByUserId(db, { userId: userClaims.id, gameId })
+        if (!player) throw new NotFoundError('Player not found')
 
-        const rolls = await diceRolls.create(db, { min: 1, max: 3 })
-        if (!rolls.ok) return rolls
-        const [roll] = rolls.value
-        if (!roll) return Err(new Error('Roll was not created'))
-
-        const movement = await playerMovements.create(db, { playerId: player.id, diceRollId: roll.id })
-        if (!movement.ok) return movement
-        if (!movement.value.length) return Err(new Error('Movement was not created'))
-
+        const roll = await diceRolls.create(db, { min: 1, max: 3 })
+        await playerMovements.create(db, { playerId: player.id, diceRollId: roll.id })
         const updated = await players.move(db, { playerId: player.id, steps: roll.value })
-        if (!updated.ok) return updated
-        const [row] = updated.value
-        if (!row) return Err(new Error('Player was not updated'))
 
-        return Ok({ value: roll.value, position: row.position })
+        return { value: roll.value, position: updated.position }
       })
-      if (!result.ok) return handleError(result.error)
 
-      return Response.json(result.value, { headers: { 'Cache-Control': 'no-store' } })
+      return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
     },
   ),
 }

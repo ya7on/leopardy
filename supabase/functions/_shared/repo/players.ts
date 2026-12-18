@@ -12,23 +12,26 @@ export type Player = {
 
 type GetByUserIdInput = { userId: string; gameId: string }
 
-export function getByUserId(db: Database, { userId, gameId }: GetByUserIdInput) {
-  return query<Player>(db, `
+export async function getByUserId(db: Database, { userId, gameId }: GetByUserIdInput): Promise<Player | null> {
+  const [player] = await query<Player>(db, `
     SELECT p.*
     FROM public.players AS p
     JOIN public.games AS g ON g.id = p.game_id
     WHERE p.user_id = $1 AND p.game_id = $2
       AND g.starts_at <= NOW() AND g.finished_at IS NULL
   `, [userId, gameId])
+  return player ?? null
 }
 
 type MoveInput = { playerId: string; steps: number }
 
-export function move(db: Database, { playerId, steps }: MoveInput) {
-  return query<Player>(db, `
+export async function move(db: Database, { playerId, steps }: MoveInput): Promise<Player> {
+  const [player] = await query<Player>(db, `
     UPDATE public.players
     SET position = position + $2, updated_at = NOW()
     WHERE id = $1
     RETURNING *
   `, [playerId, steps])
+  if (!player) throw new Error('Player was not updated')
+  return player
 }

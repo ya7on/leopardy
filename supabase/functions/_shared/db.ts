@@ -1,24 +1,11 @@
 import pg from 'npm:pg@8.23.1'
 import { PostgresPoolError } from 'npm:@supabase/server@1.10.0'
 import type { PostgresApi } from 'npm:@supabase/server@1.10.0/middleware/postgres'
-import { Err, Ok, type Result } from './result.ts'
 
 export type Database = Pick<PostgresApi, 'queryRaw'>
 
-function databaseError(error: unknown) {
-  return error instanceof Error ? error : new Error('Unknown database error', { cause: error })
-}
-
-export async function query<T>(
-  postgres: Database,
-  sql: string,
-  params: unknown[] = [],
-): Promise<Result<T[]>> {
-  try {
-    return Ok(await postgres.queryRaw<T>(sql, params))
-  } catch (error) {
-    return Err(databaseError(error))
-  }
+export function query<T>(db: Database, sql: string, params: unknown[] = []): Promise<T[]> {
+  return db.queryRaw<T>(sql, params)
 }
 
 type TransactionClient = {
@@ -39,14 +26,14 @@ function createPool(): Pool {
 
 // Runs as the server role. Callers must scope queries to the verified user.
 export async function transaction<T>(
-  run: (db: Database) => Promise<Result<T>>,
+  run: (db: Database) => Promise<T>,
   acquire = () => (pool ??= createPool()).connect(),
-): Promise<Result<T>> {
+): Promise<T> {
   let client: TransactionClient
   try {
     client = await acquire()
   } catch (cause) {
-    return Err(new PostgresPoolError('Connection unavailable', 'POSTGRES_CONNECT_FAILED', { cause }))
+    throw new PostgresPoolError('Connection unavailable', 'POSTGRES_CONNECT_FAILED', { cause })
   }
 
   let discard = false
@@ -57,7 +44,6 @@ export async function transaction<T>(
         return (await client.query(sql, params)).rows as Row[]
       },
     })
-    if (!result.ok) throw result.error
     await client.query('COMMIT')
     return result
   } catch (error) {
@@ -66,7 +52,7 @@ export async function transaction<T>(
     } catch {
       discard = true
     }
-    return Err(databaseError(error))
+    throw error
   } finally {
     client.release(discard)
   }

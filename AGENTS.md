@@ -32,7 +32,10 @@
   Group its row types, input types and SQL query functions in that file.
   Use namespace imports so callers can write `players.move(db, { playerId, steps })`.
   Give each query with parameters beyond `db` a named input type. Call `query`
-  from `db.ts` and return its `Result`. Build HTTP responses in the handler.
+  from `db.ts`. Return models directly, use `null` for an optional lookup with
+  no match and throw if a required write returns no row. Let exceptions
+  propagate through `transaction()` to `withErrors()`. Build HTTP responses
+  in the handler or middleware.
 - Put schema changes in `supabase/migrations/` so a clean database can reproduce them.
 
 ## Supabase testing and CI

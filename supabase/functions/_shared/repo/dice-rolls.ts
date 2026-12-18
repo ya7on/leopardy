@@ -10,10 +10,12 @@ export type DiceRoll = {
 
 type CreateInput = { min: number; max: number }
 
-export function create(db: Database, { min, max }: CreateInput) {
-  return query<DiceRoll>(db, `
+export async function create(db: Database, { min, max }: CreateInput): Promise<DiceRoll> {
+  const [roll] = await query<DiceRoll>(db, `
     INSERT INTO public.dice_rolls (min, max, value)
     VALUES ($1, $2, RANDOM($1::INTEGER, $2::INTEGER))
     RETURNING *
   `, [min, max])
+  if (!roll) throw new Error('Roll was not created')
+  return roll
 }

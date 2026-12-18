@@ -19,13 +19,13 @@ export function errorResponse(code: keyof typeof errors): Response {
   return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } })
 }
 
-export function handleError(error: Error): Response {
+export function handleError(error: unknown): Response {
   if (error instanceof NotFoundError) return errorResponse('NOT_FOUND')
 
   const response = errorResponse(
     error instanceof PostgresPoolError ? 'SERVICE_UNAVAILABLE' : 'INTERNAL_ERROR',
   )
-  const code = 'code' in error ? error.code : undefined
+  const code = error instanceof Error && 'code' in error ? error.code : undefined
   console.error('Request failed', {
     code: typeof code === 'string' && /^[A-Z0-9_]{1,64}$/.test(code) ? code : 'UNKNOWN',
     status: response.status,

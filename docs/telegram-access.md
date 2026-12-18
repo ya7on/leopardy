@@ -106,16 +106,14 @@ Handled errors and Supabase middleware errors return JSON with two strings,
 `message` may change. Use [`errorResponse`](../supabase/functions/_shared/error.ts)
 for application errors and `middlewareErrors` for Supabase middleware.
 
-The `query` helper returns a [`Result<T[], Error>`](../supabase/functions/_shared/result.ts)
-as `Ok(rows)` or `Err(error)`. The HTTP handler checks
-`if (!result.ok) return handleError(result.error)` before reading
-`result.value`. Only exceptions from `postgres.queryRaw` are caught.
-Other exceptions may have a different response format.
+The `query` helper returns rows directly. [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
+catches exceptions from downstream middleware and the handler, including
+database errors. It maps them to HTTP responses without exposing SQL details.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
 | 401 | `UNAUTHORIZED` or a Supabase auth code | A valid user session is required. |
-| 500 | `INTERNAL_ERROR` | The SQL query failed. |
+| 500 | `INTERNAL_ERROR` | The query or handler failed. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
 
 The platform can reject requests before the handler runs. Clients should
