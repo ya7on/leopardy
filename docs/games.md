@@ -100,7 +100,7 @@ on one connection. Each query lives with the model it reads or updates.
    and save the result.
 3. [Record a movement](../supabase/functions/_shared/repo/player-movements/create-player-movement.ts)
    linking the player to the roll.
-4. [Advance the player](../supabase/functions/_shared/repo/players/advance-player.ts)
+4. [Move the player](../supabase/functions/_shared/repo/players/move-player.ts)
    by the rolled value.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a

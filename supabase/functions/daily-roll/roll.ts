@@ -1,8 +1,8 @@
 import { transaction } from '../_shared/db.ts'
 import { createDiceRoll } from '../_shared/repo/dice-rolls/create-dice-roll.ts'
 import { createPlayerMovement } from '../_shared/repo/player-movements/create-player-movement.ts'
-import { advancePlayer } from '../_shared/repo/players/advance-player.ts'
 import { getActivePlayer } from '../_shared/repo/players/get-active-player.ts'
+import { movePlayer } from '../_shared/repo/players/move-player.ts'
 import { Err, Ok } from '../_shared/result.ts'
 
 type DailyRoll = { value: number; position: number }
@@ -23,7 +23,7 @@ export function dailyRoll(userId: string, gameId: string) {
     if (!movement.ok) return movement
     if (!movement.value.length) return Err(new Error('Movement was not created'))
 
-    const updated = await advancePlayer(db, player.id, roll.value)
+    const updated = await movePlayer(db, player.id, roll.value)
     if (!updated.ok) return updated
     const [row] = updated.value
     if (!row) return Err(new Error('Player was not updated'))
