@@ -1,9 +1,16 @@
-# Games, players and movements
+# Boards, games, players and movements
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.games`, `public.players`, `public.dice_rolls` and `public.player_movements`.
-All four tables have row level security enabled. The `anon` and
+`public.boards`, `public.games`, `public.players`, `public.dice_rolls` and
+`public.player_movements`. All five tables have row level security enabled. The `anon` and
 `authenticated` roles have no direct access to them.
+
+## Boards
+
+Each board requires a `name`. PostgreSQL generates a UUID for `id` and sets
+`created_at` to `NOW()` by default. Each game must reference an existing board
+through `games.board_id`. Multiple games can share a board. A board cannot
+be deleted while a game references it.
 
 ## Games
 
@@ -17,7 +24,7 @@ use `TIMESTAMPTZ`. Include a UTC offset or `Z` when passing timestamps as text.
 A game starts as soon as its start time arrives. To find games in progress, use
 
 ```sql
-SELECT id, name, starts_at
+SELECT id, board_id, name, starts_at
 FROM public.games
 WHERE starts_at <= NOW() AND finished_at IS NULL;
 ```

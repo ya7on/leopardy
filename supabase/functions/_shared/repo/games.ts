@@ -3,6 +3,7 @@ import { NotFoundError } from '../error.ts'
 
 export type Game = {
   id: string
+  board_id: string
   name: string | null
   starts_at: Date
   finished_at: Date | null

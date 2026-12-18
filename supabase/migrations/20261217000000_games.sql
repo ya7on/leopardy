@@ -1,5 +1,12 @@
+CREATE TABLE public.boards (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE public.games (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  board_id UUID NOT NULL REFERENCES public.boards (id),
   name TEXT,
   starts_at TIMESTAMPTZ NOT NULL,
   finished_at TIMESTAMPTZ,
@@ -38,9 +45,10 @@ CREATE TABLE public.player_movements (
 CREATE UNIQUE INDEX unique_daily_movement
   ON public.player_movements (player_id, ((created_at AT TIME ZONE 'UTC')::DATE));
 
+ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_movements ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.games, public.players, public.dice_rolls, public.player_movements
+REVOKE ALL ON public.boards, public.games, public.players, public.dice_rolls, public.player_movements
   FROM PUBLIC, anon, authenticated;

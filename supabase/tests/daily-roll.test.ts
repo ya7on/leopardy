@@ -3,6 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 Deno.test('daily-roll enforces game.play and game activity and advances only the caller once per day', async () => {
   const path = '/functions/v1/daily-roll'
+  const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
   assert.equal((await request(path, { gameId })).status, 401)
@@ -23,8 +24,11 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)
     assert.equal((await roll()).status, 404, 'The game does not exist')
 
-    await db.query("INSERT INTO public.games (id, starts_at) VALUES ($1, NOW() + INTERVAL '1 day')", [gameId])
+    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Daily roll')", [boardId])
     try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
+      `, [gameId, boardId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, otherId])
       assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
 
@@ -78,6 +82,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       `, [gameId])
       await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
       await db.query('DELETE FROM public.games WHERE id = $1', [gameId])
+      await db.query('DELETE FROM public.boards WHERE id = $1', [boardId])
     }
   })
 })
