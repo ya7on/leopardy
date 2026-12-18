@@ -1,9 +1,10 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { transaction } from '../_shared/db.ts'
-import { BadRequestError, ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
+import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
@@ -25,15 +26,13 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
+      withPermission('game.play'),
     ],
-    async (req, { userClaims }): Promise<Response> => {
-      if (!userClaims) throw new UnauthorizedError()
-
+    async (req, { userId }): Promise<Response> => {
       const body = await req.json().catch(() => null)
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
-      const userId = userClaims.id
       const result = await transaction<DailyRollResponse>(async db => {
         const game = await games.get(db, { gameId })
         const player = await players.getByUserId(db, { userId, gameId: game.id })

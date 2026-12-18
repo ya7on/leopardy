@@ -43,8 +43,8 @@ Production deployments skip the seed. To grant `game.play` in production,
 run the seed in **Dashboard → SQL Editor** after the migration. It adds
 the mapping only if missing and leaves other grants and assignments intact.
 To revoke it, remove the row in **Table Editor → private → role_permissions**.
-Players keep their role. The next `get-me` response omits the permission
-unless another role grants it.
+Players keep their role. Unless another role grants the permission, the next
+`get-me` response omits it and `daily-roll` returns HTTP 403.
 
 ### Assign or revoke a role
 
@@ -53,6 +53,15 @@ unless another role grants it.
    in `user_id` and `player` in `role`. Each distinct role gets its own row
    for the same UUID. Currently only `player` is defined.
 3. Delete the matching row to revoke just that role.
+
+### Require a permission
+
+Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
+after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
+and any HTTP method check. On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
+uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
+grants the required permission. The handler receives the verified `userId`
+and still checks ownership of the requested resource.
 
 ### Get the current user
 
@@ -125,8 +134,13 @@ fall back to the HTTP status when the response lacks this JSON shape.
 ## Local checks
 
 Run `make check` from the repository root with Docker and Node.js 24 installed.
-The target runs Deno and the Supabase CLI via `npx`. Deno type-checks the Edge
-Functions before local Supabase starts. pgTAP covers access controls, role
+The target runs Deno and the Supabase CLI via `npx`. It starts local Supabase,
+applies pending migrations and compares the generated `private` schema types
+with [database.types.ts](../supabase/functions/_shared/database.types.ts).
+After changing the schema, run `make types` and commit the updated file.
+The RBAC role and permission types come from the PostgreSQL enums.
+
+Deno type-checks the Edge Functions. pgTAP covers access controls, role
 assignments and game rules, including the UTC day boundary.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
@@ -134,8 +148,9 @@ access. The error tests check that another user cannot move a player and
 that unexpected errors return a generic HTTP 500 response.
 The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
-The `daily-roll` test uses a player without a Telegram
-identity or role to check ownership, concurrent rolls and rollback.
+The `daily-roll` test checks grants and revocation with the same token,
+ownership, concurrent rolls and rollback. The RBAC test revokes `game.play`
+from the role inside a transaction and rolls the change back.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is
