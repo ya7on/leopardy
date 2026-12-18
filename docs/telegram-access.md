@@ -57,10 +57,11 @@ Players keep their role. Unless another role grants the permission, the next
 ### Access the database
 
 Add [`withDatabase()`](../supabase/functions/_shared/middlewares/with-database.ts)
-after authentication, `withErrors()` and any HTTP method check. It makes
-`ctx.db` available to later middleware and the handler without checking out a
-connection. The [database module](../supabase/functions/_shared/db.ts) owns
-the shared pool and returns each client to it after use.
+after authentication, `withErrors()` and any HTTP method check. It calls
+[`getDatabase()`](../supabase/functions/_shared/db.ts) to populate `ctx.db`.
+The first call reads `SUPABASE_DB_URL` and creates the pool. Later requests
+in the same isolate reuse it. A missing URL returns HTTP 503 at this step.
+Only a query or transaction checks out a connection and returns it after use.
 
 Pass `db` to a repository for a single query. For an atomic operation, use
 `db.transaction(async tx => ...)` and pass `tx` to every repository call
