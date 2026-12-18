@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(29);
+SELECT plan(25);
 
 -- Keep an unrelated assignment throughout the account lifecycle tests.
 INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000099');
@@ -7,13 +7,7 @@ INSERT INTO private.user_roles VALUES ('00000000-0000-4000-a000-000000000099', '
 
 INSERT INTO auth.users (id) VALUES
   ('00000000-0000-4000-a000-000000000001');
-INSERT INTO auth.identities (user_id, provider_id, provider, identity_data) VALUES
-  ('00000000-0000-4000-a000-000000000001', 'a', 'custom:telegram',
-   '{"sub":"a","custom_claims":{"id":5000000001}}');
-INSERT INTO private.telegram_whitelist (telegram_id) VALUES (5000000001);
 
-SELECT columns_are('private', 'telegram_whitelist', ARRAY['telegram_id'],
-  'The whitelist stores only Telegram IDs');
 SELECT ok(
   NOT has_schema_privilege('anon', 'private', 'USAGE')
   AND NOT has_schema_privilege('authenticated', 'private', 'USAGE'),
@@ -47,7 +41,7 @@ SELECT is_empty($$
   SELECT 1 FROM private.user_roles
   WHERE user_id = '00000000-0000-4000-a000-000000000001'
 $$,
-  'Creating an account and adding its Telegram ID grants no role');
+  'Creating an account grants no role');
 SELECT throws_ok($$INSERT INTO private.user_roles VALUES (gen_random_uuid(), 'player')$$,
   '23503', NULL, 'A role must belong to an Auth user');
 SELECT throws_ok($$INSERT INTO private.role_permissions VALUES ('player', 'game.play')$$,
@@ -80,16 +74,7 @@ SELECT throws_ok($$UPDATE private.user_roles SET role = 'player'$$,
   '42501', NULL, 'Players cannot edit role assignments');
 SELECT throws_ok($$DELETE FROM private.role_permissions$$,
   '42501', NULL, 'Players cannot revoke permissions');
-SELECT ok(public.has_tournament_access(), 'The listed player has site access');
 RESET ROLE;
-
-DELETE FROM private.telegram_whitelist WHERE telegram_id = 5000000001;
-SET LOCAL ROLE authenticated;
-SELECT ok(NOT public.has_tournament_access(), 'Whitelist removal revokes site access');
-RESET ROLE;
-SELECT results_eq($$
-  SELECT role::TEXT FROM private.user_roles WHERE user_id = '00000000-0000-4000-a000-000000000001'
-$$, $$VALUES ('player')$$, 'Whitelist removal preserves the role assignment');
 
 DELETE FROM auth.users WHERE id = '00000000-0000-4000-a000-000000000001';
 SELECT is_empty($$

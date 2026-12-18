@@ -90,8 +90,8 @@ if (error) throw error
 ```
 
 The caller must already have a player in a game that has started and has
-no finish time. This endpoint currently skips the Telegram whitelist and
-`game.play` checks. The server identifies the player from the verified
+no finish time. This endpoint does not check `game.play`.
+The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
 or the result. Coins stay unchanged.
