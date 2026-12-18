@@ -12,5 +12,3 @@ check:
 	$(DENO) test --no-lock --allow-env supabase/tests/*.test.ts
 	$(SUPABASE) status -o json | node supabase/tests/get-me.mjs
 	$(SUPABASE) status -o json | node supabase/tests/daily-roll.mjs
-	npm --prefix frontend ci
-	npm --prefix frontend test

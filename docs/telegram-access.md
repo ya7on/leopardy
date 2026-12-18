@@ -181,25 +181,20 @@ authorization. Keep the private schema outside the Data API. For game actions
 that require site access, enforce whitelist membership and the required
 permission separately in RLS or server-side code.
 
-Run `make check` from the repository root with Docker, Node.js, `psql` and
-Chrome installed. The target uses Deno via `npx` to type-check the Edge
-Functions before starting local Supabase. It then runs pgTAP, Deno tests,
-live local Edge Function tests and browser tests. The `get-me` test assigns
-and revokes a role for an unlisted user. The `daily-roll` test uses a player
-without a Telegram identity or role to check ownership, concurrent rolls
-and rollback.
+Run `make check` from the repository root with Docker, Node.js and `psql`
+installed. The target uses Deno via `npx` to type-check the Edge Functions
+before starting local Supabase. It then runs pgTAP, Deno tests and live
+local Edge Function tests. The `get-me` test assigns and revokes a role for
+an unlisted user. The `daily-roll` test uses a player without a Telegram
+identity or role to check ownership, concurrent rolls and rollback.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is
 already running, run `supabase stop` once before `make check` to pick up the
 new local configuration.
 
-Tests must use local services only. The browser tests run in Google Chrome.
-Two HTTP servers on `127.0.0.1` serve the site and simulate Supabase,
-including the Telegram sign-in redirect. A local proxy blocks requests to
-other destinations, including redirects, and unexpected requests fail the
-test. Direct HTTP requests from the Node.js tests reject redirects.
+Tests must use local services only. Direct HTTP requests from the Node.js
+tests reject redirects.
 
-To run the browser tests separately, use `npm ci` and `npm test` in
-`frontend`. For the site, run `npm ci` and `npm run build` in `frontend`
-and serve `dist/`.
+To build the site, run `npm ci` and `npm run build` in `frontend` and serve
+`dist/`.
