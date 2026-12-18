@@ -133,12 +133,15 @@ fall back to the HTTP status when the response lacks this JSON shape.
 
 ## Local checks
 
-Run `make check` from the repository root with Docker and Node.js 24 installed.
-The target runs Deno and the Supabase CLI via `npx`. It starts local Supabase,
-applies pending migrations and compares the generated `private` schema types
-with [database.types.ts](../supabase/functions/_shared/database.types.ts).
-After changing the schema, run `make types` and commit the updated file.
-The RBAC role and permission types come from the PostgreSQL enums.
+Run these commands from the repository root with Docker and Node.js 24 installed.
+They use Deno and the Supabase CLI via `npx`.
+
+- `make start` starts local Supabase and applies pending migrations and seeds.
+- `make types` reads the `private` schema from the running database and updates
+  [database.types.ts](../supabase/functions/_shared/database.types.ts). After
+  changing a PostgreSQL enum, run `make start` first and commit the updated types.
+- `make check` runs `make start` automatically, compares freshly generated
+  types with the tracked file and fails on any difference.
 
 Deno type-checks the Edge Functions. pgTAP covers access controls, role
 assignments and game rules, including the UTC day boundary.
