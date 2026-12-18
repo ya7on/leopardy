@@ -45,7 +45,7 @@ grants no roles. The current WIP screen checks site access only.
 ### Configure role permissions
 
 The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) creates
-the tables and policies. Local Supabase and new GitHub preview branches load
+the tables. Local Supabase and new GitHub preview branches load
 the [RBAC seed](../supabase/seeds/rbac.sql) to grant `game.play` to `player`.
 
 Production deployments skip the seed. To grant `game.play` in production,
@@ -74,15 +74,11 @@ query. The server connection can bypass RLS, so the query filters by
 `ur.user_id = $1` with `userClaims.id` as the bound value. It returns an
 empty array for a caller with no roles.
 
-For direct reads as `authenticated`, RLS on `private.user_roles` limits
-reads to the caller's own assignments. RLS on `private.role_permissions`
-allows only mappings for those roles.
-Neither policy requires a Telegram identity or whitelist membership.
-Both tables are read-only for signed-in users and stay outside the Data API.
-The migration assumes that
-default privileges in `private` grant no additional table access to `PUBLIC`,
-`anon` or `authenticated`. Role changes take effect on the next request
-without a token refresh.
+The [access migration](../supabase/migrations/20261218000000_restrict_rbac_access.sql)
+leaves RLS enabled without policies on `private.user_roles` and
+`private.role_permissions`. Neither `anon` nor `authenticated` has direct
+access to these tables. Signed-in users read their own grants through
+`get-me`. Role changes take effect on the next request without a token refresh.
 
 The response contains the UUID and distinct lists of roles and permissions.
 An account without roles receives its UUID and two empty lists. A role
