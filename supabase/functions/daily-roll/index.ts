@@ -16,7 +16,7 @@ export default {
       const gameId = body?.gameId
       if (typeof gameId !== 'string' || !uuid.test(gameId)) return errorResponse('BAD_REQUEST')
 
-      const result = await dailyRoll(userClaims.id, gameId)
+      const result = await dailyRoll({ userId: userClaims.id, gameId })
       if (!result.ok) return handleError(result.error)
 
       const roll = result.value

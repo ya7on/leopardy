@@ -1,10 +1,11 @@
 import { type Database, query } from '../../db.ts'
+import type { Player } from './models.ts'
 
-type PlayerRow = { id: string }
+type GetByUserIdInput = { userId: string; gameId: string }
 
-export function getByUserId(db: Database, userId: string, gameId: string) {
-  return query<PlayerRow>(db, `
-    SELECT p.id
+export function getByUserId(db: Database, { userId, gameId }: GetByUserIdInput) {
+  return query<Player>(db, `
+    SELECT p.*
     FROM public.players AS p
     JOIN public.games AS g ON g.id = p.game_id
     WHERE p.user_id = $1 AND p.game_id = $2

@@ -1,11 +1,12 @@
 import { type Database, query } from '../../db.ts'
+import type { PlayerMovement } from './models.ts'
 
-type MovementRow = { id: string }
+type CreateInput = { playerId: string; diceRollId: string }
 
-export function create(db: Database, playerId: string, rollId: string) {
-  return query<MovementRow>(db, `
+export function create(db: Database, { playerId, diceRollId }: CreateInput) {
+  return query<PlayerMovement>(db, `
     INSERT INTO public.player_movements (player_id, dice_roll_id)
     VALUES ($1, $2)
-    RETURNING id
-  `, [playerId, rollId])
+    RETURNING *
+  `, [playerId, diceRollId])
 }

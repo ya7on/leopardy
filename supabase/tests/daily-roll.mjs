@@ -24,7 +24,7 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
     DELETE FROM auth.users WHERE id = '${otherId}';
   `))
   const { id, access_token } = await signUp(t)
-  const roll = () => post(path, { gameId, userId: otherId, value: 99 }, access_token)
+  const roll = () => post(path, { gameId, userId: otherId, min: 99, max: 99, value: 99 }, access_token)
   const invalid = await post(path, { gameId: 'bad' }, access_token)
   assert.equal(invalid.status, 400)
   assert.equal((await invalid.json()).code, 'BAD_REQUEST')
@@ -62,16 +62,17 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   assert.deepEqual(responses.map(r => r.status).sort(), [200, 500])
   const failure = await responses.find(r => r.status === 500).json()
   assert.deepEqual(failure, { code: 'INTERNAL_ERROR', message: 'Internal server error' })
-  const { value, position } = await responses.find(r => r.status === 200).json()
-  assert.ok(Number.isInteger(value) && value >= 1 && value <= 6)
-  assert.equal(position, 7 + value)
+  const result = await responses.find(r => r.status === 200).json()
+  const { value, position } = result
+  assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
+  assert.deepEqual(result, { value, position: 7 + value })
   assert.equal(countRolls(), initialRolls + 1, 'The losing request leaves no roll')
   assert.equal(sql(`
-    SELECT r.value, p.position, p.coins, p.updated_at = m.created_at, m.created_at = r.created_at
+    SELECT r.min, r.max, r.value, p.position, p.coins, p.updated_at = m.created_at, m.created_at = r.created_at
     FROM public.players AS p
     JOIN public.player_movements AS m ON m.player_id = p.id
     JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
     WHERE p.id = '${playerId}'
-  `), `${value}|${position}|12|t|t`)
+  `), `1|3|${value}|${position}|12|t|t`)
   assert.equal(sql(`SELECT position FROM public.players WHERE user_id = '${otherId}'`), '0')
 })

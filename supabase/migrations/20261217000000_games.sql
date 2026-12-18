@@ -21,8 +21,11 @@ CREATE TABLE public.players (
 
 CREATE TABLE public.dice_rolls (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  min INTEGER NOT NULL,
+  max INTEGER NOT NULL,
   value INTEGER NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (value BETWEEN min AND max)
 );
 
 CREATE TABLE public.player_movements (

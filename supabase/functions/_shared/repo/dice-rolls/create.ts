@@ -1,11 +1,12 @@
 import { type Database, query } from '../../db.ts'
+import type { DiceRoll } from './models.ts'
 
-type DiceRollRow = { id: string; value: number }
+type CreateInput = { min: number; max: number }
 
-export function create(db: Database) {
-  return query<DiceRollRow>(db, `
-    INSERT INTO public.dice_rolls (value)
-    VALUES (1 + FLOOR(random() * 6)::INTEGER)
-    RETURNING id, value
-  `)
+export function create(db: Database, { min, max }: CreateInput) {
+  return query<DiceRoll>(db, `
+    INSERT INTO public.dice_rolls (min, max, value)
+    VALUES ($1, $2, RANDOM($1::INTEGER, $2::INTEGER))
+    RETURNING *
+  `, [min, max])
 }

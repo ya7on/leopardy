@@ -9,10 +9,10 @@ INSERT INTO public.games (id, starts_at) VALUES
 INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
-INSERT INTO public.dice_rolls (id, value) VALUES
-  ('30000000-0000-4000-a000-000000000001', 4),
-  ('30000000-0000-4000-a000-000000000002', 6),
-  ('30000000-0000-4000-a000-000000000003', 2);
+INSERT INTO public.dice_rolls (id, min, max, value) VALUES
+  ('30000000-0000-4000-a000-000000000001', 1, 6, 4),
+  ('30000000-0000-4000-a000-000000000002', 1, 6, 6),
+  ('30000000-0000-4000-a000-000000000003', 1, 6, 2);
 
 SELECT col_is_pk('public', 'player_movements', 'id', 'Each movement has its own primary key');
 SELECT col_type_is('public', 'player_movements', 'id', 'uuid', 'Movement IDs are UUIDs');

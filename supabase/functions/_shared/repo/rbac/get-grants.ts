@@ -1,9 +1,8 @@
 import { type Database, query } from '../../db.ts'
-
-type GrantRow = { role: string; permission: string | null }
+import type { Grant } from './models.ts'
 
 export function getGrants(db: Database) {
-  return query<GrantRow>(db, `
+  return query<Grant>(db, `
     SELECT ur.role, rp.permission
     FROM private.user_roles ur
     LEFT JOIN private.role_permissions rp USING (role)

@@ -53,7 +53,11 @@ WHERE game_id = $3 AND user_id = $4;
 
 ## Dice rolls and movements
 
-Each row in `public.dice_rolls` records one integer result in `value`.
+Each row in `public.dice_rolls` stores the inclusive integer bounds `min` and
+`max` alongside the result `value`. The repository generates the result with
+PostgreSQL 17's `RANDOM(min, max)` during the insert. The table enforces
+`value BETWEEN min AND max` for all writes.
+
 `public.player_movements` links a player to a roll through `player_id` and
 `dice_roll_id`. Both tables generate UUIDs and default `created_at` to `NOW()`.
 The daily roll updates the player's position in the same transaction
@@ -64,7 +68,7 @@ movement's `created_at` in UTC, independently of the roll time and session
 time zone. The same user can move in different games on the same day.
 
 ```sql
-SELECT m.id, m.created_at, r.value
+SELECT m.id, m.created_at, r.min, r.max, r.value
 FROM public.player_movements AS m
 JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
 WHERE m.player_id = $1
@@ -81,14 +85,16 @@ const { data, error } = await client.functions.invoke('daily-roll', {
   body: { gameId },
 })
 if (error) throw error
-// Example response for a player moving from cell 7 to cell 11
-// { value: 4, position: 11 }
+// Example response for a player moving from cell 7 to cell 10
+// { value: 3, position: 10 }
 ```
 
 The caller must already have a player in a game that has started and has
 no finish time. This endpoint currently skips the Telegram whitelist and
 `game.play` checks. The server identifies the player from the verified
-user ID and the requested game UUID. Coins stay unchanged.
+user ID and the requested game UUID. The Edge Function fixes the daily
+movement range at 1 through 3 inclusive. Clients cannot override the bounds
+or the result. Coins stay unchanged.
 
 The [daily roll](../supabase/functions/daily-roll/roll.ts) runs four queries
 on one connection. Each query lives with the model it reads or updates.
@@ -96,8 +102,8 @@ on one connection. Each query lives with the model it reads or updates.
 1. [Find the caller's player](../supabase/functions/_shared/repo/players/get-by-user-id.ts)
    in an active game. This query takes no row locks, so the game can finish
    while a roll is in progress.
-2. [Roll a six-sided die](../supabase/functions/_shared/repo/dice-rolls/create.ts)
-   and save the result.
+2. [Roll the die](../supabase/functions/_shared/repo/dice-rolls/create.ts)
+   and save the bounds and result.
 3. [Record a movement](../supabase/functions/_shared/repo/player-movements/create.ts)
    linking the player to the roll.
 4. [Move the player](../supabase/functions/_shared/repo/players/move.ts)

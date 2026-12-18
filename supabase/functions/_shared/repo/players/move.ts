@@ -1,12 +1,13 @@
 import { type Database, query } from '../../db.ts'
+import type { Player } from './models.ts'
 
-type PositionRow = { position: number }
+type MoveInput = { playerId: string; steps: number }
 
-export function move(db: Database, playerId: string, steps: number) {
-  return query<PositionRow>(db, `
+export function move(db: Database, { playerId, steps }: MoveInput) {
+  return query<Player>(db, `
     UPDATE public.players
     SET position = position + $2, updated_at = NOW()
     WHERE id = $1
-    RETURNING position
+    RETURNING *
   `, [playerId, steps])
 }
