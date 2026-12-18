@@ -9,6 +9,6 @@ check:
 	$(SUPABASE) db push --local --include-seed --yes
 	$(SUPABASE) db lint --schema public --fail-on warning
 	$(SUPABASE) test db
-	$(DENO) test --no-lock --allow-env supabase/tests/*.test.ts
+	$(SUPABASE) status -o json | $(DENO) test --no-lock --allow-env --allow-net=127.0.0.1 supabase/tests/*.test.ts
 	$(SUPABASE) status -o json | node supabase/tests/get-me.mjs
 	$(SUPABASE) status -o json | node supabase/tests/daily-roll.mjs

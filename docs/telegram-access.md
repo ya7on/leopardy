@@ -198,8 +198,11 @@ permission separately in RLS or server-side code.
 Run `make check` from the repository root with Docker, Node.js and `psql`
 installed. The target uses Deno via `npx` to type-check the Edge Functions
 before starting local Supabase. It then runs pgTAP, Deno tests and live
-local Edge Function tests. The `get-me` test assigns and revokes a role for
-an unlisted user. The `daily-roll` test uses a player without a Telegram
+local Edge Function tests. The Deno database tests read the local connection
+URL from `supabase status -o json` on stdin. They exercise repositories and
+transaction rollback against PostgreSQL and close the pool after each test.
+The `get-me` test assigns and revokes a role for an unlisted user.
+The `daily-roll` test uses a player without a Telegram
 identity or role to check ownership, concurrent rolls and rollback.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.

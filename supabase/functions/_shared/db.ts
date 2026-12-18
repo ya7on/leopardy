@@ -1,3 +1,4 @@
+// @ts-types="npm:@types/pg@8.23.1"
 import pg from 'npm:pg@8.23.1'
 import type { PostgresApi } from 'npm:@supabase/server@1.10.0/middleware/postgres'
 import { ServiceUnavailableError } from './error.ts'
@@ -8,15 +9,9 @@ export function query<T>(db: Database, sql: string, params: unknown[] = []): Pro
   return db.queryRaw<T>(sql, params)
 }
 
-type TransactionClient = {
-  query(sql: string, params?: unknown[]): Promise<{ rows: unknown[] }>
-  release(discard?: boolean): void
-}
+let pool: pg.Pool | undefined
 
-type Pool = { connect(): Promise<TransactionClient> }
-let pool: Pool | undefined
-
-function createPool(): Pool {
+function createPool(): pg.Pool {
   const connectionString = Deno.env.get('SUPABASE_DB_URL')
   if (!connectionString) throw new Error('Missing SUPABASE_DB_URL')
   const connections = new pg.Pool({ connectionString, max: 4, connectionTimeoutMillis: 10_000 })
@@ -24,14 +19,17 @@ function createPool(): Pool {
   return connections
 }
 
+export async function closePool() {
+  const current = pool
+  pool = undefined
+  await current?.end()
+}
+
 // Runs as the server role. Callers must scope queries to the verified user.
-export async function transaction<T>(
-  run: (db: Database) => Promise<T>,
-  acquire = () => (pool ??= createPool()).connect(),
-): Promise<T> {
-  let client: TransactionClient
+export async function transaction<T>(run: (db: Database) => Promise<T>): Promise<T> {
+  let client: pg.PoolClient
   try {
-    client = await acquire()
+    client = await (pool ??= createPool()).connect()
   } catch (cause) {
     throw new ServiceUnavailableError('Database connection unavailable', { cause })
   }

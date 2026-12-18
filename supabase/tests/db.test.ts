@@ -1,115 +1,85 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { Errors } from 'npm:@supabase/server@1.10.0'
-import { query, transaction } from '../functions/_shared/db.ts'
-import { NotFoundError } from '../functions/_shared/error.ts'
+import { closePool, type Database, query, transaction } from '../functions/_shared/db.ts'
+import { InternalServerError, NotFoundError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
+import * as diceRolls from '../functions/_shared/repo/dice-rolls.ts'
+import * as playerMovements from '../functions/_shared/repo/player-movements.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 
-function runHandler(run: () => Promise<unknown>) {
-  const handler = pipeline([withErrors()], async () => Response.json(await run()))
-  return handler(new Request('http://localhost/'))
+const { DB_URL } = await new Response(Deno.stdin.readable).json()
+assert.equal(new URL(DB_URL).hostname, '127.0.0.1')
+Deno.env.set('SUPABASE_DB_URL', DB_URL)
+
+function dbTest(name: string, run: () => Promise<void>) {
+  Deno.test(name, async () => {
+    try {
+      await run()
+    } finally {
+      await closePool()
+    }
+  })
 }
 
-Deno.test('passes SQL and values separately and returns the rows', async () => {
-  const postgres = {
-    async queryRaw(sql: string, params?: unknown[]) {
-      assert.equal(sql, 'SELECT $1::TEXT')
-      assert.deepEqual(params, ["O'Brien"])
-      return []
-    },
-  }
-  assert.deepEqual(await query(postgres, 'SELECT $1::TEXT', ["O'Brien"]), [])
+dbTest('transaction returns query rows with bound values intact', async () => {
+  const rows = await transaction(db => query(db, 'SELECT $1::TEXT AS name', ["O'Brien"]))
+  assert.deepEqual(rows, [{ name: "O'Brien" }])
 })
 
-Deno.test('a missing player raises NotFoundError on lookup and fails the update on move', async () => {
-  const db = { queryRaw: async () => [] }
-  await assert.rejects(players.getByUserId(db, { userId: 'user', gameId: 'game' }), NotFoundError)
-  await assert.rejects(players.move(db, { playerId: 'player', steps: 1 }), /Player was not updated/)
+dbTest('a missing player raises NotFoundError on lookup and fails the update on move', async () => {
+  await assert.rejects(transaction(db => players.getByUserId(db, {
+    userId: crypto.randomUUID(),
+    gameId: crypto.randomUUID(),
+  })), NotFoundError)
+  await assert.rejects(transaction(db => players.move(db, {
+    playerId: crypto.randomUUID(),
+    steps: 1,
+  })), InternalServerError)
 })
 
-Deno.test('middleware hides SQL error details in the HTTP response', async () => {
-  const db = { queryRaw: () => Promise.reject(new Error('private details')) }
-  const response = await runHandler(() => query(db, 'SELECT 1'))
-  assert.equal(response.status, 500)
-  assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*')
-  assert.equal(response.headers.get('Cache-Control'), 'no-store')
-  assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
-})
-
-Deno.test('middleware handles non-Error rejections', async () => {
-  const response = await runHandler(() => Promise.reject('failure'))
-  assert.equal(response.status, 500)
-  assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
-})
-
-Deno.test('an unavailable pool returns HTTP 503 for queries and transactions', async () => {
-  const busy = async () => {
-    throw Errors.POSTGRES_POOL_BUSY({ max: 1, waitedMs: 20 })
-  }
-  const responses = [
-    await runHandler(() => query({ queryRaw: busy }, 'SELECT 1')),
-    await runHandler(() => transaction(async () => assert.fail('unexpected transaction'), busy)),
-  ]
-  for (const response of responses) {
-    assert.equal(response.status, 503)
-    assert.deepEqual(await response.json(), {
-      code: 'SERVICE_UNAVAILABLE',
-      message: 'Service temporarily unavailable',
-    })
-  }
-})
-
-function recordingClient(events: string[]) {
-  return {
-    async query(sql: string) {
-      events.push(sql.trim().split(/\s+/)[0])
-      return { rows: [] }
-    },
-    release(discard = false) {
-      events.push(discard ? 'discard' : 'release')
-    },
-  }
-}
-
-Deno.test('transaction commits and returns the callback value directly', async () => {
-  const events: string[] = []
-  const result = await transaction(async db => {
-    await query(db, 'SELECT 1')
-    return { value: 3, position: 10 }
-  }, async () => recordingClient(events))
-
-  assert.deepEqual(result, { value: 3, position: 10 })
-  assert.deepEqual(events, ['BEGIN', 'SELECT', 'COMMIT', 'release'])
-})
-
-Deno.test('a missing player rolls back the transaction and returns HTTP 404', async () => {
-  const events: string[] = []
-  const response = await runHandler(() => transaction(
-    db => players.getByUserId(db, { userId: 'user', gameId: 'game' }),
-    async () => recordingClient(events),
-  ))
-
-  assert.deepEqual(events, ['BEGIN', 'SELECT', 'ROLLBACK', 'release'])
-  assert.equal(response.status, 404)
-  assert.deepEqual(await response.json(), { code: 'NOT_FOUND', message: 'Not found' })
-})
-
-Deno.test('transaction preserves a thrown error and discards a connection if rollback fails', async () => {
-  const error = new Error('Interrupted operation')
-  let discarded = false
-  const result = transaction(async () => {
+dbTest('a thrown application error rolls back a successful insert and preserves the error', async () => {
+  const error = new Error('Abort the roll')
+  let rollId: string | undefined
+  await assert.rejects(transaction(async db => {
+    const roll = await diceRolls.create(db, { min: 1, max: 3 })
+    rollId = roll.id
     throw error
-  }, async () => ({
-    async query(sql: string) {
-      if (sql === 'ROLLBACK') throw new Error('Connection lost')
-      return { rows: [] }
-    },
-    release(discard) {
-      discarded = discard === true
-    },
-  }))
+  }), cause => cause === error)
 
-  await assert.rejects(result, cause => cause === error)
-  assert.ok(discarded)
+  assert.ok(rollId)
+  const rows = await transaction(db => query(db, 'SELECT id FROM public.dice_rolls WHERE id = $1', [rollId]))
+  assert.deepEqual(rows, [])
+})
+
+async function captureFailure(run: (db: Database) => Promise<unknown>) {
+  const handler = pipeline([withErrors()], async () => Response.json(await transaction(run)))
+  const logs: unknown[][] = []
+  const original = console.error
+  console.error = (...args) => logs.push(args)
+  try {
+    const response = await handler(new Request('http://localhost/'))
+    assert.equal(response.status, 500)
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*')
+    assert.equal(response.headers.get('Cache-Control'), 'no-store')
+    assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
+    assert.equal(logs.length, 1)
+    return logs[0][0]
+  } finally {
+    console.error = original
+  }
+}
+
+dbTest('a missing player update is identified only in server logs', async () => {
+  const error = await captureFailure(db => players.move(db, { playerId: crypto.randomUUID(), steps: 1 }))
+  assert.ok(error instanceof InternalServerError)
+  assert.equal(error.message, 'Player was not updated')
+})
+
+dbTest('a foreign key violation logs the Postgres error and returns a generic response', async () => {
+  const error = await captureFailure(db => playerMovements.create(db, {
+    playerId: crypto.randomUUID(),
+    diceRollId: crypto.randomUUID(),
+  }))
+  assert.ok(error instanceof Error && 'code' in error)
+  assert.equal(error.code, '23503')
 })

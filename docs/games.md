@@ -112,8 +112,9 @@ reads or updates.
    by the rolled value.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
-`pg` client using `SUPABASE_DB_URL`. It runs as the server role, so every
-operation must stay scoped to the verified caller. When the callback returns,
+`pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL`. Deno uses
+`@types/pg` to check the driver API. The connection uses the server role,
+so every operation must stay scoped to the verified caller. When the callback returns,
 the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
 back the new roll too.
