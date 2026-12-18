@@ -2,7 +2,12 @@
 import pg from 'npm:pg@8.23.1'
 import { ServiceUnavailableError } from './error.ts'
 
-export type Database = Pick<ReturnType<typeof getDatabase>, 'query'>
+export interface Database {
+  query<Row extends pg.QueryResultRow = pg.QueryResultRow>(
+    sql: string,
+    params?: unknown[],
+  ): Promise<pg.QueryResult<Row>>
+}
 
 let database: ReturnType<typeof createDatabase> | undefined
 
