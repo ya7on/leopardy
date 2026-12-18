@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
+import { getDatabase } from '../_shared/db.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
-import { withDatabase } from '../_shared/middlewares/with-database.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
@@ -26,15 +26,14 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withDatabase(),
       withPermission('game.play'),
     ],
-    async (req, { db, userId }): Promise<Response> => {
+    async (req, { userId }): Promise<Response> => {
       const body = await req.json().catch(() => null)
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
-      const result = await db.transaction<DailyRollResponse>(async tx => {
+      const result = await getDatabase().transaction<DailyRollResponse>(async tx => {
         const game = await games.get(tx, { gameId })
         const player = await players.getByUserId(tx, { userId, gameId: game.id })
         if (game.starts_at > new Date() || game.finished_at !== null) {

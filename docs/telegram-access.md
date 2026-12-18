@@ -56,22 +56,22 @@ Players keep their role. Unless another role grants the permission, the next
 
 ### Access the database
 
-Add [`withDatabase()`](../supabase/functions/_shared/middlewares/with-database.ts)
-after authentication, `withErrors()` and any HTTP method check. It calls
-[`getDatabase()`](../supabase/functions/_shared/db.ts) to populate `ctx.db`.
+Call [`getDatabase()`](../supabase/functions/_shared/db.ts) directly in the
+middleware or handler that needs database access.
 The first call reads `SUPABASE_DB_URL` and creates the pool. Later requests
 in the same isolate reuse it. A missing URL returns HTTP 503 at this step.
 Only a query or transaction checks out a connection and returns it after use.
 
-Pass `db` to a repository for a single query. For an atomic operation, use
-`db.transaction(async tx => ...)` and pass `tx` to every repository call
-inside the callback. Each call through `db` would borrow a separate client
+Pass `getDatabase()` to a repository for a single query. For an atomic operation,
+use `getDatabase().transaction(async tx => ...)` and pass `tx` to every repository call
+inside the callback. A query through `getDatabase()` would borrow a separate client
 outside the transaction.
 
 ### Require a permission
 
 Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
-after `withDatabase()` in a pipeline authenticated with `withSupabase({ auth: 'user', errors: middlewareErrors })`.
+after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
+and any HTTP method check.
 On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
 uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
 grants the required permission. The handler receives the verified `userId`

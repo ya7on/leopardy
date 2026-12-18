@@ -1,42 +1,36 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { closePool, getDatabase } from '../functions/_shared/db.ts'
-import { InternalServerError } from '../functions/_shared/error.ts'
-import { withDatabase } from '../functions/_shared/middlewares/with-database.ts'
+import { InternalServerError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 import './local-supabase.ts'
 
-Deno.test('withDatabase reuses the database until the pool closes and retries failed initialization', async () => {
+Deno.test('getDatabase reuses the database until the pool closes and retries failed initialization', async () => {
   const url = Deno.env.get('SUPABASE_DB_URL')!
-  const handler = pipeline([withErrors(), withDatabase()], async () => new Response(null, { status: 204 }))
-  const req = new Request('http://localhost/')
+  const db = getDatabase()
   try {
-    const db = getDatabase()
     Deno.env.delete('SUPABASE_DB_URL')
-    assert.equal((await handler(req)).status, 204)
     assert.equal(getDatabase(), db)
 
     await closePool()
-    const response = await handler(req)
-    assert.equal(response.status, 503)
-    assert.deepEqual(await response.json(), { code: 'SERVICE_UNAVAILABLE', message: 'Service temporarily unavailable' })
+    assert.throws(getDatabase, ServiceUnavailableError)
   } finally {
     Deno.env.set('SUPABASE_DB_URL', url)
   }
-  assert.equal((await handler(req)).status, 204)
+  assert.notEqual(getDatabase(), db)
 })
 
-Deno.test('withDatabase only needs a connection when a query runs', async () => {
+Deno.test('getDatabase only needs a connection when a query runs', async () => {
   const url = Deno.env.get('SUPABASE_DB_URL')!
   Deno.env.set('SUPABASE_DB_URL', 'postgresql://127.0.0.1:1/postgres')
   try {
-    const handler = pipeline([withErrors(), withDatabase()], async (req, { db }) => {
-      if (req.method === 'POST') await db.query('SELECT 1')
+    const db = getDatabase()
+    const handler = pipeline([withErrors()], async () => {
+      await db.query('SELECT 1')
       return new Response(null, { status: 204 })
     })
-    assert.equal((await handler(new Request('http://localhost/'))).status, 204)
-    const response = await handler(new Request('http://localhost/', { method: 'POST' }))
+    const response = await handler(new Request('http://localhost/'))
     assert.equal(response.status, 503)
     assert.deepEqual(await response.json(), { code: 'SERVICE_UNAVAILABLE', message: 'Service temporarily unavailable' })
   } finally {
