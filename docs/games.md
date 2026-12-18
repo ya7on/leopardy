@@ -90,7 +90,7 @@ if (error) throw error
 ```
 
 The caller must already have a player in the requested game. Daily rolls
-are available only while `starts_at <= NOW()` and `finished_at IS NULL`.
+are available once the start time has arrived and while `finished_at` is `NULL`.
 The endpoint does not check `game.play`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
@@ -103,10 +103,9 @@ and runs five queries in one transaction. Each query lives with the model it
 reads or updates.
 
 1. [Get the game](../supabase/functions/_shared/repo/games.ts) by ID.
-   A shared row lock prevents the game from ending during the roll.
 2. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
-   by user ID and game ID. The handler checks game activity only after
-   confirming membership.
+   by user ID and game ID. After confirming membership, the Edge Function
+   compares `starts_at` with its current time and checks `finished_at`.
 3. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
 4. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)

@@ -37,7 +37,9 @@ export default {
       const result = await transaction<DailyRollResponse>(async db => {
         const game = await games.get(db, { gameId })
         const player = await players.getByUserId(db, { userId, gameId: game.id })
-        if (!game.is_active) throw new ForbiddenError('Game is not active')
+        if (game.starts_at > new Date() || game.finished_at !== null) {
+          throw new ForbiddenError('Game is not active')
+        }
 
         const roll = await diceRolls.create(db, { min: MIN_ROLL, max: MAX_ROLL })
         await playerMovements.create(db, { playerId: player.id, diceRollId: roll.id })
