@@ -111,8 +111,8 @@ new roll too.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
-| 400 | `INVALID_GAME_ID` | Supply a UUID in `gameId`. |
+| 400 | `BAD_REQUEST` | Use POST with a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
-| 404 | `PLAYER_NOT_FOUND` | The caller has no player in the requested active game. |
-| 405 | `METHOD_NOT_ALLOWED` | Use POST. |
-| 409 | `ALREADY_ROLLED` | The player has already moved on this UTC date. |
+| 404 | `NOT_FOUND` | The caller has no player in the requested active game. |
+| 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
+| 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |

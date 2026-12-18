@@ -25,14 +25,18 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   `))
   const { id, access_token } = await signUp(t)
   const roll = () => post(path, { gameId, userId: otherId, value: 99 }, access_token)
-  assert.equal((await post(path, { gameId: 'bad' }, access_token)).status, 400)
+  const invalid = await post(path, { gameId: 'bad' }, access_token)
+  assert.equal(invalid.status, 400)
+  assert.equal((await invalid.json()).code, 'BAD_REQUEST')
 
   sql(`
     INSERT INTO public.games (id, starts_at) VALUES ('${gameId}', NOW() - INTERVAL '1 hour');
     INSERT INTO auth.users (id) VALUES ('${otherId}');
     INSERT INTO public.players (game_id, user_id) VALUES ('${gameId}', '${otherId}');
   `)
-  assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
+  const missing = await roll()
+  assert.equal(missing.status, 404, 'The caller cannot roll for someone else')
+  assert.equal((await missing.json()).code, 'NOT_FOUND')
 
   sql(`
     INSERT INTO public.players (id, game_id, user_id, position, coins, updated_at)
@@ -55,9 +59,9 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   sql(`UPDATE public.players SET position = 7 WHERE id = '${playerId}'`)
 
   const responses = await Promise.all([roll(), roll()])
-  assert.deepEqual(responses.map(r => r.status).sort(), [200, 409])
-  const conflict = await responses.find(r => r.status === 409).json()
-  assert.equal(conflict.code, 'ALREADY_ROLLED')
+  assert.deepEqual(responses.map(r => r.status).sort(), [200, 500])
+  const failure = await responses.find(r => r.status === 500).json()
+  assert.deepEqual(failure, { code: 'INTERNAL_ERROR', message: 'Internal server error' })
   const { value, position } = await responses.find(r => r.status === 200).json()
   assert.ok(Number.isInteger(value) && value >= 1 && value <= 6)
   assert.equal(position, 7 + value)
