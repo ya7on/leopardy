@@ -58,10 +58,13 @@ Players keep their role. Unless another role grants the permission, the next
 
 Call [`getDatabase()`](../supabase/functions/_shared/db.ts) directly in the
 middleware or handler that needs database access.
-The first call reads `SUPABASE_DB_URL` and creates the pool. Later requests
-in the same isolate reuse it. A missing URL returns HTTP 503 at this step.
-Only a query or transaction checks out a connection and returns it after use.
+The first call creates a shared `Database` instance with a private `pg.Pool`
+configured from `SUPABASE_DB_URL`. A missing URL returns HTTP 503. Later requests
+in the same isolate reuse the instance. Only a query or transaction checks out
+a connection and returns it after use. Calling `close()` shuts down the pool
+and clears the shared instance so the next `getDatabase()` creates a new one.
 
+Repositories accept the `QueryExecutor` interface, which exposes only `query()`.
 Pass `getDatabase()` to a repository for a single query. For an atomic operation,
 use `getDatabase().transaction(async tx => ...)` and pass `tx` to every repository call
 inside the callback. A query through `getDatabase()` would borrow a separate client

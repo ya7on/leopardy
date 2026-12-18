@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { closePool, getDatabase } from '../functions/_shared/db.ts'
+import { closePool, type Database, getDatabase } from '../functions/_shared/db.ts'
 
 const status = Deno.env.get('SUPABASE_STATUS')
 assert.ok(status, 'Run make check to supply local Supabase settings')
@@ -25,7 +25,7 @@ export async function request(path: string, body: unknown, token?: string, metho
 
 type Users = { id: string; token: string; otherId: string }
 
-export async function withUsers(run: (db: ReturnType<typeof getDatabase>, users: Users) => Promise<void>) {
+export async function withUsers(run: (db: Database, users: Users) => Promise<void>) {
   const db = getDatabase()
   const signup = await request('/auth/v1/signup', {
     email: `${crypto.randomUUID()}@example.com`, password: crypto.randomUUID(),

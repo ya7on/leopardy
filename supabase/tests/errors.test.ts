@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { closePool, getDatabase } from '../functions/_shared/db.ts'
+import { getDatabase } from '../functions/_shared/db.ts'
 import { InternalServerError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
@@ -13,12 +13,15 @@ Deno.test('getDatabase reuses the database until the pool closes and retries fai
     Deno.env.delete('SUPABASE_DB_URL')
     assert.equal(getDatabase(), db)
 
-    await closePool()
+    await db.close()
+    await assert.rejects(db.query('SELECT 1'), ServiceUnavailableError)
     assert.throws(getDatabase, ServiceUnavailableError)
   } finally {
     Deno.env.set('SUPABASE_DB_URL', url)
   }
-  assert.notEqual(getDatabase(), db)
+  const next = getDatabase()
+  assert.notEqual(next, db)
+  assert.equal((await next.query('SELECT 1 AS value')).rows[0].value, 1)
 })
 
 Deno.test('getDatabase only needs a connection when a query runs', async () => {

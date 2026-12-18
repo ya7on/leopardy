@@ -2,42 +2,44 @@
 import pg from 'npm:pg@8.23.1'
 import { ServiceUnavailableError } from './error.ts'
 
-export interface Database {
+export interface QueryExecutor {
   query<Row extends pg.QueryResultRow = pg.QueryResultRow>(
     sql: string,
     params?: unknown[],
   ): Promise<pg.QueryResult<Row>>
 }
 
-let database: ReturnType<typeof createDatabase> | undefined
+let database: Database | undefined
 
 // Runs as the server role. Callers must scope queries to the verified user.
-export function getDatabase() {
-  return (database ??= createDatabase()).db
+export function getDatabase(): Database {
+  return database ??= new Database()
 }
 
 export async function closePool() {
-  const current = database
-  database = undefined
-  await current?.pool.end()
+  await database?.close()
 }
 
-function createDatabase() {
-  const connectionString = Deno.env.get('SUPABASE_DB_URL')
-  if (!connectionString) throw new ServiceUnavailableError('Missing SUPABASE_DB_URL')
-  const pool = new pg.Pool({ connectionString, max: 4, connectionTimeoutMillis: 10_000 })
-  pool.on('error', () => console.error('Idle database connection lost'))
+export class Database implements QueryExecutor {
+  readonly #pool: pg.Pool
 
-  async function connect() {
+  constructor() {
+    const connectionString = Deno.env.get('SUPABASE_DB_URL')
+    if (!connectionString) throw new ServiceUnavailableError('Missing SUPABASE_DB_URL')
+    this.#pool = new pg.Pool({ connectionString, max: 4, connectionTimeoutMillis: 10_000 })
+    this.#pool.on('error', () => console.error('Idle database connection lost'))
+  }
+
+  async #connect() {
     try {
-      return await pool.connect()
+      return await this.#pool.connect()
     } catch (cause) {
       throw new ServiceUnavailableError('Database connection unavailable', { cause })
     }
   }
 
-  async function query<Row extends pg.QueryResultRow = pg.QueryResultRow>(sql: string, params?: unknown[]) {
-    const client = await connect()
+  async query<Row extends pg.QueryResultRow = pg.QueryResultRow>(sql: string, params?: unknown[]) {
+    const client = await this.#connect()
     try {
       return await client.query<Row>(sql, params)
     } finally {
@@ -45,8 +47,8 @@ function createDatabase() {
     }
   }
 
-  async function transaction<T>(run: (tx: Database) => Promise<T>): Promise<T> {
-    const client = await connect()
+  async transaction<T>(run: (tx: QueryExecutor) => Promise<T>): Promise<T> {
+    const client = await this.#connect()
     let discard = false
     try {
       await client.query('BEGIN')
@@ -65,5 +67,8 @@ function createDatabase() {
     }
   }
 
-  return { pool, db: { query, transaction } }
+  async close() {
+    if (database === this) database = undefined
+    await this.#pool.end()
+  }
 }
