@@ -3,6 +3,8 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.1/cors'
 
 export const middlewareErrors = { detailed: false }
 
+export class NotFoundError extends Error {}
+
 const errors = {
   BAD_REQUEST: { status: 400, message: 'Bad request' },
   UNAUTHORIZED: { status: 401, message: 'Authentication required' },
@@ -18,6 +20,8 @@ export function errorResponse(code: keyof typeof errors): Response {
 }
 
 export function handleError(error: Error): Response {
+  if (error instanceof NotFoundError) return errorResponse('NOT_FOUND')
+
   const response = errorResponse(
     error instanceof PostgresPoolError ? 'SERVICE_UNAVAILABLE' : 'INTERNAL_ERROR',
   )

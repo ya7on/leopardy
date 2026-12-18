@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Errors } from 'npm:@supabase/server@1.10.0'
 import { query, transaction } from '../functions/_shared/db.ts'
-import { handleError } from '../functions/_shared/error.ts'
+import { handleError, NotFoundError } from '../functions/_shared/error.ts'
 import { Err } from '../functions/_shared/result.ts'
 
 Deno.test('passes SQL and values separately and returns the rows', async () => {
@@ -52,7 +52,7 @@ Deno.test('reports an unavailable Postgres pool as a temporary failure', async (
   })
 })
 
-Deno.test('transaction rolls back a returned Err even when the SQL succeeded', async () => {
+Deno.test('a missing row rolls back the transaction and returns HTTP 404', async () => {
   const events: string[] = []
   const client = {
     async query(sql: string) {
@@ -63,7 +63,7 @@ Deno.test('transaction rolls back a returned Err even when the SQL succeeded', a
       events.push(discard ? 'discard' : 'release')
     },
   }
-  const error = new Error('Missing row')
+  const error = new NotFoundError('Player not found')
   const result = await transaction(async db => {
     const rows = await query(db, 'SELECT 1 WHERE FALSE')
     assert.deepEqual(rows, { ok: true, value: [] })
@@ -73,6 +73,9 @@ Deno.test('transaction rolls back a returned Err even when the SQL succeeded', a
   assert.ok(!result.ok)
   assert.equal(result.error, error)
   assert.deepEqual(events, ['BEGIN', 'SELECT 1 WHERE FALSE', 'ROLLBACK', 'release'])
+  const response = handleError(result.error)
+  assert.equal(response.status, 404)
+  assert.deepEqual(await response.json(), { code: 'NOT_FOUND', message: 'Not found' })
 })
 
 Deno.test('transaction preserves a thrown error and discards a connection if rollback fails', async () => {

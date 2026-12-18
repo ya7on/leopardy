@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { transaction } from '../_shared/db.ts'
-import { errorResponse, handleError, middlewareErrors } from '../_shared/error.ts'
+import { errorResponse, handleError, middlewareErrors, NotFoundError } from '../_shared/error.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
@@ -9,7 +9,7 @@ import * as players from '../_shared/repo/players.ts'
 import { Err, Ok } from '../_shared/result.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
 
-type DailyRoll = { value: number; position: number }
+type DailyRollResult = { value: number; position: number }
 
 export default {
   fetch: pipeline(
@@ -24,11 +24,11 @@ export default {
       const gameId = body?.gameId
       if (!isUuid(gameId)) return errorResponse('BAD_REQUEST')
 
-      const result = await transaction<DailyRoll | null>(async db => {
+      const result = await transaction<DailyRollResult>(async db => {
         const lookup = await players.getByUserId(db, { userId: userClaims.id, gameId })
         if (!lookup.ok) return lookup
         const [player] = lookup.value
-        if (!player) return Ok(null)
+        if (!player) return Err(new NotFoundError('Player not found'))
 
         const rolls = await diceRolls.create(db, { min: 1, max: 3 })
         if (!rolls.ok) return rolls
@@ -48,9 +48,7 @@ export default {
       })
       if (!result.ok) return handleError(result.error)
 
-      const roll = result.value
-      if (!roll) return errorResponse('NOT_FOUND')
-      return Response.json(roll, { headers: { 'Cache-Control': 'no-store' } })
+      return Response.json(result.value, { headers: { 'Cache-Control': 'no-store' } })
     },
   ),
 }
