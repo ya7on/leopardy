@@ -1,3 +1,6 @@
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+
 CREATE TYPE private.app_role AS ENUM ('player');
 CREATE TYPE private.app_permission AS ENUM ('game.play');
 
@@ -15,15 +18,4 @@ CREATE TABLE private.role_permissions (
 
 ALTER TABLE private.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE private.role_permissions ENABLE ROW LEVEL SECURITY;
-
-GRANT USAGE ON SCHEMA private TO authenticated;
-GRANT SELECT ON private.user_roles, private.role_permissions TO authenticated;
-
-CREATE POLICY "Read own roles"
-ON private.user_roles FOR SELECT TO authenticated
-USING (user_id = (SELECT auth.uid()));
-
--- RLS on user_roles limits this subquery to the caller's assignments.
-CREATE POLICY "Read permissions for own roles"
-ON private.role_permissions FOR SELECT TO authenticated
-USING (role IN (SELECT ur.role FROM private.user_roles ur));
+REVOKE ALL ON private.user_roles, private.role_permissions FROM PUBLIC, anon, authenticated;

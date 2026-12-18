@@ -1,5 +1,21 @@
 # Project guidelines
 
+## Collaboration and decision-making
+
+- Treat questions, suggestions, and exploratory discussions as discussion.
+  Only modify code when explicitly asked to implement something.
+- If the requested approach is technically infeasible or has significant
+  limitations, stop and explain why before writing code.
+- Present viable alternatives, their trade-offs, and your recommendation.
+  Wait for the user's decision before implementing an alternative.
+- Do not silently substitute a different implementation approach.
+- Ask before introducing new dependencies, architectural abstractions,
+  or changes to established patterns.
+- Keep implementations as simple as possible. Avoid abstractions for
+  hypothetical future requirements.
+- Limit changes to the agreed scope. Suggest additional improvements
+  separately.
+
 ## Language and documentation
 
 - Use English for all documentation, including `README.md`, `docs/`, and this file,
@@ -12,9 +28,27 @@
 ## Code organization
 
 - Keep modules small and focused. The static site lives in `frontend/public/`.
-- For Edge Functions, use the repository pattern in `supabase/functions/_shared/repo/<domain>/`.
-  Put one query function and its row type per file. Call `query` from `db.ts`
-  and return its `Result`. Build HTTP responses in the handler.
+- For Edge Functions, keep one file per entity in `supabase/functions/_shared/repo/`.
+  Group its row types, input types and SQL query functions in that file.
+  Use namespace imports such as `rbac.listGrants(db, { userId })`.
+  Give each query with parameters beyond `db` a named input type.
+- Use `pg` from `_shared/db.ts` for all Edge Function SQL. For a single
+  statement, use `connect()` and release the client in `finally`.
+  Use `transaction()` for atomic steps on one client.
+  Call `db.query()` with bound parameters and return models directly.
+- Server connections can bypass RLS. Take the caller's ID from verified
+  `userClaims.id` and filter user-owned reads and updates by `user_id` in SQL.
+  Derive IDs for related writes from those scoped queries. Never trust an
+  owner ID from the request body.
+- Name repository reads by the result the caller expects. Add only the
+  methods needed by current callers.
+  - `get...` returns `Promise<T>` and throws `NotFoundError` if no row matches.
+  - `find...` returns `Promise<T | null>` and resolves to `null` if no row matches.
+  - `list...` returns `Promise<T[]>` and resolves to `[]` if no rows match.
+- Check for a missing row on writes only when a required write can
+  succeed without affecting a row, such as an `UPDATE`. Let exceptions
+  propagate through `transaction()` to `withErrors()`. Build HTTP responses
+  in the handler or middleware.
 - Put schema changes in `supabase/migrations/` so a clean database can reproduce them.
 
 ## Supabase testing and CI

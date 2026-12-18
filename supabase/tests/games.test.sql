@@ -1,0 +1,54 @@
+BEGIN;
+SELECT plan(10);
+SET LOCAL TIME ZONE 'Asia/Tbilisi';
+
+SELECT throws_ok($$
+  INSERT INTO public.games (starts_at, finished_at) VALUES (NOW(), NOW() - INTERVAL '1 second')
+$$, '23514', NULL, 'A game cannot finish before it starts');
+
+INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000001');
+INSERT INTO public.games (id, starts_at) VALUES
+  ('10000000-0000-4000-a000-000000000001', NOW()),
+  ('10000000-0000-4000-a000-000000000002', NOW() - INTERVAL '1 hour');
+INSERT INTO public.players (id, game_id, user_id) VALUES
+  ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
+  ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
+
+SELECT results_eq($$
+  SELECT position, coins FROM public.players WHERE user_id = '00000000-0000-4000-a000-000000000001'
+$$, $$VALUES (0, 0), (0, 0)$$, 'Players start at zero in each game');
+SELECT throws_ok($$
+  INSERT INTO public.players (game_id, user_id)
+  VALUES ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001')
+$$, '23505', NULL, 'A user cannot join the same game twice');
+SELECT throws_ok($$UPDATE public.players SET position = -1 WHERE id = '20000000-0000-4000-a000-000000000001'$$,
+  '23514', NULL, 'A player cannot move before the first cell');
+SELECT throws_ok($$UPDATE public.players SET coins = -1 WHERE id = '20000000-0000-4000-a000-000000000001'$$,
+  '23514', NULL, 'A player cannot have a negative balance');
+
+SELECT throws_ok($$INSERT INTO public.dice_rolls (min, max, value) VALUES (2, 5, 1)$$,
+  '23514', NULL, 'A roll cannot fall below its minimum');
+SELECT throws_ok($$INSERT INTO public.dice_rolls (min, max, value) VALUES (2, 5, 6)$$,
+  '23514', NULL, 'A roll cannot exceed its maximum');
+INSERT INTO public.dice_rolls (id, min, max, value) VALUES
+  ('30000000-0000-4000-a000-000000000001', 1, 3, 1),
+  ('30000000-0000-4000-a000-000000000002', 1, 3, 3),
+  ('30000000-0000-4000-a000-000000000003', 1, 3, 2);
+INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
+VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001', '2026-12-17 23:59:59+00');
+
+SELECT throws_ok($$
+  INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
+  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002', '2026-12-17 00:00:00+00')
+$$, '23505', NULL, 'Different local dates within one UTC day still conflict');
+SELECT lives_ok($$
+  INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
+  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002', '2026-12-18 00:00:00+00')
+$$, 'The same player can move again at UTC midnight on the same local date');
+SELECT lives_ok($$
+  INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
+  VALUES ('20000000-0000-4000-a000-000000000002', '30000000-0000-4000-a000-000000000003', '2026-12-18 00:00:00+00')
+$$, 'The same user can move in another game on the same UTC day');
+
+SELECT * FROM finish();
+ROLLBACK;

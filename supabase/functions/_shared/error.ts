@@ -1,28 +1,50 @@
-import { type MinimalErrorPayload, PostgresPoolError } from 'npm:@supabase/server@1.10.0'
-import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.1/cors'
+import type { MinimalErrorPayload } from 'npm:@supabase/server@1.10.0'
+import { jsonResponse } from './response.ts'
 
 export const middlewareErrors = { detailed: false }
 
-const errors = {
-  UNAUTHORIZED: { status: 401, message: 'Authentication required' },
-  INTERNAL_ERROR: { status: 500, message: 'Internal server error' },
-  SERVICE_UNAVAILABLE: { status: 503, message: 'Service temporarily unavailable' },
+export abstract class AppError extends Error {
+  abstract readonly status: number
+  abstract readonly code: string
+  abstract readonly publicMessage: string
 }
 
-export function errorResponse(code: keyof typeof errors): Response {
-  const { status, message } = errors[code]
-  const body: MinimalErrorPayload = { code, message }
-  return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } })
+export class BadRequestError extends AppError {
+  readonly status = 400
+  readonly code = 'BAD_REQUEST'
+  readonly publicMessage = 'Bad request'
 }
 
-export function handleError(error: Error): Response {
-  const response = errorResponse(
-    error instanceof PostgresPoolError ? 'SERVICE_UNAVAILABLE' : 'INTERNAL_ERROR',
-  )
-  const code = 'code' in error ? error.code : undefined
-  console.error('Request failed', {
-    code: typeof code === 'string' && /^[A-Z0-9_]{1,64}$/.test(code) ? code : 'UNKNOWN',
-    status: response.status,
-  })
-  return response
+export class UnauthorizedError extends AppError {
+  readonly status = 401
+  readonly code = 'UNAUTHORIZED'
+  readonly publicMessage = 'Authentication required'
+}
+
+export class NotFoundError extends AppError {
+  readonly status = 404
+  readonly code = 'NOT_FOUND'
+  readonly publicMessage = 'Not found'
+}
+
+export class InternalServerError extends AppError {
+  readonly status = 500
+  readonly code = 'INTERNAL_ERROR'
+  readonly publicMessage = 'Internal server error'
+}
+
+export class ServiceUnavailableError extends AppError {
+  readonly status = 503
+  readonly code = 'SERVICE_UNAVAILABLE'
+  readonly publicMessage = 'Service temporarily unavailable'
+}
+
+export function handleError(error: unknown): Response {
+  const appError = error instanceof AppError ? error : new InternalServerError()
+
+  if (appError.status >= 500) console.error(error)
+  else console.warn(error)
+
+  const body: MinimalErrorPayload = { code: appError.code, message: appError.publicMessage }
+  return jsonResponse(body, appError.status)
 }
