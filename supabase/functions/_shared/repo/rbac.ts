@@ -1,5 +1,6 @@
-import { type Database, query } from '../../db.ts'
-import type { Grant } from './models.ts'
+import { type Database, query } from '../db.ts'
+
+export type Grant = { role: string; permission: string | null }
 
 export function getGrants(db: Database) {
   return query<Grant>(db, `

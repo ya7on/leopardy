@@ -12,9 +12,10 @@
 ## Code organization
 
 - Keep modules small and focused. The static site lives in `frontend/public/`.
-- For Edge Functions, use the repository pattern in `supabase/functions/_shared/repo/<domain>/`.
-  Keep row types in the domain's `models.ts`. Put one query function per file
-  with its named input type when it takes parameters beyond `db`. Call `query`
+- For Edge Functions, keep one file per entity in `supabase/functions/_shared/repo/`.
+  Group its row types, input types and SQL query functions in that file.
+  Use namespace imports so callers can write `players.move(db, { playerId, steps })`.
+  Give each query with parameters beyond `db` a named input type. Call `query`
   from `db.ts` and return its `Result`. Build HTTP responses in the handler.
 - Put schema changes in `supabase/migrations/` so a clean database can reproduce them.
 

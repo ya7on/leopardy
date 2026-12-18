@@ -100,14 +100,14 @@ After authentication, [withMethod](../supabase/functions/_shared/with-method.ts)
 requires POST. The handler validates the game UUID and runs four queries in
 one transaction. Each query lives with the model it reads or updates.
 
-1. [Find the caller's player](../supabase/functions/_shared/repo/players/get-by-user-id.ts)
+1. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
    in an active game. This query takes no row locks, so the game can finish
    while a roll is in progress.
-2. [Roll the die](../supabase/functions/_shared/repo/dice-rolls/create.ts)
+2. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
-3. [Record a movement](../supabase/functions/_shared/repo/player-movements/create.ts)
+3. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
    linking the player to the roll.
-4. [Move the player](../supabase/functions/_shared/repo/players/move.ts)
+4. [Move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value.
 
 The [transaction helper](../supabase/functions/_shared/db.ts) checks out a

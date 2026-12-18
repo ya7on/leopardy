@@ -70,7 +70,7 @@ unless another role grants it.
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. It uses [`withPostgresClient`](https://github.com/supabase/server/blob/main/docs/postgres.md)
 to query Postgres directly with the caller's role and verified claims.
-[`getGrants`](../supabase/functions/_shared/repo/rbac/get-grants.ts) loads the
+[`rbac.getGrants`](../supabase/functions/_shared/repo/rbac.ts) loads the
 caller's roles and permissions.
 Pass fixed SQL to [`query`](../supabase/functions/_shared/db.ts) and supply
 dynamic values separately as parameters (`$1`, `$2`, etc.).

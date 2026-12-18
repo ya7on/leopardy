@@ -3,7 +3,7 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { withPostgresClient } from 'npm:@supabase/server@1.10.0/middleware/postgres'
 import { errorResponse, handleError, middlewareErrors } from '../_shared/error.ts'
-import { getGrants } from '../_shared/repo/rbac/get-grants.ts'
+import * as rbac from '../_shared/repo/rbac.ts'
 
 type GetMeResponse = {
   id: string
@@ -20,7 +20,7 @@ export default {
     async (_req, { postgres, userClaims }): Promise<Response> => {
       if (!userClaims) return errorResponse('UNAUTHORIZED')
 
-      const result = await getGrants(postgres)
+      const result = await rbac.getGrants(postgres)
       if (!result.ok) return handleError(result.error)
 
       const roles = new Set<string>()

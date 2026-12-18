@@ -1,5 +1,12 @@
-import { type Database, query } from '../../db.ts'
-import type { DiceRoll } from './models.ts'
+import { type Database, query } from '../db.ts'
+
+export type DiceRoll = {
+  id: string
+  min: number
+  max: number
+  value: number
+  created_at: Date
+}
 
 type CreateInput = { min: number; max: number }
 

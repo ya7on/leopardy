@@ -1,5 +1,11 @@
-import { type Database, query } from '../../db.ts'
-import type { PlayerMovement } from './models.ts'
+import { type Database, query } from '../db.ts'
+
+export type PlayerMovement = {
+  id: string
+  player_id: string
+  dice_roll_id: string
+  created_at: Date
+}
 
 type CreateInput = { playerId: string; diceRollId: string }
 
