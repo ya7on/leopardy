@@ -1,4 +1,5 @@
 import { type Database, query } from '../db.ts'
+import { InternalServerError } from '../error.ts'
 
 export type Player = {
   id: string
@@ -32,6 +33,6 @@ export async function move(db: Database, { playerId, steps }: MoveInput): Promis
     WHERE id = $1
     RETURNING *
   `, [playerId, steps])
-  if (!player) throw new Error('Player was not updated')
+  if (!player) throw new InternalServerError('Player was not updated')
   return player
 }

@@ -117,6 +117,13 @@ database errors. It maps them to HTTP responses without exposing SQL details.
 Supabase authentication runs first and uses `middlewareErrors` for its own
 responses.
 
+Use `InternalServerError` for a failed operation and `ServiceUnavailableError`
+when a dependency is temporarily unavailable. For 5xx responses, the server
+logs the status, code, diagnostic message and available application stack
+locations. Unexpected exceptions use a generic diagnostic. PostgreSQL errors
+include the SQLSTATE when available. Raw driver messages and causes are
+excluded. Only pass static, developer-written diagnostics to `AppError`.
+
 The following responses apply to `get-me`.
 
 | HTTP status | Code | Meaning |

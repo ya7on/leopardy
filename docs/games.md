@@ -120,8 +120,10 @@ back the new roll too.
 
 If the lookup finds no player in an active game, the callback throws
 `NotFoundError`. After rollback, [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
-returns HTTP 404. A write that returns no row also triggers a rollback and
-produces HTTP 500.
+returns HTTP 404. If a write returns no row, the repository throws
+`InternalServerError`. The transaction rolls back and the server log
+identifies which operation failed (roll creation, movement creation or
+position update). The client receives the same generic HTTP 500 in each case.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |

@@ -1,4 +1,5 @@
 import { type Database, query } from '../db.ts'
+import { InternalServerError } from '../error.ts'
 
 export type PlayerMovement = {
   id: string
@@ -15,6 +16,6 @@ export async function create(db: Database, { playerId, diceRollId }: CreateInput
     VALUES ($1, $2)
     RETURNING *
   `, [playerId, diceRollId])
-  if (!movement) throw new Error('Movement was not created')
+  if (!movement) throw new InternalServerError('Movement was not created')
   return movement
 }

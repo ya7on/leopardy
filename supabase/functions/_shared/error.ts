@@ -1,5 +1,6 @@
 import { type MinimalErrorPayload, PostgresPoolError } from 'npm:@supabase/server@1.10.0'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.1/cors'
+import { DatabaseError } from 'npm:pg@8.23.1'
 
 export const middlewareErrors = { detailed: false }
 
@@ -33,24 +34,53 @@ export class NotFoundError extends AppError {
   readonly publicMessage = 'Not found'
 }
 
-function errorResponse(status: number, code: string, message: string): Response {
-  const body: MinimalErrorPayload = { code, message }
-  return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } })
+export class InternalServerError extends AppError {
+  readonly status = 500
+  readonly code = 'INTERNAL_ERROR'
+  readonly publicMessage = 'Internal server error'
+}
+
+export class ServiceUnavailableError extends AppError {
+  readonly status = 503
+  readonly code = 'SERVICE_UNAVAILABLE'
+  readonly publicMessage = 'Service temporarily unavailable'
+}
+
+function asAppError(error: unknown): AppError {
+  if (error instanceof AppError) return error
+  if (error instanceof PostgresPoolError) return new ServiceUnavailableError('Database pool unavailable')
+  if (error instanceof DatabaseError) return new InternalServerError('Database query failed')
+  if (error instanceof TypeError) return new InternalServerError('Unexpected TypeError')
+  if (error instanceof ReferenceError) return new InternalServerError('Unexpected ReferenceError')
+  return new InternalServerError('Unexpected error')
+}
+
+// Raw stacks can repeat sensitive error messages. Keep only application source locations.
+function stackLocations(error: unknown) {
+  if (!(error instanceof Error) || typeof error.stack !== 'string') return []
+  const frames = error.stack.matchAll(/^ +at .+\/functions\/([a-zA-Z0-9_/-]+\.ts:\d+:\d+)\)?$/gm)
+  return Array.from(frames, frame => frame[1])
+}
+
+function databaseCode(error: unknown) {
+  if (error instanceof PostgresPoolError) return error.code
+  if (error instanceof Error && error instanceof DatabaseError && 'code' in error) {
+    if (typeof error.code === 'string' && /^[A-Z0-9]{5}$/.test(error.code)) return error.code
+  }
 }
 
 export function handleError(error: unknown): Response {
-  if (error instanceof AppError) {
-    if (error.message) console.warn(error.code, error.message)
-    return errorResponse(error.status, error.code, error.publicMessage)
+  const { status, code, message, publicMessage } = asAppError(error)
+  if (status >= 500) {
+    console.error('Request failed', {
+      status, code, message: message || publicMessage,
+      sourceCode: databaseCode(error),
+      stack: stackLocations(error),
+    })
+  } else if (message) {
+    console.warn(code, message)
   }
 
-  const response = error instanceof PostgresPoolError
-    ? errorResponse(503, 'SERVICE_UNAVAILABLE', 'Service temporarily unavailable')
-    : errorResponse(500, 'INTERNAL_ERROR', 'Internal server error')
-  const code = error instanceof Error && 'code' in error ? error.code : undefined
-  console.error('Request failed', {
-    code: typeof code === 'string' && /^[A-Z0-9_]{1,64}$/.test(code) ? code : 'UNKNOWN',
-    status: response.status,
-  })
-  return response
+  const body: MinimalErrorPayload = { code, message: publicMessage }
+  return Response.json(body, { status, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } })
 }
