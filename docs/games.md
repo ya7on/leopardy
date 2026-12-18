@@ -89,9 +89,9 @@ if (error) throw error
 // { value: 3, position: 10 }
 ```
 
-The caller must already have a player in the requested game. The endpoint
-currently allows rolls before the game starts and after it ends. It does
-not check `game.play`.
+The caller must already have a player in the requested game. Daily rolls
+are available only while `starts_at <= NOW()` and `finished_at IS NULL`.
+The endpoint does not check `game.play`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
@@ -99,16 +99,19 @@ or the result. Coins stay unchanged.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
 requires POST. The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uuid.ts)
-and runs four queries in one transaction. Each query lives with the model it
+and runs five queries in one transaction. Each query lives with the model it
 reads or updates.
 
-1. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
-   by user ID and game ID.
-2. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
+1. [Get the game](../supabase/functions/_shared/repo/games.ts) by ID.
+   A shared row lock prevents the game from ending during the roll.
+2. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
+   by user ID and game ID. The handler checks game activity only after
+   confirming membership.
+3. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
-3. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
+4. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
    linking the player to the roll.
-4. [Move the player](../supabase/functions/_shared/repo/players.ts)
+5. [Move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value. The update checks both the player ID and the
    verified user ID. If ownership has changed, the transaction rolls back.
 
@@ -120,11 +123,13 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
 back the new roll too.
 
-If the caller has no player in the requested game,
-`players.getByUserId` throws `NotFoundError`. After rollback,
+Both `games.get` and `players.getByUserId` throw `NotFoundError` for a missing
+row. The handler throws `ForbiddenError` for an inactive game. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
-returns HTTP 404. Each single-row `INSERT ... RETURNING *` returns the
-created row or throws. If the position update matches no player, the
+maps these errors to the responses below.
+
+Each single-row `INSERT ... RETURNING *` returns the created row or throws.
+If the position update matches no player, the
 repository throws `InternalServerError`. In either failure case the
 transaction rolls back, the server logs the original exception and the client
 receives a generic HTTP 500.
@@ -133,6 +138,7 @@ receives a generic HTTP 500.
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | Use POST with a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
-| 404 | `NOT_FOUND` | The caller has no player in the requested game. |
+| 403 | `FORBIDDEN` | The game has not started or has already finished. |
+| 404 | `NOT_FOUND` | The game does not exist or the caller has no player in it. |
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |

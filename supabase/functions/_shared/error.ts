@@ -21,6 +21,12 @@ export class UnauthorizedError extends AppError {
   readonly publicMessage = 'Authentication required'
 }
 
+export class ForbiddenError extends AppError {
+  readonly status = 403
+  readonly code = 'FORBIDDEN'
+  readonly publicMessage = 'Forbidden'
+}
+
 export class NotFoundError extends AppError {
   readonly status = 404
   readonly code = 'NOT_FOUND'
