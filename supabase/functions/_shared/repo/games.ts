@@ -1,4 +1,4 @@
-import type { Database } from '../db.ts'
+import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
 export type Game = {
@@ -12,7 +12,7 @@ export type Game = {
 
 type GetInput = { gameId: string }
 
-export async function get(db: Database, { gameId }: GetInput): Promise<Game> {
+export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game> {
   const { rows } = await db.query<Game>(`
     SELECT *
     FROM public.games

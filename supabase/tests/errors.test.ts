@@ -1,10 +1,45 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { transaction } from '../functions/_shared/db.ts'
-import { InternalServerError } from '../functions/_shared/error.ts'
+import { getDatabase } from '../functions/_shared/db.ts'
+import { InternalServerError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 import './local-supabase.ts'
+
+Deno.test('getDatabase reuses the database until the pool closes and retries failed initialization', async () => {
+  const url = Deno.env.get('SUPABASE_DB_URL')!
+  const db = getDatabase()
+  try {
+    Deno.env.delete('SUPABASE_DB_URL')
+    assert.equal(getDatabase(), db)
+
+    await db.close()
+    await assert.rejects(db.query('SELECT 1'), ServiceUnavailableError)
+    assert.throws(getDatabase, ServiceUnavailableError)
+  } finally {
+    Deno.env.set('SUPABASE_DB_URL', url)
+  }
+  const next = getDatabase()
+  assert.notEqual(next, db)
+  assert.equal((await next.query('SELECT 1 AS value')).rows[0].value, 1)
+})
+
+Deno.test('getDatabase only needs a connection when a query runs', async () => {
+  const url = Deno.env.get('SUPABASE_DB_URL')!
+  Deno.env.set('SUPABASE_DB_URL', 'postgresql://127.0.0.1:1/postgres')
+  try {
+    const db = getDatabase()
+    const handler = pipeline([withErrors()], async () => {
+      await db.query('SELECT 1')
+      return new Response(null, { status: 204 })
+    })
+    const response = await handler(new Request('http://localhost/'))
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { code: 'SERVICE_UNAVAILABLE', message: 'Service temporarily unavailable' })
+  } finally {
+    Deno.env.set('SUPABASE_DB_URL', url)
+  }
+})
 
 Deno.test('unknown errors return a generic 500 response', async () => {
   const handler = pipeline([withErrors()], async () => {
@@ -19,7 +54,7 @@ Deno.test('players.move rejects another user’s player', async () => {
   const owner = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
-  await assert.rejects(transaction(async db => {
+  await assert.rejects(getDatabase().transaction(async db => {
     await db.query('INSERT INTO auth.users (id) VALUES ($1)', [owner])
     await db.query('INSERT INTO public.games (id, starts_at) VALUES ($1, NOW())', [gameId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])

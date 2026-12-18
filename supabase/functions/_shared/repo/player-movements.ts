@@ -1,4 +1,4 @@
-import type { Database } from '../db.ts'
+import type { QueryExecutor } from '../db.ts'
 
 export type PlayerMovement = {
   id: string
@@ -9,7 +9,7 @@ export type PlayerMovement = {
 
 type CreateInput = { playerId: string; diceRollId: string }
 
-export async function create(db: Database, { playerId, diceRollId }: CreateInput): Promise<PlayerMovement> {
+export async function create(db: QueryExecutor, { playerId, diceRollId }: CreateInput): Promise<PlayerMovement> {
   const { rows } = await db.query<PlayerMovement>(`
     INSERT INTO public.player_movements (player_id, dice_roll_id)
     VALUES ($1, $2)

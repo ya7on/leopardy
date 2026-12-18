@@ -43,8 +43,8 @@ Production deployments skip the seed. To grant `game.play` in production,
 run the seed in **Dashboard → SQL Editor** after the migration. It adds
 the mapping only if missing and leaves other grants and assignments intact.
 To revoke it, remove the row in **Table Editor → private → role_permissions**.
-Players keep their role. The next `get-me` response omits the permission
-unless another role grants it.
+Players keep their role. Unless another role grants the permission, the next
+`get-me` response omits it and `daily-roll` returns HTTP 403.
 
 ### Assign or revoke a role
 
@@ -53,6 +53,32 @@ unless another role grants it.
    in `user_id` and `player` in `role`. Each distinct role gets its own row
    for the same UUID. Currently only `player` is defined.
 3. Delete the matching row to revoke just that role.
+
+### Access the database
+
+Call [`getDatabase()`](../supabase/functions/_shared/db.ts) directly in the
+middleware or handler that needs database access.
+The first call creates a shared `Database` instance with a private `pg.Pool`
+configured from `SUPABASE_DB_URL`. A missing URL returns HTTP 503. Later requests
+in the same isolate reuse the instance. Only a query or transaction checks out
+a connection and returns it after use. Calling `close()` shuts down the pool
+and clears the shared instance so the next `getDatabase()` creates a new one.
+
+Repositories accept the `QueryExecutor` interface, which exposes only `query()`.
+Pass `getDatabase()` to a repository for a single query. For an atomic operation,
+use `getDatabase().transaction(async tx => ...)` and pass `tx` to every repository call
+inside the callback. A query through `getDatabase()` would borrow a separate client
+outside the transaction.
+
+### Require a permission
+
+Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
+after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
+and any HTTP method check.
+On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
+uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
+grants the required permission. The handler receives the verified `userId`
+and still checks ownership of the requested resource.
 
 ### Get the current user
 
@@ -124,18 +150,31 @@ fall back to the HTTP status when the response lacks this JSON shape.
 
 ## Local checks
 
-Run `make check` from the repository root with Docker and Node.js 24 installed.
-The target runs Deno and the Supabase CLI via `npx`. Deno type-checks the Edge
-Functions before local Supabase starts. pgTAP covers access controls, role
-assignments and game rules, including the UTC day boundary.
+Run these commands from the repository root with Docker and Node.js 24 installed.
+They use Deno and the Supabase CLI via `npx`.
+
+- `make start` starts local Supabase and applies pending migrations and seeds.
+- `make types` reads the `private` schema from the running database and updates
+  [database.types.ts](../supabase/functions/_shared/database.types.ts). After
+  changing the schema, run `make start` followed by `make types` and commit the
+  updated types.
+- `make check` runs `make start`, type-checks the Edge Functions, lints the
+  public schema and runs the pgTAP and Deno tests.
+
+After `make check`, CI runs `make types` and fails if the generated file
+differs from the committed version.
+
+pgTAP covers access controls, role assignments and game rules, including
+the UTC day boundary.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
 access. The error tests check that another user cannot move a player and
 that unexpected errors return a generic HTTP 500 response.
 The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
-The `daily-roll` test uses a player without a Telegram
-identity or role to check ownership, concurrent rolls and rollback.
+The `daily-roll` test checks grants and revocation with the same token,
+ownership, concurrent rolls and rollback. The RBAC test revokes `game.play`
+from the role inside a transaction and rolls the change back.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is
