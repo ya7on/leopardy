@@ -98,9 +98,11 @@ movement range at 1 through 3 inclusive. Clients cannot override the bounds
 or the result. Coins stay unchanged.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
-requires POST. [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
-checks `game.play` before the handler reads the request body. It releases the
-database connection and passes the verified `userId` to the handler.
+requires POST. [withDatabase](telegram-access.md#access-the-database) provides
+`db` to [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
+and the handler. The permission check runs as a single query before the handler
+reads the request body. Only callers with `game.play` reach the handler with
+their verified `userId`.
 The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uuid.ts)
 and runs five queries in one transaction. Each query lives with the model it
 reads or updates.
@@ -117,8 +119,8 @@ reads or updates.
    by the rolled value. The update checks both the player ID and the
    verified user ID. If ownership has changed, the transaction rolls back.
 
-The [transaction helper](../supabase/functions/_shared/db.ts) checks out a
-`pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL`. Deno uses
+[`db.transaction`](../supabase/functions/_shared/db.ts) checks out one
+`pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all five queries. Deno uses
 `@types/pg` to check the driver API. The connection uses the server role,
 so every operation must stay scoped to the verified caller. When the callback returns,
 the helper commits and returns the value. If the callback throws, the helper

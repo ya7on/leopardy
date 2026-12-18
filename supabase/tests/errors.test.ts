@@ -1,10 +1,28 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
-import { transaction } from '../functions/_shared/db.ts'
+import { database } from '../functions/_shared/db.ts'
 import { InternalServerError } from '../functions/_shared/error.ts'
+import { withDatabase } from '../functions/_shared/middlewares/with-database.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 import './local-supabase.ts'
+
+Deno.test('withDatabase only needs a connection when a query runs', async () => {
+  const url = Deno.env.get('SUPABASE_DB_URL')!
+  Deno.env.delete('SUPABASE_DB_URL')
+  try {
+    const handler = pipeline([withErrors(), withDatabase()], async (req, { db }) => {
+      if (req.method === 'POST') await db.query('SELECT 1')
+      return new Response(null, { status: 204 })
+    })
+    assert.equal((await handler(new Request('http://localhost/'))).status, 204)
+    const response = await handler(new Request('http://localhost/', { method: 'POST' }))
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { code: 'SERVICE_UNAVAILABLE', message: 'Service temporarily unavailable' })
+  } finally {
+    Deno.env.set('SUPABASE_DB_URL', url)
+  }
+})
 
 Deno.test('unknown errors return a generic 500 response', async () => {
   const handler = pipeline([withErrors()], async () => {
@@ -19,7 +37,7 @@ Deno.test('players.move rejects another user’s player', async () => {
   const owner = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
-  await assert.rejects(transaction(async db => {
+  await assert.rejects(database.transaction(async db => {
     await db.query('INSERT INTO auth.users (id) VALUES ($1)', [owner])
     await db.query('INSERT INTO public.games (id, starts_at) VALUES ($1, NOW())', [gameId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])

@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
-import { connect } from '../_shared/db.ts'
 import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
+import { withDatabase } from '../_shared/middlewares/with-database.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import * as rbac from '../_shared/repo/rbac.ts'
 import { jsonResponse } from '../_shared/response.ts'
@@ -17,12 +17,12 @@ export default {
     [
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
+      withDatabase(),
     ],
-    async (_req, { userClaims }): Promise<Response> => {
+    async (_req, { db, userClaims }): Promise<Response> => {
       if (!userClaims) throw new UnauthorizedError()
 
-      const db = await connect()
-      const grants = await rbac.listGrants(db, { userId: userClaims.id }).finally(() => db.release())
+      const grants = await rbac.listGrants(db, { userId: userClaims.id })
       const roles = new Set<string>()
       const permissions = new Set<string>()
       for (const { role, permission } of grants) {

@@ -54,11 +54,24 @@ Players keep their role. Unless another role grants the permission, the next
    for the same UUID. Currently only `player` is defined.
 3. Delete the matching row to revoke just that role.
 
+### Access the database
+
+Add [`withDatabase()`](../supabase/functions/_shared/middlewares/with-database.ts)
+after authentication, `withErrors()` and any HTTP method check. It makes
+`ctx.db` available to later middleware and the handler without checking out a
+connection. The [database module](../supabase/functions/_shared/db.ts) owns
+the shared pool and returns each client to it after use.
+
+Pass `db` to a repository for a single query. For an atomic operation, use
+`db.transaction(async tx => ...)` and pass `tx` to every repository call
+inside the callback. Each call through `db` would borrow a separate client
+outside the transaction.
+
 ### Require a permission
 
 Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
-after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
-and any HTTP method check. On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
+after `withDatabase()` in a pipeline authenticated with `withSupabase({ auth: 'user', errors: middlewareErrors })`.
+On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
 uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
 grants the required permission. The handler receives the verified `userId`
 and still checks ownership of the requested resource.
@@ -140,8 +153,8 @@ They use Deno and the Supabase CLI via `npx`.
 - `make types` reads the `private` schema from the running database and updates
   [database.types.ts](../supabase/functions/_shared/database.types.ts). After
   changing a PostgreSQL enum, run `make start` first and commit the updated types.
-- `make check` runs `make start` automatically, compares freshly generated
-  types with the tracked file and fails on any difference.
+- `make check` runs `make start` automatically, then runs `make types` in
+  check mode. It fails on any difference and leaves the tracked file intact.
 
 Deno type-checks the Edge Functions. pgTAP covers access controls, role
 assignments and game rules, including the UTC day boundary.

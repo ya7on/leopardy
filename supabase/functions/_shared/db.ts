@@ -2,7 +2,9 @@
 import pg from 'npm:pg@8.23.1'
 import { ServiceUnavailableError } from './error.ts'
 
-export type Database = Pick<pg.PoolClient, 'query'>
+export type Database = { query: typeof query }
+
+export const database = { query, transaction }
 
 let pool: pg.Pool | undefined
 
@@ -29,7 +31,16 @@ export async function connect(): Promise<pg.PoolClient> {
   }
 }
 
-export async function transaction<T>(run: (db: Database) => Promise<T>): Promise<T> {
+async function query<Row extends pg.QueryResultRow = pg.QueryResultRow>(sql: string, params?: unknown[]) {
+  const client = await connect()
+  try {
+    return await client.query<Row>(sql, params)
+  } finally {
+    client.release()
+  }
+}
+
+async function transaction<T>(run: (tx: Database) => Promise<T>): Promise<T> {
   const client = await connect()
   let discard = false
   try {
