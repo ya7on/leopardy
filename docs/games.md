@@ -118,8 +118,9 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
 back the new roll too.
 
-If the lookup finds no player in an active game, the callback throws
-`NotFoundError`. After rollback, [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
+If the caller has no player in the requested game or the game is inactive,
+`players.getByUserId` throws `NotFoundError`. After rollback,
+[withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 returns HTTP 404. Each single-row `INSERT ... RETURNING *` returns the
 created row or throws. If the position update matches no player, the
 repository throws `InternalServerError`. In either failure case the

@@ -1,5 +1,5 @@
 import { type Database, query } from '../db.ts'
-import { InternalServerError } from '../error.ts'
+import { InternalServerError, NotFoundError } from '../error.ts'
 
 export type Player = {
   id: string
@@ -13,7 +13,7 @@ export type Player = {
 
 type GetByUserIdInput = { userId: string; gameId: string }
 
-export async function getByUserId(db: Database, { userId, gameId }: GetByUserIdInput): Promise<Player | null> {
+export async function getByUserId(db: Database, { userId, gameId }: GetByUserIdInput): Promise<Player> {
   const [player] = await query<Player>(db, `
     SELECT p.*
     FROM public.players AS p
@@ -21,7 +21,8 @@ export async function getByUserId(db: Database, { userId, gameId }: GetByUserIdI
     WHERE p.user_id = $1 AND p.game_id = $2
       AND g.starts_at <= NOW() AND g.finished_at IS NULL
   `, [userId, gameId])
-  return player ?? null
+  if (!player) throw new NotFoundError('Player not found')
+  return player
 }
 
 type MoveInput = { playerId: string; steps: number }

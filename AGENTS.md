@@ -32,8 +32,13 @@
   Group its row types, input types and SQL query functions in that file.
   Use namespace imports so callers can write `players.move(db, { playerId, steps })`.
   Give each query with parameters beyond `db` a named input type. Call `query`
-  from `db.ts`. Return models directly and use `null` for an optional lookup
-  with no match. Check for a missing row only when a required write can
+  from `db.ts` and return models directly.
+- Name repository reads by the result the caller expects. Add only the
+  methods needed by current callers.
+  - `get...` returns `Promise<T>` and throws `NotFoundError` if no row matches.
+  - `find...` returns `Promise<T | null>` and resolves to `null` if no row matches.
+  - `list...` returns `Promise<T[]>` and resolves to `[]` if no rows match.
+- Check for a missing row on writes only when a required write can
   succeed without affecting a row, such as an `UPDATE`. Let exceptions
   propagate through `transaction()` to `withErrors()`. Build HTTP responses
   in the handler or middleware.

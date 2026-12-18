@@ -22,7 +22,7 @@ export default {
     async (_req, { postgres, userClaims }): Promise<Response> => {
       if (!userClaims) throw new UnauthorizedError()
 
-      const grants = await rbac.getGrants(postgres)
+      const grants = await rbac.listGrants(postgres)
       const roles = new Set<string>()
       const permissions = new Set<string>()
       for (const { role, permission } of grants) {

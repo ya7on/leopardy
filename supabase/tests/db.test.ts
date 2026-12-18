@@ -22,9 +22,9 @@ Deno.test('passes SQL and values separately and returns the rows', async () => {
   assert.deepEqual(await query(postgres, 'SELECT $1::TEXT', ["O'Brien"]), [])
 })
 
-Deno.test('a missing player returns null on lookup and throws on move', async () => {
+Deno.test('a missing player raises NotFoundError on lookup and fails the update on move', async () => {
   const db = { queryRaw: async () => [] }
-  assert.equal(await players.getByUserId(db, { userId: 'user', gameId: 'game' }), null)
+  await assert.rejects(players.getByUserId(db, { userId: 'user', gameId: 'game' }), NotFoundError)
   await assert.rejects(players.move(db, { playerId: 'player', steps: 1 }), /Player was not updated/)
 })
 
@@ -63,7 +63,7 @@ Deno.test('an unavailable pool returns HTTP 503 for queries and transactions', a
 function recordingClient(events: string[]) {
   return {
     async query(sql: string) {
-      events.push(sql)
+      events.push(sql.trim().split(/\s+/)[0])
       return { rows: [] }
     },
     release(discard = false) {
@@ -80,17 +80,17 @@ Deno.test('transaction commits and returns the callback value directly', async (
   }, async () => recordingClient(events))
 
   assert.deepEqual(result, { value: 3, position: 10 })
-  assert.deepEqual(events, ['BEGIN', 'SELECT 1', 'COMMIT', 'release'])
+  assert.deepEqual(events, ['BEGIN', 'SELECT', 'COMMIT', 'release'])
 })
 
-Deno.test('a missing row rolls back the transaction and returns HTTP 404', async () => {
+Deno.test('a missing player rolls back the transaction and returns HTTP 404', async () => {
   const events: string[] = []
-  const response = await runHandler(() => transaction(async db => {
-    await query(db, 'SELECT 1 WHERE FALSE')
-    throw new NotFoundError('Player not found')
-  }, async () => recordingClient(events)))
+  const response = await runHandler(() => transaction(
+    db => players.getByUserId(db, { userId: 'user', gameId: 'game' }),
+    async () => recordingClient(events),
+  ))
 
-  assert.deepEqual(events, ['BEGIN', 'SELECT 1 WHERE FALSE', 'ROLLBACK', 'release'])
+  assert.deepEqual(events, ['BEGIN', 'SELECT', 'ROLLBACK', 'release'])
   assert.equal(response.status, 404)
   assert.deepEqual(await response.json(), { code: 'NOT_FOUND', message: 'Not found' })
 })
