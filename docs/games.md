@@ -93,7 +93,7 @@ user ID and the requested game UUID. Coins stay unchanged.
 The [daily roll](../supabase/functions/daily-roll/roll.ts) runs four queries
 on one connection. Each query lives with the model it reads or updates.
 
-1. [Find the caller's player](../supabase/functions/_shared/repo/players/get-active-player.ts)
+1. [Find the caller's player](../supabase/functions/_shared/repo/players/get-by-user-id.ts)
    in an active game. This query takes no row locks, so the game can finish
    while a roll is in progress.
 2. [Roll a six-sided die](../supabase/functions/_shared/repo/dice-rolls/create-dice-roll.ts)

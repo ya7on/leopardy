@@ -2,7 +2,7 @@ import { type Database, query } from '../../db.ts'
 
 type PlayerRow = { id: string }
 
-export function getActivePlayer(db: Database, userId: string, gameId: string) {
+export function getByUserId(db: Database, userId: string, gameId: string) {
   return query<PlayerRow>(db, `
     SELECT p.id
     FROM public.players AS p

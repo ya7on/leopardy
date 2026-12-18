@@ -1,7 +1,7 @@
 import { transaction } from '../_shared/db.ts'
 import { createDiceRoll } from '../_shared/repo/dice-rolls/create-dice-roll.ts'
 import { createPlayerMovement } from '../_shared/repo/player-movements/create-player-movement.ts'
-import { getActivePlayer } from '../_shared/repo/players/get-active-player.ts'
+import { getByUserId } from '../_shared/repo/players/get-by-user-id.ts'
 import { movePlayer } from '../_shared/repo/players/move-player.ts'
 import { Err, Ok } from '../_shared/result.ts'
 
@@ -9,7 +9,7 @@ type DailyRoll = { value: number; position: number }
 
 export function dailyRoll(userId: string, gameId: string) {
   return transaction<DailyRoll | null>(async db => {
-    const players = await getActivePlayer(db, userId, gameId)
+    const players = await getByUserId(db, userId, gameId)
     if (!players.ok) return players
     const [player] = players.value
     if (!player) return Ok(null)
