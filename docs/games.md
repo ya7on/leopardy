@@ -96,8 +96,9 @@ user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
 or the result. Coins stay unchanged.
 
-The [daily roll](../supabase/functions/daily-roll/roll.ts) runs four queries
-on one connection. Each query lives with the model it reads or updates.
+After authentication, [withMethod](../supabase/functions/_shared/with-method.ts)
+requires POST. The handler validates the game UUID and runs four queries in
+one transaction. Each query lives with the model it reads or updates.
 
 1. [Find the caller's player](../supabase/functions/_shared/repo/players/get-by-user-id.ts)
    in an active game. This query takes no row locks, so the game can finish

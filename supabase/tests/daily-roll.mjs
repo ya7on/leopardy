@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { post, signUp, sql } from './local-supabase.mjs'
+import { post, request, signUp, sql } from './local-supabase.mjs'
 
 test('daily-roll advances only the caller once per UTC day and rolls back failed moves', async t => {
   const path = '/functions/v1/daily-roll'
@@ -57,6 +57,11 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   assert.equal(countRolls(), initialRolls, 'A failed position update leaves no roll')
   assert.equal(sql(`SELECT COUNT(*) FROM public.player_movements WHERE player_id = '${playerId}'`), '0')
   sql(`UPDATE public.players SET position = 7 WHERE id = '${playerId}'`)
+
+  const wrongMethod = await request('PUT', path, { gameId }, access_token)
+  assert.equal(wrongMethod.status, 400)
+  assert.equal((await wrongMethod.json()).code, 'BAD_REQUEST')
+  assert.equal(countRolls(), initialRolls, 'A rejected method does not consume the daily roll')
 
   const responses = await Promise.all([roll(), roll()])
   assert.deepEqual(responses.map(r => r.status).sort(), [200, 500])

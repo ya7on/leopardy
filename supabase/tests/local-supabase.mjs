@@ -14,10 +14,14 @@ export function sql(statement) {
 }
 
 export function post(path, body, token) {
+  return request('POST', path, body, token)
+}
+
+export function request(method, path, body, token) {
   const headers = { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
   return fetch(API_URL + path, {
-    method: 'POST', redirect: 'error', headers, body: JSON.stringify(body),
+    method, redirect: 'error', headers, body: JSON.stringify(body),
   })
 }
 
