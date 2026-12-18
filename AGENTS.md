@@ -1,5 +1,21 @@
 # Project guidelines
 
+## Collaboration and decision-making
+
+- Treat questions, suggestions, and exploratory discussions as discussion.
+  Only modify code when explicitly asked to implement something.
+- If the requested approach is technically infeasible or has significant
+  limitations, stop and explain why before writing code.
+- Present viable alternatives, their trade-offs, and your recommendation.
+  Wait for the user's decision before implementing an alternative.
+- Do not silently substitute a different implementation approach.
+- Ask before introducing new dependencies, architectural abstractions,
+  or changes to established patterns.
+- Keep implementations as simple as possible. Avoid abstractions for
+  hypothetical future requirements.
+- Limit changes to the agreed scope. Suggest additional improvements
+  separately.
+
 ## Language and documentation
 
 - Use English for all documentation, including `README.md`, `docs/`, and this file,
