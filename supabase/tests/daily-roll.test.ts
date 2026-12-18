@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { request, withUsers } from './local-supabase.ts'
 
-Deno.test('daily-roll advances only the caller once for two concurrent rolls', async () => {
+Deno.test('daily-roll requires an active game and advances only the caller once for concurrent rolls', async () => {
   const path = '/functions/v1/daily-roll'
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
@@ -15,8 +15,9 @@ Deno.test('daily-roll advances only the caller once for two concurrent rolls', a
     const initialRolls = await countRolls()
     const roll = () => request(path, { gameId, userId: otherId, min: 99, max: 99, value: 99 }, token)
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)
+    assert.equal((await roll()).status, 404, 'The game does not exist')
 
-    await db.query('INSERT INTO public.games (id, starts_at) VALUES ($1, NOW())', [gameId])
+    await db.query("INSERT INTO public.games (id, starts_at) VALUES ($1, NOW() + INTERVAL '1 day')", [gameId])
     try {
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, otherId])
       assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
@@ -26,6 +27,16 @@ Deno.test('daily-roll advances only the caller once for two concurrent rolls', a
         VALUES ($1, $2, $3, 7, 12)
       `, [playerId, gameId, id])
 
+      const upcoming = await roll()
+      assert.equal(upcoming.status, 403, 'The game has not started')
+      assert.equal(upcoming.body.code, 'FORBIDDEN')
+      await db.query('UPDATE public.games SET starts_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
+      const finished = await roll()
+      assert.equal(finished.status, 403, 'The game has finished')
+      assert.equal(finished.body.code, 'FORBIDDEN')
+      assert.equal(await countRolls(), initialRolls, 'Rejected requests leave no rolls')
+
+      await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
       assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
       const responses = await Promise.all([roll(), roll()])
       responses.sort((a, b) => a.status - b.status)
