@@ -3,8 +3,10 @@
 The site signs in through Telegram using Supabase Auth and PKCE. The browser
 exchanges each callback code once and checks the session. If another tab
 already exchanged the code, the page uses the stored session or waits for
-a sign-in event. The WIP screen shows the session status and a sign-out
-button when signed in. It does not request roles or permissions.
+a sign-in event. The WIP screen offers Telegram sign-in and shows the
+session status and a sign-out button when signed in. It does not request
+roles or permissions. Local builds without Supabase settings show a
+configuration message when the sign-in button is pressed.
 
 ## Configure the project
 

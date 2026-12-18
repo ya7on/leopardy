@@ -15,28 +15,31 @@ body {
     radial-gradient(#ffffff12 1px, transparent 1px) center / 24px 24px;
 }
 
-main { text-align: center; padding: 24px; min-width: 0; }
-.logo { filter: drop-shadow(0 7px #100c23); }
+main { text-align: center; padding: 20px; min-width: 0; }
 h1 {
-  font-size: clamp(2.8rem, 12vw, 6rem);
-  margin: 16px 0 10px;
+  font-size: clamp(2.8rem, 15vw, 6rem);
+  margin: 0;
   line-height: 1.1;
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
 }
-h1 span { color: #ffca58; }
 .badge {
-  display: inline-block;
-  margin-top: 8px;
-  border: 1px solid #ffca584d;
-  border-radius: 100px;
-  padding: 8px 16px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
   color: #ffca58;
-  background: #ffca580a;
-  font: bold 0.8rem monospace;
-  letter-spacing: 0.17em;
+  font: bold 0.875rem monospace;
+  letter-spacing: 0.2em;
 }
-section { margin-top: 32px; min-height: 88px; }
+.badge::before, .badge::after {
+  content: '';
+  width: 36px;
+  height: 1px;
+  background: #ffca5866;
+}
+section { margin-top: 44px; min-height: 60px; }
 #status { max-width: 22rem; margin: 0 auto; color: #e3ddee; }
 #status:not([hidden]) + button { margin-top: 16px; }
 #retry { margin-top: 16px; }
@@ -48,16 +51,18 @@ button:not([hidden]) {
 }
 button {
   margin: 0 auto;
-  padding: 14px 24px;
+  max-width: 100%;
+  padding: 15px 22px;
   border: 0;
-  border-radius: 14px;
-  font: bold 1rem system-ui, sans-serif;
+  border-radius: 16px;
+  font: 650 1rem system-ui, sans-serif;
   color: white;
-  background: #087ab8;
-  box-shadow: 0 5px #084775;
+  background: #0878b7;
+  box-shadow: 0 4px #064876;
   cursor: pointer;
 }
-button:hover { background: #086ca2; }
+button:hover { background: #066da8; }
+button:active { transform: translateY(2px); box-shadow: 0 2px #064876; }
 button:focus-visible { outline: 3px solid #ffca58; outline-offset: 6px; }
 button.secondary {
   color: #dcd3ef;

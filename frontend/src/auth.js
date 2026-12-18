@@ -94,5 +94,6 @@ async function start() {
 if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
   start().catch(() => show('Не удалось запустить вход. Обнови страницу.'))
 } else {
-  show('')
+  show('', login)
+  login.onclick = () => show('Для входа нужно настроить Supabase.', login)
 }
