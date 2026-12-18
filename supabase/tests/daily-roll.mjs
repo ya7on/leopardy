@@ -28,7 +28,7 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   for (const body of [{}, { gameId: 'bad' }, { gameId: [gameId] }]) {
     const invalid = await post(path, body, access_token)
     assert.equal(invalid.status, 400)
-    assert.equal((await invalid.json()).code, 'BAD_REQUEST')
+    assert.deepEqual(await invalid.json(), { code: 'BAD_REQUEST', message: 'Bad request' })
   }
 
   sql(`
@@ -38,7 +38,7 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
   `)
   const missing = await roll()
   assert.equal(missing.status, 404, 'The caller cannot roll for someone else')
-  assert.equal((await missing.json()).code, 'NOT_FOUND')
+  assert.deepEqual(await missing.json(), { code: 'NOT_FOUND', message: 'Not found' })
 
   sql(`
     INSERT INTO public.players (id, game_id, user_id, position, coins, updated_at)
@@ -62,7 +62,7 @@ test('daily-roll advances only the caller once per UTC day and rolls back failed
 
   const wrongMethod = await request('PUT', path, { gameId }, access_token)
   assert.equal(wrongMethod.status, 400)
-  assert.equal((await wrongMethod.json()).code, 'BAD_REQUEST')
+  assert.deepEqual(await wrongMethod.json(), { code: 'BAD_REQUEST', message: 'Bad request' })
   assert.equal(countRolls(), initialRolls, 'A rejected method does not consume the daily roll')
 
   const responses = await Promise.all([roll(), roll()])

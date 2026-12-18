@@ -2,7 +2,7 @@ import 'npm:pg@8.23.1'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { withPostgresClient } from 'npm:@supabase/server@1.10.0/middleware/postgres'
-import { middlewareErrors } from '../_shared/error.ts'
+import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import * as rbac from '../_shared/repo/rbac.ts'
 
@@ -19,8 +19,8 @@ export default {
       withErrors(),
       withPostgresClient({ errors: middlewareErrors }),
     ],
-    async (_req, { postgres, userClaims, errorResponse }): Promise<Response> => {
-      if (!userClaims) return errorResponse('UNAUTHORIZED')
+    async (_req, { postgres, userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
 
       const grants = await rbac.getGrants(postgres)
       const roles = new Set<string>()

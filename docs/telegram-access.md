@@ -102,13 +102,22 @@ on the server when performing a protected action.
 ### Edge Function errors
 
 Handled errors and Supabase middleware errors return JSON with two strings,
-`code` and `message`. Branch on the HTTP status and `code`. The human-readable
-`message` may change. Use [`errorResponse`](../supabase/functions/_shared/error.ts)
-for application errors and `middlewareErrors` for Supabase middleware.
+`code` and `message`. Branch on the HTTP status and `code`.
+
+Throw an [`AppError` subclass](../supabase/functions/_shared/error.ts) for
+expected failures. Each class fixes the HTTP status, code and public message.
+The optional constructor message goes to server logs only. Keep it free of
+request data, credentials and SQL details. For example, throwing
+`new NotFoundError('Player not found')` returns HTTP 404 with
+`{"code":"NOT_FOUND","message":"Not found"}`.
 
 The `query` helper returns rows directly. [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 catches exceptions from downstream middleware and the handler, including
 database errors. It maps them to HTTP responses without exposing SQL details.
+Supabase authentication runs first and uses `middlewareErrors` for its own
+responses.
+
+The following responses apply to `get-me`.
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |

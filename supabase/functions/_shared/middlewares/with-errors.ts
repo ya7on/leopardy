@@ -1,11 +1,11 @@
 import { defineMiddleware } from 'npm:@supabase/middleware@1.0.0'
-import { errorResponse, handleError } from '../error.ts'
+import { handleError } from '../error.ts'
 
 export const withErrors = defineMiddleware({
-  key: 'errorResponse',
+  key: 'errorBoundary',
   run: () => async function* () {
     try {
-      return yield { errorResponse }
+      return yield { errorBoundary: true }
     } catch (error) {
       return handleError(error)
     }
