@@ -9,6 +9,9 @@ import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
 
+const MIN_ROLL = 1
+const MAX_ROLL = 3
+
 export default {
   fetch: pipeline(
     [
@@ -25,7 +28,7 @@ export default {
 
       const result = await transaction(async db => {
         const player = await players.getByUserId(db, { userId: userClaims.id, gameId })
-        const roll = await diceRolls.create(db, { min: 1, max: 3 })
+        const roll = await diceRolls.create(db, { min: MIN_ROLL, max: MAX_ROLL })
         await playerMovements.create(db, { playerId: player.id, diceRollId: roll.id })
         const updated = await players.move(db, { playerId: player.id, steps: roll.value })
 
