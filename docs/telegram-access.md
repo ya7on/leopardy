@@ -130,8 +130,8 @@ Functions before local Supabase starts. pgTAP covers access controls, role
 assignments and game rules, including the UTC day boundary.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
-access. The error tests check ownership, rollback and which details stay in
-server logs.
+access. The error tests check that another user cannot move a player and
+that unexpected errors return a generic HTTP 500 response.
 The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
 The `daily-roll` test uses a player without a Telegram

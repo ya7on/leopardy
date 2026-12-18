@@ -3,7 +3,7 @@ import { closePool, connect, type Database } from '../functions/_shared/db.ts'
 
 const status = Deno.env.get('SUPABASE_STATUS')
 assert.ok(status, 'Run make check to supply local Supabase settings')
-export const { API_URL, DB_URL, PUBLISHABLE_KEY }: {
+const { API_URL, DB_URL, PUBLISHABLE_KEY }: {
   API_URL: string
   DB_URL: string
   PUBLISHABLE_KEY: string

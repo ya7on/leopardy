@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(10);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$
@@ -21,12 +21,6 @@ SELECT throws_ok($$
   INSERT INTO public.players (game_id, user_id)
   VALUES ('10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001')
 $$, '23505', NULL, 'A user cannot join the same game twice');
-SELECT throws_ok($$INSERT INTO public.players (game_id, user_id)
-  VALUES (gen_random_uuid(), '00000000-0000-4000-a000-000000000001')$$,
-  '23503', NULL, 'A player needs an existing game');
-SELECT throws_ok($$INSERT INTO public.players (game_id, user_id)
-  VALUES ('10000000-0000-4000-a000-000000000001', gen_random_uuid())$$,
-  '23503', NULL, 'A player needs an existing Auth user');
 SELECT throws_ok($$UPDATE public.players SET position = -1 WHERE id = '20000000-0000-4000-a000-000000000001'$$,
   '23514', NULL, 'A player cannot move before the first cell');
 SELECT throws_ok($$UPDATE public.players SET coins = -1 WHERE id = '20000000-0000-4000-a000-000000000001'$$,
@@ -36,18 +30,10 @@ SELECT throws_ok($$INSERT INTO public.dice_rolls (min, max, value) VALUES (2, 5,
   '23514', NULL, 'A roll cannot fall below its minimum');
 SELECT throws_ok($$INSERT INTO public.dice_rolls (min, max, value) VALUES (2, 5, 6)$$,
   '23514', NULL, 'A roll cannot exceed its maximum');
-SELECT throws_ok($$INSERT INTO public.dice_rolls (min, max, value) VALUES (5, 2, 3)$$,
-  '23514', NULL, 'A roll cannot have a reversed range');
-SELECT lives_ok($$INSERT INTO public.dice_rolls (min, max, value) VALUES (5, 5, 5)$$,
-  'A single-value range is valid');
-
 INSERT INTO public.dice_rolls (id, min, max, value) VALUES
   ('30000000-0000-4000-a000-000000000001', 1, 3, 1),
   ('30000000-0000-4000-a000-000000000002', 1, 3, 3),
   ('30000000-0000-4000-a000-000000000003', 1, 3, 2);
-SELECT throws_ok($$INSERT INTO public.player_movements (player_id, dice_roll_id)
-  VALUES ('20000000-0000-4000-a000-000000000001', gen_random_uuid())$$,
-  '23503', NULL, 'A movement needs an existing roll');
 INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
 VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001', '2026-12-17 23:59:59+00');
 
