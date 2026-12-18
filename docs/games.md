@@ -89,8 +89,9 @@ if (error) throw error
 // { value: 3, position: 10 }
 ```
 
-The caller must already have a player in a game that has started and has
-no finish time. This endpoint does not check `game.play`.
+The caller must already have a player in the requested game. The endpoint
+currently allows rolls before the game starts and after it ends. It does
+not check `game.play`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
@@ -102,8 +103,7 @@ and runs four queries in one transaction. Each query lives with the model it
 reads or updates.
 
 1. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
-   in an active game. This query takes no row locks, so the game can finish
-   while a roll is in progress.
+   by user ID and game ID.
 2. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
 3. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
@@ -120,7 +120,7 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
 back the new roll too.
 
-If the caller has no player in the requested game or the game is inactive,
+If the caller has no player in the requested game,
 `players.getByUserId` throws `NotFoundError`. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 returns HTTP 404. Each single-row `INSERT ... RETURNING *` returns the
@@ -133,6 +133,6 @@ receives a generic HTTP 500.
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | Use POST with a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
-| 404 | `NOT_FOUND` | The caller has no player in the requested active game. |
+| 404 | `NOT_FOUND` | The caller has no player in the requested game. |
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |

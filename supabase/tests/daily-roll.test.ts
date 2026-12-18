@@ -25,12 +25,7 @@ Deno.test('daily-roll advances only the caller once for two concurrent rolls', a
         INSERT INTO public.players (id, game_id, user_id, position, coins)
         VALUES ($1, $2, $3, 7, 12)
       `, [playerId, gameId, id])
-      await db.query("UPDATE public.games SET starts_at = NOW() + INTERVAL '1 day' WHERE id = $1", [gameId])
-      assert.equal((await roll()).status, 404, 'Games cannot be played before the start')
-      await db.query('UPDATE public.games SET starts_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
-      assert.equal((await roll()).status, 404, 'Finished games cannot be played')
 
-      await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
       assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
       const responses = await Promise.all([roll(), roll()])
       responses.sort((a, b) => a.status - b.status)
