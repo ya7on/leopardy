@@ -14,7 +14,8 @@ available and listens for sign-in events from other tabs.
 1. In the Supabase Dashboard [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration),
    set the working directory to `.` and enable **Deploy to production** for
    `main`. Supabase applies the [migrations](../supabase/migrations/) and deploys
-   the `get-me` Edge Function declared in [config.toml](../supabase/config.toml).
+   the `get-me` and [daily-roll](games.md#daily-roll) Edge Functions declared
+   in [config.toml](../supabase/config.toml).
    GitHub Actions runs local tests. Vercel only builds the site.
 2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
    as a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers)
@@ -181,11 +182,11 @@ that require site access, enforce whitelist membership and the required
 permission separately in RLS or server-side code.
 
 Run `make check` from the repository root with Docker, Node.js, `psql` and
-Chrome installed. The target uses Deno via `npx` to type-check `get-me`
-before starting local Supabase. It then runs pgTAP, Deno tests, a live
-`get-me` test with a disposable local Auth user and the browser tests.
-The live test assigns and revokes a role without adding a Telegram identity
-or whitelist entry.
+Chrome installed. The target uses Deno via `npx` to type-check the Edge
+Functions before starting local Supabase. It then runs pgTAP, Deno tests,
+live local Edge Function tests and browser tests. The `get-me` test assigns
+and revokes a role for an unlisted user. The `daily-roll` test uses a local
+Telegram identity fixture to check access, concurrent rolls and rollback.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is

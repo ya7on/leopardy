@@ -56,8 +56,8 @@ WHERE game_id = $3 AND user_id = $4;
 Each row in `public.dice_rolls` records one integer result in `value`.
 `public.player_movements` links a player to a roll through `player_id` and
 `dice_roll_id`. Both tables generate UUIDs and default `created_at` to `NOW()`.
-Recording a movement leaves the player's position unchanged until the
-application updates it explicitly.
+The daily roll updates the player's position in the same SQL statement
+that records the movement.
 
 Each player can move once per UTC calendar day. The unique index uses the
 movement's `created_at` in UTC, independently of the roll time and session
@@ -70,3 +70,39 @@ JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
 WHERE m.player_id = $1
 ORDER BY m.created_at DESC;
 ```
+
+## Daily roll
+
+Call the [daily-roll Edge Function](../supabase/functions/daily-roll/index.ts)
+with the game UUID and a signed-in session.
+
+```js
+const { data, error } = await client.functions.invoke('daily-roll', {
+  body: { gameId },
+})
+if (error) throw error
+// Example response for a player moving from cell 7 to cell 11
+// { value: 4, position: 11 }
+```
+
+The function checks [tournament access and game.play](telegram-access.md#game-permissions)
+under the caller's role. The caller must already have a player in a game
+that has started and has no finish time. The server selects the player
+using the verified user ID and rolls a six-sided die. Coins stay unchanged.
+
+The [write query](../supabase/functions/_shared/repo/games/daily-roll.ts)
+uses `postgresAdmin` because clients have no direct table access. It locks
+the matching player and game, then passes the inserted rows through
+`RETURNING` to the next write. PostgreSQL commits the whole statement or
+rolls it back, including the roll if the daily movement conflicts.
+Keep all three writes in one `queryRaw` call. Separate calls can use
+different pooled connections.
+
+| HTTP status | Code | Meaning |
+| --- | --- | --- |
+| 400 | `INVALID_GAME_ID` | Supply a UUID in `gameId`. |
+| 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
+| 403 | `FORBIDDEN` | The caller lacks tournament access or permission to play. |
+| 404 | `PLAYER_NOT_FOUND` | The caller has no player in the requested active game. |
+| 405 | `METHOD_NOT_ALLOWED` | Use POST. |
+| 409 | `ALREADY_ROLLED` | The player has already moved on this UTC date. |
