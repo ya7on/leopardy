@@ -124,7 +124,7 @@ If the caller has no player in the requested game or the game is inactive,
 returns HTTP 404. Each single-row `INSERT ... RETURNING *` returns the
 created row or throws. If the position update matches no player, the
 repository throws `InternalServerError`. In either failure case the
-transaction rolls back, the server logs the operation and the client
+transaction rolls back, the server logs the original exception and the client
 receives a generic HTTP 500.
 
 | HTTP status | Code | Meaning |

@@ -118,11 +118,11 @@ Supabase authentication runs first and uses `middlewareErrors` for its own
 responses.
 
 Use `InternalServerError` for a failed operation and `ServiceUnavailableError`
-when a dependency is temporarily unavailable. For 5xx responses, the server
-logs the status, code, diagnostic message and available application stack
-locations. Unexpected exceptions use a generic diagnostic. PostgreSQL errors
-include the SQLSTATE when available. Raw driver messages and causes are
-excluded. Only pass static, developer-written diagnostics to `AppError`.
+when a dependency is temporarily unavailable. The handler logs the original
+exception with `console.error` for 5xx responses and `console.warn` for 4xx
+responses. Server logs can contain sensitive data from database errors,
+stack traces and nested causes. Only the fixed public message and code
+are sent to the client.
 
 The following responses apply to `get-me`.
 

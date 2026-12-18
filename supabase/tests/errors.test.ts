@@ -57,7 +57,7 @@ async function captureFailure(run: () => Promise<unknown>) {
     assert.equal(response.status, 500)
     assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
     assert.equal(logs.length, 1)
-    return JSON.stringify(logs[0])
+    return logs[0][0]
   } finally {
     console.error = original
   }
@@ -66,24 +66,24 @@ async function captureFailure(run: () => Promise<unknown>) {
 Deno.test('a missing player update is identified only in server logs', async () => {
   const db = { queryRaw: async () => [] }
   const move = await captureFailure(() => players.move(db, { playerId: 'player', steps: 1 }))
-  assert.match(move, /Player was not updated/)
+  assert.ok(move instanceof InternalServerError)
+  assert.equal(move.message, 'Player was not updated')
 })
 
-Deno.test('insert failures without error codes identify the repository in server logs', async () => {
-  const db = { queryRaw: async () => { throw new Error('private details') } }
+Deno.test('insert failures log the original exception and return a generic response', async () => {
+  const error = new Error('Test insert failure')
+  const db = { queryRaw: async () => { throw error } }
   const roll = await captureFailure(() => diceRolls.create(db, { min: 1, max: 3 }))
   const movement = await captureFailure(() =>
     playerMovements.create(db, { playerId: 'player', diceRollId: 'roll' }))
-  assert.match(roll, /dice-rolls\.ts:\d+:\d+/)
-  assert.match(movement, /player-movements\.ts:\d+:\d+/)
-  assert.doesNotMatch(roll + movement, /private details/)
+  assert.equal(roll, error)
+  assert.equal(movement, error)
 })
 
-Deno.test('Postgres logs retain SQLSTATE without database messages or details', async () => {
-  const error = new DatabaseError('private message', 0, 'error')
+Deno.test('Postgres errors keep their details out of the client response', async () => {
+  const error = new DatabaseError('Test insert failure', 0, 'error')
   error.code = '23505'
-  error.detail = 'private detail'
-  const log = await captureFailure(() => Promise.reject(error))
-  assert.match(log, /23505/)
-  assert.doesNotMatch(log, /private/)
+  error.detail = 'Test constraint details'
+  const logged = await captureFailure(() => Promise.reject(error))
+  assert.equal(logged, error)
 })
