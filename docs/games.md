@@ -26,7 +26,8 @@ Each `public.inventory` row links a player to an item. Its generated UUID
 primary key (`id`) identifies a single copy even when the same player owns
 multiple copies of the same item.
 
-Each `public.item_events` row references a game event through `event_id`.
+Each `public.item_events` row has a generated UUID primary key (`id`).
+Multiple item events can reference the same game event through `event_id`.
 `player_id` references `public.players(id)` and `item_id` references
 `public.items(id)`. The required `kind` uses `public.item_event_kind`, which
 currently accepts only `add`.

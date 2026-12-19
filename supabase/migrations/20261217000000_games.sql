@@ -61,6 +61,7 @@ CREATE TABLE public.game_events (
 );
 
 CREATE TABLE public.item_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id UUID NOT NULL REFERENCES public.game_events (id),
   kind public.item_event_kind NOT NULL,
   player_id UUID NOT NULL REFERENCES public.players (id),
