@@ -213,13 +213,15 @@ Tests must use local services only. HTTP tests reject redirects.
 Run `make start` from the repository root. It runs the
 [local user seed](../supabase/seeds/local-users.sql) separately from the
 shared seeds in `config.toml` so preview and production deployments skip
-the test account. Repeated runs leave existing accounts unchanged.
+the test account. Repeated runs restore the account's `player` role if
+missing and leave its credentials unchanged.
 
 Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
 to the local API URL and publishable key from `npx supabase@3.6.0 status`.
 Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
-`admin@example.test` and password `pass`. This local account has no
-special permissions or game roles. Mock Telegram for tests.
+`admin@example.test` and password `pass`. The `get-me` response should
+include the `player` role and the `game.play` permission. The seed does
+not add the account to any games. Mock Telegram for tests.
 
 CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
 mode, then `npm run build` to produce the static site in `frontend/dist/`.
