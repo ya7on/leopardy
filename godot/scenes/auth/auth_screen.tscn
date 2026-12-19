@@ -33,4 +33,6 @@ visible = false
 layout_mode = 2
 autowrap_mode = 3
 
-[connection signal="pressed" from="LoginButton" to="." method="_on_login_pressed"]
+[connection signal="text_submitted" from="Email" to="." method="_submit" unbinds=1]
+[connection signal="text_submitted" from="Password" to="." method="_submit" unbinds=1]
+[connection signal="pressed" from="LoginButton" to="." method="_submit"]

@@ -10,7 +10,10 @@ var auth: SupabaseAuth
 @onready var _message: Label = $Message
 
 
-func _on_login_pressed() -> void:
+func _submit() -> void:
+	if _login.disabled:
+		return
+
 	_message.show()
 	if not auth:
 		_message.text = "AUTH_UNAVAILABLE"

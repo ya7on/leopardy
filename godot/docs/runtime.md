@@ -1,8 +1,9 @@
 # Runtime
 
 Open `godot/project.godot` in Godot 4.8 and press F5. The main scene displays
-a centered sign-in form. The button submits the email and password to
-Supabase Auth. The form clears the password and displays the result in place.
+a centered sign-in form. Click the sign-in button or press Enter in either
+field to submit the credentials to Supabase Auth. The form ignores repeated
+submissions while waiting, then clears the password and shows the result.
 The session lasts only in memory and is lost on restart or browser reload.
 
 ## Local sign-in
