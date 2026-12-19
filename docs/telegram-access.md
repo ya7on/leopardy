@@ -70,10 +70,9 @@ use `getDatabase().transaction(async tx => ...)` and pass `tx` to every reposito
 inside the callback. A query through `getDatabase()` would borrow a separate client
 outside the transaction.
 
-### Require a permission
+When you change a database enum, update the corresponding TypeScript type.
 
-When a migration changes `private.app_permission`, update the
-[`Permission` type](../supabase/functions/_shared/repo/rbac.ts) in the same PR.
+### Require a permission
 
 Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
 after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
