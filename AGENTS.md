@@ -27,8 +27,8 @@
 
 ## Code organization
 
-- Keep modules small and focused. The Vue app lives in `frontend/src/`.
-  Put static assets in `frontend/public/`.
+- Keep modules small and focused. The Godot project lives in `frontend/`.
+  Follow `frontend/AGENTS.md` for scenes, scripts and assets.
 - For Edge Functions, keep one file per entity in `supabase/functions/_shared/repo/`.
   Group its row types, input types and SQL query functions in that file.
   Use named `*Row` types for objects returned by repository functions,
