@@ -35,3 +35,16 @@ export async function move(db: QueryExecutor, { playerId, userId, steps }: MoveI
   if (!rows[0]) throw new InternalServerError('Player was not updated')
   return rows[0]
 }
+
+type AdjustCoinsInput = { playerId: string; userId: string; amount: number }
+
+export async function adjustCoins(db: QueryExecutor, { playerId, userId, amount }: AdjustCoinsInput): Promise<Player> {
+  const { rows } = await db.query<Player>(`
+    UPDATE public.players
+    SET coins = coins + $3, updated_at = CLOCK_TIMESTAMP()
+    WHERE id = $1 AND user_id = $2
+    RETURNING *
+  `, [playerId, userId, amount])
+  if (!rows[0]) throw new InternalServerError('Player was not updated')
+  return rows[0]
+}

@@ -5,6 +5,7 @@ import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/er
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import * as coinTransactions from '../_shared/repo/coin-transactions.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as gameEvents from '../_shared/repo/game-events.ts'
 import * as games from '../_shared/repo/games.ts'
@@ -16,6 +17,8 @@ import { isUuid } from '../_shared/utils/uuid.ts'
 
 const MIN_ROLL = 1
 const MAX_ROLL = 3
+const BONUS_COINS = 5
+const PENALTY_COINS = 5
 
 type DailyRollResponse = {
   value: number
@@ -49,10 +52,17 @@ export default {
         const tile = await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
 
         switch (tile?.kind) {
-          case 'bonus':
+          case 'bonus': {
+            await players.adjustCoins(tx, { playerId: updated.id, userId, amount: BONUS_COINS })
+            await coinTransactions.create(tx, { playerId: updated.id, eventId: event.id, amount: BONUS_COINS })
             break
-          case 'penalty':
+          }
+          case 'penalty': {
+            const amount = -Math.min(PENALTY_COINS, updated.coins)
+            await players.adjustCoins(tx, { playerId: updated.id, userId, amount })
+            await coinTransactions.create(tx, { playerId: updated.id, eventId: event.id, amount })
             break
+          }
           case 'gift':
             break
         }
