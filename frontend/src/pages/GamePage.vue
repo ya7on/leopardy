@@ -2,7 +2,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
-import GameBoard from '../GameBoard.vue'
 import GamePlayers from '../GamePlayers.vue'
 import type { Game } from '../game'
 import { getSupabase } from '../supabase'
@@ -49,7 +48,6 @@ function formatTime(value: string) {
     <time v-if="game.finishedAt" :datetime="game.finishedAt">
       {{ t('games.finish') }} · {{ formatTime(game.finishedAt) }}
     </time>
-    <GameBoard :key="game.boardId" :user-id="userId" :board-id="game.boardId" />
     <GamePlayers :user-id="userId" :game="game" />
   </template>
   <RouterLink :to="{ name: 'games' }">{{ t('game.back') }}</RouterLink>
