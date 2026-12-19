@@ -133,6 +133,18 @@ in parallel, each with its own loading, error and retry states.
 TanStack Query keys include the signed-in user ID and the game or board ID.
 Leaving the page cancels pending requests and discards the inactive queries.
 
+While the game page is open, [GamePlayers](../frontend/src/GamePlayers.vue)
+subscribes to the [private game channel](#private-broadcasts). A `player.updated`
+event replaces the matching player in the cached list, so the token and table
+update together without changing player order. The page fetches a fresh list
+if the player is missing or a pending request could overwrite the move.
+For the caller's own move from another session, it also refreshes
+`get-my-player` to update the daily limit.
+
+The page warns players when the connection drops. It refreshes both player
+queries on subscription and reconnection to catch missed moves and removes
+the channel when the player leaves the page or signs out.
+
 ## Get game
 
 Call the [get-game Edge Function](../supabase/functions/get-game/index.ts)
