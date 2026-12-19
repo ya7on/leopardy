@@ -14,7 +14,9 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       return rows[0].count
     }
     const initialRolls = await countRolls()
-    const roll = () => request(path, { gameId, userId: otherId, min: 99, max: 99, value: 99 }, token)
+    const roll = () => request(path, {
+      gameId, userId: otherId, playerId: crypto.randomUUID(), eventId: crypto.randomUUID(), min: 99, max: 99, value: 99,
+    }, token)
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [otherId])
     const denied = await request(path, { userId: otherId, roles: ['player'], permissions: ['game.play'] }, token)
     assert.equal(denied.status, 403, 'Check the caller’s permission before validating gameId')
@@ -60,15 +62,17 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
       assert.equal(position, 7 + value)
       assert.equal(await countRolls(), initialRolls + 1, 'The losing request leaves no roll')
+      const events = await db.query('SELECT id FROM public.game_events WHERE game_id = $1', [gameId])
+      assert.equal(events.rows.length, 1, 'Only the successful request creates an event')
 
       const saved = await db.query(`
-        SELECT r.min, r.max, r.value, p.position, p.coins
+        SELECT m.event_id, r.min, r.max, r.value, p.position, p.coins
         FROM public.players AS p
         JOIN public.player_movements AS m ON m.player_id = p.id
         JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
         WHERE p.id = $1
       `, [playerId])
-      assert.deepEqual(saved.rows, [{ min: 1, max: 3, value, position, coins: 12 }])
+      assert.deepEqual(saved.rows, [{ event_id: events.rows[0].id, min: 1, max: 3, value, position, coins: 12 }])
       const other = await db.query('SELECT position FROM public.players WHERE user_id = $1', [otherId])
       assert.deepEqual(other.rows, [{ position: 0 }])
     } finally {
@@ -80,6 +84,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
         )
         DELETE FROM public.dice_rolls WHERE id IN (SELECT dice_roll_id FROM removed)
       `, [gameId])
+      await db.query('DELETE FROM public.game_events WHERE game_id = $1', [gameId])
       await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
       await db.query('DELETE FROM public.games WHERE id = $1', [gameId])
       await db.query('DELETE FROM public.boards WHERE id = $1', [boardId])

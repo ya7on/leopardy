@@ -1,9 +1,9 @@
-# Boards, tiles, games, players and movements
+# Boards, tiles, games, players, events and movements
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.dice_rolls` and
-`public.player_movements`. All six tables have row level security enabled. The `anon` and
-`authenticated` roles have no direct access to them.
+`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.game_events`,
+`public.dice_rolls` and `public.player_movements`. All seven tables have row level
+security enabled. The `anon` and `authenticated` roles have no direct access to them.
 
 ## Boards and tiles
 
@@ -61,24 +61,25 @@ SET position = $1, coins = $2, updated_at = NOW()
 WHERE game_id = $3 AND user_id = $4;
 ```
 
-## Dice rolls and movements
+## Game events, dice rolls and movements
+
+Each `public.game_events` row belongs to a game through `game_id`.
 
 Each row in `public.dice_rolls` stores the inclusive integer bounds `min` and
 `max` alongside the result `value`. The repository generates the result with
 PostgreSQL 17's `RANDOM(min, max)` during the insert. The table enforces
 `value BETWEEN min AND max` for all writes.
 
-`public.player_movements` links a player to a roll through `player_id` and
-`dice_roll_id`. Both tables generate UUIDs and default `created_at` to `NOW()`.
-The daily roll updates the player's position in the same transaction
-that records the movement.
+Each `public.player_movements` row requires a `player_id`, a `dice_roll_id`
+and an `event_id` referencing `public.game_events`. All three tables generate
+UUIDs and default `created_at` to `NOW()`.
 
 Each player can move once per UTC calendar day. The unique index uses the
 movement's `created_at` in UTC, independently of the roll time and session
 time zone. The same user can move in different games on the same day.
 
 ```sql
-SELECT m.id, m.created_at, r.min, r.max, r.value
+SELECT m.id, m.event_id, m.created_at, r.min, r.max, r.value
 FROM public.player_movements AS m
 JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
 WHERE m.player_id = $1
@@ -113,7 +114,7 @@ checks `game.play` in a single query before the handler reads the request body.
 It passes the verified `userId` to the handler. Both call
 [`getDatabase()`](telegram-access.md#access-the-database) directly and share the same pool.
 The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uuid.ts)
-and runs five queries in one transaction. Each query lives with the model it
+and runs the following queries in one transaction. Each query lives with the model it
 reads or updates.
 
 1. [Get the game](../supabase/functions/_shared/repo/games.ts) by ID.
@@ -122,19 +123,21 @@ reads or updates.
    compares `starts_at` with its current time and checks `finished_at`.
 3. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
-4. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
-   linking the player to the roll.
-5. [Move the player](../supabase/functions/_shared/repo/players.ts)
+4. [Create an event](../supabase/functions/_shared/repo/game-events.ts)
+   using the game ID from the caller's player row.
+5. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
+   linking the player, roll and event.
+6. [Move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value. The update checks both the player ID and the
    verified user ID. If ownership has changed, the transaction rolls back.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
-`pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all five queries. Deno uses
+`pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
 `@types/pg` to check the driver API. The connection uses the server role,
 so every operation must stay scoped to the verified caller. When the callback returns,
 the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
-back the new roll too.
+back both the new roll and the event.
 
 Both `games.get` and `players.getByUserId` throw `NotFoundError` for a missing
 row. The handler throws `ForbiddenError` for an inactive game. After rollback,
