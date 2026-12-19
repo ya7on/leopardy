@@ -317,7 +317,8 @@ reads or updates.
    the full `ItemRow` or `null` if no items qualify. If an item is selected,
    [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
    and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
-   with the same player and game event IDs as the movement.
+   with the same player and game event IDs as the movement. Send
+   `inventory.added` to the caller's private user topic for the new copy.
 10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
     with the final player state.
 
@@ -381,7 +382,25 @@ Realtime may add a separate message ID at `payload.id`.
 Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
-`daily-roll` calls `realtime.send` once inside the movement transaction.
-A rollback discards the message. Broadcast delivery is best effort, so
-refresh the players after subscribing or reconnecting. Remove the channel
-with `await client.removeChannel(channel)` when leaving the game.
+When a gift adds an item to the inventory, `daily-roll` also sends
+`inventory.added` to the recipient's private user topic. A gift tile with
+no eligible items produces no inventory broadcast.
+
+```js
+const userChannel = client.channel(`user:${userId}`, { config: { private: true } })
+  .on('broadcast', { event: 'inventory.added' }, ({ payload }) => {
+    inventoryStore.upsert(payload.item)
+  })
+  .subscribe()
+```
+
+`payload.item` is an [InventoryItem](../supabase/functions/_shared/dto.ts).
+Its `id` identifies the awarded copy, `playerId` identifies its owner within
+the game, and `itemId` references the catalog. Key the store by `id` so
+separate copies of the same catalog item remain distinct.
+
+`daily-roll` sends both broadcasts inside the movement transaction.
+A rollback discards all messages. Broadcast delivery is best effort, so
+refresh the players after subscribing or reconnecting. Remove the game channel
+with `await client.removeChannel(channel)` when leaving the game and the
+user channel with `await client.removeChannel(userChannel)` at sign-out.
