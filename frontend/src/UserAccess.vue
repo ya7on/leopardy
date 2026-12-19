@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
+import GameList from './GameList.vue'
 import { getSupabase } from './supabase'
 
 type Me = {
@@ -33,14 +34,17 @@ const { data: me, isPending, isError, refetch } = useQuery({
     <p>{{ t('access.error') }}</p>
     <button @click="refetch()">{{ t('access.retry') }}</button>
   </template>
-  <dl v-else-if="me">
-    <dt>{{ t('access.id') }}</dt>
-    <dd>{{ me.id }}</dd>
-    <dt>{{ t('access.roles') }}</dt>
-    <dd>{{ me.roles.join(', ') || t('access.none') }}</dd>
-    <dt>{{ t('access.permissions') }}</dt>
-    <dd>{{ me.permissions.join(', ') || t('access.none') }}</dd>
-  </dl>
+  <template v-else-if="me">
+    <dl>
+      <dt>{{ t('access.id') }}</dt>
+      <dd>{{ me.id }}</dd>
+      <dt>{{ t('access.roles') }}</dt>
+      <dd>{{ me.roles.join(', ') || t('access.none') }}</dd>
+      <dt>{{ t('access.permissions') }}</dt>
+      <dd>{{ me.permissions.join(', ') || t('access.none') }}</dd>
+    </dl>
+    <GameList v-if="me.permissions.includes('game.play')" :user-id="me.id" />
+  </template>
 </template>
 
 <style scoped>
