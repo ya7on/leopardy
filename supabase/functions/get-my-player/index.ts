@@ -1,6 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
+import { toPlayerPrivate } from '../_shared/dto.ts'
 import { BadRequestError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -9,11 +10,6 @@ import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
-
-type GetMyPlayerResponse = {
-  playerId: string
-  lastRollAt: string | null
-}
 
 export default {
   fetch: pipeline(
@@ -31,11 +27,7 @@ export default {
       const db = getDatabase()
       const player = await players.getByUserId(db, { gameId, userId })
       const movement = await playerMovements.findLastByPlayerId(db, { playerId: player.id })
-      const response: GetMyPlayerResponse = {
-        playerId: player.id,
-        lastRollAt: movement?.created_at.toISOString() ?? null,
-      }
-      return jsonResponse(response)
+      return jsonResponse(toPlayerPrivate(player, movement))
     },
   ),
 }

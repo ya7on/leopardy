@@ -3,7 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-my-player'
 
-Deno.test('get-my-player returns only the caller’s player ID and latest movement time in the requested game', async () => {
+Deno.test('get-my-player returns the game ID, caller’s player ID and latest movement time for each game', async () => {
   const gameId = crypto.randomUUID()
   assert.equal((await request(path, { gameId })).status, 401)
 
@@ -54,11 +54,11 @@ Deno.test('get-my-player returns only the caller’s player ID and latest moveme
       }
       const response = await get()
       assert.equal(response.status, 200)
-      assert.deepEqual(response.body, { playerId, lastRollAt })
+      assert.deepEqual(response.body, { gameId, playerId, lastRollAt })
 
       const noRolls = await request(path, { gameId: otherGameId }, token)
       assert.equal(noRolls.status, 200)
-      assert.deepEqual(noRolls.body, { playerId: secondGamePlayerId, lastRollAt: null })
+      assert.deepEqual(noRolls.body, { gameId: otherGameId, playerId: secondGamePlayerId, lastRollAt: null })
     } finally {
       await db.query(`
         WITH removed AS (

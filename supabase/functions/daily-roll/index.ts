@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
-import { toInventoryItem, toPlayer } from '../_shared/dto.ts'
+import { toInventoryItem, toPlayer, toPlayerPrivate } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -52,7 +52,9 @@ export default {
 
         const roll = await diceRolls.create(tx, { min: MIN_ROLL, max: MAX_ROLL })
         const event = await gameEvents.create(tx, { gameId: player.game_id })
-        await playerMovements.create(tx, { playerId: player.id, diceRollId: roll.id, eventId: event.id })
+        const movement = await playerMovements.create(tx, {
+          playerId: player.id, diceRollId: roll.id, eventId: event.id,
+        })
         let updated = await players.movePosition(tx, { playerId: player.id, userId, steps: roll.value })
         const tile = await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
 
@@ -87,6 +89,11 @@ export default {
           gameId: player.game_id,
           event: 'player.updated',
           payload: { player: toPlayer(updated) },
+        })
+        await realtime.sendUser(tx, {
+          userId,
+          event: 'player-private.updated',
+          payload: { playerPrivate: toPlayerPrivate(player, movement) },
         })
 
         return { value: roll.value, position: updated.position }
