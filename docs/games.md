@@ -17,10 +17,10 @@ Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
 `bonus`, `penalty`, and `gift`.
 
-The local [board seed](../supabase/seeds/boards.sql) creates `Default board`
-with a fixed UUID. Position 0 stays empty for the start. Positions 1 through 30
-cycle through the tile kinds in enum order (`bonus`, `penalty`, `gift`).
-Rerunning the seed fills missing positions and preserves existing tiles.
+Each execution of the local [board seed](../supabase/seeds/boards.sql) creates
+a new `Default board` with a generated UUID. Position 0 stays empty for the
+start. Positions 1 through 30 cycle through the tile kinds in enum order
+(`bonus`, `penalty`, `gift`).
 
 ## Item catalog, inventory and item events
 

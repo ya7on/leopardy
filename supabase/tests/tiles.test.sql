@@ -3,8 +3,10 @@ SELECT plan(10);
 
 SELECT results_eq($$
   SELECT MIN(position), MAX(position), STRING_AGG(kind::TEXT, '' ORDER BY position)
-  FROM public.tiles
-  WHERE board_id = '5ff1544d-d09f-4045-9691-1bc78f557fc9'
+  FROM public.boards
+  LEFT JOIN public.tiles ON tiles.board_id = boards.id
+  WHERE boards.name = 'Default board'
+  GROUP BY boards.id
 $$, $$SELECT 1, 30, REPEAT('bonuspenaltygift', 10)$$,
   'The seeded board cycles through bonus, penalty and gift at positions 1 through 30');
 
