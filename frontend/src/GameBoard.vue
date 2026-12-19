@@ -76,6 +76,7 @@ strong { display: block; font-size: 1.125rem; }
 .start, .finish { font-weight: 700; color: #211732; }
 .start { background: #c4b5fd; }
 .finish {
+  padding-right: 10px;
   background: #ffda81;
   background-image: repeating-conic-gradient(#211732 0 25%, transparent 0 50%);
   background-position: right top;
@@ -86,6 +87,9 @@ strong { display: block; font-size: 1.125rem; }
 .penalty { background: #ff77851a; color: #ff9eac; }
 .gift { background: #ffca581a; color: #ffda81; }
 @media (max-width: 480px) {
-  ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  ol { grid-template-columns: repeat(3, minmax(4.5rem, 1fr)); }
+}
+@media (max-width: 310px) {
+  ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
