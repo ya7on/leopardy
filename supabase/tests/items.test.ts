@@ -18,8 +18,11 @@ Deno.test('items.findRandomDrop gives each item its share of the weight range', 
     `)
     await tx.query('SELECT SETSEED(0.5)')
     for (const { draw } of draws) {
-      assert.deepEqual(await items.findRandomDrop(tx), draw === 1 ? catalog[0] : catalog[1])
+      assert.equal(await items.findRandomDrop(tx), draw === 1 ? catalog[0].id : catalog[1].id)
     }
+
+    await tx.query('UPDATE public.items SET drop_weight = NULL')
+    assert.equal(await items.findRandomDrop(tx), null)
     await tx.query('ROLLBACK TO SAVEPOINT original_weights')
   })
 })

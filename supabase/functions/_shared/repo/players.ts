@@ -13,10 +13,8 @@ export type PlayerRow = {
 
 type IsParticipantInput = { gameId: string; userId: string }
 
-type IsParticipantRow = { is_participant: boolean }
-
 export async function isParticipant(db: QueryExecutor, { gameId, userId }: IsParticipantInput): Promise<boolean> {
-  const { rows } = await db.query<IsParticipantRow>(`
+  const { rows } = await db.query<{ is_participant: boolean }>(`
     SELECT EXISTS (
       SELECT 1
       FROM public.players

@@ -8,10 +8,8 @@ export type GrantRow = { role: Role; permission: Permission | null }
 
 type HasPermissionInput = { userId: string; permission: Permission }
 
-type HasPermissionRow = { allowed: boolean }
-
 export async function hasPermission(db: QueryExecutor, { userId, permission }: HasPermissionInput): Promise<boolean> {
-  const { rows } = await db.query<HasPermissionRow>(`
+  const { rows } = await db.query<{ allowed: boolean }>(`
     SELECT EXISTS (
       SELECT 1
       FROM private.user_roles ur

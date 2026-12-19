@@ -30,9 +30,11 @@
 - Keep modules small and focused. The static site lives in `frontend/public/`.
 - For Edge Functions, keep one file per entity in `supabase/functions/_shared/repo/`.
   Group its row types, input types and SQL query functions in that file.
-  Use the `Row` suffix for SQL result types, including partial rows and joins
-  (e.g. `GameRow`, `RandomDropRow`, `GrantRow`). Keep DTO names such as `Game`
-  free of the suffix.
+  Use named `*Row` types for objects returned by repository functions,
+  including partial rows and joins (e.g. `GameRow`, `GrantRow`). Keep DTO
+  names such as `Game` free of the suffix.
+  For scalar results, type the row inline in `db.query()` and return the
+  value directly (e.g. a boolean or an ID).
   Use namespace imports such as `rbac.listGrants(db, { userId })`.
   Give each query with parameters beyond `db` a named input type.
 - Use `pg` from `_shared/db.ts` for all Edge Function SQL. For a single

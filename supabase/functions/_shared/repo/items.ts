@@ -1,9 +1,7 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type RandomDropRow = { id: string }
-
-export async function findRandomDrop(db: QueryExecutor): Promise<RandomDropRow | null> {
-  const { rows } = await db.query<RandomDropRow>(`
+export async function findRandomDrop(db: QueryExecutor): Promise<string | null> {
+  const { rows } = await db.query<{ id: string }>(`
     WITH weighted AS (
       SELECT id, SUM(drop_weight) OVER (ORDER BY kind) AS upper_bound
       FROM public.items
@@ -15,5 +13,5 @@ export async function findRandomDrop(db: QueryExecutor): Promise<RandomDropRow |
     ORDER BY upper_bound
     LIMIT 1
   `)
-  return rows[0] ?? null
+  return rows[0]?.id ?? null
 }
