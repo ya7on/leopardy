@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict'
 import type { Database } from '../functions/_shared/db.ts'
+import type { BroadcastEvent } from '../functions/_shared/events.ts'
 import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/daily-roll'
+
+async function assertBroadcast(db: Database, gameId: string, payload: BroadcastEvent['payload']) {
+  const { rows } = await db.query(`
+    SELECT event, private, payload - 'id' AS payload
+    FROM realtime.messages
+    WHERE topic = $1 AND extension = 'broadcast'
+  `, [`game:${gameId}`])
+  assert.deepEqual(rows, [{ event: 'player.updated', private: true, payload }])
+}
 
 Deno.test('daily-roll enforces game.play and game activity and advances only the caller once per day', async () => {
   const boardId = crypto.randomUUID()
@@ -66,6 +76,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       assert.equal(await countRolls(), initialRolls + 1, 'The losing request leaves no roll')
       const events = await db.query('SELECT id FROM public.game_events WHERE game_id = $1', [gameId])
       assert.equal(events.rows.length, 1, 'Only the successful request creates an event')
+      await assertBroadcast(db, gameId, { player: { id: playerId, position, coins: 12 } })
 
       const saved = await db.query(`
         SELECT m.event_id, r.min, r.max, r.value, p.position, p.coins, t.amount,
@@ -122,7 +133,9 @@ Deno.test('daily-roll applies the landing tile and records the actual coin chang
           LEFT JOIN public.coin_transactions AS t ON t.player_id = p.id AND t.event_id = m.event_id
           WHERE p.id = $1
         `, [playerId])
-        assert.deepEqual(saved.rows, [{ coins: coins + (amount ?? 0), amount }], `${kind} with ${coins} coins`)
+        const { position } = response.body
+        assert.deepEqual(saved.rows, [{ coins: coins + amount, amount }], `${kind} with ${coins} coins`)
+        await assertBroadcast(db, gameId, { player: { id: playerId, position, coins: coins + amount } })
       } finally {
         await removeGame(db, gameId, boardId)
       }
@@ -169,6 +182,7 @@ Deno.test('daily-roll awards one eligible gift per movement or finishes without 
           `, [playerId])
           const eventId = movement.rows[0].event_id
           assert.deepEqual(movement.rows, [{ position: value, coins: 7, event_id: eventId, amount: null }])
+          await assertBroadcast(db, gameId, { player: { id: playerId, position: value, coins: 7 } })
           const inventory = await db.query('SELECT item_id FROM public.inventory WHERE player_id = $1', [playerId])
           assert.deepEqual(inventory.rows, reward ? [{ item_id: reward }] : [])
           const events = await db.query(`
@@ -188,6 +202,7 @@ Deno.test('daily-roll awards one eligible gift per movement or finishes without 
 })
 
 async function removeGame(db: Database, gameId: string, boardId: string) {
+  await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`game:${gameId}`])
   await db.query(`
     DELETE FROM public.item_events WHERE event_id IN (
       SELECT id FROM public.game_events WHERE game_id = $1

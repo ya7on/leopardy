@@ -318,6 +318,8 @@ reads or updates.
    [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
    and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
    with the same player and game event IDs as the movement.
+10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
+    with the final player state.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -346,3 +348,40 @@ receives a generic HTTP 500.
 | 404 | `NOT_FOUND` | The game does not exist or the caller has no player in it. |
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
+
+## Private broadcasts
+
+Both [senders](../supabase/functions/_shared/repo/realtime.ts) accept the same
+[BroadcastEvent](../supabase/functions/_shared/events.ts) type. Choose the audience at the call site and
+include only fields that everyone in that audience may read.
+
+| Sender | Private topic | Who can subscribe |
+| --- | --- | --- |
+| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | Participants with `game.play` |
+| `sendUser(tx, { userId, ...message })` | `user:<userId>` | The signed-in owner, even without `game.play` |
+
+Use the recipient's verified Auth user ID or one obtained from a scoped
+database query for `sendUser`. The [Realtime policies](../supabase/migrations/20261219000000_realtime.sql)
+allow clients to receive broadcasts only. Clients cannot publish on either private topic.
+
+`daily-roll` sends `player.updated` only to the game topic. Subscribe with
+the signed-in client.
+
+```js
+const channel = client.channel(`game:${gameId}`, { config: { private: true } })
+  .on('broadcast', { event: 'player.updated' }, ({ payload }) => {
+    playersStore.upsert(payload.player)
+  })
+  .subscribe()
+```
+
+The `payload.player` field contains the updated `Player` from [list-players](#list-players).
+Use `payload.player.id` to replace the player's `position` and `coins` in the local store.
+Realtime may add a separate message ID at `payload.id`.
+Only the HTTP response includes the die result (`value`).
+The broadcast omits the user's Auth ID and any gift details.
+
+`daily-roll` calls `realtime.send` once inside the movement transaction.
+A rollback discards the message. Broadcast delivery is best effort, so
+refresh the players after subscribing or reconnecting. Remove the channel
+with `await client.removeChannel(channel)` when leaving the game.
