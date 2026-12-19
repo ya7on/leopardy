@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 5
     defaults:
       run:
-        working-directory: frontend
+        working-directory: godot
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,20 +23,14 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uvx --from gdtoolkit==4.5.0 gdformat --check scripts
       - run: uvx --from gdtoolkit==4.5.0 gdlint scripts
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: npm --prefix web ci
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: "4.8.0"
           use-dotnet: false
           include-templates: true
-      - run: bash export-web.sh
-        env:
-          SUPABASE_URL: http://127.0.0.1:54321
-          SUPABASE_PUBLISHABLE_KEY: sb_publishable_test
-      - run: node --test web/auth.test.mjs
+      - run: godot --headless --import
+      - run: godot --headless --quit
+      - run: mkdir -p build/web && godot --headless --export-release HTML5
 
   supabase:
     runs-on: ubuntu-latest

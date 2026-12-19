@@ -1,15 +1,5 @@
 # Supabase authentication and access
 
-The [Godot Web client](../frontend/docs/runtime.md) supports Telegram
-and email/password sign-in. It has no registration or password reset UI.
-Supabase JS persists the session in the browser. Signing out uses local scope.
-
-Telegram uses the `custom:telegram` provider with PKCE. The redirect
-returns to the site root. The [bridge](../frontend/web/auth.ts) handles
-the callback itself, clears the callback URL and exchanges the code once,
-passing the flow ID when present. A failed callback still checks for
-an existing session before showing an error.
-
 ## Configure the project
 
 1. In the Supabase Dashboard [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration),
@@ -21,14 +11,8 @@ an existing session before showing an error.
    [list-my-inventory](games.md#list-my-inventory), [buy-item](games.md#buy-item)
    and [daily-roll](games.md#daily-roll)
    Edge Functions declared in [config.toml](../supabase/config.toml).
-   GitHub Actions runs local tests. Vercel only builds the site.
-2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
-   as a [custom OIDC provider](https://supabase.com/docs/guides/auth/custom-oauth-providers)
-   with identifier `custom:telegram`, issuer `https://oauth.telegram.org`,
-   scopes `openid, profile` and **Allow users without email** enabled.
-   Register the exact Supabase callback URL in BotFather. Allow first-time
-   sign-ins in Supabase. Set the Site URL and allowed redirects to the site root.
-3. Enable the Email provider in Supabase Auth for password sign-in.
+   GitHub Actions runs local tests.
+2. Enable the Email provider in Supabase Auth for password sign-in.
    Provision confirmed email accounts in the Supabase Dashboard.
 
 ## Game permissions
@@ -207,10 +191,9 @@ shared seeds in `config.toml` so preview and production deployments skip
 the test account. Repeated runs restore the account's `player` role if
 missing and leave its credentials unchanged.
 
-Use `admin@example.test` and password `pass` in the
-[local browser build](../frontend/docs/runtime.md#local-preview)
-or with the local Supabase Auth endpoint. The `get-me` response
+Use `admin@example.test` and password `pass` with the local Supabase Auth
+endpoint. The `get-me` response
 should include the `player` role and the `game.play` permission. The
 seed also joins this account to one active test game on the default
 board. Running it again preserves the game, player ID, position and
-coins. Mock Telegram for tests.
+coins.

@@ -1,6 +1,6 @@
 # Project rules
 
-These rules apply to the Godot project in `frontend/`. All paths below are relative to that directory.
+These rules apply to the Godot project in `godot/`. All paths below are relative to that directory.
 
 ## Project structure
 
