@@ -4,6 +4,13 @@ Open `godot/project.godot` in Godot 4.8 and press F5. The main scene displays
 a centered sign-in form. Both fields accept input, and the password is masked.
 The sign-in button has no action.
 
+Godot uses the system locale to select Russian or English. Other languages
+fall back to English. To preview Russian, run `godot --path godot --language ru`
+from the repository root.
+
+Edit `translations/translations.csv` and let Godot reimport it. Commit the
+generated `.translation` files with the CSV so the first launch can load them.
+
 ## Web export
 
 Install the matching Godot Web export templates. From the repository root,

@@ -12,15 +12,15 @@ grow_vertical = 2
 
 [node name="Email" type="LineEdit" parent="."]
 layout_mode = 2
-placeholder_text = "Электронная почта"
+placeholder_text = "AUTH_EMAIL"
 virtual_keyboard_type = 5
 
 [node name="Password" type="LineEdit" parent="."]
 layout_mode = 2
-placeholder_text = "Пароль"
+placeholder_text = "AUTH_PASSWORD"
 secret = true
 virtual_keyboard_type = 6
 
 [node name="LoginButton" type="Button" parent="."]
 layout_mode = 2
-text = "Войти"
+text = "AUTH_LOGIN"
