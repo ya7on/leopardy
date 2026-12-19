@@ -10,5 +10,5 @@ check: start
 	SUPABASE_STATUS="$$($(SUPABASE) status -o json)" $(DENO) test --no-lock --allow-env --allow-net=127.0.0.1 supabase/tests/*.test.ts
 
 start:
-	$(SUPABASE) start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor > /dev/null
+	$(SUPABASE) start --exclude storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor > /dev/null
 	$(SUPABASE) db push --local --include-seed --yes
