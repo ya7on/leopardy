@@ -12,6 +12,7 @@ export type PlayerRow = {
 }
 
 type IsParticipantInput = { gameId: string; userId: string }
+
 type IsParticipantRow = { is_participant: boolean }
 
 export async function isParticipant(db: QueryExecutor, { gameId, userId }: IsParticipantInput): Promise<boolean> {

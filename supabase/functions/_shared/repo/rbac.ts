@@ -1,10 +1,13 @@
 import type { QueryExecutor } from '../db.ts'
 
 export type Permission = 'game.play'
+
 export type Role = 'player'
+
 export type GrantRow = { role: Role; permission: Permission | null }
 
 type HasPermissionInput = { userId: string; permission: Permission }
+
 type HasPermissionRow = { allowed: boolean }
 
 export async function hasPermission(db: QueryExecutor, { userId, permission }: HasPermissionInput): Promise<boolean> {
