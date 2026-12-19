@@ -65,6 +65,14 @@ CREATE TABLE public.player_movements (
 CREATE UNIQUE INDEX unique_daily_movement
   ON public.player_movements (player_id, ((created_at AT TIME ZONE 'UTC')::DATE));
 
+CREATE TABLE public.coin_transactions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  player_id UUID NOT NULL REFERENCES public.players (id),
+  event_id UUID NOT NULL REFERENCES public.game_events (id),
+  amount INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
+);
+
 ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
@@ -72,6 +80,7 @@ ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.game_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_movements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.coin_transactions ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.boards, public.tiles, public.games, public.players,
-  public.game_events, public.dice_rolls, public.player_movements
+  public.game_events, public.dice_rolls, public.player_movements, public.coin_transactions
   FROM PUBLIC, anon, authenticated;
