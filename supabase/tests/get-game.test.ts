@@ -49,6 +49,9 @@ Deno.test('get-game requires game.play and returns only the requested game for i
       assert.deepEqual(finished.body, {
         game: { id: gameId, boardId, name: 'Finished', startsAt, finishedAt },
       })
+
+      await db.query('DELETE FROM public.players WHERE game_id = $1 AND user_id = $2', [gameId, id])
+      assert.equal((await get()).status, 404, 'Access ends when the caller leaves this game')
     } finally {
       await db.query('DELETE FROM public.players WHERE user_id IN ($1, $2)', [id, otherId])
       await db.query('DELETE FROM public.games WHERE board_id = $1', [boardId])

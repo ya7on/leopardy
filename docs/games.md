@@ -121,10 +121,12 @@ const { game } = data
 ```
 
 The response contains one `game` in the same format as [list-games](#list-games).
-Players can read their upcoming, active and finished games. The
-[query](../supabase/functions/_shared/repo/games.ts) checks both the game ID
-and the verified user ID. A missing game and a game the caller has not joined
-both return HTTP 404. Use POST with a valid UUID in `gameId` to avoid HTTP 400.
+Players can read their upcoming, active and finished games. The handler first
+calls [`players.isParticipant`](../supabase/functions/_shared/repo/players.ts)
+to check for a player row matching the game ID and the verified user ID.
+It then calls [`games.get`](../supabase/functions/_shared/repo/games.ts)
+with the game ID alone. A missing game and a game the caller has not joined
+both return HTTP 404. A missing or invalid `gameId` returns HTTP 400.
 
 ## Row timestamps
 

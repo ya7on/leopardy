@@ -11,6 +11,19 @@ export type Player = {
   updated_at: Date
 }
 
+type IsParticipantInput = { gameId: string; userId: string }
+
+export async function isParticipant(db: QueryExecutor, { gameId, userId }: IsParticipantInput): Promise<boolean> {
+  const { rows } = await db.query<{ is_participant: boolean }>(`
+    SELECT EXISTS (
+      SELECT 1
+      FROM public.players
+      WHERE game_id = $1 AND user_id = $2
+    ) AS is_participant
+  `, [gameId, userId])
+  return rows[0].is_participant
+}
+
 type GetByUserIdInput = { userId: string; gameId: string }
 
 export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<Player> {
