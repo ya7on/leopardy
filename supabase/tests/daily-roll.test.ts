@@ -1,19 +1,8 @@
 import assert from 'node:assert/strict'
-import type { Database } from '../functions/_shared/db.ts'
 import type { BroadcastEvent } from '../functions/_shared/events.ts'
-import { request, withUsers } from './local-supabase.ts'
+import { assertBroadcasts, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/daily-roll'
-
-async function assertBroadcasts(db: Database, topic: string, ...messages: BroadcastEvent[]) {
-  const { rows } = await db.query(`
-    SELECT event, private, payload - 'id' AS payload
-    FROM realtime.messages
-    WHERE topic = $1 AND extension = 'broadcast'
-    ORDER BY event
-  `, [topic])
-  assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
-}
 
 async function playerPrivateUpdate(gameId: string, token: string): Promise<BroadcastEvent> {
   const response = await request('/functions/v1/get-my-player', { gameId }, token)
@@ -228,35 +217,3 @@ Deno.test('daily-roll broadcasts inventory.added only to the recipient of an awa
     }
   })
 })
-
-async function removeGame(db: Database, gameId: string, boardId: string, userId: string) {
-  await db.query('DELETE FROM realtime.messages WHERE topic IN ($1, $2)', [`game:${gameId}`, `user:${userId}`])
-  await db.query(`
-    DELETE FROM public.item_events WHERE event_id IN (
-      SELECT id FROM public.game_events WHERE game_id = $1
-    )
-  `, [gameId])
-  await db.query(`
-    DELETE FROM public.inventory WHERE player_id IN (
-      SELECT id FROM public.players WHERE game_id = $1
-    )
-  `, [gameId])
-  await db.query(`
-    DELETE FROM public.coin_transactions WHERE player_id IN (
-      SELECT id FROM public.players WHERE game_id = $1
-    )
-  `, [gameId])
-  await db.query(`
-    WITH removed AS (
-      DELETE FROM public.player_movements WHERE player_id IN (
-        SELECT id FROM public.players WHERE game_id = $1
-      ) RETURNING dice_roll_id
-    )
-    DELETE FROM public.dice_rolls WHERE id IN (SELECT dice_roll_id FROM removed)
-  `, [gameId])
-  await db.query('DELETE FROM public.game_events WHERE game_id = $1', [gameId])
-  await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
-  await db.query('DELETE FROM public.games WHERE id = $1', [gameId])
-  await db.query('DELETE FROM public.tiles WHERE board_id = $1', [boardId])
-  await db.query('DELETE FROM public.boards WHERE id = $1', [boardId])
-}
