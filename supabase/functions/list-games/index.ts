@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
-import type { Game } from '../_shared/dto.ts'
+import { type Game, toGame } from '../_shared/dto.ts'
 import { middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -23,15 +23,7 @@ export default {
     ],
     async (_req, { userId }): Promise<Response> => {
       const list = await games.listByUserId(getDatabase(), { userId })
-      const body: ListGamesResponse = {
-        games: list.map(game => ({
-          id: game.id,
-          boardId: game.board_id,
-          name: game.name,
-          startsAt: game.starts_at.toISOString(),
-          finishedAt: game.finished_at?.toISOString() ?? null,
-        })),
-      }
+      const body: ListGamesResponse = { games: list.map(toGame) }
       return jsonResponse(body)
     },
   ),

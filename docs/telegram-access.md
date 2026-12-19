@@ -13,7 +13,8 @@ configuration message when the sign-in button is pressed.
 1. In the Supabase Dashboard [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration),
    set the working directory to `.` and enable **Deploy to production** for
    `main`. Supabase applies the [migrations](../supabase/migrations/) and deploys
-   the `get-me`, [list-games](games.md#list-games) and [daily-roll](games.md#daily-roll)
+   the `get-me`, [list-games](games.md#list-games), [get-game](games.md#get-game)
+   and [daily-roll](games.md#daily-roll)
    Edge Functions declared in [config.toml](../supabase/config.toml).
    GitHub Actions runs local tests. Vercel only builds the site.
 2. Configure [Telegram Login](https://core.telegram.org/bots/telegram-login)
@@ -44,7 +45,7 @@ run the seed in **Dashboard → SQL Editor** after the migration. It adds
 the mapping only if missing and leaves other grants and assignments intact.
 To revoke it, remove the row in **Table Editor → private → role_permissions**.
 Players keep their role. Unless another role grants the permission, the next
-`get-me` response omits it and both `list-games` and `daily-roll` return HTTP 403.
+`get-me` response omits it and `list-games`, `get-game` and `daily-roll` return HTTP 403.
 
 ### Assign or revoke a role
 
@@ -169,6 +170,8 @@ The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
 The `list-games` test checks that only the caller's games appear and that
 revoking the role immediately blocks access.
+The `get-game` test checks the requested game and verifies that a caller
+cannot use another user's ID to read a game they have not joined.
 The `daily-roll` test checks grants and revocation with the same token,
 ownership, concurrent rolls and rollback. The RBAC test revokes `game.play`
 from the role inside a transaction and rolls the change back.
