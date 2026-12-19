@@ -128,6 +128,29 @@ It then calls [`games.get`](../supabase/functions/_shared/repo/games.ts)
 with the game ID alone. A missing game and a game the caller has not joined
 both return HTTP 404. A missing or invalid `gameId` returns HTTP 400.
 
+## Get board
+
+Call the [get-board Edge Function](../supabase/functions/get-board/index.ts)
+with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+permission and a board UUID. The caller can read any board, even if they
+have not joined a game that uses it.
+
+```js
+const { data, error } = await client.functions.invoke('get-board', {
+  body: { boardId },
+})
+if (error) throw error
+const { board, tiles } = data
+```
+
+The response has the shape `{ board: Board, tiles: Tile[] }`.
+The [`Board` DTO](../supabase/functions/_shared/dto.ts) contains `id` and `name`.
+Each `Tile` contains `id`, `position` and `kind`. Tiles belong to the requested
+board and appear in ascending order by position. An empty board returns
+`tiles: []`.
+
+A missing or invalid `boardId` returns HTTP 400. An unknown board returns HTTP 404.
+
 ## List players
 
 Call the [list-players Edge Function](../supabase/functions/list-players/index.ts)

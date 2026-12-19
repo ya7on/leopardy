@@ -1,5 +1,33 @@
+import type { BoardRow } from './repo/boards.ts'
 import type { GameRow } from './repo/games.ts'
 import type { PlayerRow } from './repo/players.ts'
+import type { TileKind, TileRow } from './repo/tiles.ts'
+
+export type Board = {
+  id: string
+  name: string
+}
+
+export function toBoard(board: BoardRow): Board {
+  return {
+    id: board.id,
+    name: board.name,
+  }
+}
+
+export type Tile = {
+  id: string
+  position: number
+  kind: TileKind
+}
+
+export function toTile(tile: TileRow): Tile {
+  return {
+    id: tile.id,
+    position: tile.position,
+    kind: tile.kind,
+  }
+}
 
 export type Game = {
   id: string
