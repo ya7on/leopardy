@@ -95,7 +95,7 @@ form button {
 form button:hover { background: #ffda81; }
 button:disabled { cursor: wait; opacity: 0.7; }
 button:active { transform: translateY(2px); box-shadow: 0 2px #064876; }
-button:focus-visible { outline: 3px solid #ffca58; outline-offset: 6px; }
+button:focus-visible, a:focus-visible { outline: 3px solid #ffca58; outline-offset: 6px; }
 button.secondary {
   color: #dcd3ef;
   background: transparent;
