@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(49);
+SELECT plan(50);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
@@ -15,7 +15,10 @@ SELECT ok(
 )
 FROM board;
 
-SELECT is(CARDINALITY(ENUM_RANGE(NULL::public.item_kind)), 0, 'No item kinds are defined yet');
+SELECT enum_has_labels('public', 'item_kind', ARRAY['banana', 'magnet']);
+SELECT lives_ok($$
+  INSERT INTO public.items (kind) VALUES ('banana'), ('magnet')
+$$, 'The catalog accepts banana and magnet without prices or drop weights');
 SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
   '23502', NULL, 'A catalog item requires a kind');
 SELECT throws_ok($$INSERT INTO public.items (kind) VALUES ('unknown')$$,

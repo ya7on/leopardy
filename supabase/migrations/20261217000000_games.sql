@@ -1,5 +1,5 @@
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
-CREATE TYPE public.item_kind AS ENUM ();
+CREATE TYPE public.item_kind AS ENUM ('banana', 'magnet');
 CREATE TYPE public.item_event_kind AS ENUM ('add');
 
 CREATE TABLE public.boards (

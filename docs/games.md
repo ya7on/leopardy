@@ -20,7 +20,7 @@ are allowed. The required `kind` uses the `public.tile_kind` enum with values
 ## Item catalog, inventory and item events
 
 Each row in `public.items` has a generated UUID and a unique, required `kind`.
-The `public.item_kind` enum is empty, so the catalog cannot accept entries yet.
+The `public.item_kind` enum accepts `banana` and `magnet`.
 
 Shop availability and random drops are independent. Both settings can be `NULL`.
 
