@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
-import { toInventoryItem, toMyPlayer, toPlayer } from '../_shared/dto.ts'
+import { toInventoryItem, toPlayer, toPlayerPrivate } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -92,8 +92,8 @@ export default {
         })
         await realtime.sendUser(tx, {
           userId,
-          event: 'my-player.updated',
-          payload: { myPlayer: toMyPlayer(player, movement) },
+          event: 'player-private.updated',
+          payload: { playerPrivate: toPlayerPrivate(player, movement) },
         })
 
         return { value: roll.value, position: updated.position }

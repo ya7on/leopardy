@@ -15,12 +15,12 @@ async function assertBroadcasts(db: Database, topic: string, ...messages: Broadc
   assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
 }
 
-async function myPlayerUpdate(gameId: string, token: string): Promise<BroadcastEvent> {
+async function playerPrivateUpdate(gameId: string, token: string): Promise<BroadcastEvent> {
   const response = await request('/functions/v1/get-my-player', { gameId }, token)
   assert.equal(response.status, 200)
   assert.equal(response.body.gameId, gameId)
   assert.ok(response.body.lastRollAt)
-  return { event: 'my-player.updated', payload: { myPlayer: response.body } }
+  return { event: 'player-private.updated', payload: { playerPrivate: response.body } }
 }
 
 Deno.test('daily-roll enforces game.play and game activity and advances only the caller once per day', async () => {
@@ -88,7 +88,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       await assertBroadcasts(db, `game:${gameId}`, {
         event: 'player.updated', payload: { player: { id: playerId, position, coins: 12 } },
       })
-      await assertBroadcasts(db, `user:${id}`, await myPlayerUpdate(gameId, token))
+      await assertBroadcasts(db, `user:${id}`, await playerPrivateUpdate(gameId, token))
       await assertBroadcasts(db, `user:${otherId}`)
 
       const saved = await db.query(`
@@ -151,7 +151,7 @@ Deno.test('daily-roll applies the landing tile and records the actual coin chang
         await assertBroadcasts(db, `game:${gameId}`, {
           event: 'player.updated', payload: { player: { id: playerId, position, coins: coins + amount } },
         })
-        await assertBroadcasts(db, `user:${id}`, await myPlayerUpdate(gameId, token))
+        await assertBroadcasts(db, `user:${id}`, await playerPrivateUpdate(gameId, token))
       } finally {
         await removeGame(db, gameId, boardId, id)
       }
@@ -210,7 +210,7 @@ Deno.test('daily-roll broadcasts inventory.added only to the recipient of an awa
               payload: { item: { id: inventory.rows[0].id, playerId, itemId: reward } },
             })
           }
-          messages.push(await myPlayerUpdate(gameId, token))
+          messages.push(await playerPrivateUpdate(gameId, token))
           await assertBroadcasts(db, `user:${id}`, ...messages)
           await assertBroadcasts(db, `user:${otherId}`)
           const events = await db.query(`

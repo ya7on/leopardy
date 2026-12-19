@@ -63,13 +63,13 @@ export function toPlayer(player: PlayerRow): Player {
   }
 }
 
-export type MyPlayer = {
+export type PlayerPrivate = {
   gameId: string
   playerId: string
   lastRollAt: string | null
 }
 
-export function toMyPlayer(player: PlayerRow, movement: PlayerMovementRow | null): MyPlayer {
+export function toPlayerPrivate(player: PlayerRow, movement: PlayerMovementRow | null): PlayerPrivate {
   return {
     gameId: player.game_id,
     playerId: player.id,

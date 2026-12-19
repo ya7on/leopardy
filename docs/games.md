@@ -184,10 +184,10 @@ const { data, error } = await client.functions.invoke('get-my-player', {
   body: { gameId },
 })
 if (error) throw error
-myPlayerStore.upsert(data)
+playerPrivateStore.upsert(data)
 ```
 
-The response is a [MyPlayer](../supabase/functions/_shared/dto.ts) with
+The response is a [PlayerPrivate](../supabase/functions/_shared/dto.ts) with
 `gameId`, `playerId` and `lastRollAt`. Use `gameId` as the key in the local store.
 Match `playerId` to `players[].id` from [list-players](#list-players) to find
 the caller's position and coins. `lastRollAt` is `null` before the first roll
@@ -323,7 +323,7 @@ reads or updates.
    `inventory.added` to the caller's private user topic for the new copy.
 10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
     with the final player state.
-11. Send `my-player.updated` to the caller's private user topic with the
+11. Send `player-private.updated` to the caller's private user topic with the
     game ID and the timestamp from the movement recorded in step 5.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
@@ -386,10 +386,10 @@ Realtime may add a separate message ID at `payload.id`.
 Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
-Every successful roll sends `my-player.updated` to the caller's private
-user topic. The same user can play several games, so use `payload.myPlayer.gameId`
-to update the right game. The [MyPlayer](../supabase/functions/_shared/dto.ts)
-in `payload.myPlayer` matches the [get-my-player](#get-my-player) response.
+Every successful roll sends `player-private.updated` to the caller's private
+user topic. The same user can play several games, so use `payload.playerPrivate.gameId`
+to update the right game. The [PlayerPrivate](../supabase/functions/_shared/dto.ts)
+in `payload.playerPrivate` matches the [get-my-player](#get-my-player) response.
 Its `lastRollAt` comes from the saved movement and lets other tabs and
 devices update the daily roll limit.
 
@@ -399,8 +399,8 @@ no eligible items produces no inventory broadcast.
 
 ```js
 const userChannel = client.channel(`user:${userId}`, { config: { private: true } })
-  .on('broadcast', { event: 'my-player.updated' }, ({ payload }) => {
-    myPlayerStore.upsert(payload.myPlayer)
+  .on('broadcast', { event: 'player-private.updated' }, ({ payload }) => {
+    playerPrivateStore.upsert(payload.playerPrivate)
   })
   .on('broadcast', { event: 'inventory.added' }, ({ payload }) => {
     inventoryStore.upsert(payload.item)

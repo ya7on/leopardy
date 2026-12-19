@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
-import { toMyPlayer } from '../_shared/dto.ts'
+import { toPlayerPrivate } from '../_shared/dto.ts'
 import { BadRequestError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -27,7 +27,7 @@ export default {
       const db = getDatabase()
       const player = await players.getByUserId(db, { gameId, userId })
       const movement = await playerMovements.findLastByPlayerId(db, { playerId: player.id })
-      return jsonResponse(toMyPlayer(player, movement))
+      return jsonResponse(toPlayerPrivate(player, movement))
     },
   ),
 }
