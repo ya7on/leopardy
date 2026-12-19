@@ -22,3 +22,16 @@ export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game
   if (!rows[0]) throw new NotFoundError('Game not found')
   return rows[0]
 }
+
+type ListByUserIdInput = { userId: string }
+
+export async function listByUserId(db: QueryExecutor, { userId }: ListByUserIdInput): Promise<Game[]> {
+  const { rows } = await db.query<Game>(`
+    SELECT g.*
+    FROM public.games AS g
+    JOIN public.players AS p ON p.game_id = g.id
+    WHERE p.user_id = $1
+    ORDER BY g.starts_at DESC, g.id
+  `, [userId])
+  return rows
+}

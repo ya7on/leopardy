@@ -11,6 +11,10 @@ policy = "oneshot"
 enabled = true
 verify_jwt = true
 
+[functions.list-games]
+enabled = true
+verify_jwt = true
+
 [functions.daily-roll]
 enabled = true
 verify_jwt = true
