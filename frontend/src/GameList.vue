@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
+import type { Game } from './game'
 import { getSupabase } from './supabase'
-
-type Game = {
-  id: string
-  name: string | null
-  startsAt: string
-  finishedAt: string | null
-}
 
 const props = defineProps<{ userId: string }>()
 const { t, d } = useI18n()

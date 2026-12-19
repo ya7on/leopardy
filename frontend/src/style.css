@@ -42,6 +42,15 @@ h1 {
   background: #ffca5866;
 }
 section { width: min(100%, 20rem); margin: 36px auto 0; min-height: 60px; }
+.game-page { width: min(100%, 40rem); }
+.game-page article {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  background: #14112866;
+}
+.game-page h3 { margin: 0 0 12px; text-align: left; font-size: 1.125rem; }
 #status { max-width: 22rem; margin: 0 auto; color: #e3ddee; }
 #status:not([hidden]) + button { margin-top: 16px; }
 #retry { margin-top: 16px; }
