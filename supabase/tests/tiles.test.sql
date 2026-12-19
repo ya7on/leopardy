@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 INSERT INTO public.boards (id, name) VALUES
   ('40000000-0000-4000-a000-000000000001', 'First board'),
@@ -33,6 +33,10 @@ $$, '23502', NULL, 'A tile requires a position');
 SELECT throws_ok($$
   INSERT INTO public.tiles (board_id, position) VALUES ('40000000-0000-4000-a000-000000000001', 0)
 $$, '23502', NULL, 'A tile requires a kind');
+SELECT lives_ok($$
+  INSERT INTO public.tiles (board_id, position, kind)
+  VALUES ('40000000-0000-4000-a000-000000000001', 1, 'gift')
+$$, 'A tile can have the gift kind');
 SELECT throws_ok($$
   INSERT INTO public.tiles (board_id, position, kind)
   VALUES ('40000000-0000-4000-a000-000000000001', 0, 'unknown')

@@ -1,4 +1,4 @@
-CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty');
+CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
