@@ -1,13 +1,16 @@
 # Code map
 
 - `project.godot` defines the viewport, renderer and entry scene.
-- `scenes/main.tscn` lays out the Leopardy title screen.
+- `scenes/main.tscn` switches between the title screen and the game list.
 - `scenes/auth_panel.tscn` and `scripts/auth_panel.gd` handle the sign-in
   form and session state through Godot's JavaScriptBridge.
-- `web/auth.ts` owns Supabase Auth and exposes `window.leopardyAuth`.
+- `scenes/game_list.tscn` and `scripts/game_list.gd` display the player's
+  games and handle retry and sign-out.
+- `web/auth.ts` exposes Supabase Auth and game loading through
+  `window.leopardyAuth`.
 - `web/build.mjs` copies the Supabase browser SDK and writes the public
   configuration alongside the compiled bridge.
-- `web/auth.test.mjs` tests the exported bridge with a simulated Auth client.
+- `web/auth.test.mjs` tests the exported bridge with a simulated Supabase client.
 - `scripts/night_sky.gd` draws the night sky and landscape.
 - `assets/exports/leopard.svg` is the project icon and the title screen mascot.
 - `export_presets.cfg` exports HTML5 to `build/web/index.html`.

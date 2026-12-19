@@ -1,17 +1,26 @@
 # Runtime
 
 The Godot Web export offers Telegram and email/password sign-in for existing
-accounts. After sign-in, the title screen shows a confirmation, the email
-address when available, and a sign-out button. The native editor preview
-shows the title screen with a browser-only notice.
+accounts. Signing in or restoring a session opens the game list. The
+sign-out button in the upper right returns to the title screen. The native
+editor preview shows the title screen with a browser-only notice.
 
 The HTML head loads the public configuration, Supabase JS and the compiled
 bridge before starting Godot. The auth panel keeps its JavaScript callback
 alive while mounted and disconnects it on exit. Supabase JS owns the session.
-The callback sends only the UI state, email and error code to Godot.
+The auth callback sends only the UI state and error code to Godot.
 
 Supabase Auth events update other tabs. On a return from browser history,
 the bridge rechecks the session. The user can retry a failed session check.
+
+## Game list
+
+The bridge calls `get-me` and checks for `game.play` before calling
+[`list-games`](../../docs/games.md#list-games). It discards responses from
+previous sessions. Godot displays the names in server order in a scrollable,
+read-only list. Unnamed games use a placeholder. Missing permission and an
+empty list have separate messages. A retry after a request failure checks
+permissions again.
 
 ## Local preview
 

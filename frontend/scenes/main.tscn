@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/leopard.svg" id="1_logo"]
 [ext_resource type="Script" path="res://scripts/night_sky.gd" id="2_sky"]
 [ext_resource type="PackedScene" path="res://scenes/auth_panel.tscn" id="3_auth"]
+[ext_resource type="PackedScene" path="res://scenes/game_list.tscn" id="4_games"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 offsets = PackedFloat32Array(0, 0.62, 1)
@@ -32,6 +33,10 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_sky")
 expand_mode = 1
 script = ExtResource("2_sky")
+
+[node name="GameList" parent="." instance=ExtResource("4_games")]
+visible = false
+layout_mode = 1
 
 [node name="Title" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -97,3 +102,8 @@ layout_mode = 2
 
 [node name="AuthPanel" parent="Title" instance=ExtResource("3_auth")]
 layout_mode = 2
+
+[connection signal="signed_in" from="Title/AuthPanel" to="Title" method="hide" unbinds=1]
+[connection signal="signed_in" from="Title/AuthPanel" to="GameList" method="show_games"]
+[connection signal="signed_out" from="Title/AuthPanel" to="GameList" method="hide"]
+[connection signal="signed_out" from="Title/AuthPanel" to="Title" method="show"]

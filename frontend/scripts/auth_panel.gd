@@ -2,6 +2,11 @@ class_name AuthPanel
 extends VBoxContainer
 ## Sends sign-in requests to the web client and displays its session state.
 
+## Switches to the game list for the active session.
+signal signed_in(logout_failed: bool)
+## Returns to the title screen when the session is missing or unavailable.
+signal signed_out
+
 const ERRORS := {
 	"incomplete": "Вход не завершён. Попробуй ещё раз.",
 	"missing_verifier": "Начни вход заново в том же браузере.",
@@ -9,7 +14,6 @@ const ERRORS := {
 	"telegram": "Не удалось открыть Telegram.",
 	"credentials": "Неверная почта или пароль.",
 	"password": "Не удалось войти. Попробуй ещё раз.",
-	"logout": "Не удалось выйти. Попробуй ещё раз.",
 }
 
 var _bridge: JavaScriptObject
@@ -22,7 +26,6 @@ var _callback: JavaScriptObject
 @onready var _telegram: Button = %Telegram
 @onready var _message: Label = %Message
 @onready var _problem: Label = %Problem
-@onready var _logout: Button = %Logout
 @onready var _retry: Button = %Retry
 
 
@@ -45,23 +48,22 @@ func _exit_tree() -> void:
 
 func _on_auth_changed(args: Array) -> void:
 	var state: String = args[0]
-	var email: String = args[1]
-	var error: String = args[2]
+	var error: String = args[1]
+	_password.clear()
+	_set_busy(false)
+	if state == "signed_in":
+		_email.clear()
+		signed_in.emit(error == "logout")
+		return
+
+	signed_out.emit()
 	_form.visible = state == "signed_out"
-	_logout.visible = state == "signed_in"
 	_retry.visible = state == "restore_failed"
 	_message.visible = not _form.visible
 	_problem.visible = not error.is_empty()
 	_problem.text = ERRORS.get(error, "")
-	_password.clear()
-	_set_busy(false)
 
 	match state:
-		"signed_in":
-			_email.clear()
-			_message.text = "Вы вошли в систему"
-			if not email.is_empty():
-				_message.text += "\n" + email
 		"restore_failed":
 			_message.text = "Не удалось восстановить сессию."
 		"unavailable":
@@ -74,13 +76,11 @@ func _set_busy(busy: bool) -> void:
 	_login.disabled = busy
 	_telegram.disabled = busy
 	_retry.disabled = busy
-	_logout.disabled = busy
 	if busy:
 		_problem.hide()
 	else:
 		_login.text = "Войти"
 		_telegram.text = "Войти через Telegram"
-		_logout.text = "Выйти"
 
 
 func _on_login_pressed() -> void:
@@ -109,12 +109,6 @@ func _on_telegram_pressed() -> void:
 	_set_busy(true)
 	_telegram.text = "Переходим в Telegram…"
 	_bridge.telegram()
-
-
-func _on_logout_pressed() -> void:
-	_set_busy(true)
-	_logout.text = "Выходим…"
-	_bridge.signOut()
 
 
 func _on_retry_pressed() -> void:

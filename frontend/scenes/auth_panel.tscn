@@ -174,20 +174,6 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Logout" type="Button" parent="."]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_Gold")
-theme_override_styles/hover = SubResource("StyleBoxFlat_GoldHover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_Gold")
-theme_override_colors/font_color = Color(0.149, 0.0902, 0.2157, 1)
-theme_override_colors/font_hover_color = Color(0.149, 0.0902, 0.2157, 1)
-theme_override_colors/font_pressed_color = Color(0.149, 0.0902, 0.2157, 1)
-theme_override_colors/font_focus_color = Color(0.149, 0.0902, 0.2157, 1)
-text = "Выйти"
-
 [node name="Retry" type="Button" parent="."]
 unique_name_in_owner = true
 visible = false
@@ -206,5 +192,4 @@ text = "Повторить проверку"
 [connection signal="text_submitted" from="Form/Email" to="." method="_on_email_submitted"]
 [connection signal="text_submitted" from="Form/Password" to="." method="_on_password_submitted"]
 [connection signal="pressed" from="Form/Login" to="." method="_on_login_pressed"]
-[connection signal="pressed" from="Logout" to="." method="_on_logout_pressed"]
 [connection signal="pressed" from="Retry" to="." method="_on_retry_pressed"]
