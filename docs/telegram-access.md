@@ -220,8 +220,10 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
 to the local API URL and publishable key from `npx supabase@3.6.0 status`.
 Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
 `admin@example.test` and password `pass`. The `get-me` response should
-include the `player` role and the `game.play` permission. The seed does
-not add the account to any games. Mock Telegram for tests.
+include the `player` role and the `game.play` permission. The seed also
+joins this account to one active test game on the default board. Running
+it again preserves the game, player ID, position and coins. Mock Telegram
+for tests.
 
 CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
 mode, then `npm run build` to produce the static site in `frontend/dist/`.
