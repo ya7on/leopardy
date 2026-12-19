@@ -21,3 +21,15 @@ export async function findByPosition(db: QueryExecutor, { boardId, position }: F
   `, [boardId, position])
   return rows[0] ?? null
 }
+
+type ListByBoardIdInput = { boardId: string }
+
+export async function listByBoardId(db: QueryExecutor, { boardId }: ListByBoardIdInput): Promise<TileRow[]> {
+  const { rows } = await db.query<TileRow>(`
+    SELECT *
+    FROM public.tiles
+    WHERE board_id = $1
+    ORDER BY position ASC
+  `, [boardId])
+  return rows
+}
