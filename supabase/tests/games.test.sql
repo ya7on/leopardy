@@ -16,9 +16,10 @@ SELECT ok(
 FROM board;
 
 SELECT enum_has_labels('public', 'item_kind', ARRAY['banana', 'magnet']);
-SELECT lives_ok($$
-  INSERT INTO public.items (kind) VALUES ('banana'), ('magnet')
-$$, 'The catalog accepts banana and magnet without prices or drop weights');
+SELECT results_eq($$
+  SELECT kind::TEXT, price, drop_weight FROM public.items ORDER BY kind::TEXT
+$$, $$VALUES ('banana', 5, 2), ('magnet', NULL, 2)$$,
+  'The seed gives both items equal drop weights and sells only the banana for five coins');
 SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
   '23502', NULL, 'A catalog item requires a kind');
 SELECT throws_ok($$INSERT INTO public.items (kind) VALUES ('unknown')$$,

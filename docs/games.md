@@ -29,6 +29,12 @@ Shop availability and random drops are independent. Both settings can be `NULL`.
 - `drop_weight` is a positive integer that sets the item's relative weight
   among eligible items. A `NULL` weight excludes the item from random drops.
 
+The local [item seed](../supabase/seeds/items.sql) sets the banana price to
+5 coins and leaves the magnet unavailable in the shop. Both have weight 2,
+so each would have a 50% chance in a weighted draw between the two.
+Daily rolls do not award items yet. Rerunning the seed preserves existing
+catalog entries.
+
 Both `public.inventory` and `public.item_events` require a `player_id`
 referencing `public.players(id)` and an `item_id` referencing `public.items(id)`.
 

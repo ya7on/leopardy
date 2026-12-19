@@ -2,7 +2,7 @@ project_id = "leopardy"
 
 [db.seed]
 enabled = true
-sql_paths = ["./seeds/rbac.sql"]
+sql_paths = ["./seeds/rbac.sql", "./seeds/items.sql"]
 
 [edge_runtime]
 policy = "oneshot"
