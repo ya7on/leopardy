@@ -19,8 +19,8 @@ are allowed. The required `kind` uses the `public.tile_kind` enum with values
 
 Each execution of the local [board seed](../supabase/seeds/boards.sql) creates
 a new `Default board` with a generated UUID. Position 0 stays empty for the
-start. Positions 1 through 30 cycle through the tile kinds in enum order
-(`bonus`, `penalty`, `gift`).
+start. Positions 1 through 9 repeat `bonus`, `penalty`, and `gift` three times.
+Position 10 is a `bonus` tile.
 
 ## Item catalog, inventory and item events
 
