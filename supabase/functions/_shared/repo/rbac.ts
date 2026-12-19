@@ -1,7 +1,8 @@
 import type { QueryExecutor } from '../db.ts'
 
 export type Permission = 'game.play'
-export type Grant = { role: string; permission: Permission | null }
+export type Role = 'player'
+export type Grant = { role: Role; permission: Permission | null }
 
 type HasPermissionInput = { userId: string; permission: Permission }
 
