@@ -8,7 +8,6 @@ export default {
     board: 'Поле',
     loadingBoard: 'Загружаем поле…',
     boardError: 'Не удалось загрузить поле.',
-    noTiles: 'На поле пока нет клеток.',
     tiles: {
       bonus: 'Бонус',
       penalty: 'Штраф',

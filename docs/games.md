@@ -118,7 +118,10 @@ with the route's game ID. If the request succeeds, it loads three resources
 in parallel, each with its own loading, error and retry states.
 
 - [get-board](#get-board) uses the returned board ID to display the board
-  name and ordered cells with their positions and kinds.
+  name and ordered cells with their positions and kinds. The frontend
+  shows start at position 0, then the positive tiles, then finish one
+  position past the highest tile (1 if there are no positive tiles).
+  The default board finishes at 11. These markers are display-only.
 - [list-players](#list-players) supplies the positions and coins. The page
   numbers players in the order returned by the server.
 - [get-my-player](#get-my-player) identifies the caller's row by player ID
