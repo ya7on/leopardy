@@ -8,15 +8,20 @@ export type PlayerMovementRow = {
   created_at: Date
 }
 
-type FindLastRollAtInput = { playerId: string }
+type FindLastByPlayerIdInput = { playerId: string }
 
-export async function findLastRollAt(db: QueryExecutor, { playerId }: FindLastRollAtInput): Promise<Date | null> {
-  const { rows } = await db.query<{ last_roll_at: Date | null }>(`
-    SELECT MAX(created_at) AS last_roll_at
+export async function findLastByPlayerId(
+  db: QueryExecutor,
+  { playerId }: FindLastByPlayerIdInput,
+): Promise<PlayerMovementRow | null> {
+  const { rows } = await db.query<PlayerMovementRow>(`
+    SELECT *
     FROM public.player_movements
     WHERE player_id = $1
+    ORDER BY created_at DESC
+    LIMIT 1
   `, [playerId])
-  return rows[0].last_roll_at
+  return rows[0] ?? null
 }
 
 type CreateInput = { playerId: string; diceRollId: string; eventId: string }

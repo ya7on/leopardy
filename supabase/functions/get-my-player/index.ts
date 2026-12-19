@@ -30,10 +30,10 @@ export default {
 
       const db = getDatabase()
       const player = await players.getByUserId(db, { gameId, userId })
-      const lastRollAt = await playerMovements.findLastRollAt(db, { playerId: player.id })
+      const movement = await playerMovements.findLastByPlayerId(db, { playerId: player.id })
       const response: GetMyPlayerResponse = {
         playerId: player.id,
-        lastRollAt: lastRollAt?.toISOString() ?? null,
+        lastRollAt: movement?.created_at.toISOString() ?? null,
       }
       return jsonResponse(response)
     },
