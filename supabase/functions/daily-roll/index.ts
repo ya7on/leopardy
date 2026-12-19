@@ -10,6 +10,7 @@ import * as gameEvents from '../_shared/repo/game-events.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
+import * as tiles from '../_shared/repo/tiles.ts'
 import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
 
@@ -45,6 +46,16 @@ export default {
         const event = await gameEvents.create(tx, { gameId: player.game_id })
         await playerMovements.create(tx, { playerId: player.id, diceRollId: roll.id, eventId: event.id })
         const updated = await players.move(tx, { playerId: player.id, userId, steps: roll.value })
+        const tile = await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
+
+        switch (tile?.kind) {
+          case 'bonus':
+            break
+          case 'penalty':
+            break
+          case 'gift':
+            break
+        }
 
         return { value: roll.value, position: updated.position }
       })

@@ -133,6 +133,9 @@ reads or updates.
 6. [Move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value. The update checks both the player ID and the
    verified user ID. If ownership has changed, the transaction rolls back.
+7. [Look up the tile](../supabase/functions/_shared/repo/tiles.ts) on the game's
+   board at the player's new position. The move succeeds even if no tile exists
+   there. No tile effects are applied yet.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
