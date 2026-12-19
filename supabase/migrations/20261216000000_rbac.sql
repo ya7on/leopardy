@@ -1,8 +1,8 @@
 CREATE SCHEMA IF NOT EXISTS private;
 REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
 
-CREATE TYPE private.app_role AS ENUM ('player');
-CREATE TYPE private.app_permission AS ENUM ('game.read', 'game.play');
+CREATE TYPE private.app_role AS ENUM ();
+CREATE TYPE private.app_permission AS ENUM ();
 
 CREATE TABLE private.user_roles (
   user_id UUID NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,

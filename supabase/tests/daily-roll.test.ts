@@ -23,7 +23,7 @@ async function playerPrivateUpdate(gameId: string, token: string): Promise<Broad
   return { event: 'player-private.updated', payload: { playerPrivate: response.body } }
 }
 
-Deno.test('daily-roll enforces game.play and game activity and advances only the caller once per day', async () => {
+Deno.test('daily-roll requires membership in an active game and advances only the caller once per day', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
@@ -38,19 +38,13 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
     const roll = () => request(path, {
       gameId, userId: otherId, playerId: crypto.randomUUID(), eventId: crypto.randomUUID(), min: 99, max: 99, value: 99,
     }, token)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [otherId])
-    const denied = await request(path, { userId: otherId, roles: ['player'], permissions: ['game.play'] }, token)
-    assert.equal(denied.status, 403, 'Check the caller’s permission before validating gameId')
-    assert.deepEqual(denied.body, { code: 'FORBIDDEN', message: 'Forbidden' })
-
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)
     assert.equal((await roll()).status, 404, 'The game does not exist')
 
     await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Daily roll')", [boardId])
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
+        INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())
       `, [gameId, boardId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, otherId])
       assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
@@ -60,6 +54,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
         VALUES ($1, $2, $3, 7, 12)
       `, [playerId, gameId, id])
 
+      await db.query("UPDATE public.games SET starts_at = NOW() + INTERVAL '1 day' WHERE id = $1", [gameId])
       const upcoming = await roll()
       assert.equal(upcoming.status, 403, 'The game has not started')
       assert.equal(upcoming.body.code, 'FORBIDDEN')
@@ -70,11 +65,6 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       assert.equal(await countRolls(), initialRolls, 'Rejected requests leave no rolls')
 
       await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
-      await db.query('DELETE FROM private.user_roles WHERE user_id = $1', [id])
-      assert.equal((await roll()).status, 403, 'Revocation applies immediately even to a player in an active game')
-      assert.equal(await countRolls(), initialRolls, 'A denied roll leaves no record')
-
-      await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
       assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
       const responses = await Promise.all([roll(), roll()])
       responses.sort((a, b) => a.status - b.status)
@@ -115,7 +105,6 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
 
 Deno.test('daily-roll applies the landing tile and records the actual coin change against the movement event', async () => {
   await withUsers(async (db, { id, token }) => {
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     for (const { kind, coins, amount } of [
       { kind: 'bonus', coins: 7, amount: 5 },
       { kind: 'penalty', coins: 7, amount: -5 },
@@ -161,7 +150,6 @@ Deno.test('daily-roll applies the landing tile and records the actual coin chang
 
 Deno.test('daily-roll broadcasts inventory.added only to the recipient of an awarded gift', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
     const magnet = catalog.find(item => item.kind === 'magnet')
     assert.ok(magnet)

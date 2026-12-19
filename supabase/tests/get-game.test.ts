@@ -3,7 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-game'
 
-Deno.test('get-game requires game.read and returns only the requested game for its players', async () => {
+Deno.test('get-game returns only the requested game for its players', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const upcomingId = crypto.randomUUID()
@@ -11,8 +11,6 @@ Deno.test('get-game requires game.read and returns only the requested game for i
 
   await withUsers(async (db, { id, token, otherId }) => {
     const get = () => request(path, { gameId }, token)
-    assert.equal((await get()).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
     assert.equal((await request(path, undefined, token)).status, 400)
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)

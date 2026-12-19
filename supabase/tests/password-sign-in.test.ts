@@ -20,7 +20,7 @@ Deno.test('the local email fixture requires its password and can list its seeded
 
     const me = await request('/functions/v1/get-me', {}, token)
     assert.equal(me.status, 200)
-    assert.deepEqual(me.body, { id: user.id, roles: ['player'], permissions: ['game.play', 'game.read'] })
+    assert.deepEqual(me.body, { id: user.id, roles: [], permissions: [] })
 
     const list = await request('/functions/v1/list-games', undefined, token)
     assert.equal(list.status, 200)

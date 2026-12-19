@@ -85,14 +85,13 @@ or Auth user while any player row references it.
 
 ## List games
 
-The [game list](../frontend/src/GameList.vue) loads after `get-me` returns
-the `game.read` permission. The frontend keeps the server's ordering and
+The [game list](../frontend/src/GameList.vue) loads at sign-in alongside
+`get-me`. The frontend keeps the server's ordering and
 shows start and finish times in the browser's local time zone. The
 [local test account](telegram-access.md#local-sign-in) has one seeded game.
 
 Call the [list-games Edge Function](../supabase/functions/list-games/index.ts)
-with a signed-in session and the [`game.read`](telegram-access.md#game-permissions)
-permission. The default POST request needs no body.
+with a signed-in session. The default POST request needs no body.
 
 ```js
 const { data, error } = await client.functions.invoke('list-games')
@@ -114,8 +113,7 @@ and `finishedAt` is `null` until the game ends.
 ## Get game
 
 Call the [get-game Edge Function](../supabase/functions/get-game/index.ts)
-with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
-permission and the game's UUID.
+with a signed-in session and the game's UUID.
 
 ```js
 const { data, error } = await client.functions.invoke('get-game', {
@@ -136,9 +134,8 @@ both return HTTP 404. A missing or invalid `gameId` returns HTTP 400.
 ## Get board
 
 Call the [get-board Edge Function](../supabase/functions/get-board/index.ts)
-with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
-permission and a board UUID. The caller can read any board, even if they
-have not joined a game that uses it.
+with a signed-in session and a board UUID. Signed-in users can read any board,
+even if they have not joined a game that uses it.
 
 ```js
 const { data, error } = await client.functions.invoke('get-board', {
@@ -159,8 +156,7 @@ A missing or invalid `boardId` returns HTTP 400. An unknown board returns HTTP 4
 ## List players
 
 Call the [list-players Edge Function](../supabase/functions/list-players/index.ts)
-with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
-permission and the UUID of a game the caller has joined.
+with a signed-in session and the UUID of a game the caller has joined.
 
 ```js
 const { data, error } = await client.functions.invoke('list-players', {
@@ -181,8 +177,7 @@ the caller has not joined both return HTTP 404.
 ## Get my player
 
 Call the [get-my-player Edge Function](../supabase/functions/get-my-player/index.ts)
-with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
-permission and the UUID of a game the caller has joined.
+with a signed-in session and the UUID of a game the caller has joined.
 
 ```js
 const { data, error } = await client.functions.invoke('get-my-player', {
@@ -272,8 +267,7 @@ if (error) throw error
 // { value: 3, position: 10 }
 ```
 
-The caller needs [`game.play`](telegram-access.md#game-permissions)
-and must already have a player in the requested game. Daily rolls
+The caller must already have a player in the requested game. Daily rolls
 are available once the start time has arrived and while `finished_at` is `NULL`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
@@ -292,11 +286,8 @@ Gift tiles and positions without a tile leave the balance unchanged and create
 no coin transaction. The response contains only `value` and `position`.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
-requires POST. [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
-checks `game.play` in a single query before the handler reads the request body.
-It passes the verified `userId` to the handler. Both call
-[`getDatabase()`](telegram-access.md#access-the-database) directly and share the same pool.
-The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uuid.ts)
+requires POST. The handler takes the user ID from the verified `userClaims.id`,
+checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uuid.ts)
 and runs the following queries in one transaction. Each query lives with the model it
 reads or updates.
 
@@ -354,7 +345,7 @@ receives a generic HTTP 500.
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | Use POST with a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
-| 403 | `FORBIDDEN` | The caller lacks `game.play`, or the game has not started or has already finished. |
+| 403 | `FORBIDDEN` | The game has not started or has already finished. |
 | 404 | `NOT_FOUND` | The game does not exist or the caller has no player in it. |
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
@@ -367,8 +358,8 @@ include only fields that everyone in that audience may read.
 
 | Sender | Private topic | Who can subscribe |
 | --- | --- | --- |
-| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | Participants with `game.read` |
-| `sendUser(tx, { userId, ...message })` | `user:<userId>` | The signed-in owner, even without game permissions |
+| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | Participants in that game |
+| `sendUser(tx, { userId, ...message })` | `user:<userId>` | The signed-in owner |
 
 Use the recipient's verified Auth user ID or one obtained from a scoped
 database query for `sendUser`. The [Realtime policies](../supabase/migrations/20261219000000_realtime.sql)

@@ -9,8 +9,6 @@ Deno.test('get-my-player returns the game ID, caller’s player ID and latest mo
 
   await withUsers(async (db, { id, token, otherId }) => {
     const get = () => request(path, { gameId }, token)
-    assert.equal((await get()).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
     assert.equal((await request(path, {}, token)).status, 400)
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)

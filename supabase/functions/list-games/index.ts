@@ -2,10 +2,9 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
 import { type Game, toGame } from '../_shared/dto.ts'
-import { middlewareErrors } from '../_shared/error.ts'
+import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as games from '../_shared/repo/games.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
@@ -19,10 +18,11 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.read'),
     ],
-    async (_req, { userId }): Promise<Response> => {
-      const list = await games.listByUserId(getDatabase(), { userId })
+    async (_req, { userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
+
+      const list = await games.listByUserId(getDatabase(), { userId: userClaims.id })
       const body: ListGamesResponse = { games: list.map(toGame) }
       return jsonResponse(body)
     },

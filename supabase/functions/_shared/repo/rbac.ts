@@ -1,8 +1,8 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type Permission = 'game.read' | 'game.play'
-
-export type Role = 'player'
+// Both RBAC enums are empty until the first administrative grants are defined.
+export type Permission = never
+export type Role = never
 
 export type GrantRow = { role: Role; permission: Permission | null }
 

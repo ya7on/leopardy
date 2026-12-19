@@ -42,43 +42,26 @@ session states and errors. The JavaScript-disabled fallback stays in
    Both values are public. Keep the bot token, OAuth secret and Supabase
    secret keys out of the frontend. Rebuild after changing either variable.
 
-## Game permissions
+## Game access
 
-Signing in does not grant any roles. Keep the private schema outside the
-Data API and enforce permissions on the server for protected actions.
+Signed-in users can list their own games and read shared boards. A row in
+`public.players` links a user to a game. The server checks that membership
+before returning game or player details, accepting a daily roll or allowing
+a subscription to the game's broadcasts. The personal channel belongs to
+the signed-in user. See [Game data and daily rolls](games.md).
 
-### Configure role permissions
+### Administrative permissions
 
-The `player` role has two independent permissions by default.
+The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) reserves
+`private.user_roles` and `private.role_permissions` for administrative access.
+Both enums are empty. Their [TypeScript types](../supabase/functions/_shared/repo/rbac.ts)
+are `never` until the first roles and permissions are defined. Signing in and
+joining a game grant no roles.
 
-| Permission | Access |
-| --- | --- |
-| `game.read` | `list-games`, `get-game`, `get-board`, `list-players`, `get-my-player` and game broadcasts |
-| `game.play` | `daily-roll` |
-
-Neither permission implies the other. The caller still needs to belong to the
-game for game-specific requests and broadcasts. Boards are shared. Signed-in
-users can call `get-me` and subscribe to their own user channel without either
-permission.
-
-The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) defines
-both permissions. Local Supabase and new GitHub preview branches load the
-[RBAC seed](../supabase/seeds/rbac.sql).
-For a new production database, run the seed in **Dashboard → SQL Editor**
-after applying migrations. Running it again restores any missing default grants.
-
-To revoke a permission for all players, remove its row in
-**Table Editor → private → role_permissions**. Players keep their role.
-Unless another role grants the permission, the next `get-me` response omits
-it and requests that require it return HTTP 403.
-
-### Assign or revoke a role
-
-1. After the user's first sign-in, copy their UUID from **Authentication → Users**.
-2. In **Table Editor → private → user_roles**, insert a row with that UUID
-   in `user_id` and `player` in `role`. Each distinct role gets its own row
-   for the same UUID. Currently only `player` is defined.
-3. Delete the matching row to revoke just that role.
+Keep the private schema outside the Data API. For administrative operations,
+[withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
+uses [rbac.hasPermission](../supabase/functions/_shared/repo/rbac.ts) to check
+grants for the verified `userClaims.id` on each request.
 
 ### Access the database
 
@@ -97,17 +80,6 @@ inside the callback. A query through `getDatabase()` would borrow a separate cli
 outside the transaction.
 
 When you change a database enum, update the corresponding TypeScript type.
-
-### Require a permission
-
-Add [`withPermission('game.read')`](../supabase/functions/_shared/middlewares/with-permission.ts)
-after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
-and any HTTP method check.
-On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
-uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
-grants the required permission. Handlers use the verified `userId` to check
-ownership or game membership where required. Use `withPermission('game.play')` for
-`daily-roll`.
 
 ### Get the current user
 
@@ -135,8 +107,7 @@ with no permissions still appears in `roles`.
 ```js
 const { data, error } = await client.functions.invoke('get-me')
 if (error) throw error
-// Example result for a player with both permissions
-// { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play', 'game.read'] }
+// { id: '00000000-0000-4000-a000-000000000001', roles: [], permissions: [] }
 ```
 
 ### Edge Function responses
@@ -191,25 +162,23 @@ They use Deno and the Supabase CLI via `npx`.
 - `make check` runs `make start`, type-checks the Edge Functions, lints the
   public schema and runs the pgTAP and Deno tests. CI runs the same command.
 
-pgTAP covers access controls, role assignments and game rules, including
+pgTAP covers access controls, game membership and game rules, including
 the UTC day boundary.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
 access. The error tests check that another user cannot move a player and
 that unexpected errors return a generic HTTP 500 response.
-The `get-me` test assigns and revokes a role for a signed-in user and
-checks that submitting another user's ID cannot expose their grants.
-The `list-games` test checks that only the caller's games appear and that
-revoking the role immediately blocks access.
+The `get-me` test checks that the caller cannot override the account ID or
+grants in the request body. The `list-games` test checks that only the caller's
+games appear and that removing memberships clears the list.
 The `get-game` test checks the requested game and verifies that a caller
 cannot use another user's ID to read a game they have not joined.
 The `get-board` test checks access without game membership, empty boards
 and the order and contents of the requested board's tiles.
 The `get-my-player` test checks that the player ID and last roll belong to the
 caller in the requested game, including a game with no rolls.
-The `daily-roll` test checks grants and revocation with the same token,
-ownership, concurrent rolls and rollback. The RBAC test revokes each permission
-in a separate transaction, checks that the other still works and rolls back.
+The `daily-roll` test checks membership, game activity, ownership, concurrent
+rolls and rollback.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is
@@ -223,15 +192,13 @@ Tests must use local services only. HTTP tests reject redirects.
 Run `make start` from the repository root. It runs the
 [local user seed](../supabase/seeds/local-users.sql) separately from the
 shared seeds in `config.toml` so preview and production deployments skip
-the test account. Repeated runs restore the account's `player` role if
-missing and leave its credentials unchanged.
+the test account. Repeated runs leave its credentials unchanged.
 
 Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
 to the local API URL and publishable key from `npx supabase@3.6.0 status`.
 Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
 `admin@example.test` and password `pass`. The `get-me` response should
-include the `player` role and both `game.play` and `game.read`. The seed also
-joins this account to one active test game on the default board. Running
+include empty `roles` and `permissions` arrays. The seed joins this account to one active test game on the default board. Running
 it again preserves the game, player ID, position and coins. Mock Telegram
 for tests.
 

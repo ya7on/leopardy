@@ -2,10 +2,9 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
 import { toPlayerPrivate } from '../_shared/dto.ts'
-import { BadRequestError, middlewareErrors } from '../_shared/error.ts'
+import { BadRequestError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
@@ -17,9 +16,11 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.read'),
     ],
-    async (req, { userId }): Promise<Response> => {
+    async (req, { userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
+      const userId = userClaims.id
+
       const body = await req.json().catch(() => null)
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')

@@ -43,8 +43,8 @@ const { data: me, isPending, isError, refetch } = useQuery({
       <dt>{{ t('access.permissions') }}</dt>
       <dd>{{ me.permissions.join(', ') || t('access.none') }}</dd>
     </dl>
-    <GameList v-if="me.permissions.includes('game.read')" :user-id="me.id" />
   </template>
+  <GameList :user-id="props.userId" />
 </template>
 
 <style scoped>
