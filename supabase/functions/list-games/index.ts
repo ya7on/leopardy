@@ -8,6 +8,14 @@ import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as games from '../_shared/repo/games.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
+type ListGamesResponse = {
+  id: string
+  boardId: string
+  name: string | null
+  startsAt: Date
+  finishedAt: Date | null
+}[]
+
 export default {
   fetch: pipeline(
     [
@@ -18,13 +26,14 @@ export default {
     ],
     async (_req, { userId }): Promise<Response> => {
       const list = await games.listByUserId(getDatabase(), { userId })
-      return jsonResponse(list.map(game => ({
+      const body: ListGamesResponse = list.map(game => ({
         id: game.id,
         boardId: game.board_id,
         name: game.name,
         startsAt: game.starts_at,
         finishedAt: game.finished_at,
-      })))
+      }))
+      return jsonResponse(body)
     },
   ),
 }
