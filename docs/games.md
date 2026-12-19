@@ -128,6 +128,28 @@ It then calls [`games.get`](../supabase/functions/_shared/repo/games.ts)
 with the game ID alone. A missing game and a game the caller has not joined
 both return HTTP 404. A missing or invalid `gameId` returns HTTP 400.
 
+## List players
+
+Call the [list-players Edge Function](../supabase/functions/list-players/index.ts)
+with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+permission and the UUID of a game the caller has joined.
+
+```js
+const { data, error } = await client.functions.invoke('list-players', {
+  body: { gameId },
+})
+if (error) throw error
+const { players } = data
+```
+
+The response has the shape `{ players: Player[] }`. It includes all players in
+the requested game, ordered by join time and then by player ID, both ascending.
+Each [`Player`](../supabase/functions/_shared/dto.ts) contains only `id`,
+`position` and `coins`. The ID identifies the player within that game.
+
+A missing or invalid `gameId` returns HTTP 400. A missing game and a game
+the caller has not joined both return HTTP 404.
+
 ## Row timestamps
 
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
