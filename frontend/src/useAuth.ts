@@ -1,6 +1,6 @@
 import type { Subscription, SupabaseClient } from '@supabase/supabase-js'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { createSupabase } from './supabase'
+import { getSupabase } from './supabase'
 
 type AuthClient = SupabaseClient['auth']
 type AuthState = 'idle' | 'signedOut' | 'signedIn' | 'redirecting' | 'signingIn' | 'signingOut' | 'checking'
@@ -37,12 +37,14 @@ async function finishSignIn(auth: AuthClient): Promise<AuthError | undefined> {
 
 export function useAuth() {
   const state = ref<AuthState>('idle')
+  const userId = ref<string>()
   const errorCode = ref<AuthError>()
   let auth: AuthClient | undefined
   let subscription: Subscription | undefined
   let revision = 0
 
   function show(next: AuthState, error?: AuthError) {
+    if (next === 'signedOut' || next === 'idle') userId.value = undefined
     state.value = next
     errorCode.value = error
   }
@@ -54,6 +56,7 @@ export function useAuth() {
     if (current !== revision) return
     if (error) return show('idle', 'sessionRestore')
     if (!data.session) return show('signedOut', callbackError)
+    userId.value = data.session.user.id
     show('signedIn')
   }
 
@@ -72,10 +75,13 @@ export function useAuth() {
     if (!auth) return show('signedOut', 'notConfigured')
     const current = ++revision
     show('signingIn')
-    const { error } = await auth.signInWithPassword({ email, password })
+    const { data, error } = await auth.signInWithPassword({ email, password })
     if (current !== revision) return
-    if (!error) return show('signedIn')
-    show('signedOut', error.code === 'invalid_credentials' ? 'invalidCredentials' : 'passwordLogin')
+    if (error) {
+      return show('signedOut', error.code === 'invalid_credentials' ? 'invalidCredentials' : 'passwordLogin')
+    }
+    userId.value = data.user.id
+    show('signedIn')
   }
 
   async function logout() {
@@ -98,7 +104,7 @@ export function useAuth() {
 
   onMounted(async () => {
     try {
-      auth = createSupabase()?.auth
+      auth = getSupabase()?.auth
       if (!auth) return show('signedOut')
       const callbackError = await finishSignIn(auth)
       if (!auth) return
@@ -127,5 +133,5 @@ export function useAuth() {
     window.removeEventListener('pageshow', onPageShow)
   })
 
-  return { state, errorCode, loginWithTelegram, loginWithPassword, retry, logout }
+  return { state, userId, errorCode, loginWithTelegram, loginWithPassword, retry, logout }
 }

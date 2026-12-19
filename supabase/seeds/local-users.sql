@@ -12,8 +12,16 @@ WITH new_users AS (
   )
   ON CONFLICT DO NOTHING
   RETURNING id, email
+), new_identities AS (
+  INSERT INTO auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+  SELECT id::TEXT, id, JSONB_BUILD_OBJECT('sub', id, 'email', email, 'email_verified', TRUE),
+         'email', NOW(), NOW()
+  FROM new_users
+), local_admin AS (
+  SELECT id FROM new_users
+  UNION ALL
+  SELECT id FROM auth.users WHERE email = 'admin@example.test' AND NOT is_sso_user
 )
-INSERT INTO auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
-SELECT id::TEXT, id, JSONB_BUILD_OBJECT('sub', id, 'email', email, 'email_verified', TRUE),
-       'email', NOW(), NOW()
-FROM new_users;
+INSERT INTO private.user_roles (user_id, role)
+SELECT id, 'player' FROM local_admin
+ON CONFLICT (user_id, role) DO NOTHING;

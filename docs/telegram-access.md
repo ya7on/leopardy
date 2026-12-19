@@ -7,9 +7,10 @@ or password reset flow. Both methods share session restoration and sign-out.
 Telegram sign-in uses PKCE. The browser
 exchanges each callback code once and checks the session. If another tab
 already exchanged the code, the page uses the stored session or waits for
-a sign-in event. The WIP screen shows the
-session status and a sign-out button when signed in. It does not request
-roles or permissions. Local builds without Supabase settings show a
+a sign-in event. After sign-in or session restoration, the WIP screen
+calls [`get-me`](#get-the-current-user) to show the user's ID, roles and
+permissions. If loading fails, the user can retry or sign out.
+Local builds without Supabase settings show a
 configuration message when the sign-in button is pressed.
 
 The app uses Vue I18n with Russian as its only locale. Edit the
@@ -99,6 +100,11 @@ ownership or game membership where required. Boards are shared, so
 `get-board` only requires `game.play` after authentication.
 
 ### Get the current user
+
+The [frontend](../frontend/src/UserAccess.vue) uses TanStack Query with
+the signed-in user's ID in the query key. The request uses the Supabase
+session and sends no user ID. Signing out or switching accounts unmounts
+the view, aborts pending requests and discards the inactive query.
 
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. [`rbac.listGrants`](../supabase/functions/_shared/repo/rbac.ts)
@@ -207,13 +213,15 @@ Tests must use local services only. HTTP tests reject redirects.
 Run `make start` from the repository root. It runs the
 [local user seed](../supabase/seeds/local-users.sql) separately from the
 shared seeds in `config.toml` so preview and production deployments skip
-the test account. Repeated runs leave existing accounts unchanged.
+the test account. Repeated runs restore the account's `player` role if
+missing and leave its credentials unchanged.
 
 Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
 to the local API URL and publishable key from `npx supabase@3.6.0 status`.
 Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
-`admin@example.test` and password `pass`. This local account has no
-special permissions or game roles. Mock Telegram for tests.
+`admin@example.test` and password `pass`. The `get-me` response should
+include the `player` role and the `game.play` permission. The seed does
+not add the account to any games. Mock Telegram for tests.
 
 CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
 mode, then `npm run build` to produce the static site in `frontend/dist/`.
