@@ -2,12 +2,13 @@ import type { QueryExecutor } from '../db.ts'
 
 export type Permission = 'game.play'
 export type Role = 'player'
-export type Grant = { role: Role; permission: Permission | null }
+export type GrantRow = { role: Role; permission: Permission | null }
 
 type HasPermissionInput = { userId: string; permission: Permission }
+type HasPermissionRow = { allowed: boolean }
 
 export async function hasPermission(db: QueryExecutor, { userId, permission }: HasPermissionInput): Promise<boolean> {
-  const { rows } = await db.query<{ allowed: boolean }>(`
+  const { rows } = await db.query<HasPermissionRow>(`
     SELECT EXISTS (
       SELECT 1
       FROM private.user_roles ur
@@ -20,8 +21,8 @@ export async function hasPermission(db: QueryExecutor, { userId, permission }: H
 
 type ListGrantsInput = { userId: string }
 
-export async function listGrants(db: QueryExecutor, { userId }: ListGrantsInput): Promise<Grant[]> {
-  const { rows } = await db.query<Grant>(`
+export async function listGrants(db: QueryExecutor, { userId }: ListGrantsInput): Promise<GrantRow[]> {
+  const { rows } = await db.query<GrantRow>(`
     SELECT ur.role, rp.permission
     FROM private.user_roles ur
     LEFT JOIN private.role_permissions rp USING (role)

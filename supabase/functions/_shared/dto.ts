@@ -1,4 +1,4 @@
-import type { Game as GameRow } from './repo/games.ts'
+import type { GameRow } from './repo/games.ts'
 
 export type Game = {
   id: string

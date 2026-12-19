@@ -1,6 +1,6 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type GameEvent = {
+export type GameEventRow = {
   id: string
   game_id: string
   created_at: Date
@@ -8,8 +8,8 @@ export type GameEvent = {
 
 type CreateInput = { gameId: string }
 
-export async function create(db: QueryExecutor, { gameId }: CreateInput): Promise<GameEvent> {
-  const { rows } = await db.query<GameEvent>(`
+export async function create(db: QueryExecutor, { gameId }: CreateInput): Promise<GameEventRow> {
+  const { rows } = await db.query<GameEventRow>(`
     INSERT INTO public.game_events (game_id)
     VALUES ($1)
     RETURNING *
