@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",
+    "@tanstack/vue-query": "5.108.9",
     "vue": "3.5.48",
     "vue-i18n": "11.5.2"
   },

@@ -1,12 +1,15 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 declare const SUPABASE_URL: string
 declare const SUPABASE_PUBLISHABLE_KEY: string
 
-export function createSupabase() {
+let client: SupabaseClient | undefined
+
+export function getSupabase() {
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return null
 
-  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  client ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { flowType: 'pkce', detectSessionInUrl: false },
   })
+  return client
 }
