@@ -61,9 +61,9 @@ game for game-specific requests and broadcasts. Boards are shared. Signed-in
 users can call `get-me` and subscribe to their own user channel without either
 permission.
 
-The [migration](../supabase/migrations/20261219010001_split_game_permissions.sql)
-adds `game.read` to roles that already have `game.play`. Local Supabase and new
-GitHub preview branches load the [RBAC seed](../supabase/seeds/rbac.sql).
+The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) defines
+both permissions. Local Supabase and new GitHub preview branches load the
+[RBAC seed](../supabase/seeds/rbac.sql).
 For a new production database, run the seed in **Dashboard → SQL Editor**
 after applying migrations. Running it again restores any missing default grants.
 

@@ -11,7 +11,7 @@ AS $$
     JOIN private.user_roles ur ON ur.user_id = p.user_id
     JOIN private.role_permissions rp ON rp.role = ur.role
     WHERE p.user_id = auth.uid()
-      AND rp.permission = 'game.play'
+      AND rp.permission = 'game.read'
       AND 'game:' || p.game_id::TEXT = realtime.topic()
   );
 $$;
