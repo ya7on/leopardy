@@ -2,3 +2,9 @@ keys,ru,en
 AUTH_EMAIL,Электронная почта,Email
 AUTH_PASSWORD,Пароль,Password
 AUTH_LOGIN,Войти,Sign in
+AUTH_REQUIRED,Введи почту и пароль.,Enter your email and password.
+AUTH_BUSY,Входим…,Signing in…
+AUTH_SUCCESS,Вы вошли в систему.,Signed in.
+AUTH_INVALID,Неверная почта или пароль.,Incorrect email or password.
+AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign-in failed. Try again.
+AUTH_UNAVAILABLE,Вход не настроен.,Sign-in is not configured.

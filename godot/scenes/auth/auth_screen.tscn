@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
+
 [node name="AuthScreen" type="VBoxContainer"]
 custom_minimum_size = Vector2(280, 0)
 anchors_preset = 8
@@ -9,6 +11,7 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_auth")
 
 [node name="Email" type="LineEdit" parent="."]
 layout_mode = 2
@@ -24,3 +27,10 @@ virtual_keyboard_type = 6
 [node name="LoginButton" type="Button" parent="."]
 layout_mode = 2
 text = "AUTH_LOGIN"
+
+[node name="Message" type="Label" parent="."]
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
+[connection signal="pressed" from="LoginButton" to="." method="_on_login_pressed"]
