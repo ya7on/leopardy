@@ -1,5 +1,18 @@
 BEGIN;
-SELECT plan(9);
+SELECT plan(10);
+
+SELECT results_eq($$
+  SELECT position, kind::TEXT
+  FROM public.boards
+  LEFT JOIN public.tiles ON tiles.board_id = boards.id
+  WHERE boards.name = 'Default board'
+  ORDER BY position
+$$, $$VALUES
+  (1, 'bonus'), (2, 'penalty'), (3, 'gift'),
+  (4, 'bonus'), (5, 'penalty'), (6, 'gift'),
+  (7, 'bonus'), (8, 'penalty'), (9, 'gift'),
+  (10, 'bonus')
+$$, 'The seeded board has the expected tiles at positions 1 through 10');
 
 INSERT INTO public.boards (id, name) VALUES
   ('40000000-0000-4000-a000-000000000001', 'First board'),
