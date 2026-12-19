@@ -12,3 +12,4 @@ check: start
 start:
 	$(SUPABASE) start --exclude storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor > /dev/null
 	$(SUPABASE) db push --local --include-seed --yes
+	$(SUPABASE) db query --local --file supabase/seeds/local-users.sql
