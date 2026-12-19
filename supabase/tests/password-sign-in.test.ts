@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { request } from './local-supabase.ts'
 
-Deno.test('the local email fixture requires its password and returns a valid session', async () => {
+Deno.test('the local email fixture requires its password and has player access', async () => {
   const path = '/auth/v1/token?grant_type=password'
   const email = 'admin@example.test'
   const denied = await request(path, { email, password: 'incorrect' })
@@ -17,6 +17,10 @@ Deno.test('the local email fixture requires its password and returns a valid ses
     const profile = await request('/auth/v1/user', undefined, token, 'GET')
     assert.equal(profile.status, 200)
     assert.equal(profile.body.id, user.id)
+
+    const me = await request('/functions/v1/get-me', {}, token)
+    assert.equal(me.status, 200)
+    assert.deepEqual(me.body, { id: user.id, roles: ['player'], permissions: ['game.play'] })
   } finally {
     const logout = await request('/auth/v1/logout?scope=local', {}, token)
     assert.equal(logout.status, 204)

@@ -1,5 +1,14 @@
 export default {
   badge: 'WIP',
+  access: {
+    loading: 'Загружаем данные пользователя…',
+    error: 'Не удалось загрузить данные пользователя.',
+    retry: 'Попробовать ещё раз',
+    id: 'ID пользователя',
+    roles: 'Роли',
+    permissions: 'Разрешения',
+    none: 'Нет',
+  },
   auth: {
     login: 'Войти через Telegram',
     or: 'или',

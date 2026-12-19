@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UserAccess from './UserAccess.vue'
 import { useAuth } from './useAuth'
 
 const { t } = useI18n()
-const { state, errorCode, loginWithTelegram, loginWithPassword, retry, logout } = useAuth()
+const { state, userId, errorCode, loginWithTelegram, loginWithPassword, retry, logout } = useAuth()
 const signingIn = computed(() => state.value === 'signingIn')
 
 function submit(event: SubmitEvent) {
@@ -52,6 +53,7 @@ const message = computed(() => {
     <button id="retry" :hidden="errorCode !== 'sessionRestore'" @click="retry">
       {{ t('auth.retry') }}
     </button>
+    <UserAccess v-if="state === 'signedIn' && userId" :key="userId" :user-id="userId" />
     <button
       id="logout"
       class="secondary"
