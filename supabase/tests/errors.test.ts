@@ -52,11 +52,13 @@ Deno.test('unknown errors return a generic 500 response', async () => {
 
 Deno.test('players.move rejects another user’s player', async () => {
   const owner = crypto.randomUUID()
+  const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
   await assert.rejects(getDatabase().transaction(async db => {
     await db.query('INSERT INTO auth.users (id) VALUES ($1)', [owner])
-    await db.query('INSERT INTO public.games (id, starts_at) VALUES ($1, NOW())', [gameId])
+    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Test board')", [boardId])
+    await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])
     await players.move(db, { playerId, userId: crypto.randomUUID(), steps: 1 })
     assert.fail('Moved another user’s player')

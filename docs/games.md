@@ -1,9 +1,19 @@
-# Games, players and movements
+# Boards, tiles, games, players and movements
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.games`, `public.players`, `public.dice_rolls` and `public.player_movements`.
-All four tables have row level security enabled. The `anon` and
+`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.dice_rolls` and
+`public.player_movements`. All six tables have row level security enabled. The `anon` and
 `authenticated` roles have no direct access to them.
+
+## Boards and tiles
+
+Each board requires a `name`. Games and tiles must reference an existing board
+through `board_id`. Multiple games can share a board. A board cannot be deleted
+while a game or tile references it. Boards and tiles use generated UUIDs.
+
+Each tile has an integer `position` unique within its board. Negative positions
+are allowed. The required `kind` uses the `public.tile_kind` enum with values
+`give_coins` and `take_coins`. The daily roll does not yet apply tile effects.
 
 ## Games
 
@@ -17,7 +27,7 @@ use `TIMESTAMPTZ`. Include a UTC offset or `Z` when passing timestamps as text.
 A game starts as soon as its start time arrives. To find games in progress, use
 
 ```sql
-SELECT id, name, starts_at
+SELECT id, board_id, name, starts_at
 FROM public.games
 WHERE starts_at <= NOW() AND finished_at IS NULL;
 ```
@@ -39,7 +49,7 @@ or Auth user while any player row references it.
 
 ## Row timestamps
 
-`games` and `players` default `created_at` and `updated_at` to `NOW()` on insert.
+`boards`, `tiles`, `games` and `players` default `created_at` and `updated_at` to `NOW()` on insert.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 

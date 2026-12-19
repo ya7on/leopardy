@@ -1,15 +1,33 @@
 BEGIN;
-SELECT plan(10);
+SELECT plan(15);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
+SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
+  '23502', NULL, 'A board requires a name');
+WITH board AS (
+  INSERT INTO public.boards (name) VALUES ('Test board') RETURNING id, created_at, updated_at
+)
+SELECT ok(id IS NOT NULL AND created_at = NOW() AND updated_at = NOW(), 'A board gets an ID and timestamps')
+FROM board;
+
+INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
+SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,
+  '23502', NULL, 'A game requires a board');
 SELECT throws_ok($$
-  INSERT INTO public.games (starts_at, finished_at) VALUES (NOW(), NOW() - INTERVAL '1 second')
+  INSERT INTO public.games (board_id, starts_at) VALUES ('40000000-0000-4000-a000-000000000002', NOW())
+$$, '23503', NULL, 'A game must reference an existing board');
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, starts_at, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', NOW(), NOW() - INTERVAL '1 second')
 $$, '23514', NULL, 'A game cannot finish before it starts');
 
 INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000001');
-INSERT INTO public.games (id, starts_at) VALUES
-  ('10000000-0000-4000-a000-000000000001', NOW()),
-  ('10000000-0000-4000-a000-000000000002', NOW() - INTERVAL '1 hour');
+INSERT INTO public.games (id, board_id, starts_at) VALUES
+  ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-000000000001', NOW()),
+  ('10000000-0000-4000-a000-000000000002', '40000000-0000-4000-a000-000000000001', NOW() - INTERVAL '1 hour');
+SELECT throws_ok($$DELETE FROM public.boards WHERE id = '40000000-0000-4000-a000-000000000001'$$,
+  '23503', NULL, 'A board in use cannot be deleted');
+
 INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');

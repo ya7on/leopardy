@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(16);
+SELECT plan(20);
 
 SELECT ok(
   NOT has_schema_privilege('anon', 'public', 'CREATE')
@@ -21,6 +21,8 @@ $$, 'RBAC tables have no policies');
 
 SELECT table_privs_are(t.schema_name::NAME, t.table_name::NAME, r.role_name::NAME, ARRAY[]::TEXT[])
 FROM (VALUES
+  ('public', 'boards'),
+  ('public', 'tiles'),
   ('public', 'games'),
   ('public', 'players'),
   ('public', 'dice_rolls'),
