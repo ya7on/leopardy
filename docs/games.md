@@ -319,7 +319,7 @@ reads or updates.
    and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
    with the same player and game event IDs as the movement.
 10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
-    with the game event ID and final player state.
+    with the final player state.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -357,11 +357,12 @@ include only fields that everyone in that audience may read.
 
 | Sender | Private topic | Who can subscribe |
 | --- | --- | --- |
-| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | [Participants with `game.play`](../supabase/migrations/20261219000000_game_broadcast.sql) |
-| `sendUser(tx, { userId, ...message })` | `user:<userId>` | [The signed-in owner](../supabase/migrations/20261219000001_user_broadcast.sql), even without `game.play` |
+| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | Participants with `game.play` |
+| `sendUser(tx, { userId, ...message })` | `user:<userId>` | The signed-in owner, even without `game.play` |
 
 Use the recipient's verified Auth user ID or one obtained from a scoped
-database query for `sendUser`. Clients cannot publish on either private topic.
+database query for `sendUser`. The [Realtime policies](../supabase/migrations/20261219000000_realtime.sql)
+allow clients to receive broadcasts only. Clients cannot publish on either private topic.
 
 `daily-roll` sends `player.updated` only to the game topic. Subscribe with
 the signed-in client.
@@ -369,16 +370,14 @@ the signed-in client.
 ```js
 const channel = client.channel(`game:${gameId}`, { config: { private: true } })
   .on('broadcast', { event: 'player.updated' }, ({ payload }) => {
-    const { eventId, player } = payload
-    // Replace the player by ID using the final position and coin balance.
+    playersStore.upsert(payload)
   })
   .subscribe()
 ```
 
-The payload's `eventId` identifies the `game_events` row. The updated `player`
-has the same fields as [list-players](#list-players). Only the HTTP response
-includes the die result (`value`).
-Use `eventId` to identify repeated events. Realtime may add its own `id`.
+The payload is the updated `Player` from [list-players](#list-players).
+Use its `id` to replace the player's `position` and `coins` in the local store.
+Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
 `daily-roll` calls `realtime.send` once inside the movement transaction.

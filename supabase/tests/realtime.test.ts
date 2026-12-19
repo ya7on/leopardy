@@ -11,13 +11,10 @@ Deno.test('sendGame and sendUser send the same event to separate private topics 
   const topics = [`game:${gameId}`, `user:${userId}`]
   const message: BroadcastEvent = {
     event: 'player.updated',
-    payload: {
-      eventId: crypto.randomUUID(),
-      player: { id: crypto.randomUUID(), position: 2, coins: 0 },
-    },
+    payload: { id: crypto.randomUUID(), position: 2, coins: 0 },
   }
   const query = `
-    SELECT topic, private, event, payload - 'id' AS payload
+    SELECT topic, private, event, payload
     FROM realtime.messages WHERE topic IN ($1, $2) ORDER BY topic
   `
   const rollback = new Error('Roll back the game event')
