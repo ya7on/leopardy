@@ -14,7 +14,7 @@ while a game or tile references it. Boards and tiles use generated UUIDs.
 
 Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
-`bonus`, `penalty`, and `gift`. The daily roll does not yet apply tile effects.
+`bonus`, `penalty`, and `gift`.
 
 ## Games
 
@@ -119,7 +119,13 @@ are available once the start time has arrived and while `finished_at` is `NULL`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
-or the result. Coins stay unchanged.
+or the result. Only the tile at the final position affects the player's coins.
+
+- `bonus` adds 5 coins.
+- `penalty` deducts 5 coins or the remaining balance, whichever is smaller.
+  A player with zero coins still completes the move and records a zero amount.
+- `gift` and positions without a tile leave the balance unchanged and create
+  no coin transaction.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
 requires POST. [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
@@ -143,6 +149,11 @@ reads or updates.
 6. [Move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value. The update checks both the player ID and the
    verified user ID. If ownership has changed, the transaction rolls back.
+7. [Look up the tile](../supabase/functions/_shared/repo/tiles.ts) on the game's
+   board at the player's new position.
+8. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts)
+   and [record the signed amount](../supabase/functions/_shared/repo/coin-transactions.ts)
+   with the same player and event IDs as the movement.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -158,7 +169,7 @@ row. The handler throws `ForbiddenError` for an inactive game. After rollback,
 maps these errors to the responses below.
 
 Each single-row `INSERT ... RETURNING *` returns the created row or throws.
-If the position update matches no player, the
+If a position or balance update matches no player, the
 repository throws `InternalServerError`. In either failure case the
 transaction rolls back, the server logs the original exception and the client
 receives a generic HTTP 500.
