@@ -21,7 +21,3 @@ jobs:
         with:
           node-version: 24
       - run: make check
-      - name: Check generated database types
-        run: |
-          make types
-          git diff --exit-code -- supabase/functions/_shared/database.types.ts

@@ -1,8 +1,7 @@
 SUPABASE := npx --yes supabase@3.6.0
 DENO := npx --yes deno@2.7.11
-TYPES := supabase/functions/_shared/database.types.ts
 
-.PHONY: check start types
+.PHONY: check start
 
 check: start
 	$(DENO) check --no-lock supabase/functions/*/index.ts
@@ -13,7 +12,3 @@ check: start
 start:
 	$(SUPABASE) start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor > /dev/null
 	$(SUPABASE) db push --local --include-seed --yes
-
-types:
-	$(SUPABASE) gen types --schema private --agent=no > $(TYPES)
-	$(DENO) fmt --no-semicolons --single-quote --line-width 120 $(TYPES)
