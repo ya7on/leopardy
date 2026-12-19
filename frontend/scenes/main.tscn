@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/exports/leopard.svg" id="1_logo"]
 [ext_resource type="Script" path="res://scripts/night_sky.gd" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/auth_panel.tscn" id="3_auth"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 offsets = PackedFloat32Array(0, 0.62, 1)
@@ -43,7 +44,7 @@ offset_top = -8.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 
 [node name="Leopard" type="TextureRect" parent="Title"]
 texture_filter = 1
@@ -63,7 +64,7 @@ theme_override_constants/outline_size = 2
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_outline_size = 3
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 48
 text = "Leopardy"
 horizontal_alignment = 1
 
@@ -89,3 +90,10 @@ custom_minimum_size = Vector2(32, 1)
 layout_mode = 2
 size_flags_vertical = 4
 color = Color(1, 0.792157, 0.345098, 0.466667)
+
+[node name="Spacing" type="Control" parent="Title"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="AuthPanel" parent="Title" instance=ExtResource("3_auth")]
+layout_mode = 2
