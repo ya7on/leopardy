@@ -48,28 +48,6 @@ export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUs
   return rows[0]
 }
 
-export type PlayerWithLastRollRow = {
-  id: string
-  last_roll_at: Date | null
-}
-
-type GetWithLastRollInput = { gameId: string; userId: string }
-
-export async function getWithLastRoll(
-  db: QueryExecutor,
-  { gameId, userId }: GetWithLastRollInput,
-): Promise<PlayerWithLastRollRow> {
-  const { rows } = await db.query<PlayerWithLastRollRow>(`
-    SELECT p.id, MAX(m.created_at) AS last_roll_at
-    FROM public.players AS p
-    LEFT JOIN public.player_movements AS m ON m.player_id = p.id
-    WHERE p.game_id = $1 AND p.user_id = $2
-    GROUP BY p.id
-  `, [gameId, userId])
-  if (!rows[0]) throw new NotFoundError('Player not found')
-  return rows[0]
-}
-
 type MovePositionInput = { playerId: string; userId: string; steps: number }
 
 export async function movePosition(db: QueryExecutor, { playerId, userId, steps }: MovePositionInput): Promise<PlayerRow> {

@@ -5,6 +5,7 @@ import { BadRequestError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
@@ -27,10 +28,12 @@ export default {
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
-      const player = await players.getWithLastRoll(getDatabase(), { gameId, userId })
+      const db = getDatabase()
+      const player = await players.getByUserId(db, { gameId, userId })
+      const lastRollAt = await playerMovements.findLastRollAt(db, { playerId: player.id })
       const response: GetMyPlayerResponse = {
         playerId: player.id,
-        lastRollAt: player.last_roll_at?.toISOString() ?? null,
+        lastRollAt: lastRollAt?.toISOString() ?? null,
       }
       return jsonResponse(response)
     },

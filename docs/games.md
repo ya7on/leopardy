@@ -193,8 +193,9 @@ in this game. Otherwise it is the latest `player_movements.created_at` as an
 ISO 8601 string in UTC. The daily limit uses this timestamp and resets at
 midnight UTC.
 
-The [query](../supabase/functions/_shared/repo/players.ts) matches the game ID
-and the verified user ID. A missing or invalid `gameId` returns HTTP 400.
+The handler first [gets the player](../supabase/functions/_shared/repo/players.ts)
+by game ID and verified user ID. It then [looks up the last roll time](../supabase/functions/_shared/repo/player-movements.ts)
+by that player's ID. A missing or invalid `gameId` returns HTTP 400.
 A missing game and a game the caller has not joined both return HTTP 404.
 
 ## Row timestamps
