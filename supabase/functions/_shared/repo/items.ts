@@ -24,6 +24,15 @@ export async function get(db: QueryExecutor, { itemId }: GetInput): Promise<Item
   return rows[0]
 }
 
+export async function list(db: QueryExecutor): Promise<ItemRow[]> {
+  const { rows } = await db.query<ItemRow>(`
+    SELECT *
+    FROM public.items
+    ORDER BY kind ASC
+  `)
+  return rows
+}
+
 export async function findRandomDrop(db: QueryExecutor): Promise<ItemRow | null> {
   const { rows } = await db.query<ItemRow>(`
     WITH weighted AS (
