@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(8);
+SELECT plan(9);
 
 INSERT INTO public.boards (id, name) VALUES
   ('40000000-0000-4000-a000-000000000001', 'First board'),
@@ -7,7 +7,7 @@ INSERT INTO public.boards (id, name) VALUES
 
 WITH tile AS (
   INSERT INTO public.tiles (board_id, position, kind)
-  VALUES ('40000000-0000-4000-a000-000000000001', -1, 'give_coins')
+  VALUES ('40000000-0000-4000-a000-000000000001', -1, 'bonus')
   RETURNING id, created_at, updated_at
 )
 SELECT ok(id IS NOT NULL AND created_at = NOW() AND updated_at = NOW(), 'A tile gets an ID and timestamps')
@@ -15,24 +15,28 @@ FROM tile;
 
 SELECT throws_ok($$
   INSERT INTO public.tiles (board_id, position, kind)
-  VALUES ('40000000-0000-4000-a000-000000000001', -1, 'take_coins')
+  VALUES ('40000000-0000-4000-a000-000000000001', -1, 'penalty')
 $$, '23505', NULL, 'Two tiles cannot share a position on one board');
 SELECT lives_ok($$
   INSERT INTO public.tiles (board_id, position, kind)
-  VALUES ('40000000-0000-4000-a000-000000000002', -1, 'take_coins')
+  VALUES ('40000000-0000-4000-a000-000000000002', -1, 'penalty')
 $$, 'Different boards can use the same negative position');
-SELECT throws_ok($$INSERT INTO public.tiles (position, kind) VALUES (0, 'give_coins')$$,
+SELECT throws_ok($$INSERT INTO public.tiles (position, kind) VALUES (0, 'bonus')$$,
   '23502', NULL, 'A tile requires a board');
 SELECT throws_ok($$
   INSERT INTO public.tiles (board_id, position, kind)
-  VALUES ('40000000-0000-4000-a000-000000000003', 0, 'give_coins')
+  VALUES ('40000000-0000-4000-a000-000000000003', 0, 'bonus')
 $$, '23503', NULL, 'A tile must reference an existing board');
 SELECT throws_ok($$
-  INSERT INTO public.tiles (board_id, kind) VALUES ('40000000-0000-4000-a000-000000000001', 'give_coins')
+  INSERT INTO public.tiles (board_id, kind) VALUES ('40000000-0000-4000-a000-000000000001', 'bonus')
 $$, '23502', NULL, 'A tile requires a position');
 SELECT throws_ok($$
   INSERT INTO public.tiles (board_id, position) VALUES ('40000000-0000-4000-a000-000000000001', 0)
 $$, '23502', NULL, 'A tile requires a kind');
+SELECT lives_ok($$
+  INSERT INTO public.tiles (board_id, position, kind)
+  VALUES ('40000000-0000-4000-a000-000000000001', 1, 'gift')
+$$, 'A tile can have the gift kind');
 SELECT throws_ok($$
   INSERT INTO public.tiles (board_id, position, kind)
   VALUES ('40000000-0000-4000-a000-000000000001', 0, 'unknown')
