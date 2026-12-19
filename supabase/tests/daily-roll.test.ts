@@ -62,9 +62,8 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
       assert.equal(position, 7 + value)
       assert.equal(await countRolls(), initialRolls + 1, 'The losing request leaves no roll')
-      const events = await db.query('SELECT id, player_id FROM public.game_events WHERE game_id = $1', [gameId])
+      const events = await db.query('SELECT id FROM public.game_events WHERE game_id = $1', [gameId])
       assert.equal(events.rows.length, 1, 'Only the successful request creates an event')
-      assert.equal(events.rows[0].player_id, playerId)
 
       const saved = await db.query(`
         SELECT m.event_id, r.min, r.max, r.value, p.position, p.coins

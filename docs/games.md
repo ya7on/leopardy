@@ -64,9 +64,9 @@ WHERE game_id = $3 AND user_id = $4;
 
 ## Game events, dice rolls and movements
 
-Each `public.game_events` row references a game and a player through `game_id`
-and `player_id`. The events migration creates one event per existing movement,
-using the player's game and the movement's original `created_at`.
+Each `public.game_events` row belongs to a game through `game_id`.
+The events migration creates one event per existing movement using the
+player's game and the movement's original `created_at`.
 
 Each row in `public.dice_rolls` stores the inclusive integer bounds `min` and
 `max` alongside the result `value`. The repository generates the result with
@@ -127,7 +127,7 @@ reads or updates.
 3. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
 4. [Create an event](../supabase/functions/_shared/repo/game-events.ts)
-   using the caller's player ID and the game ID from that player row.
+   using the game ID from the caller's player row.
 5. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
    linking the player, roll and event.
 6. [Move the player](../supabase/functions/_shared/repo/players.ts)
