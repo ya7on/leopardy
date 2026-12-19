@@ -28,7 +28,7 @@ type MoveInput = { playerId: string; userId: string; steps: number }
 export async function move(db: QueryExecutor, { playerId, userId, steps }: MoveInput): Promise<Player> {
   const { rows } = await db.query<Player>(`
     UPDATE public.players
-    SET position = position + $3, updated_at = NOW()
+    SET position = position + $3, updated_at = CLOCK_TIMESTAMP()
     WHERE id = $1 AND user_id = $2
     RETURNING *
   `, [playerId, userId, steps])

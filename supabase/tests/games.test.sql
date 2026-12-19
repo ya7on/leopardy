@@ -7,7 +7,12 @@ SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
 WITH board AS (
   INSERT INTO public.boards (name) VALUES ('Test board') RETURNING id, created_at, updated_at
 )
-SELECT ok(id IS NOT NULL AND created_at = NOW() AND updated_at = NOW(), 'A board gets an ID and timestamps')
+SELECT ok(
+  id IS NOT NULL
+  AND created_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP()
+  AND updated_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP(),
+  'A board gets an ID and timestamps at insertion'
+)
 FROM board;
 
 INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
@@ -63,7 +68,11 @@ WITH created AS (
   INSERT INTO public.game_events (game_id) VALUES ('10000000-0000-4000-a000-000000000001')
   RETURNING id, created_at
 )
-SELECT ok(id IS NOT NULL AND created_at = NOW(), 'An event gets an ID and creation time') FROM created;
+SELECT ok(
+  id IS NOT NULL AND created_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP(),
+  'An event gets an ID and creation time at insertion'
+)
+FROM created;
 
 SELECT throws_ok($$
   INSERT INTO public.player_movements (player_id, dice_roll_id)

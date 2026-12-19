@@ -49,7 +49,10 @@ or Auth user while any player row references it.
 
 ## Row timestamps
 
-`boards`, `tiles`, `games` and `players` default `created_at` and `updated_at` to `NOW()` on insert.
+All seven tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
+applies to `updated_at` on `boards`, `tiles`, `games` and `players`. PostgreSQL
+reads the clock for each value, so timestamps can differ within one transaction.
+Events can share a timestamp. Use `ORDER BY created_at, id` for a stable sort.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 
@@ -57,7 +60,7 @@ Set `updated_at` explicitly in each update. No trigger changes it automatically.
 
 ```sql
 UPDATE public.players
-SET position = $1, coins = $2, updated_at = NOW()
+SET position = $1, coins = $2, updated_at = CLOCK_TIMESTAMP()
 WHERE game_id = $3 AND user_id = $4;
 ```
 
@@ -72,7 +75,7 @@ PostgreSQL 17's `RANDOM(min, max)` during the insert. The table enforces
 
 Each `public.player_movements` row requires a `player_id`, a `dice_roll_id`
 and an `event_id` referencing `public.game_events`. All three tables generate
-UUIDs and default `created_at` to `NOW()`.
+UUIDs.
 
 Each player can move once per UTC calendar day. The unique index uses the
 movement's `created_at` in UTC, independently of the roll time and session

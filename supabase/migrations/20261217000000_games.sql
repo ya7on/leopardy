@@ -3,8 +3,8 @@ CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
 
 CREATE TABLE public.tiles (
@@ -12,8 +12,8 @@ CREATE TABLE public.tiles (
   board_id UUID NOT NULL REFERENCES public.boards (id),
   position INTEGER NOT NULL,
   kind public.tile_kind NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
   UNIQUE (board_id, position)
 );
 
@@ -23,8 +23,8 @@ CREATE TABLE public.games (
   name TEXT,
   starts_at TIMESTAMPTZ NOT NULL,
   finished_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
   CHECK (finished_at >= starts_at)
 );
 
@@ -34,15 +34,15 @@ CREATE TABLE public.players (
   user_id UUID NOT NULL REFERENCES auth.users (id),
   position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0),
   coins INTEGER NOT NULL DEFAULT 0 CHECK (coins >= 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
   UNIQUE (game_id, user_id)
 );
 
 CREATE TABLE public.game_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   game_id UUID NOT NULL REFERENCES public.games (id),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
 
 CREATE TABLE public.dice_rolls (
@@ -50,7 +50,7 @@ CREATE TABLE public.dice_rolls (
   min INTEGER NOT NULL,
   max INTEGER NOT NULL,
   value INTEGER NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
   CHECK (value BETWEEN min AND max)
 );
 
@@ -59,7 +59,7 @@ CREATE TABLE public.player_movements (
   player_id UUID NOT NULL REFERENCES public.players (id),
   dice_roll_id UUID NOT NULL REFERENCES public.dice_rolls (id),
   event_id UUID NOT NULL REFERENCES public.game_events (id),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
 
 CREATE UNIQUE INDEX unique_daily_movement
