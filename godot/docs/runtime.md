@@ -1,7 +1,8 @@
 # Runtime
 
-Open `godot/project.godot` in Godot 4.8 and press F5. The main scene
-contains a single empty node. A blank window is expected.
+Open `godot/project.godot` in Godot 4.8 and press F5. The main scene displays
+a centered sign-in form. Both fields accept input, and the password is masked.
+The sign-in button has no action.
 
 ## Web export
 

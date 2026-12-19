@@ -1,3 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/auth/auth_screen.tscn" id="1_auth"]
+
 [node name="Main" type="Node"]
+
+[node name="AuthScreen" parent="." instance=ExtResource("1_auth")]
