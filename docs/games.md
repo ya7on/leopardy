@@ -175,6 +175,28 @@ board and appear in ascending order by position. An empty board returns
 
 A missing or invalid `boardId` returns HTTP 400. An unknown board returns HTTP 404.
 
+## List items
+
+Call the [list-items Edge Function](../supabase/functions/list-items/index.ts)
+with a signed-in session and the [`game.play`](telegram-access.md#game-permissions)
+permission. All games share the catalog, so the default POST request needs
+no body and the caller does not need to have joined a game.
+
+```js
+const { data, error } = await client.functions.invoke('list-items')
+if (error) throw error
+const { items } = data
+```
+
+The response has the shape `{ items: Item[] }`. It includes every catalog
+entry in ascending `kind` order, even if the item cannot be bought or drawn
+as a gift. An empty catalog returns `{ "items": [] }`.
+
+Each [`Item`](../supabase/functions/_shared/dto.ts) contains only `id`, `kind`
+and `price`. Match `id` to `InventoryItem.itemId` to look up a copy's details.
+A price of `0` means the item is free. A `null` price means it is unavailable
+in the shop.
+
 ## List players
 
 Call the [list-players Edge Function](../supabase/functions/list-players/index.ts)

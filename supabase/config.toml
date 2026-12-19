@@ -23,6 +23,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+[functions.list-items]
+enabled = true
+verify_jwt = true
+
 [functions.list-players]
 enabled = true
 verify_jwt = true
