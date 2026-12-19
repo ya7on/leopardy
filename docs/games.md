@@ -1,10 +1,9 @@
 # Boards, tiles, games, players, events and movements
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.dice_rolls` and
-`public.player_movements`. The [events migration](../supabase/migrations/20261219000000_game_events.sql)
-adds `public.game_events`. All seven tables have row level security enabled. The `anon` and
-`authenticated` roles have no direct access to them.
+`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.game_events`,
+`public.dice_rolls` and `public.player_movements`. All seven tables have row level
+security enabled. The `anon` and `authenticated` roles have no direct access to them.
 
 ## Boards and tiles
 
@@ -65,8 +64,6 @@ WHERE game_id = $3 AND user_id = $4;
 ## Game events, dice rolls and movements
 
 Each `public.game_events` row belongs to a game through `game_id`.
-The events migration creates one event per existing movement using the
-player's game and the movement's original `created_at`.
 
 Each row in `public.dice_rolls` stores the inclusive integer bounds `min` and
 `max` alongside the result `value`. The repository generates the result with

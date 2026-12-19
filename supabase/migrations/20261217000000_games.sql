@@ -39,6 +39,12 @@ CREATE TABLE public.players (
   UNIQUE (game_id, user_id)
 );
 
+CREATE TABLE public.game_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  game_id UUID NOT NULL REFERENCES public.games (id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE public.dice_rolls (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   min INTEGER NOT NULL,
@@ -52,6 +58,7 @@ CREATE TABLE public.player_movements (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   player_id UUID NOT NULL REFERENCES public.players (id),
   dice_roll_id UUID NOT NULL REFERENCES public.dice_rolls (id),
+  event_id UUID NOT NULL REFERENCES public.game_events (id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -62,7 +69,9 @@ ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.game_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_movements ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.boards, public.tiles, public.games, public.players, public.dice_rolls, public.player_movements
+REVOKE ALL ON public.boards, public.tiles, public.games, public.players,
+  public.game_events, public.dice_rolls, public.player_movements
   FROM PUBLIC, anon, authenticated;
