@@ -27,6 +27,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+[functions.get-my-player]
+enabled = true
+verify_jwt = true
+
 [functions.daily-roll]
 enabled = true
 verify_jwt = true
