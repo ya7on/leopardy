@@ -23,26 +23,51 @@ h1 {
   font-weight: 900;
   letter-spacing: -0.015em;
 }
-.badge {
+.badge, .divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
+}
+.badge {
   margin-top: 20px;
   color: #ffca58;
   font: bold 0.875rem monospace;
   letter-spacing: 0.2em;
 }
-.badge::before, .badge::after {
+.badge::before, .badge::after, .divider::before, .divider::after {
   content: '';
   width: 36px;
   height: 1px;
   background: #ffca5866;
 }
-section { margin-top: 44px; min-height: 60px; }
+section { width: min(100%, 20rem); margin: 36px auto 0; min-height: 60px; }
 #status { max-width: 22rem; margin: 0 auto; color: #e3ddee; }
 #status:not([hidden]) + button { margin-top: 16px; }
 #retry { margin-top: 16px; }
+#login, form button { width: 100%; }
+.divider { margin: 22px 0 16px; color: #c8bfdd; font-size: 0.875rem; }
+.divider::before, .divider::after { flex: 1; background: #ffffff30; }
+label {
+  display: block;
+  text-align: left;
+  margin-bottom: 16px;
+  color: #e3ddee;
+  font-size: 0.875rem;
+}
+input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid #8d80ac;
+  border-radius: 12px;
+  color: inherit;
+  background: #14112899;
+  font: 1rem system-ui, sans-serif;
+}
+input:focus { outline: 2px solid #ffca58; outline-offset: 1px; }
 button:not([hidden]) {
   display: flex;
   align-items: center;
@@ -62,6 +87,13 @@ button {
   cursor: pointer;
 }
 button:hover { background: #066da8; }
+form button {
+  color: #211732;
+  background: #ffca58;
+  box-shadow: 0 4px #b67926;
+}
+form button:hover { background: #ffda81; }
+button:disabled { cursor: wait; opacity: 0.7; }
 button:active { transform: translateY(2px); box-shadow: 0 2px #064876; }
 button:focus-visible { outline: 3px solid #ffca58; outline-offset: 6px; }
 button.secondary {

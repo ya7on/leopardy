@@ -20,7 +20,8 @@ export async function request(path: string, body: unknown, token?: string, metho
   const response = await fetch(API_URL + path, {
     method, redirect: 'error', headers, body: JSON.stringify(body),
   })
-  return { status: response.status, headers: response.headers, body: await response.json() }
+  const data = response.status === 204 ? null : await response.json()
+  return { status: response.status, headers: response.headers, body: data }
 }
 
 type Users = { id: string; token: string; otherId: string }

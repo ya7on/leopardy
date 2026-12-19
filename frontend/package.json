@@ -1,12 +1,21 @@
 {
   "dependencies": {
-    "@supabase/supabase-js": "2.120.1"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2"
+    "@supabase/supabase-js": "2.120.1",
+    "vue": "3.5.48",
+    "vue-i18n": "11.5.2"
   },
   "private": true,
   "scripts": {
-    "build": "node build.mjs"
+    "build": "vite build",
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@vitejs/plugin-vue": "6.1.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vue-tsc": "3.4.3"
   }
 }
