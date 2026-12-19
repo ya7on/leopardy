@@ -1,7 +1,7 @@
 import type { QueryExecutor } from '../db.ts'
 import { InternalServerError, NotFoundError } from '../error.ts'
 
-export type Player = {
+export type PlayerRow = {
   id: string
   game_id: string
   user_id: string
@@ -11,10 +11,23 @@ export type Player = {
   updated_at: Date
 }
 
+type IsParticipantInput = { gameId: string; userId: string }
+
+export async function isParticipant(db: QueryExecutor, { gameId, userId }: IsParticipantInput): Promise<boolean> {
+  const { rows } = await db.query<{ is_participant: boolean }>(`
+    SELECT EXISTS (
+      SELECT 1
+      FROM public.players
+      WHERE game_id = $1 AND user_id = $2
+    ) AS is_participant
+  `, [gameId, userId])
+  return rows[0].is_participant
+}
+
 type GetByUserIdInput = { userId: string; gameId: string }
 
-export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<Player> {
-  const { rows } = await db.query<Player>(`
+export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
+  const { rows } = await db.query<PlayerRow>(`
     SELECT *
     FROM public.players
     WHERE user_id = $1 AND game_id = $2
@@ -25,8 +38,8 @@ export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUs
 
 type MovePositionInput = { playerId: string; userId: string; steps: number }
 
-export async function movePosition(db: QueryExecutor, { playerId, userId, steps }: MovePositionInput): Promise<Player> {
-  const { rows } = await db.query<Player>(`
+export async function movePosition(db: QueryExecutor, { playerId, userId, steps }: MovePositionInput): Promise<PlayerRow> {
+  const { rows } = await db.query<PlayerRow>(`
     UPDATE public.players
     SET position = position + $3, updated_at = CLOCK_TIMESTAMP()
     WHERE id = $1 AND user_id = $2
@@ -38,8 +51,8 @@ export async function movePosition(db: QueryExecutor, { playerId, userId, steps 
 
 type AdjustCoinsInput = { playerId: string; userId: string; amount: number }
 
-export async function adjustCoins(db: QueryExecutor, { playerId, userId, amount }: AdjustCoinsInput): Promise<Player> {
-  const { rows } = await db.query<Player>(`
+export async function adjustCoins(db: QueryExecutor, { playerId, userId, amount }: AdjustCoinsInput): Promise<PlayerRow> {
+  const { rows } = await db.query<PlayerRow>(`
     UPDATE public.players
     SET coins = coins + $3, updated_at = CLOCK_TIMESTAMP()
     WHERE id = $1 AND user_id = $2

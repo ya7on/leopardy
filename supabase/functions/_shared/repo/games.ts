@@ -1,7 +1,7 @@
 import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
-export type Game = {
+export type GameRow = {
   id: string
   board_id: string
   name: string | null
@@ -13,8 +13,8 @@ export type Game = {
 
 type GetInput = { gameId: string }
 
-export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game> {
-  const { rows } = await db.query<Game>(`
+export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
     SELECT *
     FROM public.games
     WHERE id = $1
@@ -25,8 +25,8 @@ export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game
 
 type ListByUserIdInput = { userId: string }
 
-export async function listByUserId(db: QueryExecutor, { userId }: ListByUserIdInput): Promise<Game[]> {
-  const { rows } = await db.query<Game>(`
+export async function listByUserId(db: QueryExecutor, { userId }: ListByUserIdInput): Promise<GameRow[]> {
+  const { rows } = await db.query<GameRow>(`
     SELECT g.*
     FROM public.games AS g
     JOIN public.players AS p ON p.game_id = g.id

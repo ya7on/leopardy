@@ -2,7 +2,7 @@ import type { QueryExecutor } from '../db.ts'
 
 export type ItemEventKind = 'add'
 
-export type ItemEvent = {
+export type ItemEventRow = {
   id: string
   event_id: string
   kind: ItemEventKind
@@ -13,8 +13,8 @@ export type ItemEvent = {
 
 type CreateInput = { eventId: string; kind: ItemEventKind; playerId: string; itemId: string }
 
-export async function create(db: QueryExecutor, { eventId, kind, playerId, itemId }: CreateInput): Promise<ItemEvent> {
-  const { rows } = await db.query<ItemEvent>(`
+export async function create(db: QueryExecutor, { eventId, kind, playerId, itemId }: CreateInput): Promise<ItemEventRow> {
+  const { rows } = await db.query<ItemEventRow>(`
     INSERT INTO public.item_events (event_id, kind, player_id, item_id)
     VALUES ($1, $2, $3, $4)
     RETURNING *

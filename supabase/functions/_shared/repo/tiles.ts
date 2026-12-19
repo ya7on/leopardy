@@ -2,7 +2,7 @@ import type { QueryExecutor } from '../db.ts'
 
 export type TileKind = 'bonus' | 'penalty' | 'gift'
 
-export type Tile = {
+export type TileRow = {
   id: string
   board_id: string
   position: number
@@ -13,8 +13,8 @@ export type Tile = {
 
 type FindByPositionInput = { boardId: string; position: number }
 
-export async function findByPosition(db: QueryExecutor, { boardId, position }: FindByPositionInput): Promise<Tile | null> {
-  const { rows } = await db.query<Tile>(`
+export async function findByPosition(db: QueryExecutor, { boardId, position }: FindByPositionInput): Promise<TileRow | null> {
+  const { rows } = await db.query<TileRow>(`
     SELECT *
     FROM public.tiles
     WHERE board_id = $1 AND position = $2

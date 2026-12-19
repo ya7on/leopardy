@@ -1,6 +1,6 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type CoinTransaction = {
+export type CoinTransactionRow = {
   id: string
   player_id: string
   event_id: string
@@ -10,8 +10,8 @@ export type CoinTransaction = {
 
 type CreateInput = { playerId: string; eventId: string; amount: number }
 
-export async function create(db: QueryExecutor, { playerId, eventId, amount }: CreateInput): Promise<CoinTransaction> {
-  const { rows } = await db.query<CoinTransaction>(`
+export async function create(db: QueryExecutor, { playerId, eventId, amount }: CreateInput): Promise<CoinTransactionRow> {
+  const { rows } = await db.query<CoinTransactionRow>(`
     INSERT INTO public.coin_transactions (player_id, event_id, amount)
     VALUES ($1, $2, $3)
     RETURNING *
