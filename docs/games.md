@@ -83,6 +83,29 @@ The database enforces a nonnegative position and coin balance. The schema
 does not yet define the last cell. Foreign keys prevent deletion of a game
 or Auth user while any player row references it.
 
+## List games
+
+Call the [list-games Edge Function](../supabase/functions/list-games/index.ts)
+with a signed-in session and the [`game.play`](telegram-access.md#game-permissions)
+permission. The default POST request needs no body.
+
+```js
+const { data, error } = await client.functions.invoke('list-games')
+if (error) throw error
+const { games } = data
+```
+
+The response has the shape `{ games: Game[] }`. It includes upcoming, active and
+finished games where the caller is a player. A caller with no games receives
+`{ "games": [] }`.
+The [query](../supabase/functions/_shared/repo/games.ts) filters by the verified
+user ID and orders games by `startsAt` descending, then by `id` ascending.
+
+The shared [`Game` DTO](../supabase/functions/_shared/dto.ts) contains
+`id`, `boardId`, `name`, `startsAt` and `finishedAt`.
+Timestamps are ISO 8601 strings in UTC. An unnamed game has a `null` name,
+and `finishedAt` is `null` until the game ends.
+
 ## Row timestamps
 
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
