@@ -370,13 +370,14 @@ the signed-in client.
 ```js
 const channel = client.channel(`game:${gameId}`, { config: { private: true } })
   .on('broadcast', { event: 'player.updated' }, ({ payload }) => {
-    playersStore.upsert(payload)
+    playersStore.upsert(payload.player)
   })
   .subscribe()
 ```
 
-The payload is the updated `Player` from [list-players](#list-players).
-Use its `id` to replace the player's `position` and `coins` in the local store.
+The `payload.player` field contains the updated `Player` from [list-players](#list-players).
+Use `payload.player.id` to replace the player's `position` and `coins` in the local store.
+Realtime may add a separate message ID at `payload.id`.
 Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
