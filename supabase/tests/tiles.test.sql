@@ -1,5 +1,12 @@
 BEGIN;
-SELECT plan(9);
+SELECT plan(10);
+
+SELECT results_eq($$
+  SELECT MIN(position), MAX(position), STRING_AGG(kind::TEXT, '' ORDER BY position)
+  FROM public.tiles
+  WHERE board_id = '5ff1544d-d09f-4045-9691-1bc78f557fc9'
+$$, $$SELECT 1, 30, REPEAT('bonuspenaltygift', 10)$$,
+  'The seeded board cycles through bonus, penalty and gift at positions 1 through 30');
 
 INSERT INTO public.boards (id, name) VALUES
   ('40000000-0000-4000-a000-000000000001', 'First board'),
