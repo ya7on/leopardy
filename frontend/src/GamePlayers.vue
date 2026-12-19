@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
+import type { RealtimeChannel } from '@supabase/supabase-js'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DailyRoll from './DailyRoll.vue'
 import GameBoard from './GameBoard.vue'
@@ -11,11 +13,14 @@ type PlayerPrivate = { gameId: string; playerId: string; lastRollAt: string | nu
 
 const props = defineProps<{ userId: string; game: Game }>()
 const { t, d } = useI18n()
+const client = getSupabase()
+const queries = useQueryClient()
+const playersKey = ['list-players', props.userId, props.game.id]
+const mineKey = ['get-my-player', props.userId, props.game.id]
 
 const { data: players, isPending, isError, refetch } = useQuery({
-  queryKey: ['list-players', props.userId, props.game.id],
+  queryKey: playersKey,
   queryFn: async ({ signal }) => {
-    const client = getSupabase()
     if (!client) throw new Error('Supabase is not configured')
     const { data, error } = await client.functions.invoke<{ players: Player[] }>('list-players', {
       body: { gameId: props.game.id },
@@ -30,9 +35,8 @@ const { data: players, isPending, isError, refetch } = useQuery({
 })
 
 const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reloadMine } = useQuery({
-  queryKey: ['get-my-player', props.userId, props.game.id],
+  queryKey: mineKey,
   queryFn: async ({ signal }) => {
-    const client = getSupabase()
     if (!client) throw new Error('Supabase is not configured')
     const { data, error } = await client.functions.invoke<PlayerPrivate>('get-my-player', {
       body: { gameId: props.game.id },
@@ -44,6 +48,50 @@ const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reload
   },
   retry: false,
   gcTime: 0,
+})
+
+const disconnected = ref(false)
+let channel: RealtimeChannel | undefined
+
+async function refresh(queryKey: string[]) {
+  // An in-flight snapshot may predate the broadcast or the subscription.
+  await queries.cancelQueries({ queryKey })
+  if (channel) await queries.invalidateQueries({ queryKey })
+}
+
+function updatePlayer(player: Player) {
+  if (!channel || !player?.id || !Number.isInteger(player.position) || !Number.isInteger(player.coins)) return
+  if (!mine.value || player.id === mine.value.playerId) {
+    // A local roll already refreshes both queries when it settles.
+    if (queries.isMutating({ mutationKey: ['daily-roll', props.userId, props.game.id] })) return
+    void refresh(mineKey)
+  }
+
+  const current = queries.getQueryState<Player[]>(playersKey)
+  if (current?.status !== 'success' || current.fetchStatus !== 'idle' || !current.data?.some(p => p.id === player.id)) {
+    void refresh(playersKey)
+    return
+  }
+  queries.setQueryData(playersKey, current.data.map(p => p.id === player.id ? player : p))
+}
+
+onMounted(() => {
+  if (!client) return
+  channel = client.channel(`game:${props.game.id}`, { config: { private: true } })
+    .on('broadcast', { event: 'player.updated' }, ({ payload }) => updatePlayer(payload?.player))
+    .subscribe(status => {
+      if (!channel) return
+      disconnected.value = status !== 'SUBSCRIBED'
+      if (status === 'SUBSCRIBED') {
+        void refresh(playersKey)
+        void refresh(mineKey)
+      }
+    })
+})
+
+onUnmounted(() => {
+  if (channel) void client?.removeChannel(channel)
+  channel = undefined
 })
 </script>
 
@@ -57,6 +105,7 @@ const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reload
   />
   <article>
     <h3>{{ t('game.players') }}</h3>
+    <p v-if="disconnected">{{ t('game.disconnected') }}</p>
     <p v-if="isPending">{{ t('game.loadingPlayers') }}</p>
     <template v-else-if="isError">
       <p>{{ t('game.playersError') }}</p>
