@@ -1,7 +1,7 @@
 # Game data and daily rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
+`public.boards`, `public.tiles`, `public.games`, `public.players`,
 `public.inventory`, `public.game_events`, `public.item_events`, `public.dice_rolls`,
 `public.player_movements` and `public.coin_transactions`.
 All these tables have row level security enabled. The `anon` and `authenticated`
@@ -17,20 +17,19 @@ Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
 `bonus`, `penalty`, and `gift`.
 
-## Items, inventory and item events
+## Inventory and item events
 
-Each item has a generated UUID and a required `kind`. The `public.item_kind`
-enum is empty, so inserts will fail until it has at least one value.
+Both `public.inventory` and `public.item_events` require a `player_id`
+referencing `public.players(id)` and an `item_kind` of type `public.item_kind`.
+The enum is empty, so neither table accepts rows until it has at least one value.
 
-Each `public.inventory` row links a player to an item. Its generated UUID
-primary key (`id`) identifies a single copy even when the same player owns
-multiple copies of the same item.
+Each inventory row represents one copy of an item. Its generated UUID primary
+key (`id`) distinguishes copies of the same kind owned by the same player.
 
 Each `public.item_events` row has a generated UUID primary key (`id`).
 Multiple item events can reference the same game event through `event_id`.
-`player_id` references `public.players(id)` and `item_id` references
-`public.items(id)`. The required `kind` uses `public.item_event_kind`, which
-currently accepts only `add`.
+The required `kind` column records the operation using the
+`public.item_event_kind` enum, which currently accepts only `add`.
 Recording an event leaves the inventory unchanged.
 
 ## Games
