@@ -27,7 +27,7 @@ export default {
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
-      const game = await games.getByUserId(getDatabase(), { userId, gameId })
+      const game = await games.getByIdForUser(getDatabase(), { gameId, userId })
       const response: GetGameResponse = { game: toGame(game) }
       return jsonResponse(response)
     },

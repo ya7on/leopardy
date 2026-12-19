@@ -10,7 +10,7 @@ Deno.test('get-game requires game.play and returns only the requested game for i
   assert.equal((await request(path, { gameId })).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
-    const get = () => request(path, { gameId, userId: otherId }, token)
+    const get = () => request(path, { gameId }, token)
     assert.equal((await get()).status, 403)
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
@@ -33,7 +33,7 @@ Deno.test('get-game requires game.play and returns only the requested game for i
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $2), ($3, $4)
       `, [gameId, otherId, upcomingId, id])
-      const hidden = await get()
+      const hidden = await request(path, { gameId, userId: otherId }, token)
       assert.equal(hidden.status, 404)
       assert.deepEqual(hidden.body, missing.body)
 
