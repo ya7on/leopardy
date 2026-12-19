@@ -8,6 +8,11 @@ session status and a sign-out button when signed in. It does not request
 roles or permissions. Local builds without Supabase settings show a
 configuration message when the sign-in button is pressed.
 
+The app uses Vue I18n with Russian as its only locale. Edit the
+[Russian messages](../frontend/src/locales/ru.ts) for button labels,
+session states and errors. The JavaScript-disabled fallback stays in
+[`index.html`](../frontend/index.html).
+
 ## Configure the project
 
 1. In the Supabase Dashboard [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration),

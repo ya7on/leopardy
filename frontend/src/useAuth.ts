@@ -3,71 +3,80 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { createSupabase } from './supabase'
 
 type AuthClient = SupabaseClient['auth']
-type AuthState = 'pending' | 'signedOut' | 'signedIn' | 'sessionError' | 'startupError'
+type AuthState = 'idle' | 'signedOut' | 'signedIn' | 'redirecting' | 'signingOut' | 'checking'
+type AuthError =
+  | 'incomplete'
+  | 'missingVerifier'
+  | 'exchange'
+  | 'sessionRestore'
+  | 'notConfigured'
+  | 'login'
+  | 'logout'
+  | 'startup'
 
-async function finishSignIn(auth: AuthClient) {
+async function finishSignIn(auth: AuthClient): Promise<AuthError | undefined> {
   const params = new URLSearchParams(location.search)
   const code = params.get('code')
   const failed = params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
-  if (!failed && !code) return ''
+  if (!failed && !code) return
 
   try {
-    if (failed || !code) return 'Вход не завершён. Попробуй ещё раз.'
+    if (failed || !code) return 'incomplete'
     const { error } = await auth.exchangeCodeForSession(code)
-    if (!error) return ''
+    if (!error) return
     if (error.code === 'pkce_code_verifier_not_found') {
-      return 'Начни вход заново в том же браузере.'
+      return 'missingVerifier'
     }
-    return 'Не удалось получить сессию. Войди ещё раз.'
+    return 'exchange'
   } finally {
     history.replaceState(null, '', '/')
   }
 }
 
 export function useAuth() {
-  const state = ref<AuthState>('pending')
-  const message = ref('')
+  const state = ref<AuthState>('idle')
+  const errorCode = ref<AuthError>()
   let auth: AuthClient | undefined
   let subscription: Subscription | undefined
   let revision = 0
 
-  function show(next: AuthState, text = '') {
+  function show(next: AuthState, error?: AuthError) {
     state.value = next
-    message.value = text
+    errorCode.value = error
   }
 
-  async function checkSession(signedOutMessage = '') {
+  async function checkSession(callbackError?: AuthError) {
     if (!auth) return
     const current = ++revision
     const { data, error } = await auth.getSession()
     if (current !== revision) return
-    if (error) return show('sessionError', 'Не удалось восстановить вход.')
-    if (!data.session) return show('signedOut', signedOutMessage)
-    show('signedIn', 'Вы вошли в систему')
+    if (error) return show('idle', 'sessionRestore')
+    if (!data.session) return show('signedOut', callbackError)
+    show('signedIn')
   }
 
   async function login() {
-    if (!auth) return show('signedOut', 'Для входа нужно настроить Supabase.')
+    if (!auth) return show('signedOut', 'notConfigured')
     ++revision
-    show('pending', 'Переходим в Telegram…')
+    show('redirecting')
     const { error } = await auth.signInWithOAuth({
       provider: 'custom:telegram',
       options: { redirectTo: location.origin + '/' },
     })
-    if (error) show('signedOut', 'Не удалось открыть Telegram.')
+    if (error) show('signedOut', 'login')
   }
 
   async function logout() {
     if (!auth) return
     ++revision
-    show('pending', 'Выходим…')
+    show('signingOut')
     const { error } = await auth.signOut({ scope: 'local' })
-    if (error) return show('signedIn', 'Не удалось выйти. Попробуй ещё раз.')
+    if (error) return show('signedIn', 'logout')
     show('signedOut')
   }
 
   function retry() {
-    show('pending', 'Проверяем сессию…')
+    show('checking')
     return checkSession()
   }
 
@@ -79,7 +88,7 @@ export function useAuth() {
     try {
       auth = createSupabase()?.auth
       if (!auth) return show('signedOut')
-      const callbackMessage = await finishSignIn(auth)
+      const callbackError = await finishSignIn(auth)
       if (!auth) return
 
       // Another tab may have exchanged the single-use code. Listen even after a failed callback.
@@ -93,9 +102,9 @@ export function useAuth() {
         }
       }).data.subscription
       window.addEventListener('pageshow', onPageShow)
-      await checkSession(callbackMessage)
+      await checkSession(callbackError)
     } catch {
-      show('startupError', 'Не удалось запустить вход. Обнови страницу.')
+      show('idle', 'startup')
     }
   })
 
@@ -106,5 +115,5 @@ export function useAuth() {
     window.removeEventListener('pageshow', onPageShow)
   })
 
-  return { state, message, login, retry, logout }
+  return { state, errorCode, login, retry, logout }
 }
