@@ -6,6 +6,7 @@ import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
+import * as gameEvents from '../_shared/repo/game-events.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
@@ -41,7 +42,8 @@ export default {
         }
 
         const roll = await diceRolls.create(tx, { min: MIN_ROLL, max: MAX_ROLL })
-        await playerMovements.create(tx, { playerId: player.id, diceRollId: roll.id })
+        const event = await gameEvents.create(tx, { gameId: player.game_id, playerId: player.id })
+        await playerMovements.create(tx, { playerId: player.id, diceRollId: roll.id, eventId: event.id })
         const updated = await players.move(tx, { playerId: player.id, userId, steps: roll.value })
 
         return { value: roll.value, position: updated.position }

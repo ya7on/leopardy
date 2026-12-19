@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(22);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
@@ -52,20 +52,60 @@ INSERT INTO public.dice_rolls (id, min, max, value) VALUES
   ('30000000-0000-4000-a000-000000000001', 1, 3, 1),
   ('30000000-0000-4000-a000-000000000002', 1, 3, 3),
   ('30000000-0000-4000-a000-000000000003', 1, 3, 2);
-INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
-VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001', '2026-12-17 23:59:59+00');
 
 SELECT throws_ok($$
-  INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
-  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002', '2026-12-17 00:00:00+00')
+  INSERT INTO public.game_events (player_id) VALUES ('20000000-0000-4000-a000-000000000001')
+$$, '23502', NULL, 'An event requires a game');
+SELECT throws_ok($$
+  INSERT INTO public.game_events (game_id) VALUES ('10000000-0000-4000-a000-000000000001')
+$$, '23502', NULL, 'An event requires a player');
+SELECT throws_ok($$
+  INSERT INTO public.game_events (game_id, player_id)
+  VALUES ('10000000-0000-4000-a000-000000000003', '20000000-0000-4000-a000-000000000001')
+$$, '23503', NULL, 'An event must reference an existing game');
+SELECT throws_ok($$
+  INSERT INTO public.game_events (game_id, player_id)
+  VALUES ('10000000-0000-4000-a000-000000000001', '20000000-0000-4000-a000-000000000003')
+$$, '23503', NULL, 'An event must reference an existing player');
+WITH created AS (
+  INSERT INTO public.game_events (game_id, player_id)
+  VALUES ('10000000-0000-4000-a000-000000000001', '20000000-0000-4000-a000-000000000001')
+  RETURNING id, created_at
+)
+SELECT ok(id IS NOT NULL AND created_at = NOW(), 'An event gets an ID and creation time') FROM created;
+
+SELECT throws_ok($$
+  INSERT INTO public.player_movements (player_id, dice_roll_id)
+  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001')
+$$, '23502', NULL, 'A movement requires an event');
+SELECT throws_ok($$
+  INSERT INTO public.player_movements (player_id, dice_roll_id, event_id)
+  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001',
+    '50000000-0000-4000-a000-000000000001')
+$$, '23503', NULL, 'A movement must reference an existing event');
+
+INSERT INTO public.game_events (id, game_id, player_id) VALUES
+  ('50000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '20000000-0000-4000-a000-000000000001'),
+  ('50000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000001', '20000000-0000-4000-a000-000000000001'),
+  ('50000000-0000-4000-a000-000000000003', '10000000-0000-4000-a000-000000000002', '20000000-0000-4000-a000-000000000002');
+INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
+VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001',
+  '50000000-0000-4000-a000-000000000001', '2026-12-17 23:59:59+00');
+
+SELECT throws_ok($$
+  INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
+  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002',
+    '50000000-0000-4000-a000-000000000002', '2026-12-17 00:00:00+00')
 $$, '23505', NULL, 'Different local dates within one UTC day still conflict');
 SELECT lives_ok($$
-  INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
-  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002', '2026-12-18 00:00:00+00')
+  INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
+  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002',
+    '50000000-0000-4000-a000-000000000002', '2026-12-18 00:00:00+00')
 $$, 'The same player can move again at UTC midnight on the same local date');
 SELECT lives_ok($$
-  INSERT INTO public.player_movements (player_id, dice_roll_id, created_at)
-  VALUES ('20000000-0000-4000-a000-000000000002', '30000000-0000-4000-a000-000000000003', '2026-12-18 00:00:00+00')
+  INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
+  VALUES ('20000000-0000-4000-a000-000000000002', '30000000-0000-4000-a000-000000000003',
+    '50000000-0000-4000-a000-000000000003', '2026-12-18 00:00:00+00')
 $$, 'The same user can move in another game on the same UTC day');
 
 SELECT * FROM finish();
