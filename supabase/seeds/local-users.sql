@@ -21,7 +21,22 @@ WITH new_users AS (
   SELECT id FROM new_users
   UNION ALL
   SELECT id FROM auth.users WHERE email = 'admin@example.test' AND NOT is_sso_user
+), player_role AS (
+  INSERT INTO private.user_roles (user_id, role)
+  SELECT id, 'player' FROM local_admin
+  ON CONFLICT (user_id, role) DO NOTHING
+), local_game AS (
+  SELECT 'c567539d-2fba-42e2-ba78-486ed9c1ac6c'::UUID AS id
+), new_game AS (
+  INSERT INTO public.games (id, board_id, name, starts_at)
+  SELECT local_game.id, boards.id, 'Тестовая игра', NOW()
+  FROM local_game CROSS JOIN public.boards
+  WHERE boards.name = 'Default board'
+  ORDER BY boards.created_at, boards.id
+  LIMIT 1
+  ON CONFLICT (id) DO NOTHING
 )
-INSERT INTO private.user_roles (user_id, role)
-SELECT id, 'player' FROM local_admin
-ON CONFLICT (user_id, role) DO NOTHING;
+INSERT INTO public.players (game_id, user_id)
+SELECT local_game.id, local_admin.id
+FROM local_game CROSS JOIN local_admin
+ON CONFLICT (game_id, user_id) DO NOTHING;
