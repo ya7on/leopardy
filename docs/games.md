@@ -106,6 +106,26 @@ The shared [`Game` DTO](../supabase/functions/_shared/dto.ts) contains
 Timestamps are ISO 8601 strings in UTC. An unnamed game has a `null` name,
 and `finishedAt` is `null` until the game ends.
 
+## Get game
+
+Call the [get-game Edge Function](../supabase/functions/get-game/index.ts)
+with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+permission and the game's UUID.
+
+```js
+const { data, error } = await client.functions.invoke('get-game', {
+  body: { gameId },
+})
+if (error) throw error
+const { game } = data
+```
+
+The response contains one `game` in the same format as [list-games](#list-games).
+Players can read their upcoming, active and finished games. The
+[query](../supabase/functions/_shared/repo/games.ts) checks both the game ID
+and the verified user ID. A missing game and a game the caller has not joined
+both return HTTP 404. Use POST with a valid UUID in `gameId` to avoid HTTP 400.
+
 ## Row timestamps
 
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
