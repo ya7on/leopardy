@@ -1,6 +1,6 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type Permission = 'game.play'
+export type Permission = 'game.read' | 'game.play'
 
 export type Role = 'player'
 

@@ -49,18 +49,28 @@ Data API and enforce permissions on the server for protected actions.
 
 ### Configure role permissions
 
-The [RBAC migration](../supabase/migrations/20261216000000_rbac.sql) creates
-the `private` schema and the role and permission tables. Local Supabase and
-new GitHub preview branches load
-the [RBAC seed](../supabase/seeds/rbac.sql) to grant `game.play` to `player`.
+The `player` role has two independent permissions by default.
 
-Production deployments skip the seed. To grant `game.play` in production,
-run the seed in **Dashboard → SQL Editor** after the migration. It adds
-the mapping only if missing and leaves other grants and assignments intact.
-To revoke it, remove the row in **Table Editor → private → role_permissions**.
-Players keep their role. Unless another role grants the permission, the next
-`get-me` response omits it and `list-games`, `get-game`, `get-board`, `list-players`,
-`get-my-player` and `daily-roll` return HTTP 403.
+| Permission | Access |
+| --- | --- |
+| `game.read` | `list-games`, `get-game`, `get-board`, `list-players`, `get-my-player` and game broadcasts |
+| `game.play` | `daily-roll` |
+
+Neither permission implies the other. The caller still needs to belong to the
+game for game-specific requests and broadcasts. Boards are shared. Signed-in
+users can call `get-me` and subscribe to their own user channel without either
+permission.
+
+The [migration](../supabase/migrations/20261219010001_split_game_permissions.sql)
+adds `game.read` to roles that already have `game.play`. Local Supabase and new
+GitHub preview branches load the [RBAC seed](../supabase/seeds/rbac.sql).
+For a new production database, run the seed in **Dashboard → SQL Editor**
+after applying migrations. Running it again restores any missing default grants.
+
+To revoke a permission for all players, remove its row in
+**Table Editor → private → role_permissions**. Players keep their role.
+Unless another role grants the permission, the next `get-me` response omits
+it and requests that require it return HTTP 403.
 
 ### Assign or revoke a role
 
@@ -90,14 +100,14 @@ When you change a database enum, update the corresponding TypeScript type.
 
 ### Require a permission
 
-Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
+Add [`withPermission('game.read')`](../supabase/functions/_shared/middlewares/with-permission.ts)
 after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
 and any HTTP method check.
 On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
 uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
 grants the required permission. Handlers use the verified `userId` to check
-ownership or game membership where required. Boards are shared, so
-`get-board` only requires `game.play` after authentication.
+ownership or game membership where required. Use `withPermission('game.play')` for
+`daily-roll`.
 
 ### Get the current user
 
@@ -125,8 +135,8 @@ with no permissions still appears in `roles`.
 ```js
 const { data, error } = await client.functions.invoke('get-me')
 if (error) throw error
-// Example result for a player with game.play
-// { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play'] }
+// Example result for a player with both permissions
+// { id: '00000000-0000-4000-a000-000000000001', roles: ['player'], permissions: ['game.play', 'game.read'] }
 ```
 
 ### Edge Function responses
@@ -198,8 +208,8 @@ and the order and contents of the requested board's tiles.
 The `get-my-player` test checks that the player ID and last roll belong to the
 caller in the requested game, including a game with no rolls.
 The `daily-roll` test checks grants and revocation with the same token,
-ownership, concurrent rolls and rollback. The RBAC test revokes `game.play`
-from the role inside a transaction and rolls the change back.
+ownership, concurrent rolls and rollback. The RBAC test revokes each permission
+in a separate transaction, checks that the other still works and rolls back.
 
 Local Edge Runtime uses `oneshot` so each request loads the current code.
 If a database-only stack or a stack with the previous runtime policy is
@@ -220,8 +230,8 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
 to the local API URL and publishable key from `npx supabase@3.6.0 status`.
 Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
 `admin@example.test` and password `pass`. The `get-me` response should
-include the `player` role and the `game.play` permission. The seed does
-not add the account to any games. Mock Telegram for tests.
+include the `player` role and both `game.play` and `game.read`. The seed
+does not add the account to any games. Mock Telegram for tests.
 
 CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
 mode, then `npm run build` to produce the static site in `frontend/dist/`.

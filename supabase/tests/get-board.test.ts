@@ -3,7 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-board'
 
-Deno.test('get-board requires game.play and returns ordered tiles without game membership', async () => {
+Deno.test('get-board requires game.read and returns ordered tiles without game membership', async () => {
   const boardId = crypto.randomUUID()
   const otherBoardId = crypto.randomUUID()
   assert.equal((await request(path, { boardId })).status, 401)

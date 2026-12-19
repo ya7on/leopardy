@@ -20,7 +20,7 @@ Deno.test('the local email fixture requires its password and has player access',
 
     const me = await request('/functions/v1/get-me', {}, token)
     assert.equal(me.status, 200)
-    assert.deepEqual(me.body, { id: user.id, roles: ['player'], permissions: ['game.play'] })
+    assert.deepEqual(me.body, { id: user.id, roles: ['player'], permissions: ['game.play', 'game.read'] })
   } finally {
     const logout = await request('/auth/v1/logout?scope=local', {}, token)
     assert.equal(logout.status, 204)

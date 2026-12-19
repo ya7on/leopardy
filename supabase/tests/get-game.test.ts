@@ -3,7 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-game'
 
-Deno.test('get-game requires game.play and returns only the requested game for its players', async () => {
+Deno.test('get-game requires game.read and returns only the requested game for its players', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   const upcomingId = crypto.randomUUID()

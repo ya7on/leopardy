@@ -11,7 +11,7 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claims = '{"sub":"00000000-0000-4000-a000-000000000001"}';
 SELECT results_eq($$SELECT topic, extension FROM realtime.messages$$,
   $$VALUES (realtime.topic(), 'broadcast'::TEXT)$$,
-  'Users without game.play can receive only their own broadcasts');
+  'Users without game permissions can receive only their own broadcasts');
 SELECT throws_ok($$INSERT INTO realtime.messages (topic, extension, private)
   VALUES (realtime.topic(), 'broadcast', TRUE)$$,
   '42501', NULL, 'Users cannot publish to their own channel');

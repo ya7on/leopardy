@@ -3,7 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-players'
 
-Deno.test('list-players requires game.play and lists only players of a game the caller joined', async () => {
+Deno.test('list-players requires game.read and lists only players of a game the caller joined', async () => {
   const gameId = crypto.randomUUID()
   assert.equal((await request(path, { gameId })).status, 401)
 

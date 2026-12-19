@@ -86,7 +86,7 @@ or Auth user while any player row references it.
 ## List games
 
 Call the [list-games Edge Function](../supabase/functions/list-games/index.ts)
-with a signed-in session and the [`game.play`](telegram-access.md#game-permissions)
+with a signed-in session and the [`game.read`](telegram-access.md#game-permissions)
 permission. The default POST request needs no body.
 
 ```js
@@ -109,7 +109,7 @@ and `finishedAt` is `null` until the game ends.
 ## Get game
 
 Call the [get-game Edge Function](../supabase/functions/get-game/index.ts)
-with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
 permission and the game's UUID.
 
 ```js
@@ -131,7 +131,7 @@ both return HTTP 404. A missing or invalid `gameId` returns HTTP 400.
 ## Get board
 
 Call the [get-board Edge Function](../supabase/functions/get-board/index.ts)
-with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
 permission and a board UUID. The caller can read any board, even if they
 have not joined a game that uses it.
 
@@ -154,7 +154,7 @@ A missing or invalid `boardId` returns HTTP 400. An unknown board returns HTTP 4
 ## List players
 
 Call the [list-players Edge Function](../supabase/functions/list-players/index.ts)
-with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
 permission and the UUID of a game the caller has joined.
 
 ```js
@@ -176,7 +176,7 @@ the caller has not joined both return HTTP 404.
 ## Get my player
 
 Call the [get-my-player Edge Function](../supabase/functions/get-my-player/index.ts)
-with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+with a signed-in session, the [`game.read`](telegram-access.md#game-permissions)
 permission and the UUID of a game the caller has joined.
 
 ```js
@@ -358,8 +358,8 @@ include only fields that everyone in that audience may read.
 
 | Sender | Private topic | Who can subscribe |
 | --- | --- | --- |
-| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | Participants with `game.play` |
-| `sendUser(tx, { userId, ...message })` | `user:<userId>` | The signed-in owner, even without `game.play` |
+| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | Participants with `game.read` |
+| `sendUser(tx, { userId, ...message })` | `user:<userId>` | The signed-in owner, even without game permissions |
 
 Use the recipient's verified Auth user ID or one obtained from a scoped
 database query for `sendUser`. The [Realtime policies](../supabase/migrations/20261219000000_realtime.sql)

@@ -3,7 +3,7 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-games'
 
-Deno.test('list-games requires game.play and lists only the caller’s games across all stages', async () => {
+Deno.test('list-games requires game.read and lists only the caller’s games across all stages', async () => {
   assert.equal((await request(path, {})).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {

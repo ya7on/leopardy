@@ -20,7 +20,7 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
+      withPermission('game.read'),
     ],
     async (req, { userId }): Promise<Response> => {
       const body = await req.json().catch(() => null)

@@ -19,7 +19,7 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
+      withPermission('game.read'),
     ],
     async (_req, { userId }): Promise<Response> => {
       const list = await games.listByUserId(getDatabase(), { userId })

@@ -22,7 +22,7 @@ Deno.test('get-me requires a session and returns only the signed-in user’s cur
 
     await check([], [])
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
-    await check(['player'], ['game.play'])
+    await check(['player'], ['game.play', 'game.read'])
 
     await db.query('DELETE FROM private.user_roles WHERE user_id = $1', [id])
     await check([], [])
