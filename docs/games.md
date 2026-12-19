@@ -1,9 +1,9 @@
-# Boards, tiles, games, players, events, movements and coin transactions
+# Game data and daily rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.game_events`,
+`public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`, `public.game_events`,
 `public.dice_rolls`, `public.player_movements` and `public.coin_transactions`.
-All eight tables have row level security enabled. The `anon` and `authenticated`
+All these tables have row level security enabled. The `anon` and `authenticated`
 roles have no direct access to them.
 
 ## Boards and tiles
@@ -15,6 +15,11 @@ while a game or tile references it. Boards and tiles use generated UUIDs.
 Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
 `bonus`, `penalty`, and `gift`.
+
+## Items
+
+Each item has a generated UUID and a required `kind`. The `public.item_kind`
+enum is empty, so inserts will fail until it has at least one value.
 
 ## Games
 
@@ -50,7 +55,7 @@ or Auth user while any player row references it.
 
 ## Row timestamps
 
-All eight tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
+All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
 applies to `updated_at` on `boards`, `tiles`, `games` and `players`. PostgreSQL
 reads the clock for each value, so timestamps can differ within one transaction.
 Events can share a timestamp. Use `ORDER BY created_at, id` for a stable sort.

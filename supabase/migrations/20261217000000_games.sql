@@ -1,4 +1,5 @@
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
+CREATE TYPE public.item_kind AS ENUM ();
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -15,6 +16,12 @@ CREATE TABLE public.tiles (
   created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
   UNIQUE (board_id, position)
+);
+
+CREATE TABLE public.items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind public.item_kind NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
 
 CREATE TABLE public.games (
@@ -75,12 +82,13 @@ CREATE TABLE public.coin_transactions (
 
 ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.game_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.coin_transactions ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.boards, public.tiles, public.games, public.players,
+REVOKE ALL ON public.boards, public.tiles, public.items, public.games, public.players,
   public.game_events, public.dice_rolls, public.player_movements, public.coin_transactions
   FROM PUBLIC, anon, authenticated;

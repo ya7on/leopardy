@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(24);
+SELECT plan(26);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
@@ -14,6 +14,11 @@ SELECT ok(
   'A board gets an ID and timestamps at insertion'
 )
 FROM board;
+
+SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
+  '23502', NULL, 'An item requires a kind');
+SELECT throws_ok($$INSERT INTO public.items (kind) VALUES ('unknown')$$,
+  '22P02', NULL, 'An item cannot have an unknown kind');
 
 INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
 SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,

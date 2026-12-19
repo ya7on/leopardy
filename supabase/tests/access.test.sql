@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(24);
+SELECT plan(26);
 
 SELECT ok(
   NOT has_schema_privilege('anon', 'public', 'CREATE')
@@ -23,6 +23,7 @@ SELECT table_privs_are(t.schema_name::NAME, t.table_name::NAME, r.role_name::NAM
 FROM (VALUES
   ('public', 'boards'),
   ('public', 'tiles'),
+  ('public', 'items'),
   ('public', 'games'),
   ('public', 'players'),
   ('public', 'game_events'),
