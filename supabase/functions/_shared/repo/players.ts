@@ -48,6 +48,17 @@ export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUs
   return rows[0]
 }
 
+export async function getByUserIdForUpdate(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
+  const { rows } = await db.query<PlayerRow>(`
+    SELECT *
+    FROM public.players
+    WHERE user_id = $1 AND game_id = $2
+    FOR UPDATE
+  `, [userId, gameId])
+  if (!rows[0]) throw new NotFoundError('Player not found')
+  return rows[0]
+}
+
 type MovePositionInput = { playerId: string; userId: string; steps: number }
 
 export async function movePosition(db: QueryExecutor, { playerId, userId, steps }: MovePositionInput): Promise<PlayerRow> {

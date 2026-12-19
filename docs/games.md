@@ -1,4 +1,4 @@
-# Game data and daily rolls
+# Game data, purchases and daily rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
 `public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
@@ -276,6 +276,42 @@ a debit (negative) or no change (zero). One event can have multiple transactions
 
 Inserting a transaction leaves `players.coins` unchanged. When changing a
 balance, update the player and insert the transaction in one database transaction.
+
+## Buy item
+
+Call the [buy-item Edge Function](../supabase/functions/buy-item/index.ts)
+with a signed-in session, the game UUID and the catalog item's UUID.
+
+```js
+const { data, error } = await client.functions.invoke('buy-item', {
+  body: { gameId, itemId },
+})
+if (error) throw error
+const { player, item } = data
+```
+
+The response contains the updated [Player](#list-players) and one new
+[`InventoryItem`](../supabase/functions/_shared/dto.ts). Each successful
+request buys a separate copy, even when retrying after a lost response.
+
+Inside one transaction, [`players.getByUserIdForUpdate`](../supabase/functions/_shared/repo/players.ts)
+locks the caller's player row by game ID and verified user ID with
+`SELECT ... FOR UPDATE`. Concurrent purchases for this player wait for the
+lock before checking the balance. The handler checks that the game is active
+and reads the price from the catalog. A `NULL` price disables purchases.
+
+The handler deducts the price, adds a copy to `inventory` and records both
+the signed amount in `coin_transactions` and an `add` in `item_events` under
+one game event. A free item records a zero amount. The game receives
+`player.updated` and only the buyer receives `inventory.added`.
+A rollback discards all changes and both [broadcasts](#private-broadcasts).
+
+| HTTP status | Meaning |
+| --- | --- |
+| 400 | Use POST with valid UUIDs for both fields. |
+| 401 | Sign in first. |
+| 403 | The caller lacks `game.play`, the game is inactive, the item is unavailable or the balance is too low. |
+| 404 | The game, caller's player or catalog item does not exist. |
 
 ## Daily roll
 
