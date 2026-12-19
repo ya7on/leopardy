@@ -9,18 +9,11 @@ The session lasts only in memory and is lost on restart or browser reload.
 
 Run `make start` from the repository root to provision the
 [local account](../../docs/telegram-access.md#local-sign-in).
-Use the API URL and publishable key from `npx supabase@3.6.0 status`
-to create `godot/supabase.cfg` before launching or exporting the project.
-
-```ini
-[supabase]
-url="http://127.0.0.1:54321"
-publishable_key="sb_publishable_..."
-```
-
-Git ignores this file, but the Web export includes it. Use only public
-settings. Never put a secret or service role key in this file.
-Without it, the form reports that sign-in is not configured.
+F5 and debug exports use the local Supabase URL and publishable key from
+the `.debug` overrides in `project.godot`. The release defaults are empty,
+so a release build reports that sign-in is not configured.
+Project settings can be read from exported builds. Never put a secret or
+service role key there.
 
 Try an incorrect password, then retry with the local account's password.
 The form should show a credentials error and then a success message.
@@ -34,7 +27,7 @@ from the repository root.
 Edit `translations/translations.csv` and let Godot reimport it. Commit the
 generated `.translation` files with the CSV so the first launch can load them.
 
-## Web export
+## Local Web preview
 
 Install the matching Godot Web export templates. From the repository root,
 run the following commands.
@@ -42,7 +35,7 @@ run the following commands.
 ```sh
 mkdir -p godot/build/web
 godot --headless --path godot --import
-godot --headless --path godot --export-release HTML5
+godot --headless --path godot --export-debug HTML5
 python3 -m http.server 5173 --bind 127.0.0.1 --directory godot/build/web
 ```
 

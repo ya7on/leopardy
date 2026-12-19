@@ -4,11 +4,8 @@ extends Node
 
 
 func _ready() -> void:
-	var config := ConfigFile.new()
-	if config.load("res://supabase.cfg") != OK:
-		return
-	var url := str(config.get_value("supabase", "url", ""))
-	var key := str(config.get_value("supabase", "publishable_key", ""))
+	var url: String = ProjectSettings.get_setting_with_override("supabase/url")
+	var key: String = ProjectSettings.get_setting_with_override("supabase/publishable_key")
 	if not key.begins_with("sb_publishable_"):
 		return
 	if not url.begins_with("https://") and not url.begins_with("http://127.0.0.1:"):
