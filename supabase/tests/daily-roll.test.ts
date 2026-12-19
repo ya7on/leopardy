@@ -201,13 +201,16 @@ Deno.test('daily-roll broadcasts inventory.added only to the recipient of an awa
           await assertBroadcasts(db, `game:${gameId}`, {
             event: 'player.updated', payload: { player: { id: playerId, position: value, coins: 7 } },
           })
-          const inventory = await db.query('SELECT id, item_id FROM public.inventory WHERE player_id = $1', [playerId])
+          const inventory = await db.query(`
+            SELECT id, item_id, created_at FROM public.inventory WHERE player_id = $1
+          `, [playerId])
           assert.deepEqual(inventory.rows.map(row => row.item_id), reward ? [reward] : [])
           const messages: BroadcastEvent[] = []
           if (reward) {
+            const entry = inventory.rows[0]
             messages.push({
               event: 'inventory.added',
-              payload: { item: { id: inventory.rows[0].id, playerId, itemId: reward } },
+              payload: { item: { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() } },
             })
           }
           messages.push(await playerPrivateUpdate(gameId, token))
