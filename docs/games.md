@@ -173,6 +173,30 @@ Each [`Player`](../supabase/functions/_shared/dto.ts) contains only `id`,
 A missing or invalid `gameId` returns HTTP 400. A missing game and a game
 the caller has not joined both return HTTP 404.
 
+## Get my player
+
+Call the [get-my-player Edge Function](../supabase/functions/get-my-player/index.ts)
+with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+permission and the UUID of a game the caller has joined.
+
+```js
+const { data, error } = await client.functions.invoke('get-my-player', {
+  body: { gameId },
+})
+if (error) throw error
+const { playerId, lastRollAt } = data
+```
+
+Match `playerId` to `players[].id` from [list-players](#list-players) to find
+the caller's position and coins. `lastRollAt` is `null` before the first roll
+in this game. Otherwise it is the latest `player_movements.created_at` as an
+ISO 8601 string in UTC. The daily limit uses this timestamp and resets at
+midnight UTC.
+
+The [query](../supabase/functions/_shared/repo/players.ts) matches the game ID
+and the verified user ID. A missing or invalid `gameId` returns HTTP 400.
+A missing game and a game the caller has not joined both return HTTP 404.
+
 ## Row timestamps
 
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
