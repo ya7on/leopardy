@@ -1,9 +1,10 @@
-# Boards, tiles, games, players, events and movements
+# Boards, tiles, games, players, events, movements and coin transactions
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
 `public.boards`, `public.tiles`, `public.games`, `public.players`, `public.game_events`,
-`public.dice_rolls` and `public.player_movements`. All seven tables have row level
-security enabled. The `anon` and `authenticated` roles have no direct access to them.
+`public.dice_rolls`, `public.player_movements` and `public.coin_transactions`.
+All eight tables have row level security enabled. The `anon` and `authenticated`
+roles have no direct access to them.
 
 ## Boards and tiles
 
@@ -49,7 +50,7 @@ or Auth user while any player row references it.
 
 ## Row timestamps
 
-All seven tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
+All eight tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
 applies to `updated_at` on `boards`, `tiles`, `games` and `players`. PostgreSQL
 reads the clock for each value, so timestamps can differ within one transaction.
 Events can share a timestamp. Use `ORDER BY created_at, id` for a stable sort.
@@ -88,6 +89,15 @@ JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
 WHERE m.player_id = $1
 ORDER BY m.created_at DESC;
 ```
+
+## Coin transactions
+
+Each `public.coin_transactions` row links a player (`player_id`) to a game
+event (`event_id`). The required integer `amount` records a credit (positive),
+a debit (negative) or no change (zero). One event can have multiple transactions.
+
+Inserting a transaction leaves `players.coins` unchanged. When changing a
+balance, update the player and insert the transaction in one database transaction.
 
 ## Daily roll
 

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(22);
+SELECT plan(24);
 
 SELECT ok(
   NOT has_schema_privilege('anon', 'public', 'CREATE')
@@ -28,6 +28,7 @@ FROM (VALUES
   ('public', 'game_events'),
   ('public', 'dice_rolls'),
   ('public', 'player_movements'),
+  ('public', 'coin_transactions'),
   ('private', 'user_roles'),
   ('private', 'role_permissions')
 ) AS t(schema_name, table_name)

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(20);
+SELECT plan(24);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
@@ -107,6 +107,29 @@ SELECT lives_ok($$
   VALUES ('20000000-0000-4000-a000-000000000002', '30000000-0000-4000-a000-000000000003',
     '50000000-0000-4000-a000-000000000003', '2026-12-18 00:00:00+00')
 $$, 'The same user can move in another game on the same UTC day');
+
+SELECT throws_ok($$
+  INSERT INTO public.coin_transactions (player_id, event_id)
+  VALUES ('20000000-0000-4000-a000-000000000001', '50000000-0000-4000-a000-000000000001')
+$$, '23502', NULL, 'A coin transaction requires an amount');
+SELECT throws_ok($$
+  INSERT INTO public.coin_transactions (player_id, event_id, amount)
+  VALUES ('20000000-0000-4000-a000-000000000003', '50000000-0000-4000-a000-000000000001', 1)
+$$, '23503', NULL, 'A coin transaction must reference an existing player');
+SELECT throws_ok($$
+  INSERT INTO public.coin_transactions (player_id, event_id, amount)
+  VALUES ('20000000-0000-4000-a000-000000000001', '50000000-0000-4000-a000-000000000004', 1)
+$$, '23503', NULL, 'A coin transaction must reference an existing event');
+
+INSERT INTO public.coin_transactions (player_id, event_id, amount) VALUES
+  ('20000000-0000-4000-a000-000000000001', '50000000-0000-4000-a000-000000000001', 10),
+  ('20000000-0000-4000-a000-000000000001', '50000000-0000-4000-a000-000000000002', -5),
+  ('20000000-0000-4000-a000-000000000002', '50000000-0000-4000-a000-000000000003', 0);
+SELECT results_eq($$
+  SELECT amount FROM public.coin_transactions
+  WHERE player_id IN ('20000000-0000-4000-a000-000000000001', '20000000-0000-4000-a000-000000000002')
+  ORDER BY amount
+$$, $$VALUES (-5), (0), (10)$$, 'Coin transactions allow negative, zero and positive amounts');
 
 SELECT * FROM finish();
 ROLLBACK;
