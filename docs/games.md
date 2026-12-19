@@ -123,9 +123,12 @@ in parallel, each with its own loading, error and retry states.
   position past the highest tile (1 if there are no positive tiles).
   The default board finishes at 11. These markers are display-only.
 - [list-players](#list-players) supplies the positions and coins. The page
-  numbers players in the order returned by the server.
+  numbers players in the order returned by the server. The board and table
+  show matching numbered tokens. Players on the same cell appear together.
+  A player on an unmarked position gets a plain cell. Positions beyond the
+  finish appear on the finish cell, while the table keeps the server value.
 - [get-my-player](#get-my-player) identifies the caller's row by player ID
-  and supplies the time of their last roll, if any.
+  and supplies the time of their last roll, if any. The caller's token is gold.
 
 TanStack Query keys include the signed-in user ID and the game or board ID.
 Leaving the page cancels pending requests and discards the inactive queries.

@@ -2,10 +2,11 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
 import DailyRoll from './DailyRoll.vue'
-import type { Game } from './game'
+import GameBoard from './GameBoard.vue'
+import PlayerToken from './PlayerToken.vue'
+import type { Game, Player } from './game'
 import { getSupabase } from './supabase'
 
-type Player = { id: string; position: number; coins: number }
 type PlayerPrivate = { gameId: string; playerId: string; lastRollAt: string | null }
 
 const props = defineProps<{ userId: string; game: Game }>()
@@ -47,6 +48,13 @@ const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reload
 </script>
 
 <template>
+  <GameBoard
+    :key="game.boardId"
+    :user-id="userId"
+    :board-id="game.boardId"
+    :players="players ?? []"
+    :my-player-id="mine?.playerId"
+  />
   <article>
     <h3>{{ t('game.players') }}</h3>
     <p v-if="isPending">{{ t('game.loadingPlayers') }}</p>
@@ -66,6 +74,7 @@ const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reload
       <tbody>
         <tr v-for="(player, index) in players" :key="player.id" :class="{ mine: player.id === mine?.playerId }">
           <th scope="row">
+            <PlayerToken :number="index + 1" :mine="player.id === mine?.playerId" aria-hidden="true" />
             {{ player.id === mine?.playerId ? t('game.you') : t('game.playerNumber', { number: index + 1 }) }}
           </th>
           <td>{{ player.position }}</td>
@@ -99,6 +108,7 @@ const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reload
 table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 0; }
 th:first-child { text-align: left; }
+th .token { margin-right: 4px; }
 thead { color: #c8bfdd; font-size: 0.875rem; }
 tbody tr { border-top: 1px solid #ffffff20; }
 .mine { color: #ffca58; }
