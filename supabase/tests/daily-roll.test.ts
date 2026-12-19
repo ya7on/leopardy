@@ -66,13 +66,18 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
       assert.equal(events.rows.length, 1, 'Only the successful request creates an event')
 
       const saved = await db.query(`
-        SELECT m.event_id, r.min, r.max, r.value, p.position, p.coins
+        SELECT m.event_id, r.min, r.max, r.value, p.position, p.coins,
+               r.created_at <= e.created_at AND e.created_at <= m.created_at
+                 AND m.created_at <= p.updated_at AS in_order
         FROM public.players AS p
         JOIN public.player_movements AS m ON m.player_id = p.id
         JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
+        JOIN public.game_events AS e ON e.id = m.event_id
         WHERE p.id = $1
       `, [playerId])
-      assert.deepEqual(saved.rows, [{ event_id: events.rows[0].id, min: 1, max: 3, value, position, coins: 12 }])
+      assert.deepEqual(saved.rows, [{
+        event_id: events.rows[0].id, min: 1, max: 3, value, position, coins: 12, in_order: true,
+      }])
       const other = await db.query('SELECT position FROM public.players WHERE user_id = $1', [otherId])
       assert.deepEqual(other.rows, [{ position: 0 }])
     } finally {

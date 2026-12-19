@@ -10,7 +10,12 @@ WITH tile AS (
   VALUES ('40000000-0000-4000-a000-000000000001', -1, 'bonus')
   RETURNING id, created_at, updated_at
 )
-SELECT ok(id IS NOT NULL AND created_at = NOW() AND updated_at = NOW(), 'A tile gets an ID and timestamps')
+SELECT ok(
+  id IS NOT NULL
+  AND created_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP()
+  AND updated_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP(),
+  'A tile gets an ID and timestamps at insertion'
+)
 FROM tile;
 
 SELECT throws_ok($$
