@@ -93,7 +93,7 @@ export default {
         await realtime.sendUser(tx, {
           userId,
           event: 'my-player.updated',
-          payload: { gameId: player.game_id, myPlayer: toMyPlayer(player, movement) },
+          payload: { myPlayer: toMyPlayer(player, movement) },
         })
 
         return { value: roll.value, position: updated.position }

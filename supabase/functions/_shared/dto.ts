@@ -64,12 +64,14 @@ export function toPlayer(player: PlayerRow): Player {
 }
 
 export type MyPlayer = {
+  gameId: string
   playerId: string
   lastRollAt: string | null
 }
 
 export function toMyPlayer(player: PlayerRow, movement: PlayerMovementRow | null): MyPlayer {
   return {
+    gameId: player.game_id,
     playerId: player.id,
     lastRollAt: movement?.created_at.toISOString() ?? null,
   }

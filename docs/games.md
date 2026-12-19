@@ -184,9 +184,11 @@ const { data, error } = await client.functions.invoke('get-my-player', {
   body: { gameId },
 })
 if (error) throw error
-const { playerId, lastRollAt } = data
+myPlayerStore.upsert(data)
 ```
 
+The response is a [MyPlayer](../supabase/functions/_shared/dto.ts) with
+`gameId`, `playerId` and `lastRollAt`. Use `gameId` as the key in the local store.
 Match `playerId` to `players[].id` from [list-players](#list-players) to find
 the caller's position and coins. `lastRollAt` is `null` before the first roll
 in this game. Otherwise it is the latest `player_movements.created_at` as an
@@ -385,7 +387,7 @@ Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
 Every successful roll sends `my-player.updated` to the caller's private
-user topic. The same user can play several games, so use `payload.gameId`
+user topic. The same user can play several games, so use `payload.myPlayer.gameId`
 to update the right game. The [MyPlayer](../supabase/functions/_shared/dto.ts)
 in `payload.myPlayer` matches the [get-my-player](#get-my-player) response.
 Its `lastRollAt` comes from the saved movement and lets other tabs and
@@ -398,7 +400,7 @@ no eligible items produces no inventory broadcast.
 ```js
 const userChannel = client.channel(`user:${userId}`, { config: { private: true } })
   .on('broadcast', { event: 'my-player.updated' }, ({ payload }) => {
-    myPlayerStore.set(payload.gameId, payload.myPlayer)
+    myPlayerStore.upsert(payload.myPlayer)
   })
   .on('broadcast', { event: 'inventory.added' }, ({ payload }) => {
     inventoryStore.upsert(payload.item)

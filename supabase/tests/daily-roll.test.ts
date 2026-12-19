@@ -18,8 +18,9 @@ async function assertBroadcasts(db: Database, topic: string, ...messages: Broadc
 async function myPlayerUpdate(gameId: string, token: string): Promise<BroadcastEvent> {
   const response = await request('/functions/v1/get-my-player', { gameId }, token)
   assert.equal(response.status, 200)
+  assert.equal(response.body.gameId, gameId)
   assert.ok(response.body.lastRollAt)
-  return { event: 'my-player.updated', payload: { gameId, myPlayer: response.body } }
+  return { event: 'my-player.updated', payload: { myPlayer: response.body } }
 }
 
 Deno.test('daily-roll enforces game.play and game activity and advances only the caller once per day', async () => {
