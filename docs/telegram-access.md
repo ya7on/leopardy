@@ -1,7 +1,14 @@
 # Supabase authentication and access
 
-The [Godot title screen](../frontend/docs/runtime.md) has no sign-in flow.
-This guide covers the Supabase providers, permissions and local API tests.
+The [Godot Web client](../frontend/docs/runtime.md) supports Telegram
+and email/password sign-in. It has no registration or password reset UI.
+Supabase JS persists the session in the browser. Signing out uses local scope.
+
+Telegram uses the `custom:telegram` provider with PKCE. The redirect
+returns to the site root. The [bridge](../frontend/web/auth.ts) handles
+the callback itself, clears the callback URL and exchanges the code once,
+passing the flow ID when present. A failed callback still checks for
+an existing session before showing an error.
 
 ## Configure the project
 
@@ -200,8 +207,9 @@ shared seeds in `config.toml` so preview and production deployments skip
 the test account. Repeated runs restore the account's `player` role if
 missing and leave its credentials unchanged.
 
-For local API tests, sign in with `admin@example.test` and password
-`pass` using the local Supabase Auth endpoint. The `get-me` response
+Use `admin@example.test` and password `pass` in the
+[local browser build](../frontend/docs/runtime.md#local-preview)
+or with the local Supabase Auth endpoint. The `get-me` response
 should include the `player` role and the `game.play` permission. The
 seed also joins this account to one active test game on the default
 board. Running it again preserves the game, player ID, position and

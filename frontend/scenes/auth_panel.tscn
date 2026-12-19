@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/auth_panel.gd" id="1_auth"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Field"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.0902, 0.0588, 0.1804, 0.9098)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4667, 0.3922, 0.5882, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Focus"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.8118, 0.4, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Gold"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(1, 0.7922, 0.3451, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.8745, 0.5294, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+shadow_color = Color(0.6549, 0.3961, 0.1647, 1)
+shadow_size = 1
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_GoldHover"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(1, 0.8549, 0.502, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.9294, 0.6667, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Blue"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.0941, 0.4275, 0.6627, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2588, 0.6157, 0.8549, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+shadow_color = Color(0.0627, 0.2667, 0.4431, 1)
+shadow_size = 1
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_BlueHover"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.1294, 0.5098, 0.749, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3882, 0.7098, 0.9294, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="Theme" id="Theme_auth"]
+default_font_size = 15
+Button/styles/focus = SubResource("StyleBoxFlat_Focus")
+Button/styles/disabled = SubResource("StyleBoxFlat_Field")
+LineEdit/styles/normal = SubResource("StyleBoxFlat_Field")
+LineEdit/styles/read_only = SubResource("StyleBoxFlat_Field")
+LineEdit/styles/focus = SubResource("StyleBoxFlat_Focus")
+LineEdit/colors/font_placeholder_color = Color(0.7843, 0.7333, 0.8706, 1)
+LineEdit/colors/caret_color = Color(1, 0.7922, 0.3451, 1)
+
+[node name="AuthPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(268, 0)
+theme = SubResource("Theme_auth")
+theme_override_constants/separation = 12
+script = ExtResource("1_auth")
+
+[node name="Form" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Telegram" type="Button" parent="Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_Blue")
+theme_override_styles/hover = SubResource("StyleBoxFlat_BlueHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_Blue")
+text = "Войти через Telegram"
+
+[node name="Divider" type="Label" parent="Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.851, 0.7922, 0.9216, 1)
+theme_override_font_sizes/font_size = 13
+text = "или"
+horizontal_alignment = 1
+
+[node name="Email" type="LineEdit" parent="Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "Электронная почта"
+
+[node name="Password" type="LineEdit" parent="Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "Пароль"
+secret = true
+virtual_keyboard_type = 6
+
+[node name="Login" type="Button" parent="Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_Gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_GoldHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_Gold")
+theme_override_colors/font_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_hover_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_pressed_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_focus_color = Color(0.149, 0.0902, 0.2157, 1)
+text = "Войти"
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Проверяем сессию…"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Problem" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7412, 0.7098, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Logout" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_Gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_GoldHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_Gold")
+theme_override_colors/font_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_hover_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_pressed_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_focus_color = Color(0.149, 0.0902, 0.2157, 1)
+text = "Выйти"
+
+[node name="Retry" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_Gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_GoldHover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_Gold")
+theme_override_colors/font_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_hover_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_pressed_color = Color(0.149, 0.0902, 0.2157, 1)
+theme_override_colors/font_focus_color = Color(0.149, 0.0902, 0.2157, 1)
+text = "Повторить проверку"
+
+[connection signal="pressed" from="Form/Telegram" to="." method="_on_telegram_pressed"]
+[connection signal="text_submitted" from="Form/Email" to="." method="_on_email_submitted"]
+[connection signal="text_submitted" from="Form/Password" to="." method="_on_password_submitted"]
+[connection signal="pressed" from="Form/Login" to="." method="_on_login_pressed"]
+[connection signal="pressed" from="Logout" to="." method="_on_logout_pressed"]
+[connection signal="pressed" from="Retry" to="." method="_on_retry_pressed"]

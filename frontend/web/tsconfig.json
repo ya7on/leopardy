@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "moduleDetection": "legacy",
+    "skipLibCheck": true,
+    "outDir": "../build/web",
+    "rootDir": ".",
+    "noEmitOnError": true
+  },
+  "include": ["auth.ts"]
+}

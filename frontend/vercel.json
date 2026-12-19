@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
+  "installCommand": "npm --prefix web ci",
   "buildCommand": "bash vercel-build.sh",
   "outputDirectory": "build/web",
   "redirects": [
