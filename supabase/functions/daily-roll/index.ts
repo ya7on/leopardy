@@ -9,6 +9,9 @@ import * as coinTransactions from '../_shared/repo/coin-transactions.ts'
 import * as diceRolls from '../_shared/repo/dice-rolls.ts'
 import * as gameEvents from '../_shared/repo/game-events.ts'
 import * as games from '../_shared/repo/games.ts'
+import * as inventory from '../_shared/repo/inventory.ts'
+import * as itemEvents from '../_shared/repo/item-events.ts'
+import * as items from '../_shared/repo/items.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as tiles from '../_shared/repo/tiles.ts'
@@ -63,8 +66,14 @@ export default {
             await coinTransactions.create(tx, { playerId: updated.id, eventId: event.id, amount })
             break
           }
-          case 'gift':
+          case 'gift': {
+            const item = await items.findRandomDrop(tx)
+            if (!item) break
+
+            await inventory.create(tx, { playerId: updated.id, itemId: item.id })
+            await itemEvents.create(tx, { eventId: event.id, kind: 'add', playerId: updated.id, itemId: item.id })
             break
+          }
         }
 
         return { value: roll.value, position: updated.position }

@@ -97,7 +97,6 @@ Deno.test('daily-roll applies the landing tile and records the actual coin chang
       { kind: 'penalty', coins: 7, amount: -5 },
       { kind: 'penalty', coins: 3, amount: -3 },
       { kind: 'penalty', coins: 0, amount: 0 },
-      { kind: 'gift', coins: 7, amount: null },
     ]) {
       const boardId = crypto.randomUUID()
       const gameId = crypto.randomUUID()
@@ -131,7 +130,74 @@ Deno.test('daily-roll applies the landing tile and records the actual coin chang
   })
 })
 
+Deno.test('daily-roll awards one eligible gift per movement or finishes without a reward', async () => {
+  await withUsers(async (db, { id, token }) => {
+    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
+    const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
+    const magnet = catalog.find(item => item.kind === 'magnet')
+    assert.ok(magnet)
+
+    try {
+      for (const reward of [magnet.id, null]) {
+        await db.query('UPDATE public.items SET drop_weight = CASE WHEN id = $1 THEN 2 END', [reward])
+        const boardId = crypto.randomUUID()
+        const gameId = crypto.randomUUID()
+        const playerId = crypto.randomUUID()
+        await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Gifts')", [boardId])
+        try {
+          await db.query(`
+            INSERT INTO public.tiles (board_id, position, kind)
+            VALUES ($1, 1, 'gift'), ($1, 2, 'gift'), ($1, 3, 'gift')
+          `, [boardId])
+          await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+          await db.query(`
+            INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 7)
+          `, [playerId, gameId, id])
+
+          const response = await request(path, { gameId }, token)
+          assert.equal(response.status, 200)
+          const { value } = response.body
+          assert.deepEqual(response.body, { value, position: value })
+          assert.equal((await request(path, { gameId }, token)).status, 500)
+
+          const movement = await db.query(`
+            SELECT p.position, p.coins, m.event_id, t.amount
+            FROM public.players AS p
+            JOIN public.player_movements AS m ON m.player_id = p.id
+            LEFT JOIN public.coin_transactions AS t ON t.player_id = p.id
+            WHERE p.id = $1
+          `, [playerId])
+          const eventId = movement.rows[0].event_id
+          assert.deepEqual(movement.rows, [{ position: value, coins: 7, event_id: eventId, amount: null }])
+          const inventory = await db.query('SELECT item_id FROM public.inventory WHERE player_id = $1', [playerId])
+          assert.deepEqual(inventory.rows, reward ? [{ item_id: reward }] : [])
+          const events = await db.query(`
+            SELECT event_id, kind, item_id FROM public.item_events WHERE player_id = $1
+          `, [playerId])
+          assert.deepEqual(events.rows, reward ? [{ event_id: eventId, kind: 'add', item_id: reward }] : [])
+        } finally {
+          await removeGame(db, gameId, boardId)
+        }
+      }
+    } finally {
+      for (const item of catalog) {
+        await db.query('UPDATE public.items SET drop_weight = $2 WHERE id = $1', [item.id, item.drop_weight])
+      }
+    }
+  })
+})
+
 async function removeGame(db: Database, gameId: string, boardId: string) {
+  await db.query(`
+    DELETE FROM public.item_events WHERE event_id IN (
+      SELECT id FROM public.game_events WHERE game_id = $1
+    )
+  `, [gameId])
+  await db.query(`
+    DELETE FROM public.inventory WHERE player_id IN (
+      SELECT id FROM public.players WHERE game_id = $1
+    )
+  `, [gameId])
   await db.query(`
     DELETE FROM public.coin_transactions WHERE player_id IN (
       SELECT id FROM public.players WHERE game_id = $1

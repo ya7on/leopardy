@@ -31,9 +31,8 @@ Shop availability and random drops are independent. Both settings can be `NULL`.
 
 The local [item seed](../supabase/seeds/items.sql) sets the banana price to
 5 coins and leaves the magnet unavailable in the shop. Both have weight 2,
-so each would have a 50% chance in a weighted draw between the two.
-Daily rolls do not award items yet. Rerunning the seed preserves existing
-catalog entries.
+so each has a 50% chance on a gift tile with the seeded catalog.
+Rerunning the seed preserves existing catalog entries.
 
 Both `public.inventory` and `public.item_events` require a `player_id`
 referencing `public.players(id)` and an `item_id` referencing `public.items(id)`.
@@ -151,13 +150,18 @@ are available once the start time has arrived and while `finished_at` is `NULL`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
-or the result. Only the tile at the final position affects the player's coins.
+or the result. Only the tile at the final position takes effect.
 
 - `bonus` adds 5 coins.
 - `penalty` deducts 5 coins or the remaining balance, whichever is smaller.
   A player with zero coins still completes the move and records a zero amount.
-- `gift` and positions without a tile leave the balance unchanged and create
-  no coin transaction.
+- `gift` awards one random item. Each eligible item's chance is its
+  `drop_weight` divided by the sum of all eligible weights. Shop prices
+  do not affect the draw. If no items are eligible, the move still completes
+  without an inventory entry or item event.
+
+Gift tiles and positions without a tile leave the balance unchanged and create
+no coin transaction. The response contains only `value` and `position`.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
 requires POST. [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
@@ -186,6 +190,12 @@ reads or updates.
 8. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts)
    and [record the signed amount](../supabase/functions/_shared/repo/coin-transactions.ts)
    with the same player and event IDs as the movement.
+9. For a gift, [draw an item](../supabase/functions/_shared/repo/items.ts).
+   PostgreSQL draws one integer from 1 through the total weight and selects
+   the first cumulative weight that reaches it. If an item is selected,
+   [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
+   and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
+   with the same player and game event IDs as the movement.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
