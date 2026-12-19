@@ -223,6 +223,33 @@ by game ID and verified user ID. It then uses the player's ID to
 A missing or invalid `gameId` returns HTTP 400.
 A missing game and a game the caller has not joined both return HTTP 404.
 
+## List my inventory
+
+Call the [list-my-inventory Edge Function](../supabase/functions/list-my-inventory/index.ts)
+with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
+permission and the UUID of a game the caller has joined.
+
+```js
+const { data, error } = await client.functions.invoke('list-my-inventory', {
+  body: { gameId },
+})
+if (error) throw error
+const { inventory } = data
+```
+
+The response has the shape `{ inventory: InventoryItem[] }`. Each
+[`InventoryItem`](../supabase/functions/_shared/dto.ts) represents one copy.
+Its `id` identifies the copy, `playerId` identifies the caller's player in
+this game, and `itemId` matches an entry in [list-items](#list-items).
+`createdAt` is the time the copy entered the inventory, expressed as an
+ISO 8601 string in UTC. Copies appear oldest first, with ties ordered by
+ascending `id`. An empty inventory returns `{ "inventory": [] }`.
+
+Players can read their inventory in upcoming, active and finished games.
+The handler resolves the player from `gameId` and the verified user ID.
+A missing or invalid `gameId` returns HTTP 400. A missing game and a game
+the caller has not joined both return HTTP 404.
+
 ## Row timestamps
 
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
@@ -467,14 +494,15 @@ const userChannel = client.channel(`user:${userId}`, { config: { private: true }
   .subscribe()
 ```
 
-`payload.item` is an [InventoryItem](../supabase/functions/_shared/dto.ts).
-Its `id` identifies the awarded copy, `playerId` identifies its owner within
-the game, and `itemId` references the catalog. Key the store by `id` so
-separate copies of the same catalog item remain distinct.
+`payload.item` matches an entry in [list-my-inventory](#list-my-inventory),
+including the copy's `createdAt` timestamp. Use `playerId` to match the
+event to the caller's player in a game. Key the store by `id` so separate
+copies of the same catalog item remain distinct.
 
 `daily-roll` sends all broadcasts inside the movement transaction.
 A rollback discards all messages. Broadcast delivery is best effort, so
-refresh the players and call `get-my-player` after subscribing or reconnecting.
+refresh the players and call `get-my-player` and `list-my-inventory` after
+subscribing or reconnecting.
 Remove the game channel
 with `await client.removeChannel(channel)` when leaving the game and the
 user channel with `await client.removeChannel(userChannel)` at sign-out.

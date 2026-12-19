@@ -96,6 +96,7 @@ export type InventoryItem = {
   id: string
   playerId: string
   itemId: string
+  createdAt: string
 }
 
 export function toInventoryItem(entry: InventoryEntryRow): InventoryItem {
@@ -103,5 +104,6 @@ export function toInventoryItem(entry: InventoryEntryRow): InventoryItem {
     id: entry.id,
     playerId: entry.player_id,
     itemId: entry.item_id,
+    createdAt: entry.created_at.toISOString(),
   }
 }

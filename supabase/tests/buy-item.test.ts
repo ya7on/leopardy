@@ -76,17 +76,18 @@ Deno.test('buy-item serializes competing purchases and records one debit and one
       assert.equal(responses[1].body.code, 'FORBIDDEN')
 
       const player = { id: playerId, position: 7, coins: 0 }
-      const item = { id: responses[0].body.item.id, playerId, itemId }
-      assert.deepEqual(responses[0].body, { player, item })
       const saved = await db.query(`
-        SELECT p.id, p.coins, i.id AS copy, i.item_id
+        SELECT p.id, p.coins, i.id AS copy, i.item_id, i.created_at
         FROM public.players AS p
         LEFT JOIN public.inventory AS i ON i.player_id = p.id
         WHERE p.game_id = $1 ORDER BY p.position
       `, [gameId])
+      const { copy, created_at } = saved.rows[1]
+      const item = { id: copy, playerId, itemId, createdAt: created_at.toISOString() }
+      assert.deepEqual(responses[0].body, { player, item })
       assert.deepEqual(saved.rows, [
-        { id: otherPlayerId, coins: 10, copy: null, item_id: null },
-        { id: playerId, coins: 0, copy: item.id, item_id: itemId },
+        { id: otherPlayerId, coins: 10, copy: null, item_id: null, created_at: null },
+        { id: playerId, coins: 0, copy, item_id: itemId, created_at },
       ])
       const events = await db.query(`
         SELECT t.player_id, t.amount, i.kind, i.item_id
