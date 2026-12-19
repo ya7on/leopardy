@@ -1,8 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "installCommand": "",
+  "buildCommand": "bash vercel-build.sh",
+  "outputDirectory": "build/web",
+  "redirects": [
+    { "source": "/login", "destination": "/", "permanent": false },
+    { "source": "/games/:path*", "destination": "/", "permanent": false }
+  ]
 }

@@ -85,11 +85,6 @@ or Auth user while any player row references it.
 
 ## List games
 
-The [game list](../frontend/src/GameList.vue) loads after `get-me` returns
-the `game.play` permission. The frontend keeps the server's ordering and
-shows start and finish times in the browser's local time zone. The
-[local test account](telegram-access.md#local-sign-in) has one seeded game.
-
 Call the [list-games Edge Function](../supabase/functions/list-games/index.ts)
 with a signed-in session and the [`game.play`](telegram-access.md#game-permissions)
 permission. The default POST request needs no body.
@@ -110,40 +105,6 @@ The shared [`Game` DTO](../supabase/functions/_shared/dto.ts) contains
 `id`, `boardId`, `name`, `startsAt` and `finishedAt`.
 Timestamps are ISO 8601 strings in UTC. An unnamed game has a `null` name,
 and `finishedAt` is `null` until the game ends.
-
-## Game page
-
-The [game page](../frontend/src/pages/GamePage.vue) calls [get-game](#get-game)
-with the route's game ID. If the request succeeds, it loads three resources
-in parallel, each with its own loading, error and retry states.
-
-- [get-board](#get-board) uses the returned board ID to display the board
-  name and ordered cells with their positions and kinds. The frontend
-  shows start at position 0, then the positive tiles, then finish one
-  position past the highest tile (1 if there are no positive tiles).
-  The default board finishes at 11. These markers are display-only.
-- [list-players](#list-players) supplies the positions and coins. The page
-  numbers players in the order returned by the server. The board and table
-  show matching numbered tokens. Players on the same cell appear together.
-  A player on an unmarked position gets a plain cell. Positions beyond the
-  finish appear on the finish cell, while the table keeps the server value.
-- [get-my-player](#get-my-player) identifies the caller's row by player ID
-  and supplies the time of their last roll, if any. The caller's token is gold.
-
-TanStack Query keys include the signed-in user ID and the game or board ID.
-Leaving the page cancels pending requests and discards the inactive queries.
-
-While the game page is open, [GamePlayers](../frontend/src/GamePlayers.vue)
-subscribes to the [private game channel](#private-broadcasts). A `player.updated`
-event replaces the matching player in the cached list, so the token and table
-update together without changing player order. The page fetches a fresh list
-if the player is missing or a pending request could overwrite the move.
-For the caller's own move from another session, it also refreshes
-`get-my-player` to update the daily limit.
-
-The page warns players when the connection drops. It refreshes both player
-queries on subscription and reconnection to catch missed moves and removes
-the channel when the player leaves the page or signs out.
 
 ## Get game
 
@@ -379,17 +340,6 @@ A rollback discards all changes and both [broadcasts](#private-broadcasts).
 | 404 | The game, caller's player or catalog item does not exist. |
 
 ## Daily roll
-
-The [roll button](../frontend/src/DailyRoll.vue) is available once the game
-starts and the caller's private player data has loaded. It stays disabled
-while a roll is pending, after the game ends and until the next UTC midnight
-after a roll. The page displays the next roll time in the browser's time zone.
-The server enforces the limit.
-
-The frontend sends only the game ID and never retries a roll automatically.
-It displays the returned value and position on success. After each attempt,
-it uses `list-players` and `get-my-player` to refresh the balance, position
-and last roll time. This also covers a roll in another tab or a lost response.
 
 Call the [daily-roll Edge Function](../supabase/functions/daily-roll/index.ts)
 with the game UUID and a signed-in session.

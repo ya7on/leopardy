@@ -1,34 +1,7 @@
-# Telegram and email sign-in
+# Supabase authentication and access
 
-The site uses Supabase Auth for Telegram and email/password sign-in.
-The email form accepts existing accounts. The site has no registration
-or password reset flow. Both methods share session restoration and sign-out.
-
-Telegram sign-in uses PKCE. The callback still targets the site root.
-Vue Router forwards the query and fragment to `/login`. The browser
-exchanges the code once and clears the callback URL. If another tab
-already exchanged the code, the page uses the stored session or waits for
-a sign-in event. Local builds without Supabase settings show a
-configuration message when the sign-in button is pressed.
-
-## Pages
-
-- `/login` offers both sign-in methods. Successful sign-in opens `/games`.
-- `/games` calls [`get-me`](#get-the-current-user) to show the user's ID,
-  roles and permissions. Users with `game.play` also see their
-  [games](games.md#list-games). Each game links to its own page.
-- `/games/:gameId` loads the [game page](games.md#game-page) after
-  `get-game` verifies access. Users can return to the list even if the
-  game is unavailable.
-
-The app waits for session restoration before rendering a protected page.
-Reloading a game URL keeps signed-in users on that page. Signed-out users
-go to `/login`, including when another tab signs out.
-
-The app uses Vue I18n with Russian as its only locale. Edit the
-[Russian messages](../frontend/src/locales/ru.ts) for button labels,
-session states and errors. The JavaScript-disabled fallback stays in
-[`index.html`](../frontend/index.html).
+The [Godot title screen](../frontend/docs/runtime.md) has no sign-in flow.
+This guide covers the Supabase providers, permissions and local API tests.
 
 ## Configure the project
 
@@ -50,10 +23,6 @@ session states and errors. The JavaScript-disabled fallback stays in
    sign-ins in Supabase. Set the Site URL and allowed redirects to the site root.
 3. Enable the Email provider in Supabase Auth for password sign-in.
    Provision confirmed email accounts in the Supabase Dashboard.
-4. In Vercel, set the project root to `frontend` and provide `SUPABASE_URL`
-   and `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) before building.
-   Both values are public. Keep the bot token, OAuth secret and Supabase
-   secret keys out of the frontend. Rebuild after changing either variable.
 
 ## Game permissions
 
@@ -114,11 +83,6 @@ ownership or game membership where required. Games share boards and the item
 catalog, so `get-board` and `list-items` only require `game.play` after authentication.
 
 ### Get the current user
-
-The [games page](../frontend/src/pages/GamesPage.vue) uses TanStack Query with
-the signed-in user's ID in the query key. The request uses the Supabase
-session and sends no user ID. Signing out or switching accounts unmounts
-the view, aborts pending requests and discards the inactive query.
 
 The [Edge Function](../supabase/functions/get-me/index.ts) gets the caller's
 UUID from the verified session. [`rbac.listGrants`](../supabase/functions/_shared/repo/rbac.ts)
@@ -236,14 +200,9 @@ shared seeds in `config.toml` so preview and production deployments skip
 the test account. Repeated runs restore the account's `player` role if
 missing and leave its credentials unchanged.
 
-Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
-to the local API URL and publishable key from `npx supabase@3.6.0 status`.
-Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
-`admin@example.test` and password `pass`. The `get-me` response should
-include the `player` role and the `game.play` permission. The seed also
-joins this account to one active test game on the default board. Running
-it again preserves the game, player ID, position and coins. Mock Telegram
-for tests.
-
-CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
-mode, then `npm run build` to produce the static site in `frontend/dist/`.
+For local API tests, sign in with `admin@example.test` and password
+`pass` using the local Supabase Auth endpoint. The `get-me` response
+should include the `player` role and the `game.play` permission. The
+seed also joins this account to one active test game on the default
+board. Running it again preserves the game, player ID, position and
+coins. Mock Telegram for tests.

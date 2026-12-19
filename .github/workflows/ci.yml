@@ -20,15 +20,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uvx --from gdtoolkit==4.5.0 gdformat --check scripts
+      - run: uvx --from gdtoolkit==4.5.0 gdlint scripts
+      - uses: chickensoft-games/setup-godot@v2
         with:
-          node-version: 24
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
-        env:
-          SUPABASE_URL: http://127.0.0.1:54321
-          SUPABASE_PUBLISHABLE_KEY: sb_publishable_test
+          version: "4.8.0"
+          use-dotnet: false
+          include-templates: true
+      - run: bash export-web.sh
 
   supabase:
     runs-on: ubuntu-latest
