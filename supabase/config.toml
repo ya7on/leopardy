@@ -38,3 +38,7 @@ verify_jwt = true
 [functions.daily-roll]
 enabled = true
 verify_jwt = true
+
+[functions.buy-item]
+enabled = true
+verify_jwt = true
