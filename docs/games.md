@@ -13,7 +13,7 @@ while a game or tile references it. Boards and tiles use generated UUIDs.
 
 Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
-`give_coins` and `take_coins`. The daily roll does not yet apply tile effects.
+`bonus` and `penalty`. The daily roll does not yet apply tile effects.
 
 ## Games
 
