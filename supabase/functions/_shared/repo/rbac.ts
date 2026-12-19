@@ -1,9 +1,7 @@
-import type { Database as Schema } from '../database.private.types.ts'
 import type { QueryExecutor } from '../db.ts'
 
-export type Permission = Schema['private']['Enums']['app_permission']
-export type Role = Schema['private']['Enums']['app_role']
-export type Grant = { role: Role; permission: Permission | null }
+export type Permission = 'game.play'
+export type Grant = { role: string; permission: Permission | null }
 
 type HasPermissionInput = { userId: string; permission: Permission }
 

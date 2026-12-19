@@ -72,6 +72,9 @@ outside the transaction.
 
 ### Require a permission
 
+When a migration changes `private.app_permission`, update the
+[`Permission` type](../supabase/functions/_shared/repo/rbac.ts) in the same PR.
+
 Add [`withPermission('game.play')`](../supabase/functions/_shared/middlewares/with-permission.ts)
 after `withSupabase({ auth: 'user', errors: middlewareErrors })`, `withErrors()`
 and any HTTP method check.
@@ -154,15 +157,8 @@ Run these commands from the repository root with Docker and Node.js 24 installed
 They use Deno and the Supabase CLI via `npx`.
 
 - `make start` starts local Supabase and applies pending migrations and seeds.
-- `make types` generates [database.private.types.ts](../supabase/functions/_shared/database.private.types.ts)
-  for `private` and [database.public.types.ts](../supabase/functions/_shared/database.public.types.ts)
-  for `public` from the running local database. After changing either schema,
-  run `make start` followed by `make types` and commit the updated types.
 - `make check` runs `make start`, type-checks the Edge Functions, lints the
-  public schema and runs the pgTAP and Deno tests.
-
-After `make check`, CI runs `make types` and fails if either generated file
-differs from the committed version.
+  public schema and runs the pgTAP and Deno tests. CI runs the same command.
 
 pgTAP covers access controls, role assignments and game rules, including
 the UTC day boundary.
