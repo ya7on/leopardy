@@ -1,6 +1,6 @@
 SUPABASE := npx --yes supabase@3.6.0
 DENO := npx --yes deno@2.7.11
-PRIVATE_TYPES := supabase/functions/_shared/database.types.ts
+PRIVATE_TYPES := supabase/functions/_shared/database.private.types.ts
 PUBLIC_TYPES := supabase/functions/_shared/database.public.types.ts
 
 .PHONY: check start types

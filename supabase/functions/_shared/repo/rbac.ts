@@ -1,4 +1,4 @@
-import type { Database as Schema } from '../database.types.ts'
+import type { Database as Schema } from '../database.private.types.ts'
 import type { QueryExecutor } from '../db.ts'
 
 export type Permission = Schema['private']['Enums']['app_permission']

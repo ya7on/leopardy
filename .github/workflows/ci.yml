@@ -25,5 +25,5 @@ jobs:
         run: |
           make types
           git diff --exit-code -- \
-            supabase/functions/_shared/database.types.ts \
+            supabase/functions/_shared/database.private.types.ts \
             supabase/functions/_shared/database.public.types.ts
