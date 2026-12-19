@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { createSupabase } from './supabase'
 
 type AuthClient = SupabaseClient['auth']
-type AuthState = 'idle' | 'signedOut' | 'signedIn' | 'redirecting' | 'signingOut' | 'checking'
+type AuthState = 'idle' | 'signedOut' | 'signedIn' | 'redirecting' | 'signingIn' | 'signingOut' | 'checking'
 type AuthError =
   | 'incomplete'
   | 'missingVerifier'
@@ -11,6 +11,8 @@ type AuthError =
   | 'sessionRestore'
   | 'notConfigured'
   | 'login'
+  | 'invalidCredentials'
+  | 'passwordLogin'
   | 'logout'
   | 'startup'
 
@@ -55,7 +57,7 @@ export function useAuth() {
     show('signedIn')
   }
 
-  async function login() {
+  async function loginWithTelegram() {
     if (!auth) return show('signedOut', 'notConfigured')
     ++revision
     show('redirecting')
@@ -64,6 +66,16 @@ export function useAuth() {
       options: { redirectTo: location.origin + '/' },
     })
     if (error) show('signedOut', 'login')
+  }
+
+  async function loginWithPassword(email: string, password: string) {
+    if (!auth) return show('signedOut', 'notConfigured')
+    const current = ++revision
+    show('signingIn')
+    const { error } = await auth.signInWithPassword({ email, password })
+    if (current !== revision) return
+    if (!error) return show('signedIn')
+    show('signedOut', error.code === 'invalid_credentials' ? 'invalidCredentials' : 'passwordLogin')
   }
 
   async function logout() {
@@ -115,5 +127,5 @@ export function useAuth() {
     window.removeEventListener('pageshow', onPageShow)
   })
 
-  return { state, errorCode, login, retry, logout }
+  return { state, errorCode, loginWithTelegram, loginWithPassword, retry, logout }
 }

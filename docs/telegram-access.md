@@ -1,9 +1,13 @@
-# Telegram sign-in
+# Telegram and email sign-in
 
-The site signs in through Telegram using Supabase Auth and PKCE. The browser
+The site uses Supabase Auth for Telegram and email/password sign-in.
+The email form accepts existing accounts. The site has no registration
+or password reset flow. Both methods share session restoration and sign-out.
+
+Telegram sign-in uses PKCE. The browser
 exchanges each callback code once and checks the session. If another tab
 already exchanged the code, the page uses the stored session or waits for
-a sign-in event. The WIP screen offers Telegram sign-in and shows the
+a sign-in event. The WIP screen shows the
 session status and a sign-out button when signed in. It does not request
 roles or permissions. Local builds without Supabase settings show a
 configuration message when the sign-in button is pressed.
@@ -30,7 +34,9 @@ session states and errors. The JavaScript-disabled fallback stays in
    scopes `openid, profile` and **Allow users without email** enabled.
    Register the exact Supabase callback URL in BotFather. Allow first-time
    sign-ins in Supabase. Set the Site URL and allowed redirects to the site root.
-3. In Vercel, set the project root to `frontend` and provide `SUPABASE_URL`
+3. Enable the Email provider in Supabase Auth for password sign-in.
+   Provision confirmed email accounts in the Supabase Dashboard.
+4. In Vercel, set the project root to `frontend` and provide `SUPABASE_URL`
    and `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) before building.
    Both values are public. Keep the bot token, OAuth secret and Supabase
    secret keys out of the frontend. Rebuild after changing either variable.
@@ -196,10 +202,18 @@ new local configuration.
 
 Tests must use local services only. HTTP tests reject redirects.
 
-For the Vue frontend, run `npm ci` in `frontend/` and start Vite with
-`npm run dev`. To test sign-in locally, set `SUPABASE_URL` and
-`SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local` using local values.
-Mock Telegram for tests.
+### Local sign-in
+
+Run `make start` from the repository root. It runs the
+[local user seed](../supabase/seeds/local-users.sql) separately from the
+shared seeds in `config.toml` so preview and production deployments skip
+the test account. Repeated runs leave existing accounts unchanged.
+
+Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
+to the local API URL and publishable key from `npx supabase@3.6.0 status`.
+Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
+`admin@example.test` and password `pass`. This local account has no
+special permissions or game roles. Mock Telegram for tests.
 
 CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
 mode, then `npm run build` to produce the static site in `frontend/dist/`.
