@@ -5,3 +5,5 @@ export type Game = {
   startsAt: string
   finishedAt: string | null
 }
+
+export type Player = { id: string; position: number; coins: number }
