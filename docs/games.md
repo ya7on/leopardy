@@ -318,6 +318,8 @@ reads or updates.
    [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
    and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
    with the same player and game event IDs as the movement.
+10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
+    with the final player state and the roll value.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -346,3 +348,30 @@ receives a generic HTTP 500.
 | 404 | `NOT_FOUND` | The game does not exist or the caller has no player in it. |
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
+
+## Game broadcasts
+
+Subscribe to the private Supabase Realtime topic `game:<gameId>` with the
+signed-in client. The [receive policy](../supabase/migrations/20261219000000_game_broadcast.sql)
+requires both membership in that game and `game.play` when joining.
+Clients have no permission to publish to the private channel.
+
+```js
+const channel = client.channel(`game:${gameId}`, { config: { private: true } })
+  .on('broadcast', { event: 'player.moved' }, ({ payload }) => {
+    const { eventId, player, value } = payload
+    // Replace the player by ID using the final position and coin balance.
+  })
+  .subscribe()
+```
+
+The [GameEvents contract](../supabase/functions/_shared/events.ts) defines
+`player.moved`. Its `eventId` identifies the `game_events` row, `player` has
+the same fields as [list-players](#list-players), and `value` is the die result.
+Use `eventId` to identify repeated events. Realtime may add its own `id`.
+The broadcast omits the user's Auth ID and any gift details.
+
+`daily-roll` calls `realtime.send` once inside the movement transaction.
+A rollback discards the message. Broadcast delivery is best effort, so
+refresh the players after subscribing or reconnecting. Remove the channel
+with `await client.removeChannel(channel)` when leaving the game.

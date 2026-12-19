@@ -1,6 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
+import { toPlayer } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -14,6 +15,7 @@ import * as itemEvents from '../_shared/repo/item-events.ts'
 import * as items from '../_shared/repo/items.ts'
 import * as playerMovements from '../_shared/repo/player-movements.ts'
 import * as players from '../_shared/repo/players.ts'
+import * as realtime from '../_shared/repo/realtime.ts'
 import * as tiles from '../_shared/repo/tiles.ts'
 import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
@@ -51,18 +53,18 @@ export default {
         const roll = await diceRolls.create(tx, { min: MIN_ROLL, max: MAX_ROLL })
         const event = await gameEvents.create(tx, { gameId: player.game_id })
         await playerMovements.create(tx, { playerId: player.id, diceRollId: roll.id, eventId: event.id })
-        const updated = await players.movePosition(tx, { playerId: player.id, userId, steps: roll.value })
+        let updated = await players.movePosition(tx, { playerId: player.id, userId, steps: roll.value })
         const tile = await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
 
         switch (tile?.kind) {
           case 'bonus': {
-            await players.adjustCoins(tx, { playerId: updated.id, userId, amount: BONUS_COINS })
+            updated = await players.adjustCoins(tx, { playerId: updated.id, userId, amount: BONUS_COINS })
             await coinTransactions.create(tx, { playerId: updated.id, eventId: event.id, amount: BONUS_COINS })
             break
           }
           case 'penalty': {
             const amount = -Math.min(PENALTY_COINS, updated.coins)
-            await players.adjustCoins(tx, { playerId: updated.id, userId, amount })
+            updated = await players.adjustCoins(tx, { playerId: updated.id, userId, amount })
             await coinTransactions.create(tx, { playerId: updated.id, eventId: event.id, amount })
             break
           }
@@ -75,6 +77,12 @@ export default {
             break
           }
         }
+
+        await realtime.sendGame(tx, {
+          gameId: player.game_id,
+          event: 'player.moved',
+          payload: { eventId: event.id, player: toPlayer(updated), value: roll.value },
+        })
 
         return { value: roll.value, position: updated.position }
       })
