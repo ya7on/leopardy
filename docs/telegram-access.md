@@ -36,7 +36,8 @@ session states and errors. The JavaScript-disabled fallback stays in
    set the working directory to `.` and enable **Deploy to production** for
    `main`. Supabase applies the [migrations](../supabase/migrations/) and deploys
    the `get-me`, [list-games](games.md#list-games), [get-game](games.md#get-game),
-   [get-board](games.md#get-board), [list-players](games.md#list-players),
+   [get-board](games.md#get-board), [list-items](games.md#list-items),
+   [list-players](games.md#list-players),
    [get-my-player](games.md#get-my-player)
    and [daily-roll](games.md#daily-roll)
    Edge Functions declared in [config.toml](../supabase/config.toml).
@@ -71,8 +72,8 @@ run the seed in **Dashboard → SQL Editor** after the migration. It adds
 the mapping only if missing and leaves other grants and assignments intact.
 To revoke it, remove the row in **Table Editor → private → role_permissions**.
 Players keep their role. Unless another role grants the permission, the next
-`get-me` response omits it and `list-games`, `get-game`, `get-board`, `list-players`,
-`get-my-player` and `daily-roll` return HTTP 403.
+`get-me` response omits it and `list-games`, `get-game`, `get-board`, `list-items`,
+`list-players`, `get-my-player` and `daily-roll` return HTTP 403.
 
 ### Assign or revoke a role
 
@@ -108,8 +109,8 @@ and any HTTP method check.
 On every request, [`rbac.hasPermission`](../supabase/functions/_shared/repo/rbac.ts)
 uses `SELECT EXISTS` to check whether any role assigned to `userClaims.id`
 grants the required permission. Handlers use the verified `userId` to check
-ownership or game membership where required. Boards are shared, so
-`get-board` only requires `game.play` after authentication.
+ownership or game membership where required. Games share boards and the item
+catalog, so `get-board` and `list-items` only require `game.play` after authentication.
 
 ### Get the current user
 
@@ -207,6 +208,8 @@ The `get-game` test checks the requested game and verifies that a caller
 cannot use another user's ID to read a game they have not joined.
 The `get-board` test checks access without game membership, empty boards
 and the order and contents of the requested board's tiles.
+The `list-items` test checks access without game membership and verifies
+the catalog order and public fields, including items unavailable in the shop.
 The `get-my-player` test checks that the player ID and last roll belong to the
 caller in the requested game, including a game with no rolls.
 The `daily-roll` test checks grants and revocation with the same token,
