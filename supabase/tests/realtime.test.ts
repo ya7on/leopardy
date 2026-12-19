@@ -10,11 +10,10 @@ Deno.test('sendGame and sendUser send the same event to separate private topics 
   const userId = crypto.randomUUID()
   const topics = [`game:${gameId}`, `user:${userId}`]
   const message: BroadcastEvent = {
-    event: 'player.moved',
+    event: 'player.updated',
     payload: {
       eventId: crypto.randomUUID(),
       player: { id: crypto.randomUUID(), position: 2, coins: 0 },
-      value: 2,
     },
   }
   const query = `

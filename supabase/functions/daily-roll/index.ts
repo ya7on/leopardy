@@ -80,8 +80,8 @@ export default {
 
         await realtime.sendGame(tx, {
           gameId: player.game_id,
-          event: 'player.moved',
-          payload: { eventId: event.id, player: toPlayer(updated), value: roll.value },
+          event: 'player.updated',
+          payload: { eventId: event.id, player: toPlayer(updated) },
         })
 
         return { value: roll.value, position: updated.position }

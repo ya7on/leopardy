@@ -319,7 +319,7 @@ reads or updates.
    and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
    with the same player and game event IDs as the movement.
 10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
-    with the final player state and the roll value.
+    with the game event ID and final player state.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -352,8 +352,7 @@ receives a generic HTTP 500.
 ## Private broadcasts
 
 Both [senders](../supabase/functions/_shared/repo/realtime.ts) accept the same
-[BroadcastEvent](../supabase/functions/_shared/events.ts). Define each event
-name and payload once in `Events`. Choose the audience at the call site and
+[BroadcastEvent](../supabase/functions/_shared/events.ts) type. Choose the audience at the call site and
 include only fields that everyone in that audience may read.
 
 | Sender | Private topic | Who can subscribe |
@@ -364,20 +363,21 @@ include only fields that everyone in that audience may read.
 Use the recipient's verified Auth user ID or one obtained from a scoped
 database query for `sendUser`. Clients cannot publish on either private topic.
 
-`daily-roll` sends `player.moved` only to the game topic. Subscribe with
+`daily-roll` sends `player.updated` only to the game topic. Subscribe with
 the signed-in client.
 
 ```js
 const channel = client.channel(`game:${gameId}`, { config: { private: true } })
-  .on('broadcast', { event: 'player.moved' }, ({ payload }) => {
-    const { eventId, player, value } = payload
+  .on('broadcast', { event: 'player.updated' }, ({ payload }) => {
+    const { eventId, player } = payload
     // Replace the player by ID using the final position and coin balance.
   })
   .subscribe()
 ```
 
-The payload's `eventId` identifies the `game_events` row, `player` has
-the same fields as [list-players](#list-players), and `value` is the die result.
+The payload's `eventId` identifies the `game_events` row. The updated `player`
+has the same fields as [list-players](#list-players). Only the HTTP response
+includes the die result (`value`).
 Use `eventId` to identify repeated events. Realtime may add its own `id`.
 The broadcast omits the user's Auth ID and any gift details.
 
