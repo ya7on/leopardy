@@ -85,6 +85,11 @@ or Auth user while any player row references it.
 
 ## List games
 
+The [game list](../frontend/src/GameList.vue) loads after `get-me` returns
+the `game.play` permission. The frontend keeps the server's ordering and
+shows start and finish times in the browser's local time zone. The
+[local test account](telegram-access.md#local-sign-in) has one seeded game.
+
 Call the [list-games Edge Function](../supabase/functions/list-games/index.ts)
 with a signed-in session and the [`game.play`](telegram-access.md#game-permissions)
 permission. The default POST request needs no body.
