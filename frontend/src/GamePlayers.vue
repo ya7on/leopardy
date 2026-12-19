@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
+import DailyRoll from './DailyRoll.vue'
+import type { Game } from './game'
 import { getSupabase } from './supabase'
 
 type Player = { id: string; position: number; coins: number }
 type PlayerPrivate = { gameId: string; playerId: string; lastRollAt: string | null }
 
-const props = defineProps<{ userId: string; gameId: string }>()
+const props = defineProps<{ userId: string; game: Game }>()
 const { t, d } = useI18n()
 
 const { data: players, isPending, isError, refetch } = useQuery({
-  queryKey: ['list-players', props.userId, props.gameId],
+  queryKey: ['list-players', props.userId, props.game.id],
   queryFn: async ({ signal }) => {
     const client = getSupabase()
     if (!client) throw new Error('Supabase is not configured')
     const { data, error } = await client.functions.invoke<{ players: Player[] }>('list-players', {
-      body: { gameId: props.gameId },
+      body: { gameId: props.game.id },
       signal,
     })
     if (error) throw error
@@ -27,16 +29,16 @@ const { data: players, isPending, isError, refetch } = useQuery({
 })
 
 const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reloadMine } = useQuery({
-  queryKey: ['get-my-player', props.userId, props.gameId],
+  queryKey: ['get-my-player', props.userId, props.game.id],
   queryFn: async ({ signal }) => {
     const client = getSupabase()
     if (!client) throw new Error('Supabase is not configured')
     const { data, error } = await client.functions.invoke<PlayerPrivate>('get-my-player', {
-      body: { gameId: props.gameId },
+      body: { gameId: props.game.id },
       signal,
     })
     if (error) throw error
-    if (data?.gameId !== props.gameId || !data.playerId) throw new Error('Invalid get-my-player response')
+    if (data?.gameId !== props.game.id || !data.playerId) throw new Error('Invalid get-my-player response')
     return data
   },
   retry: false,
@@ -86,6 +88,11 @@ const { data: mine, isPending: loadingMine, isError: mineFailed, refetch: reload
       <span v-else>{{ t('game.noRolls') }}</span>
     </p>
   </article>
+  <DailyRoll
+    :game="game"
+    :user-id="userId"
+    :last-roll-at="mineFailed ? undefined : mine?.lastRollAt"
+  />
 </template>
 
 <style scoped>

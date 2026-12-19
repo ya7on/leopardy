@@ -279,6 +279,17 @@ balance, update the player and insert the transaction in one database transactio
 
 ## Daily roll
 
+The [roll button](../frontend/src/DailyRoll.vue) is available once the game
+starts and the caller's private player data has loaded. It stays disabled
+while a roll is pending, after the game ends and until the next UTC midnight
+after a roll. The page displays the next roll time in the browser's time zone.
+The server enforces the limit.
+
+The frontend sends only the game ID and never retries a roll automatically.
+It displays the returned value and position on success. After each attempt,
+it uses `list-players` and `get-my-player` to refresh the balance, position
+and last roll time. This also covers a roll in another tab or a lost response.
+
 Call the [daily-roll Edge Function](../supabase/functions/daily-roll/index.ts)
 with the game UUID and a signed-in session.
 

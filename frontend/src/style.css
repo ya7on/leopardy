@@ -42,6 +42,7 @@ h1 {
   background: #ffca5866;
 }
 section { width: min(100%, 20rem); margin: 36px auto 0; min-height: 60px; }
+main:has(.game-page) { width: 100%; box-sizing: border-box; }
 .game-page { width: min(100%, 40rem); }
 .game-page article {
   margin: 16px 0;
