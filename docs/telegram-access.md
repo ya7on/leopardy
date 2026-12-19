@@ -4,14 +4,25 @@ The site uses Supabase Auth for Telegram and email/password sign-in.
 The email form accepts existing accounts. The site has no registration
 or password reset flow. Both methods share session restoration and sign-out.
 
-Telegram sign-in uses PKCE. The browser
-exchanges each callback code once and checks the session. If another tab
+Telegram sign-in uses PKCE. The callback still targets the site root.
+Vue Router forwards the query and fragment to `/login`. The browser
+exchanges the code once and clears the callback URL. If another tab
 already exchanged the code, the page uses the stored session or waits for
-a sign-in event. After sign-in or session restoration, the WIP screen
-calls [`get-me`](#get-the-current-user) to show the user's ID, roles and
-permissions. If loading fails, the user can retry or sign out.
-Local builds without Supabase settings show a
+a sign-in event. Local builds without Supabase settings show a
 configuration message when the sign-in button is pressed.
+
+## Pages
+
+- `/login` offers both sign-in methods. Successful sign-in opens `/games`.
+- `/games` loads the signed-in user's [games](games.md#list-games) and
+  [account details](#get-the-current-user) independently. Each game links
+  to its own page.
+- `/games/:gameId` shows a placeholder with the ID from the URL and a
+  link back to the list. It does not fetch game data or verify membership.
+
+The app waits for session restoration before rendering a protected page.
+Reloading a game URL keeps signed-in users on that page. Signed-out users
+go to `/login`, including when another tab signs out.
 
 The app uses Vue I18n with Russian as its only locale. Edit the
 [Russian messages](../frontend/src/locales/ru.ts) for button labels,
@@ -83,7 +94,7 @@ When you change a database enum, update the corresponding TypeScript type.
 
 ### Get the current user
 
-The [frontend](../frontend/src/UserAccess.vue) uses TanStack Query with
+The [games page](../frontend/src/pages/GamesPage.vue) uses TanStack Query with
 the signed-in user's ID in the query key. The request uses the Supabase
 session and sends no user ID. Signing out or switching accounts unmounts
 the view, aborts pending requests and discards the inactive query.
@@ -198,9 +209,9 @@ Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local`
 to the local API URL and publishable key from `npx supabase@3.6.0 status`.
 Run `npm ci` and `npm run dev` in `frontend/`. Sign in with
 `admin@example.test` and password `pass`. The `get-me` response should
-include empty `roles` and `permissions` arrays. The seed joins this account to one active test game on the default board. Running
-it again preserves the game, player ID, position and coins. Mock Telegram
-for tests.
+include empty `roles` and `permissions` arrays. The seed joins this account
+to one active test game on the default board. Running it again preserves
+the game, player ID, position and coins. Mock Telegram for tests.
 
 CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
 mode, then `npm run build` to produce the static site in `frontend/dist/`.

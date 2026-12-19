@@ -1,5 +1,11 @@
 export default {
   badge: 'WIP',
+  game: {
+    title: 'Игра',
+    placeholder: 'Здесь появится игровое поле.',
+    id: 'ID игры',
+    back: 'Вернуться к списку игр',
+  },
   games: {
     title: 'Мои игры',
     loading: 'Загружаем игры…',

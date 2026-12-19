@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
-import GameList from './GameList.vue'
-import { getSupabase } from './supabase'
+import GameList from '../GameList.vue'
+import { getSupabase } from '../supabase'
 
 type Me = {
   id: string
