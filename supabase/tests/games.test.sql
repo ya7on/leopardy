@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(26);
+SELECT plan(34);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
@@ -19,6 +19,19 @@ SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
   '23502', NULL, 'An item requires a kind');
 SELECT throws_ok($$INSERT INTO public.items (kind) VALUES ('unknown')$$,
   '22P02', NULL, 'An item cannot have an unknown kind');
+
+SELECT fk_ok('public', 'inventory', 'player_id', 'public', 'players', 'id');
+SELECT fk_ok('public', 'inventory', 'item_id', 'public', 'items', 'id');
+SELECT fk_ok('public', 'item_events', 'event_id', 'public', 'game_events', 'id');
+SELECT fk_ok('public', 'item_events', 'player_id', 'public', 'players', 'id');
+SELECT fk_ok('public', 'item_events', 'item_id', 'public', 'players', 'id');
+SELECT enum_has_labels('public', 'item_event_kind', ARRAY['add']);
+SELECT throws_ok($$
+  INSERT INTO public.item_events (event_id, player_id, item_id)
+  VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid())
+$$, '23502', NULL, 'An item event requires a kind');
+SELECT throws_ok($$INSERT INTO public.item_events (kind) VALUES ('unknown')$$,
+  '22P02', NULL, 'An item event cannot have an unknown kind');
 
 INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
 SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,

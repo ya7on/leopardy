@@ -1,8 +1,9 @@
 # Game data and daily rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`, `public.game_events`,
-`public.dice_rolls`, `public.player_movements` and `public.coin_transactions`.
+`public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
+`public.inventory`, `public.game_events`, `public.item_events`, `public.dice_rolls`,
+`public.player_movements` and `public.coin_transactions`.
 All these tables have row level security enabled. The `anon` and `authenticated`
 roles have no direct access to them.
 
@@ -16,10 +17,18 @@ Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
 `bonus`, `penalty`, and `gift`.
 
-## Items
+## Items, inventory and item events
 
 Each item has a generated UUID and a required `kind`. The `public.item_kind`
 enum is empty, so inserts will fail until it has at least one value.
+
+Each `public.inventory` row links a player to an item. The same pair can
+appear more than once.
+
+Each `public.item_events` row references a game event through `event_id`.
+Both `player_id` and `item_id` reference `public.players(id)`. The required
+`kind` uses `public.item_event_kind`, which currently accepts only `add`.
+Recording an event leaves the inventory unchanged.
 
 ## Games
 
@@ -58,7 +67,8 @@ or Auth user while any player row references it.
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
 applies to `updated_at` on `boards`, `tiles`, `games` and `players`. PostgreSQL
 reads the clock for each value, so timestamps can differ within one transaction.
-Events can share a timestamp. Use `ORDER BY created_at, id` for a stable sort.
+Game events can share a timestamp. Use `ORDER BY created_at, id` on `game_events`
+for a stable sort.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 

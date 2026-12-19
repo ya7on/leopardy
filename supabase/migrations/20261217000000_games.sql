@@ -1,5 +1,6 @@
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
 CREATE TYPE public.item_kind AS ENUM ();
+CREATE TYPE public.item_event_kind AS ENUM ('add');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -46,9 +47,23 @@ CREATE TABLE public.players (
   UNIQUE (game_id, user_id)
 );
 
+CREATE TABLE public.inventory (
+  player_id UUID NOT NULL REFERENCES public.players (id),
+  item_id UUID NOT NULL REFERENCES public.items (id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
+);
+
 CREATE TABLE public.game_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   game_id UUID NOT NULL REFERENCES public.games (id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
+);
+
+CREATE TABLE public.item_events (
+  event_id UUID NOT NULL REFERENCES public.game_events (id),
+  kind public.item_event_kind NOT NULL,
+  player_id UUID NOT NULL REFERENCES public.players (id),
+  item_id UUID NOT NULL REFERENCES public.players (id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
 
@@ -85,10 +100,13 @@ ALTER TABLE public.tiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inventory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.game_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.item_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.coin_transactions ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.boards, public.tiles, public.items, public.games, public.players,
-  public.game_events, public.dice_rolls, public.player_movements, public.coin_transactions
+  public.inventory, public.game_events, public.item_events, public.dice_rolls,
+  public.player_movements, public.coin_transactions
   FROM PUBLIC, anon, authenticated;
