@@ -50,7 +50,7 @@ function formatTime(value: string) {
       {{ t('games.finish') }} · {{ formatTime(game.finishedAt) }}
     </time>
     <GameBoard :key="game.boardId" :user-id="userId" :board-id="game.boardId" />
-    <GamePlayers :user-id="userId" :game-id="game.id" />
+    <GamePlayers :user-id="userId" :game="game" />
   </template>
   <RouterLink :to="{ name: 'games' }">{{ t('game.back') }}</RouterLink>
 </template>
