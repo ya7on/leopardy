@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import UserAccess from './UserAccess.vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from './useAuth'
 
 const { t } = useI18n()
 const { state, userId, errorCode, loginWithTelegram, loginWithPassword, retry, logout } = useAuth()
 const signingIn = computed(() => state.value === 'signingIn')
 
-function submit(event: SubmitEvent) {
-  const form = new FormData(event.currentTarget as HTMLFormElement)
-  return loginWithPassword(String(form.get('email')).trim(), String(form.get('password')))
-}
+const route = useRoute()
+const router = useRouter()
+
+watch([state, () => route.name], ([status, name]) => {
+  if (status === 'signedOut' && name !== 'login') router.replace({ name: 'login' })
+  if (status === 'signedIn' && name === 'login') router.replace({ name: 'games' })
+})
 
 const message = computed(() => {
   if (errorCode.value) return t(`auth.errors.${errorCode.value}`)
@@ -25,35 +28,19 @@ const message = computed(() => {
   <div class="badge">{{ t('badge') }}</div>
   <section aria-live="polite">
     <p id="status" :hidden="!message">{{ message }}</p>
-    <button
-      id="login"
-      :hidden="state !== 'signedOut' && !signingIn"
-      :disabled="signingIn"
-      @click="loginWithTelegram"
-    >
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor" d="M21.8 4.5 18.5 20c-.2 1.1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1L18 6.5c.4-.4-.1-.6-.6-.3L5.9 13.5 1 12c-1-.3-1-1 .2-1.5l19-7.3c.9-.4 1.8.2 1.6 1.3Z"/>
-      </svg>
-      {{ t('auth.login') }}
-    </button>
-    <form v-if="state === 'signedOut' || signingIn" method="post" @submit.prevent="submit">
-      <div class="divider">{{ t('auth.or') }}</div>
-      <label>
-        {{ t('auth.email') }}
-        <input name="email" type="email" autocomplete="username" required />
-      </label>
-      <label>
-        {{ t('auth.password') }}
-        <input name="password" type="password" autocomplete="current-password" required />
-      </label>
-      <button type="submit" :disabled="signingIn">
-        {{ signingIn ? t('auth.signingIn') : t('auth.submit') }}
-      </button>
-    </form>
+    <RouterView
+      v-if="route.name === 'login' && (state === 'signedOut' || signingIn)"
+      :signing-in="signingIn"
+      @telegram="loginWithTelegram"
+      @password="loginWithPassword"
+    />
+    <template v-else-if="state === 'signedIn' && userId">
+      <RouterView v-if="route.name === 'games'" :key="userId" :user-id="userId" />
+      <RouterView v-else-if="route.name === 'game'" />
+    </template>
     <button id="retry" :hidden="errorCode !== 'sessionRestore'" @click="retry">
       {{ t('auth.retry') }}
     </button>
-    <UserAccess v-if="state === 'signedIn' && userId" :key="userId" :user-id="userId" />
     <button
       id="logout"
       class="secondary"

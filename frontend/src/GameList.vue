@@ -42,11 +42,13 @@ function formatTime(value: string) {
   <p v-else-if="!games?.length">{{ t('games.empty') }}</p>
   <ul v-else>
     <li v-for="game in games" :key="game.id">
-      <strong>{{ game.name ?? t('games.unnamed') }}</strong>
-      <time :datetime="game.startsAt">{{ t('games.start') }} · {{ formatTime(game.startsAt) }}</time>
-      <time v-if="game.finishedAt" :datetime="game.finishedAt">
-        {{ t('games.finish') }} · {{ formatTime(game.finishedAt) }}
-      </time>
+      <RouterLink :to="{ name: 'game', params: { gameId: game.id } }">
+        <strong>{{ game.name ?? t('games.unnamed') }}</strong>
+        <time :datetime="game.startsAt">{{ t('games.start') }} · {{ formatTime(game.startsAt) }}</time>
+        <time v-if="game.finishedAt" :datetime="game.finishedAt">
+          {{ t('games.finish') }} · {{ formatTime(game.finishedAt) }}
+        </time>
+      </RouterLink>
     </li>
   </ul>
 </template>
@@ -54,8 +56,9 @@ function formatTime(value: string) {
 <style scoped>
 h2 { margin: 24px 0 12px; text-align: left; font-size: 1.25rem; }
 ul { list-style: none; margin: 0 0 12px; padding: 0; }
-li {
+a {
   display: grid;
+  text-decoration: none;
   gap: 6px;
   margin-top: 10px;
   padding: 16px;
@@ -65,6 +68,7 @@ li {
   border: 1px solid #ffffff30;
   border-radius: 16px;
 }
+a:hover { background: #ffffff18; border-color: #ffca58; }
 strong { color: #ffca58; }
 time { color: #dcd3ef; font-size: 0.875rem; }
 </style>

@@ -1,5 +1,6 @@
 import type { Subscription, SupabaseClient } from '@supabase/supabase-js'
 import { onMounted, onUnmounted, ref } from 'vue'
+import { type Router, useRouter } from 'vue-router'
 import { getSupabase } from './supabase'
 
 type AuthClient = SupabaseClient['auth']
@@ -16,7 +17,7 @@ type AuthError =
   | 'logout'
   | 'startup'
 
-async function finishSignIn(auth: AuthClient): Promise<AuthError | undefined> {
+async function finishSignIn(auth: AuthClient, router: Router): Promise<AuthError | undefined> {
   const params = new URLSearchParams(location.search)
   const code = params.get('code')
   const failed = params.has('error') || new URLSearchParams(location.hash.slice(1)).has('error')
@@ -31,11 +32,12 @@ async function finishSignIn(auth: AuthClient): Promise<AuthError | undefined> {
     }
     return 'exchange'
   } finally {
-    history.replaceState(null, '', '/')
+    await router.replace({ name: 'login' })
   }
 }
 
 export function useAuth() {
+  const router = useRouter()
   const state = ref<AuthState>('idle')
   const userId = ref<string>()
   const errorCode = ref<AuthError>()
@@ -106,7 +108,7 @@ export function useAuth() {
     try {
       auth = getSupabase()?.auth
       if (!auth) return show('signedOut')
-      const callbackError = await finishSignIn(auth)
+      const callbackError = await finishSignIn(auth, router)
       if (!auth) return
 
       // Another tab may have exchanged the single-use code. Listen even after a failed callback.
