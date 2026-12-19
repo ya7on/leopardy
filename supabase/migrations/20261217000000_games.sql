@@ -1,7 +1,20 @@
+CREATE TYPE public.tile_kind AS ENUM ('give_coins', 'take_coins');
+
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE public.tiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  board_id UUID NOT NULL REFERENCES public.boards (id),
+  position INTEGER NOT NULL,
+  kind public.tile_kind NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (board_id, position)
 );
 
 CREATE TABLE public.games (
@@ -46,9 +59,10 @@ CREATE UNIQUE INDEX unique_daily_movement
   ON public.player_movements (player_id, ((created_at AT TIME ZONE 'UTC')::DATE));
 
 ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dice_rolls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.player_movements ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.boards, public.games, public.players, public.dice_rolls, public.player_movements
+REVOKE ALL ON public.boards, public.tiles, public.games, public.players, public.dice_rolls, public.player_movements
   FROM PUBLIC, anon, authenticated;

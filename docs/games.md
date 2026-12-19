@@ -1,16 +1,19 @@
-# Boards, games, players and movements
+# Boards, tiles, games, players and movements
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.games`, `public.players`, `public.dice_rolls` and
-`public.player_movements`. All five tables have row level security enabled. The `anon` and
+`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.dice_rolls` and
+`public.player_movements`. All six tables have row level security enabled. The `anon` and
 `authenticated` roles have no direct access to them.
 
-## Boards
+## Boards and tiles
 
-Each board requires a `name`. PostgreSQL generates a UUID for `id` and sets
-`created_at` to `NOW()` by default. Each game must reference an existing board
-through `games.board_id`. Multiple games can share a board. A board cannot
-be deleted while a game references it.
+Each board requires a `name`. Games and tiles must reference an existing board
+through `board_id`. Multiple games can share a board. A board cannot be deleted
+while a game or tile references it. Boards and tiles use generated UUIDs.
+
+Each tile has an integer `position` unique within its board. Negative positions
+are allowed. The required `kind` uses the `public.tile_kind` enum with values
+`give_coins` and `take_coins`. The daily roll does not yet apply tile effects.
 
 ## Games
 
@@ -46,7 +49,7 @@ or Auth user while any player row references it.
 
 ## Row timestamps
 
-`games` and `players` default `created_at` and `updated_at` to `NOW()` on insert.
+`boards`, `tiles`, `games` and `players` default `created_at` and `updated_at` to `NOW()` on insert.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 

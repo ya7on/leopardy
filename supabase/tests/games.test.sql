@@ -5,9 +5,10 @@ SET LOCAL TIME ZONE 'Asia/Tbilisi';
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
   '23502', NULL, 'A board requires a name');
 WITH board AS (
-  INSERT INTO public.boards (name) VALUES ('Test board') RETURNING id, created_at
+  INSERT INTO public.boards (name) VALUES ('Test board') RETURNING id, created_at, updated_at
 )
-SELECT ok(id IS NOT NULL AND created_at = NOW(), 'A board gets an ID and creation time') FROM board;
+SELECT ok(id IS NOT NULL AND created_at = NOW() AND updated_at = NOW(), 'A board gets an ID and timestamps')
+FROM board;
 
 INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
 SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,
