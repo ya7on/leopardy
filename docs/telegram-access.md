@@ -191,5 +191,10 @@ new local configuration.
 
 Tests must use local services only. HTTP tests reject redirects.
 
-To build the site, run `npm ci` and `npm run build` in `frontend` and serve
-`dist/`.
+For the Vue frontend, run `npm ci` in `frontend/` and start Vite with
+`npm run dev`. To test sign-in locally, set `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local` using local values.
+Mock Telegram for tests.
+
+CI runs `npm run typecheck` to check TypeScript and Vue templates in strict
+mode, then `npm run build` to produce the static site in `frontend/dist/`.
