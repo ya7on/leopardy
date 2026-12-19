@@ -90,16 +90,19 @@ with a signed-in session and the [`game.play`](telegram-access.md#game-permissio
 permission. The default POST request needs no body.
 
 ```js
-const { data: games, error } = await client.functions.invoke('list-games')
+const { data, error } = await client.functions.invoke('list-games')
 if (error) throw error
+const { games } = data
 ```
 
-The function returns a JSON array of upcoming, active and finished games
-where the caller is a player. It returns `[]` when the caller has no games.
+The response has the shape `{ games: Game[] }`. It includes upcoming, active and
+finished games where the caller is a player. A caller with no games receives
+`{ "games": [] }`.
 The [query](../supabase/functions/_shared/repo/games.ts) filters by the verified
 user ID and orders games by `startsAt` descending, then by `id` ascending.
 
-Each entry contains `id`, `boardId`, `name`, `startsAt` and `finishedAt`.
+The shared [`Game` DTO](../supabase/functions/_shared/dto.ts) contains
+`id`, `boardId`, `name`, `startsAt` and `finishedAt`.
 Timestamps are ISO 8601 strings in UTC. An unnamed game has a `null` name,
 and `finishedAt` is `null` until the game ends.
 

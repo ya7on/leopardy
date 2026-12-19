@@ -31,18 +31,20 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
       assert.equal(empty.status, 200)
-      assert.deepEqual(empty.body, [])
+      assert.deepEqual(empty.body, { games: [] })
 
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $4), ($2, $4), ($3, $4), ($1, $5)
       `, [active, upcoming, finished, id, otherId])
       const response = await list()
       assert.equal(response.status, 200)
-      assert.deepEqual(response.body, [
-        { id: upcoming, boardId, name: null, startsAt: tomorrow, finishedAt: null },
-        { id: active, boardId, name: 'Active', startsAt: yesterday, finishedAt: null },
-        { id: finished, boardId, name: 'Finished', startsAt: past, finishedAt: yesterday },
-      ])
+      assert.deepEqual(response.body, {
+        games: [
+          { id: upcoming, boardId, name: null, startsAt: tomorrow, finishedAt: null },
+          { id: active, boardId, name: 'Active', startsAt: yesterday, finishedAt: null },
+          { id: finished, boardId, name: 'Finished', startsAt: past, finishedAt: yesterday },
+        ],
+      })
 
       await db.query('DELETE FROM private.user_roles WHERE user_id = $1', [id])
       assert.equal((await list()).status, 403)
