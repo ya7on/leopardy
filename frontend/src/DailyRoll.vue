@@ -31,6 +31,7 @@ watch(availableAt, (time, _, onCleanup) => {
 }, { immediate: true })
 
 const { mutate, data: result, isPending, isError } = useMutation({
+  mutationKey: ['daily-roll', props.userId, props.game.id],
   mutationFn: async () => {
     const client = getSupabase()
     if (!client) throw new Error('Supabase is not configured')
