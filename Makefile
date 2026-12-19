@@ -1,6 +1,7 @@
 SUPABASE := npx --yes supabase@3.6.0
 DENO := npx --yes deno@2.7.11
-TYPES := supabase/functions/_shared/database.types.ts
+PRIVATE_TYPES := supabase/functions/_shared/database.types.ts
+PUBLIC_TYPES := supabase/functions/_shared/database.public.types.ts
 
 .PHONY: check start types
 
@@ -15,5 +16,6 @@ start:
 	$(SUPABASE) db push --local --include-seed --yes
 
 types:
-	$(SUPABASE) gen types --schema private --agent=no > $(TYPES)
-	$(DENO) fmt --no-semicolons --single-quote --line-width 120 $(TYPES)
+	$(SUPABASE) gen types --schema private --agent=no > $(PRIVATE_TYPES)
+	$(SUPABASE) gen types --schema public --agent=no > $(PUBLIC_TYPES)
+	$(DENO) fmt --no-semicolons --single-quote --line-width 120 $(PRIVATE_TYPES) $(PUBLIC_TYPES)

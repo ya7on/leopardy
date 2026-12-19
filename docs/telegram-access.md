@@ -154,14 +154,14 @@ Run these commands from the repository root with Docker and Node.js 24 installed
 They use Deno and the Supabase CLI via `npx`.
 
 - `make start` starts local Supabase and applies pending migrations and seeds.
-- `make types` reads the `private` schema from the running database and updates
-  [database.types.ts](../supabase/functions/_shared/database.types.ts). After
-  changing the schema, run `make start` followed by `make types` and commit the
-  updated types.
+- `make types` generates [database.types.ts](../supabase/functions/_shared/database.types.ts)
+  for `private` and [database.public.types.ts](../supabase/functions/_shared/database.public.types.ts)
+  for `public` from the running local database. After changing either schema,
+  run `make start` followed by `make types` and commit the updated types.
 - `make check` runs `make start`, type-checks the Edge Functions, lints the
   public schema and runs the pgTAP and Deno tests.
 
-After `make check`, CI runs `make types` and fails if the generated file
+After `make check`, CI runs `make types` and fails if either generated file
 differs from the committed version.
 
 pgTAP covers access controls, role assignments and game rules, including

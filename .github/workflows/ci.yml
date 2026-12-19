@@ -24,4 +24,6 @@ jobs:
       - name: Check generated database types
         run: |
           make types
-          git diff --exit-code -- supabase/functions/_shared/database.types.ts
+          git diff --exit-code -- \
+            supabase/functions/_shared/database.types.ts \
+            supabase/functions/_shared/database.public.types.ts
