@@ -48,6 +48,7 @@ CREATE TABLE public.players (
 );
 
 CREATE TABLE public.inventory (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   player_id UUID NOT NULL REFERENCES public.players (id),
   item_id UUID NOT NULL REFERENCES public.items (id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()

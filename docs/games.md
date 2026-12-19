@@ -22,8 +22,9 @@ are allowed. The required `kind` uses the `public.tile_kind` enum with values
 Each item has a generated UUID and a required `kind`. The `public.item_kind`
 enum is empty, so inserts will fail until it has at least one value.
 
-Each `public.inventory` row links a player to an item. The same pair can
-appear more than once.
+Each `public.inventory` row links a player to an item. Its generated UUID
+primary key (`id`) identifies a single copy even when the same player owns
+multiple copies of the same item.
 
 Each `public.item_events` row references a game event through `event_id`.
 `player_id` references `public.players(id)` and `item_id` references
