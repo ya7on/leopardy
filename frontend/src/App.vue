@@ -26,7 +26,7 @@ const message = computed(() => {
 <template>
   <h1>Leopardy</h1>
   <div class="badge">{{ t('badge') }}</div>
-  <section aria-live="polite">
+  <section aria-live="polite" :class="{ 'game-page': route.name === 'game' }">
     <p id="status" :hidden="!message">{{ message }}</p>
     <RouterView
       v-if="route.name === 'login' && (state === 'signedOut' || signingIn)"
@@ -34,10 +34,11 @@ const message = computed(() => {
       @telegram="loginWithTelegram"
       @password="loginWithPassword"
     />
-    <template v-else-if="state === 'signedIn' && userId">
-      <RouterView v-if="route.name === 'games'" :key="userId" :user-id="userId" />
-      <RouterView v-else-if="route.name === 'game'" />
-    </template>
+    <RouterView
+      v-else-if="state === 'signedIn' && userId && route.name !== 'login'"
+      :key="`${userId}:${route.path}`"
+      :user-id="userId"
+    />
     <button id="retry" :hidden="errorCode !== 'sessionRestore'" @click="retry">
       {{ t('auth.retry') }}
     </button>

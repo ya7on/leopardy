@@ -17,8 +17,9 @@ configuration message when the sign-in button is pressed.
 - `/games` calls [`get-me`](#get-the-current-user) to show the user's ID,
   roles and permissions. Users with `game.play` also see their
   [games](games.md#list-games). Each game links to its own page.
-- `/games/:gameId` shows a placeholder with the ID from the URL and a
-  link back to the list. It does not fetch game data or verify membership.
+- `/games/:gameId` loads the [game page](games.md#game-page) after
+  `get-game` verifies access. Users can return to the list even if the
+  game is unavailable.
 
 The app waits for session restoration before rendering a protected page.
 Reloading a game URL keeps signed-in users on that page. Signed-out users

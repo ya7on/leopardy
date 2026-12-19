@@ -111,6 +111,25 @@ The shared [`Game` DTO](../supabase/functions/_shared/dto.ts) contains
 Timestamps are ISO 8601 strings in UTC. An unnamed game has a `null` name,
 and `finishedAt` is `null` until the game ends.
 
+## Game page
+
+The [game page](../frontend/src/pages/GamePage.vue) calls [get-game](#get-game)
+with the route's game ID. If the request succeeds, it loads three resources
+in parallel, each with its own loading, error and retry states.
+
+- [get-board](#get-board) uses the returned board ID to display the board
+  name and ordered cells with their positions and kinds. The frontend
+  shows start at position 0, then the positive tiles, then finish one
+  position past the highest tile (1 if there are no positive tiles).
+  The default board finishes at 11. These markers are display-only.
+- [list-players](#list-players) supplies the positions and coins. The page
+  numbers players in the order returned by the server.
+- [get-my-player](#get-my-player) identifies the caller's row by player ID
+  and supplies the time of their last roll, if any.
+
+TanStack Query keys include the signed-in user ID and the game or board ID.
+Leaving the page cancels pending requests and discards the inactive queries.
+
 ## Get game
 
 Call the [get-game Edge Function](../supabase/functions/get-game/index.ts)
