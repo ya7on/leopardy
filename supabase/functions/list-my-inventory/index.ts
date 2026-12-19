@@ -30,7 +30,7 @@ export default {
 
       const db = getDatabase()
       const player = await players.getByUserId(db, { gameId, userId })
-      const entries = await inventory.listByPlayerId(db, { playerId: player.id, userId })
+      const entries = await inventory.listByPlayerId(db, { playerId: player.id })
       const response: ListMyInventoryResponse = { inventory: entries.map(toInventoryItem) }
       return jsonResponse(response)
     },
