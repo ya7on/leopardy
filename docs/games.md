@@ -26,8 +26,9 @@ Each `public.inventory` row links a player to an item. The same pair can
 appear more than once.
 
 Each `public.item_events` row references a game event through `event_id`.
-Both `player_id` and `item_id` reference `public.players(id)`. The required
-`kind` uses `public.item_event_kind`, which currently accepts only `add`.
+`player_id` references `public.players(id)` and `item_id` references
+`public.items(id)`. The required `kind` uses `public.item_event_kind`, which
+currently accepts only `add`.
 Recording an event leaves the inventory unchanged.
 
 ## Games

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(34);
+SELECT plan(35);
 SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
@@ -24,7 +24,7 @@ SELECT fk_ok('public', 'inventory', 'player_id', 'public', 'players', 'id');
 SELECT fk_ok('public', 'inventory', 'item_id', 'public', 'items', 'id');
 SELECT fk_ok('public', 'item_events', 'event_id', 'public', 'game_events', 'id');
 SELECT fk_ok('public', 'item_events', 'player_id', 'public', 'players', 'id');
-SELECT fk_ok('public', 'item_events', 'item_id', 'public', 'players', 'id');
+SELECT fk_ok('public', 'item_events', 'item_id', 'public', 'items', 'id');
 SELECT enum_has_labels('public', 'item_event_kind', ARRAY['add']);
 SELECT throws_ok($$
   INSERT INTO public.item_events (event_id, player_id, item_id)
@@ -106,6 +106,13 @@ INSERT INTO public.game_events (id, game_id) VALUES
   ('50000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001'),
   ('50000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000001'),
   ('50000000-0000-4000-a000-000000000003', '10000000-0000-4000-a000-000000000002');
+
+SELECT throws_ok($$
+  INSERT INTO public.item_events (event_id, kind, player_id, item_id)
+  VALUES ('50000000-0000-4000-a000-000000000001', 'add',
+    '20000000-0000-4000-a000-000000000001', '20000000-0000-4000-a000-000000000002')
+$$, '23503', NULL, 'A player ID without a matching item cannot identify an item in an event');
+
 INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
 VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001',
   '50000000-0000-4000-a000-000000000001', '2026-12-17 23:59:59+00');

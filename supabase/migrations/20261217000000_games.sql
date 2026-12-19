@@ -63,7 +63,7 @@ CREATE TABLE public.item_events (
   event_id UUID NOT NULL REFERENCES public.game_events (id),
   kind public.item_event_kind NOT NULL,
   player_id UUID NOT NULL REFERENCES public.players (id),
-  item_id UUID NOT NULL REFERENCES public.players (id),
+  item_id UUID NOT NULL REFERENCES public.items (id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
 
