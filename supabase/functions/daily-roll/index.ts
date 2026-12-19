@@ -48,7 +48,7 @@ export default {
         const roll = await diceRolls.create(tx, { min: MIN_ROLL, max: MAX_ROLL })
         const event = await gameEvents.create(tx, { gameId: player.game_id })
         await playerMovements.create(tx, { playerId: player.id, diceRollId: roll.id, eventId: event.id })
-        const updated = await players.move(tx, { playerId: player.id, userId, steps: roll.value })
+        const updated = await players.movePosition(tx, { playerId: player.id, userId, steps: roll.value })
         const tile = await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
 
         switch (tile?.kind) {

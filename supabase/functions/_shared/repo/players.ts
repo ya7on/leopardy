@@ -23,9 +23,9 @@ export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUs
   return rows[0]
 }
 
-type MoveInput = { playerId: string; userId: string; steps: number }
+type MovePositionInput = { playerId: string; userId: string; steps: number }
 
-export async function move(db: QueryExecutor, { playerId, userId, steps }: MoveInput): Promise<Player> {
+export async function movePosition(db: QueryExecutor, { playerId, userId, steps }: MovePositionInput): Promise<Player> {
   const { rows } = await db.query<Player>(`
     UPDATE public.players
     SET position = position + $3, updated_at = CLOCK_TIMESTAMP()
