@@ -1,10 +1,12 @@
 import type { QueryExecutor } from '../db.ts'
 
+export type TileKind = 'bonus' | 'penalty' | 'gift'
+
 export type Tile = {
   id: string
   board_id: string
   position: number
-  kind: 'bonus' | 'penalty' | 'gift'
+  kind: TileKind
   created_at: Date
   updated_at: Date
 }
