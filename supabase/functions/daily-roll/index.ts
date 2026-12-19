@@ -67,11 +67,11 @@ export default {
             break
           }
           case 'gift': {
-            const itemId = await items.findRandomDrop(tx)
-            if (itemId === null) break
+            const item = await items.findRandomDrop(tx)
+            if (!item) break
 
-            await inventory.create(tx, { playerId: updated.id, itemId })
-            await itemEvents.create(tx, { eventId: event.id, kind: 'add', playerId: updated.id, itemId })
+            await inventory.create(tx, { playerId: updated.id, itemId: item.id })
+            await itemEvents.create(tx, { eventId: event.id, kind: 'add', playerId: updated.id, itemId: item.id })
             break
           }
         }

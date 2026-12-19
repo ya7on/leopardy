@@ -243,7 +243,7 @@ reads or updates.
 9. For a gift, [draw an item](../supabase/functions/_shared/repo/items.ts).
    PostgreSQL draws one integer from 1 through the total weight and selects
    the first cumulative weight that reaches it. `findRandomDrop` returns
-   the selected item's UUID or `null` if no items qualify. If an item is selected,
+   the full `ItemRow` or `null` if no items qualify. If an item is selected,
    [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
    and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
    with the same player and game event IDs as the movement.

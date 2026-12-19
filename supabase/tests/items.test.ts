@@ -9,7 +9,7 @@ Deno.test('items.findRandomDrop gives each item its share of the weight range', 
     await tx.query(`
       UPDATE public.items SET drop_weight = CASE kind WHEN 'banana' THEN 1 WHEN 'magnet' THEN 3 END
     `)
-    const { rows: catalog } = await tx.query('SELECT id FROM public.items ORDER BY kind')
+    const { rows: catalog } = await tx.query<items.ItemRow>('SELECT * FROM public.items ORDER BY kind')
 
     // Replay the same draws to check the weight boundaries without statistical tolerances.
     await tx.query('SELECT SETSEED(0.5)')
@@ -18,7 +18,7 @@ Deno.test('items.findRandomDrop gives each item its share of the weight range', 
     `)
     await tx.query('SELECT SETSEED(0.5)')
     for (const { draw } of draws) {
-      assert.equal(await items.findRandomDrop(tx), draw === 1 ? catalog[0].id : catalog[1].id)
+      assert.deepEqual(await items.findRandomDrop(tx), draw === 1 ? catalog[0] : catalog[1])
     }
 
     await tx.query('UPDATE public.items SET drop_weight = NULL')
