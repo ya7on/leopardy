@@ -321,6 +321,8 @@ reads or updates.
    `inventory.added` to the caller's private user topic for the new copy.
 10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
     with the final player state.
+11. Send `my-player.updated` to the caller's private user topic with the
+    game ID and the timestamp from the movement recorded in step 5.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -382,12 +384,22 @@ Realtime may add a separate message ID at `payload.id`.
 Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
+Every successful roll sends `my-player.updated` to the caller's private
+user topic. The same user can play several games, so use `payload.gameId`
+to update the right game. The [MyPlayer](../supabase/functions/_shared/dto.ts)
+in `payload.myPlayer` matches the [get-my-player](#get-my-player) response.
+Its `lastRollAt` comes from the saved movement and lets other tabs and
+devices update the daily roll limit.
+
 When a gift adds an item to the inventory, `daily-roll` also sends
 `inventory.added` to the recipient's private user topic. A gift tile with
 no eligible items produces no inventory broadcast.
 
 ```js
 const userChannel = client.channel(`user:${userId}`, { config: { private: true } })
+  .on('broadcast', { event: 'my-player.updated' }, ({ payload }) => {
+    myPlayerStore.set(payload.gameId, payload.myPlayer)
+  })
   .on('broadcast', { event: 'inventory.added' }, ({ payload }) => {
     inventoryStore.upsert(payload.item)
   })
@@ -399,8 +411,9 @@ Its `id` identifies the awarded copy, `playerId` identifies its owner within
 the game, and `itemId` references the catalog. Key the store by `id` so
 separate copies of the same catalog item remain distinct.
 
-`daily-roll` sends both broadcasts inside the movement transaction.
+`daily-roll` sends all broadcasts inside the movement transaction.
 A rollback discards all messages. Broadcast delivery is best effort, so
-refresh the players after subscribing or reconnecting. Remove the game channel
+refresh the players and call `get-my-player` after subscribing or reconnecting.
+Remove the game channel
 with `await client.removeChannel(channel)` when leaving the game and the
 user channel with `await client.removeChannel(userChannel)` at sign-out.
