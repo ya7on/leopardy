@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
-import { toPlayer } from '../_shared/dto.ts'
+import { toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -72,8 +72,13 @@ export default {
             const item = await items.findRandomDrop(tx)
             if (!item) break
 
-            await inventory.create(tx, { playerId: updated.id, itemId: item.id })
+            const entry = await inventory.create(tx, { playerId: updated.id, itemId: item.id })
             await itemEvents.create(tx, { eventId: event.id, kind: 'add', playerId: updated.id, itemId: item.id })
+            await realtime.sendUser(tx, {
+              userId,
+              event: 'inventory.added',
+              payload: { item: toInventoryItem(entry) },
+            })
             break
           }
         }

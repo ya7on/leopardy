@@ -1,5 +1,6 @@
 import type { BoardRow } from './repo/boards.ts'
 import type { GameRow } from './repo/games.ts'
+import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { PlayerRow } from './repo/players.ts'
 import type { TileKind, TileRow } from './repo/tiles.ts'
 
@@ -58,5 +59,19 @@ export function toPlayer(player: PlayerRow): Player {
     id: player.id,
     position: player.position,
     coins: player.coins,
+  }
+}
+
+export type InventoryItem = {
+  id: string
+  playerId: string
+  itemId: string
+}
+
+export function toInventoryItem(entry: InventoryEntryRow): InventoryItem {
+  return {
+    id: entry.id,
+    playerId: entry.player_id,
+    itemId: entry.item_id,
   }
 }
