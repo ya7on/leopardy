@@ -1,9 +1,10 @@
-# Boards, tiles, games, players, events, movements and coin transactions
+# Game data and daily rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
-`public.boards`, `public.tiles`, `public.games`, `public.players`, `public.game_events`,
-`public.dice_rolls`, `public.player_movements` and `public.coin_transactions`.
-All eight tables have row level security enabled. The `anon` and `authenticated`
+`public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
+`public.inventory`, `public.game_events`, `public.item_events`, `public.dice_rolls`,
+`public.player_movements` and `public.coin_transactions`.
+All these tables have row level security enabled. The `anon` and `authenticated`
 roles have no direct access to them.
 
 ## Boards and tiles
@@ -15,6 +16,35 @@ while a game or tile references it. Boards and tiles use generated UUIDs.
 Each tile has an integer `position` unique within its board. Negative positions
 are allowed. The required `kind` uses the `public.tile_kind` enum with values
 `bonus`, `penalty`, and `gift`.
+
+## Item catalog, inventory and item events
+
+Each row in `public.items` has a generated UUID and a unique, required `kind`.
+The `public.item_kind` enum accepts `banana` and `magnet`.
+
+Shop availability and random drops are independent. Both settings can be `NULL`.
+
+- `price` is a nonnegative integer in coins. Zero means free, and `NULL`
+  means the item is unavailable in the shop.
+- `drop_weight` is a positive integer that sets the item's relative weight
+  among eligible items. A `NULL` weight excludes the item from random drops.
+
+The local [item seed](../supabase/seeds/items.sql) sets the banana price to
+5 coins and leaves the magnet unavailable in the shop. Both have weight 2,
+so each has a 50% chance on a gift tile with the seeded catalog.
+Rerunning the seed preserves existing catalog entries.
+
+Both `public.inventory` and `public.item_events` require a `player_id`
+referencing `public.players(id)` and an `item_id` referencing `public.items(id)`.
+
+Each inventory row represents one copy of an item. Its generated UUID primary
+key (`id`) distinguishes copies of the same kind owned by the same player.
+
+Each `public.item_events` row has a generated UUID primary key (`id`).
+Multiple item events can reference the same game event through `event_id`.
+The required `kind` column records the operation using the
+`public.item_event_kind` enum, which currently accepts only `add`.
+Recording an event leaves the inventory unchanged.
 
 ## Games
 
@@ -50,10 +80,11 @@ or Auth user while any player row references it.
 
 ## Row timestamps
 
-All eight tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
-applies to `updated_at` on `boards`, `tiles`, `games` and `players`. PostgreSQL
+All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
+applies to `updated_at` on `boards`, `tiles`, `items`, `games` and `players`. PostgreSQL
 reads the clock for each value, so timestamps can differ within one transaction.
-Events can share a timestamp. Use `ORDER BY created_at, id` for a stable sort.
+Game events can share a timestamp. Use `ORDER BY created_at, id` on `game_events`
+for a stable sort.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 
@@ -119,13 +150,18 @@ are available once the start time has arrived and while `finished_at` is `NULL`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
-or the result. Only the tile at the final position affects the player's coins.
+or the result. Only the tile at the final position takes effect.
 
 - `bonus` adds 5 coins.
 - `penalty` deducts 5 coins or the remaining balance, whichever is smaller.
   A player with zero coins still completes the move and records a zero amount.
-- `gift` and positions without a tile leave the balance unchanged and create
-  no coin transaction.
+- `gift` awards one random item. Each eligible item's chance is its
+  `drop_weight` divided by the sum of all eligible weights. Shop prices
+  do not affect the draw. If no items are eligible, the move still completes
+  without an inventory entry or item event.
+
+Gift tiles and positions without a tile leave the balance unchanged and create
+no coin transaction. The response contains only `value` and `position`.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
 requires POST. [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
@@ -154,6 +190,12 @@ reads or updates.
 8. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts)
    and [record the signed amount](../supabase/functions/_shared/repo/coin-transactions.ts)
    with the same player and event IDs as the movement.
+9. For a gift, [draw an item](../supabase/functions/_shared/repo/items.ts).
+   PostgreSQL draws one integer from 1 through the total weight and selects
+   the first cumulative weight that reaches it. If an item is selected,
+   [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
+   and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
+   with the same player and game event IDs as the movement.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
