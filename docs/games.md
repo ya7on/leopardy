@@ -349,12 +349,23 @@ receives a generic HTTP 500.
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
 
-## Game broadcasts
+## Private broadcasts
 
-Subscribe to the private Supabase Realtime topic `game:<gameId>` with the
-signed-in client. The [receive policy](../supabase/migrations/20261219000000_game_broadcast.sql)
-requires both membership in that game and `game.play` when joining.
-Clients have no permission to publish to the private channel.
+Both [senders](../supabase/functions/_shared/repo/realtime.ts) accept the same
+[BroadcastEvent](../supabase/functions/_shared/events.ts). Define each event
+name and payload once in `Events`. Choose the audience at the call site and
+include only fields that everyone in that audience may read.
+
+| Sender | Private topic | Who can subscribe |
+| --- | --- | --- |
+| `sendGame(tx, { gameId, ...message })` | `game:<gameId>` | [Participants with `game.play`](../supabase/migrations/20261219000000_game_broadcast.sql) |
+| `sendUser(tx, { userId, ...message })` | `user:<userId>` | [The signed-in owner](../supabase/migrations/20261219000001_user_broadcast.sql), even without `game.play` |
+
+Use the recipient's verified Auth user ID or one obtained from a scoped
+database query for `sendUser`. Clients cannot publish on either private topic.
+
+`daily-roll` sends `player.moved` only to the game topic. Subscribe with
+the signed-in client.
 
 ```js
 const channel = client.channel(`game:${gameId}`, { config: { private: true } })
@@ -365,8 +376,7 @@ const channel = client.channel(`game:${gameId}`, { config: { private: true } })
   .subscribe()
 ```
 
-The [GameEvents contract](../supabase/functions/_shared/events.ts) defines
-`player.moved`. Its `eventId` identifies the `game_events` row, `player` has
+The payload's `eventId` identifies the `game_events` row, `player` has
 the same fields as [list-players](#list-players), and `value` is the die result.
 Use `eventId` to identify repeated events. Realtime may add its own `id`.
 The broadcast omits the user's Auth ID and any gift details.

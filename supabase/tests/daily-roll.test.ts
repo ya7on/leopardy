@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import type { Database } from '../functions/_shared/db.ts'
-import type { GameEvents } from '../functions/_shared/events.ts'
+import type { Events } from '../functions/_shared/events.ts'
 import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/daily-roll'
 
-async function assertBroadcast(db: Database, gameId: string, payload: GameEvents['player.moved']) {
+async function assertBroadcast(db: Database, gameId: string, payload: Events['player.moved']) {
   const { rows } = await db.query(`
     SELECT event, private, payload - 'id' AS payload
     FROM realtime.messages
