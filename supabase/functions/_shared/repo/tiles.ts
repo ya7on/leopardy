@@ -22,6 +22,17 @@ export async function findByPosition(db: QueryExecutor, { boardId, position }: F
   return rows[0] ?? null
 }
 
+type FindLastPositionInput = { boardId: string }
+
+export async function findLastPosition(db: QueryExecutor, { boardId }: FindLastPositionInput): Promise<number | null> {
+  const { rows } = await db.query<{ position: number | null }>(`
+    SELECT MAX(position) AS position
+    FROM public.tiles
+    WHERE board_id = $1
+  `, [boardId])
+  return rows[0].position
+}
+
 type ListByBoardIdInput = { boardId: string }
 
 export async function listByBoardId(db: QueryExecutor, { boardId }: ListByBoardIdInput): Promise<TileRow[]> {

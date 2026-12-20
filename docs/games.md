@@ -68,8 +68,9 @@ FROM public.games
 WHERE starts_at <= NOW() AND finished_at IS NULL;
 ```
 
-Leave `finished_at` empty until the game ends. Record the actual finish time
-at or after `starts_at`. No scheduled job or stored status is needed.
+Leave `finished_at` empty until the game ends. The first player to reach or
+cross the finish ends the game for everyone. `daily-roll` records the finish
+time in `finished_at` and broadcasts `game.updated` to the game channel.
 
 ## Players
 
@@ -79,9 +80,9 @@ from joining the same game twice. A user starts each game on cell zero
 with zero coins.
 
 `position` is the current cell on a linear board, counting from zero.
-The database enforces a nonnegative position and coin balance. The schema
-does not yet define the last cell. Foreign keys prevent deletion of a game
-or Auth user while any player row references it.
+The database enforces a nonnegative position and coin balance.
+Foreign keys prevent deletion of a game or Auth user while any player row
+references it.
 
 ## List games
 
@@ -359,7 +360,15 @@ are available once the start time has arrived and while `finished_at` is `NULL`.
 The server identifies the player from the verified
 user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
-or the result. Only the tile at the final position takes effect.
+or the result.
+
+The finish is one position past the highest tile position on the game's board.
+It has no tile effect. On the default board, landing on 10 still awards the
+bonus. From position 9, rolling either 2 or 3 ends the game at 11. The response
+and the saved roll keep the original die value. An empty board or a board with
+only negative positions allows movement without an automatic finish.
+
+Only the tile at the final position takes effect.
 
 - `bonus` adds 5 coins.
 - `penalty` deducts 5 coins or the remaining balance, whichever is smaller.
@@ -381,7 +390,10 @@ The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uu
 and runs the following queries in one transaction. Each query lives with the model it
 reads or updates.
 
-1. [Get the game](../supabase/functions/_shared/repo/games.ts) by ID.
+1. [Lock the game](../supabase/functions/_shared/repo/games.ts) by ID with
+   `FOR NO KEY UPDATE`. Concurrent rolls in the same game wait for this
+   transaction. Once a player finishes, the next roll sees `finished_at`
+   and fails with HTTP 403 before creating a roll or event.
 2. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
    by user ID and game ID. After confirming membership, the Edge Function
    compares `starts_at` with its current time and checks `finished_at`.
@@ -391,11 +403,13 @@ reads or updates.
    using the game ID from the caller's player row.
 5. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
    linking the player, roll and event.
-6. [Move the player](../supabase/functions/_shared/repo/players.ts)
-   by the rolled value. The update checks both the player ID and the
-   verified user ID. If ownership has changed, the transaction rolls back.
+6. [Find the last tile position](../supabase/functions/_shared/repo/tiles.ts)
+   and [move the player](../supabase/functions/_shared/repo/players.ts)
+   by the rolled value, stopping at the finish. The update checks both the
+   player ID and the verified user ID. If ownership has changed, the
+   transaction rolls back.
 7. [Look up the tile](../supabase/functions/_shared/repo/tiles.ts) on the game's
-   board at the player's new position.
+   board at the player's new position unless the player finished.
 8. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts)
    and [record the signed amount](../supabase/functions/_shared/repo/coin-transactions.ts)
    with the same player and event IDs as the movement.
@@ -411,6 +425,8 @@ reads or updates.
     with the final player state.
 11. Send `player-private.updated` to the caller's private user topic with the
     game ID and the timestamp from the movement recorded in step 5.
+12. If the player finished, set `finished_at` and `updated_at` on the game
+    and send one `game.updated` broadcast to the game topic.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
@@ -420,7 +436,7 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
 back both the new roll and the event.
 
-Both `games.get` and `players.getByUserId` throw `NotFoundError` for a missing
+Both `games.getForUpdate` and `players.getByUserId` throw `NotFoundError` for a missing
 row. The handler throws `ForbiddenError` for an inactive game. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 maps these errors to the responses below.
@@ -455,13 +471,17 @@ Use the recipient's verified Auth user ID or one obtained from a scoped
 database query for `sendUser`. The [Realtime policies](../supabase/migrations/20261219000000_realtime.sql)
 allow clients to receive broadcasts only. Clients cannot publish on either private topic.
 
-`daily-roll` sends `player.updated` only to the game topic. Subscribe with
+`daily-roll` sends `player.updated` on every successful roll and
+`game.updated` on the finishing roll to the game topic. Subscribe with
 the signed-in client.
 
 ```js
 const channel = client.channel(`game:${gameId}`, { config: { private: true } })
   .on('broadcast', { event: 'player.updated' }, ({ payload }) => {
     playersStore.upsert(payload.player)
+  })
+  .on('broadcast', { event: 'game.updated' }, ({ payload }) => {
+    gamesStore.upsert(payload.game)
   })
   .subscribe()
 ```
@@ -471,6 +491,9 @@ Use `payload.player.id` to replace the player's `position` and `coins` in the lo
 Realtime may add a separate message ID at `payload.id`.
 Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
+
+The `game.updated` payload matches the [get-game](#get-game) response.
+Its only application field is `game`, with `finishedAt` set to the finish time.
 
 Every successful roll sends `player-private.updated` to the caller's private
 user topic. The same user can play several games, so use `payload.playerPrivate.gameId`
@@ -501,7 +524,7 @@ copies of the same catalog item remain distinct.
 
 `daily-roll` sends all broadcasts inside the movement transaction.
 A rollback discards all messages. Broadcast delivery is best effort, so
-refresh the players and call `get-my-player` and `list-my-inventory` after
+refresh the players and call `get-game`, `get-my-player` and `list-my-inventory` after
 subscribing or reconnecting.
 Remove the game channel
 with `await client.removeChannel(channel)` when leaving the game and the

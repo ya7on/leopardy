@@ -1,7 +1,7 @@
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
-import { toInventoryItem, toPlayer, toPlayerPrivate } from '../_shared/dto.ts'
+import { toGame, toInventoryItem, toPlayer, toPlayerPrivate } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -44,7 +44,7 @@ export default {
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
       const result = await getDatabase().transaction<DailyRollResponse>(async tx => {
-        const game = await games.get(tx, { gameId })
+        const game = await games.getForUpdate(tx, { gameId })
         const player = await players.getByUserId(tx, { userId, gameId: game.id })
         if (game.starts_at > new Date() || game.finished_at !== null) {
           throw new ForbiddenError('Game is not active')
@@ -55,8 +55,12 @@ export default {
         const movement = await playerMovements.create(tx, {
           playerId: player.id, diceRollId: roll.id, eventId: event.id,
         })
-        let updated = await players.movePosition(tx, { playerId: player.id, userId, steps: roll.value })
-        const tile = await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
+        const lastPosition = await tiles.findLastPosition(tx, { boardId: game.board_id })
+        const finish = lastPosition !== null && lastPosition >= 0 ? lastPosition + 1 : null
+        const steps = finish === null ? roll.value : Math.min(roll.value, finish - player.position)
+        let updated = await players.movePosition(tx, { playerId: player.id, userId, steps })
+        const finished = updated.position === finish
+        const tile = finished ? null : await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
 
         switch (tile?.kind) {
           case 'bonus': {
@@ -95,6 +99,15 @@ export default {
           event: 'player-private.updated',
           payload: { playerPrivate: toPlayerPrivate(player, movement) },
         })
+
+        if (finished) {
+          const finishedGame = await games.finish(tx, { gameId: player.game_id })
+          await realtime.sendGame(tx, {
+            gameId: player.game_id,
+            event: 'game.updated',
+            payload: { game: toGame(finishedGame) },
+          })
+        }
 
         return { value: roll.value, position: updated.position }
       })
