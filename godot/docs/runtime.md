@@ -9,11 +9,9 @@ submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen.
 
 **Remember me** is off by default. Checking it saves only the refresh token
-in plain text in `user://auth_debug.token` for F5 and debug builds or
-`user://auth.token` for release builds. On startup or browser reload the
-client exchanges that token for a new session and replaces the saved token.
-The active session stays in memory.
-There is no background refresh or sign-out button.
+in plain text in `user://auth.token`. On startup or browser reload the client
+exchanges that token for a new session and replaces the saved token. The active
+session stays in memory. There is no background refresh or sign-out button.
 
 A rejected token is removed.
 A network failure leaves it available for the next launch. Signing in
@@ -27,7 +25,8 @@ F5 and debug exports use the local Supabase URL and publishable key from
 the `.debug` overrides in `project.godot`. The client requires HTTPS by
 default. Debug builds set `supabase/allow_http` to `true` for local HTTP
 development. Release exports use the production Supabase URL and publishable
-key over HTTPS. Use debug builds for local sign-in tests.
+key over HTTPS. Use debug builds for local sign-in tests. Run local and
+production Web builds on separate origins so they do not share a saved token.
 
 Project settings can be read from exported builds. Never put a secret or
 service role key there.
