@@ -6,10 +6,22 @@
   to choose the initial screen and open the selected game from the games list.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
-- `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load
-  the user's games with `list-games` and create one `scenes/games/game_card.tscn`
-  button per game in a scrollable column.
-- `scenes/game/game_screen.tscn` displays the selected game's name.
+- `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
+  games with `list-games`, create a `scenes/games/game_card.tscn` button for
+  each game and load the selected board with `get-board`.
+- `scenes/game/game_screen.tscn` defines the field, starting tile, light
+  and camera. Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
+  child sweeps a rectangular profile along the curve, and `RouteEnd` positions
+  the round cap at the last point.
+- `scenes/game/meadow.scn` contains the terrain and scenery as a compressed
+  Godot scene. Open it in Godot to move individual trees, rock groups and
+  flower patches. The terrain follows the current road layout. Check the
+  clearance around the tiles after editing `Path3D`.
+- `scenes/game/pawn.tscn` forms the red pawn by revolving a profile around
+  the vertical axis. Its origin is at the center of the base.
+- `scripts/models/get_board_response.gd` maps board positions to tile kinds.
+  `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
+  along the curve and colors their faces by kind.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.

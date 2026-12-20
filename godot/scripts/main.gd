@@ -25,7 +25,6 @@ func _on_signed_in(supabase: Supabase) -> void:
 	$GamesScreen.load_games(supabase.functions)
 
 
-func _on_game_selected(game: Game) -> void:
+func _on_game_selected(_game: Game, board: GetBoardResponse) -> void:
 	$GamesScreen.hide()
-	$GameScreen.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
-	$GameScreen.show()
+	$GameScreen.show_board(board)

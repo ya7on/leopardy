@@ -38,9 +38,23 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
-Selecting a card sends the corresponding `Game` from `list-games` to `Main`
-through `game_selected`. The list gives way to a screen showing only the
-game's name without another request.
+Selecting a card calls `get-board` with the game's `boardId`. The cards
+give way to a loading message. If the request fails, the cards reappear
+with an error so the player can retry. On success, `game_selected` sends
+the game and board data to `Main`, which opens the 3D field.
+
+The white road winds through grassy hills, trees, rocks and wildflowers.
+The scenery stays in place as the number of round, white-rimmed tiles varies.
+Bonus tiles are teal, penalties are coral and gifts are yellow. The glossy
+red pawn stays at position zero. If the board has no tile there, the game adds
+a blue starting tile. An empty board shows just that tile and the pawn.
+
+Tiles follow ascending position order. Their centers are equally spaced
+along the full length of the curve, even when position numbers have gaps.
+The local test board has ten tiles plus the start. An orthographic camera
+looks down at 45 degrees. Warm light and subtle glow highlight the board.
+Depth fog softens the far edge of the meadow. The 3D view uses 4× MSAA
+to smooth the tile rims and road edges.
 
 ## Localization
 
