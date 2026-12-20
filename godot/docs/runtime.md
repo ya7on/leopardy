@@ -54,3 +54,10 @@ python3 -m http.server 5173 --bind 127.0.0.1 --directory godot/build/web
 
 Open [the local preview](http://127.0.0.1:5173/). Rebuild the Web export
 after changing the Supabase settings.
+
+## GitHub Pages
+
+On each push to `main`, [CI](../../.github/workflows/ci.yml) publishes the
+HTML5 release from `godot/build/web` to [GitHub Pages](https://ya7on.github.io/leopardy/)
+through the `game` environment after the Godot and Supabase checks pass.
+Pull requests and manual CI runs build the game without publishing it.
