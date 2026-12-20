@@ -1,26 +1,29 @@
 name: Pages
 
 on:
-  workflow_run:
-    workflows: [CI]
+  push:
     branches: [main]
-    types: [completed]
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
 
 jobs:
-  build:
-    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+  deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    environment:
+      name: game
+      url: ${{ steps.deployment.outputs.page_url }}
     defaults:
       run:
         working-directory: godot
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: chickensoft-games/setup-godot@v2
         with:
@@ -32,18 +35,5 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: godot/build/web
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    concurrency: pages
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: game
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - uses: actions/deploy-pages@v5
         id: deployment

@@ -57,8 +57,7 @@ after changing the Supabase settings.
 
 ## GitHub Pages
 
-After [CI](../../.github/workflows/ci.yml) passes for a push to `main`,
-the [Pages workflow](../../.github/workflows/pages.yml) builds the HTML5
-release from the tested commit and publishes it to
+On each push to `main`, the [Pages workflow](../../.github/workflows/pages.yml)
+builds the HTML5 release and publishes it to
 [GitHub Pages](https://ya7on.github.io/leopardy/) through the `game` environment.
-Pull requests and manual CI runs build the game without publishing it.
+It runs independently of CI.
