@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="3_pawn"]
 [ext_resource type="PackedScene" path="res://scenes/game/meadow.scn" id="4_meadow"]
 [ext_resource type="Shader" path="res://scripts/game/cloud_shadows.gdshader" id="5_clouds"]
+[ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="6_theme"]
+[ext_resource type="Script" path="res://scripts/game/board_tooltip.gd" id="7_tooltip"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -119,6 +121,25 @@ position = Vector3(-8, 0, 6)
 
 [node name="Pawn" parent="Path3D/Start" instance=ExtResource("3_pawn")]
 position = Vector3(0, 0.22, 0)
+
+[node name="Tooltip" type="PanelContainer" parent="."]
+visible = false
+mouse_filter = 2
+theme = ExtResource("6_theme")
+script = ExtResource("7_tooltip")
+
+[node name="Content" type="VBoxContainer" parent="Tooltip"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Tooltip/Content"]
+layout_mode = 2
+theme_type_variation = &"BoardTooltipTitle"
+
+[node name="Description" type="Label" parent="Tooltip/Content"]
+layout_mode = 2
+theme_type_variation = &"BoardTooltipDescription"
+autowrap_mode = 3
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]

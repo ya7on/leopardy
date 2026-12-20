@@ -6,7 +6,8 @@
   to choose the initial screen and open the selected game from the games list.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
-- `scenes/menu/menu_theme.tres` styles the sign-in screen and games list.
+- `scenes/menu/menu_theme.tres` styles the sign-in screen, games list and
+  board tooltips.
   In the same directory, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
@@ -30,6 +31,9 @@
   controls how far each vertex bends, with zero anchoring the roots.
 - `scenes/game/pawn.tscn` forms the red pawn by revolving a profile around
   the vertical axis. Its origin is at the center of the base.
+- `scripts/game/game_screen.gd` casts a ray from the camera to pick the nearest
+  pawn or tile area. `scripts/game/board_tooltip.gd` positions the shared
+  tooltip and displays the localized title and optional description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
   along the curve, colors their faces by kind and rotates `CameraPivot`

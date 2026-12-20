@@ -55,6 +55,12 @@ Bonus tiles are teal, penalties are coral and gifts are yellow. The glossy
 red pawn stays at position zero. If the board has no tile there, the game adds
 a blue starting tile. An empty board shows just that tile and the pawn.
 
+Hover over the pawn to see **Player**. Move the pointer onto the exposed
+part of its tile to see the tile name and what happens when a pawn lands
+there. The tooltip follows the pointer, switches sides near the window
+edges and disappears over the scenery or outside the window. The game
+checks which object is under the pointer even when only the camera moves.
+
 Tiles follow ascending position order. Their centers are equally spaced
 along the full length of the curve, even when position numbers have gaps.
 The local test board has ten tiles plus the start. The orthographic camera

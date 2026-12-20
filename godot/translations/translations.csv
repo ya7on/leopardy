@@ -15,3 +15,12 @@ GAMES_FAILED,Не удалось загрузить игры.,Could not load gam
 GAMES_UNNAMED,Без названия,Untitled
 BOARD_LOADING,Загружаем поле…,Loading board…
 BOARD_FAILED,Не удалось загрузить поле. Выбери игру ещё раз.,Could not load the board. Select the game again.
+BOARD_PLAYER,Игрок,Player
+BOARD_START,Старт,Start
+BOARD_START_DESCRIPTION,Здесь игроки начинают игру.,Players start here.
+BOARD_GIFT,Подарок,Gift
+BOARD_GIFT_DESCRIPTION,"Когда фишка останавливается на этом поле, игрок получает случайный подарок.","When a pawn lands here, the player gets a random gift."
+BOARD_BONUS,Бонус,Bonus
+BOARD_BONUS_DESCRIPTION,Игрок получает 5 монет.,The player gains 5 coins.
+BOARD_PENALTY,Штраф,Penalty
+BOARD_PENALTY_DESCRIPTION,"Игрок теряет 5 монет. Если монет меньше, он теряет только остаток.","The player loses 5 coins. If they have fewer, they lose only what they have."
