@@ -12,6 +12,8 @@ signal balance_updated(player: Player, change: int)
 signal roll_status_changed(timestamp: int)
 ## A new inventory copy belongs to the signed-in player in this game.
 signal item_added(player_id: String, kind: String)
+## An inventory request can finish before the initial item catalog request.
+signal catalog_request_finished
 
 var players: Dictionary[String, Player] = {}
 var my_player_id: String
@@ -78,6 +80,33 @@ func roll(finish: int) -> Dictionary:
 		_emit_roll_status()
 		_load_my_player()
 	return result.data
+
+
+## Returns copies in acquisition order, or an empty dictionary on failure.
+func load_inventory() -> Dictionary:
+	var result := await _functions.invoke("list-my-inventory", {"gameId": _game_id})
+	if result.error != null or not result.data.get("inventory") is Array:
+		return {}
+
+	var items: Array[Dictionary] = []
+	if not result.data.inventory.is_empty() and _item_kinds.is_empty():
+		if _loading_items:
+			await catalog_request_finished
+		else:
+			await _load_items()
+	for item in result.data.inventory:
+		if not _valid_copy(item) or item.playerId != my_player_id:
+			return {}
+		var kind: String = _item_kinds.get(item.itemId, "")
+		if kind not in ["banana", "magnet"]:
+			return {}
+		items.append({"id": item.id, "kind": kind})
+	return {"items": items}
+
+
+## Placeholder until the server supports consuming an inventory copy.
+func use_item(copy_id: String) -> void:
+	print_debug("use_item: ", copy_id)
 
 
 ## Routes game and private player events for the selected board.
@@ -215,19 +244,26 @@ func _load_items() -> void:
 	_loading_items = false
 	if result.error != null or not result.data.get("items") is Array:
 		push_warning("Could not load item catalog")
-		return
-	for item in result.data.items:
-		if item is Dictionary and item.get("id") is String and item.get("kind") is String:
-			_item_kinds[item.id] = item.kind
+	else:
+		for item in result.data.items:
+			if item is Dictionary and item.get("id") is String and item.get("kind") is String:
+				_item_kinds[item.id] = item.kind
+	catalog_request_finished.emit()
 	_flush_items()
 
 
-func _receive_item(item: Variant) -> void:
+func _valid_copy(item: Variant) -> bool:
 	if not item is Dictionary:
-		return
+		return false
 	for key in ["id", "playerId", "itemId"]:
 		if not item.get(key) is String or item[key].is_empty():
-			return
+			return false
+	return true
+
+
+func _receive_item(item: Variant) -> void:
+	if not _valid_copy(item):
+		return
 	_pending_items.append(item)
 	if _item_kinds.is_empty():
 		_load_items()

@@ -30,8 +30,15 @@ var _mouse_inside := true
 @onready var _tooltip: BoardTooltip = $Tooltip
 @onready var _reward_popup: RewardPopup = $RewardPopup
 @onready var _dice: DiceButton = $DiceButton
+@onready var _inventory_button: TextureButton = $DiceButton/Inventory
+@onready var _inventory: InventoryPopup = $InventoryPopup
 @onready var _roll_popup: DiceRollPopup = $DiceRollPopup
 @onready var _error_popup: ErrorPopup = $ErrorPopup
+@onready var _hud_titles: Dictionary[Control, String] = {
+	$CoinCounter: "BOARD_COINS",
+	_dice: "BOARD_ROLL",
+	_inventory_button: "INVENTORY_TITLE",
+}
 @onready var _titles: Dictionary[Area3D, String] = {
 	$Path3D/Start: "BOARD_START",
 }
@@ -66,11 +73,13 @@ func _physics_process(_delta: float) -> void:
 		_tooltip.hide()
 		return
 
-	# The camera sways even when the mouse is still.
 	var cursor := get_viewport().get_mouse_position()
-	if _dice.is_visible_in_tree() and _dice.get_global_rect().has_point(cursor):
-		_tooltip.hide()
-		return
+	for control in _hud_titles:
+		if control.is_visible_in_tree() and control.get_global_rect().has_point(cursor):
+			_tooltip.show_at(_hud_titles[control], cursor)
+			return
+
+	# The camera sways even when the mouse is still.
 	var origin := _camera.project_ray_origin(cursor)
 	var end := origin + _camera.project_ray_normal(cursor) * _camera.far
 	var query := PhysicsRayQueryParameters3D.create(origin, end)
@@ -80,7 +89,8 @@ func _physics_process(_delta: float) -> void:
 	if hit.is_empty():
 		_tooltip.hide()
 	else:
-		_tooltip.show_at(_titles[hit.collider], cursor)
+		var title := _titles[hit.collider]
+		_tooltip.show_at(title, cursor, title != "BOARD_PLAYER")
 
 
 ## Spaces tiles evenly along the curve, including the start at position zero.
@@ -123,7 +133,23 @@ func show_board(game: Game, board: GetBoardResponse, state: GameState) -> void:
 
 
 func _popup_open() -> bool:
-	return _roll_popup.visible or _error_popup.visible or _reward_popup.visible
+	return (
+		_roll_popup.visible or _error_popup.visible or _reward_popup.visible or _inventory.visible
+	)
+
+
+func _on_inventory_pressed() -> void:
+	if _popup_open() or not _dice.visible:
+		return
+	_tooltip.hide()
+	_dice.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_inventory.open(_state)
+
+
+func _on_inventory_hidden() -> void:
+	_dice.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if _inventory_button.is_visible_in_tree():
+		_inventory_button.grab_focus()
 
 
 func _on_dice_pressed() -> void:

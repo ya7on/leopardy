@@ -95,6 +95,11 @@ Later changes count up or down from the visible number. The initial load
 and reconnect sync only update the counter. Other players' balances and
 repeated values do not trigger a popup.
 
+Hovering over the coin counter, die or pouch shows **Coins**, **Roll the die**
+or **Inventory** beside the pointer. These labels follow the pointer, take
+priority over the board underneath and disappear while a popup is open.
+The die still shows its label during the countdown.
+
 ### Daily roll
 
 The upper-right die stays hidden until the game starts and the client has
@@ -132,6 +137,25 @@ If the request fails or the response is invalid, a red error popup replaces
 the roll. The client refreshes the game, private player and roster immediately
 because the server may have committed the move. It never retries the roll
 automatically. **Got it** only closes the popup.
+
+### Inventory
+
+The pouch icon below the die scales with it and stays enabled during
+the countdown.
+Hiding the die also closes the inventory. While the inventory
+is open, rolls and board tooltips are blocked and rewards wait in the queue.
+
+Each opening calls [list-my-inventory](../../docs/games.md#list-my-inventory)
+for the selected game. The scrollable grid shows one cell per copy, oldest
+first. It uses the same item catalog as rewards and renders each model once
+for all copies of that kind. An empty inventory shows a message. A failed
+load offers **Try again**. Closing and reopening the inventory discards
+any late response from the previous opening.
+
+Selecting a cell opens **Use item?** with a preview. **No** returns to the
+selected cell. **Yes** passes that copy's ID to the local `use_item`
+placeholder and closes both windows. It sends no request, consumes no item
+and applies no effect. **Close** returns to the board without selecting a copy.
 
 ### Rewards
 

@@ -6,17 +6,13 @@
 [ext_resource type="PackedScene" path="res://scenes/game/coin.tscn" id="4_coin"]
 [ext_resource type="PackedScene" path="res://scenes/game/banana.scn" id="5_banana"]
 [ext_resource type="PackedScene" path="res://scenes/game/magnet.scn" id="6_magnet"]
+[ext_resource type="PackedScene" path="res://scenes/game/item_studio.tscn" id="7_studio"]
 
 [sub_resource type="ShaderMaterial" id="Gloss"]
 shader = ExtResource("3_gloss")
 
 [sub_resource type="FontVariation" id="Font_coins"]
 variation_embolden = 1.2
-
-[sub_resource type="Environment" id="Studio"]
-ambient_light_source = 2
-ambient_light_color = Color(1, 0.84, 0.64, 1)
-ambient_light_energy = 0.45
 
 [node name="RewardPopup" type="ColorRect"]
 anchors_preset = 15
@@ -77,27 +73,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="Studio" type="SubViewport" parent="Frame/Content/Interior/Reward/Preview"]
-own_world_3d = true
-transparent_bg = true
-msaa_3d = 2
-size = Vector2i(168, 168)
-render_target_update_mode = 2
-
-[node name="Camera" type="Camera3D" parent="Frame/Content/Interior/Reward/Preview/Studio"]
-environment = SubResource("Studio")
-projection = 1
-size = 2.44
-position = Vector3(0, 0, 4)
-
-[node name="Key" type="DirectionalLight3D" parent="Frame/Content/Interior/Reward/Preview/Studio"]
-rotation_degrees = Vector3(-38, -35, 0)
-light_energy = 1.4
-
-[node name="Rim" type="DirectionalLight3D" parent="Frame/Content/Interior/Reward/Preview/Studio"]
-rotation_degrees = Vector3(18, 68, 0)
-light_color = Color(1, 0.9, 0.7, 1)
-light_energy = 0.72
+[node name="Studio" parent="Frame/Content/Interior/Reward/Preview" instance=ExtResource("7_studio")]
 
 [node name="Coin" parent="Frame/Content/Interior/Reward/Preview/Studio" instance=ExtResource("4_coin")]
 unique_name_in_owner = true
