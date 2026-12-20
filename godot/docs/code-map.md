@@ -35,10 +35,15 @@
   `list-players` after each game subscription and applies `player.updated`.
   Both sources use `scripts/models/player.gd` for player ID, position and coins.
   It matches the ID from `get-my-player` to the roster and reports the local
-  balance and signed changes. It maps private `inventory.added` events to
+  balance and signed changes. It combines the last roll from that response
+  with `player-private.updated` events for the selected game.
+  It maps private `inventory.added` events to
   item kinds using `list-items`.
 - `scripts/game/coin_counter.gd` animates the amount in the game screen's
   `CoinCounter`. The icon comes from `assets/exports/coin_stack.svg`.
+- `scripts/game/dice_button.gd` controls the top-right `DiceButton` and its
+  UTC countdown. `assets/exports/dice.svg` contains the available and used
+  textures. `scripts/game/game_screen.gd` fits both counters on narrow screens.
 - `scripts/game/game_screen.gd` queues balance changes and inventory additions
   for `scenes/game/reward_popup.tscn` and waits for the local pawn to arrive.
   `scripts/game/reward_popup.gd` sets the localized labels and spins the

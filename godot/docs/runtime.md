@@ -92,6 +92,22 @@ Later changes count up or down from the visible number. The initial load
 and reconnect sync only update the counter. Other players' balances and
 repeated values do not trigger a popup.
 
+The die in the upper right shows whether today's roll is available. It stays
+hidden before the game starts, in games already marked as finished and until
+the first private player data arrives. An open board uses the game dates from
+the games list and does not track a subsequent finish.
+
+The white die is enabled when the player has never rolled or last rolled
+before today in UTC. Pressing it does not open a window or make a roll yet.
+After a roll, the die turns dark gray and a countdown to midnight UTC appears
+on its left in `HH:MM:SS` format. The countdown uses the device clock, so it
+catches up after a pause. At midnight the timer disappears and the die turns
+white again. On narrow screens the die and coin counter scale down together.
+
+Each confirmed user subscription refreshes `lastRollAt` via `get-my-player`.
+A `player-private.updated` broadcast from another device updates the die for
+the same game. An older response cannot overwrite a newer roll.
+
 After sync, a local balance change in `player.updated` shows a centered
 **Coins** popup. A gold coin with a raised dollar sign on each side floats
 above the signed difference. It turns once every three seconds around its

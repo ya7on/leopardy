@@ -8,6 +8,8 @@ signal players_loaded
 signal player_updated(player: Player, previous: Player)
 ## A zero change sets the local balance silently on first load or resync.
 signal balance_updated(player: Player, change: int)
+## The last roll in UTC seconds, or zero if the player has never rolled.
+signal last_roll_updated(timestamp: int)
 ## A new inventory copy belongs to the signed-in player in this game.
 signal item_added(player_id: String, kind: String)
 
@@ -16,6 +18,7 @@ var players: Dictionary[String, Player] = {}
 var _game_id: String
 var _user_topic: String
 var _my_player_id: String
+var _last_roll_at := -1
 var _item_kinds: Dictionary[String, String] = {}
 var _loading_items := false
 var _pending_items: Array[Dictionary] = []
@@ -32,9 +35,10 @@ func _init(game_id: String, functions: SupabaseFunctions, user_topic: String) ->
 	_user_topic = user_topic
 
 
-## Loads the item catalog for private events and refreshes the roster on each game join.
+## Refreshes each topic's snapshot after joining, including on reconnect.
 func on_subscribed(topic: String) -> void:
 	if topic == _user_topic:
+		_load_my_player()
 		_load_items()
 		return
 	if topic != "game:" + _game_id:
@@ -45,8 +49,6 @@ func on_subscribed(topic: String) -> void:
 		return
 
 	_loading = true
-	if _my_player_id.is_empty():
-		_load_my_player()
 	while true:
 		_reload = false
 		var result := await _functions.invoke("list-players", {"gameId": _game_id})
@@ -62,9 +64,12 @@ func on_subscribed(topic: String) -> void:
 	_flush_items()
 
 
-## Routes public player updates and private inventory additions for this game.
+## Routes public and private player events for this game.
 func on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
 	print("[Realtime] ", topic, " ", event, " ", JSON.stringify(payload))
+	if topic == _user_topic and event == "player-private.updated":
+		_receive_private_player(payload.get("playerPrivate"))
+		return
 	if topic == _user_topic and event == "inventory.added":
 		_receive_item(payload.get("item"))
 		return
@@ -92,12 +97,35 @@ func on_broadcast_received(topic: String, event: String, payload: Dictionary) ->
 
 func _load_my_player() -> void:
 	var result := await _functions.invoke("get-my-player", {"gameId": _game_id})
-	if result.error != null or not result.data.get("playerId") is String:
+	if result.error != null:
 		push_warning("Could not identify the current player")
 		return
-	_my_player_id = result.data.playerId
-	_emit_balance()
-	_flush_items()
+	_receive_private_player(result.data)
+
+
+func _receive_private_player(data: Variant) -> void:
+	if not data is Dictionary or data.get("gameId") != _game_id:
+		return
+	if not data.get("playerId") is String or data.playerId.is_empty():
+		return
+	if _my_player_id.is_empty():
+		_my_player_id = data.playerId
+		_emit_balance()
+		_flush_items()
+
+	if data.playerId != _my_player_id or not data.has("lastRollAt"):
+		return
+	var timestamp := 0
+	if data.lastRollAt != null:
+		if not data.lastRollAt is String:
+			return
+		timestamp = Time.get_unix_time_from_datetime_string(data.lastRollAt)
+		if timestamp <= 0:
+			return
+	# A pending snapshot can arrive after a more recent private broadcast.
+	if timestamp > _last_roll_at:
+		_last_roll_at = timestamp
+		last_roll_updated.emit(timestamp)
 
 
 func _load_items() -> void:
