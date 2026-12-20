@@ -2,6 +2,8 @@ class_name GamesScreen
 extends VBoxContainer
 ## Displays the signed-in user's games in server order.
 
+@export var game_card_scene: PackedScene
+
 
 ## Loads the game names for the current session.
 func load_games(functions: SupabaseFunctions) -> void:
@@ -16,6 +18,8 @@ func load_games(functions: SupabaseFunctions) -> void:
 		return
 
 	for game in games:
-		$List.add_item(game.name if game.name else tr("GAMES_UNNAMED"))
+		var card: Label = game_card_scene.instantiate()
+		card.text = game.name if game.name else tr("GAMES_UNNAMED")
+		$Scroll/Cards.add_child(card)
 	$Message.hide()
-	$List.show()
+	$Scroll.show()

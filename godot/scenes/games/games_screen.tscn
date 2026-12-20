@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
+[ext_resource type="PackedScene" path="res://scenes/games/game_card.tscn" id="2_card"]
 
 [node name="GamesScreen" type="VBoxContainer"]
 custom_minimum_size = Vector2(280, 0)
@@ -12,6 +13,7 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_games")
+game_card_scene = ExtResource("2_card")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
@@ -23,8 +25,12 @@ layout_mode = 2
 text = "GAMES_LOADING"
 horizontal_alignment = 1
 
-[node name="List" type="ItemList" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="."]
 visible = false
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
-auto_translate_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3

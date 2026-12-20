@@ -7,7 +7,8 @@
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input and show sign-in errors.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load
-  the user's games with `list-games` and display their names.
+  the user's games with `list-games` and create one `scenes/games/game_card.tscn`
+  instance per game in a scrollable column.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
