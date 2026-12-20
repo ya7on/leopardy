@@ -40,9 +40,10 @@ is empty or when the request fails.
 
 Selecting a card sends the corresponding `Game` from `list-games` to `Main`
 through `game_selected`. The list gives way to a static 3D scene with a red
-cylindrical pawn on a single light-colored tile. An orthographic camera
-looks down at 45 degrees. All games show the same scene without another
-request.
+cylindrical pawn on a light-colored tile at the lower left of a green field.
+The tile marks the start of a winding `Path3D` curve visible only in the editor.
+An orthographic camera looks down at 45 degrees. All games show the same
+scene without another request.
 
 ## Localization
 

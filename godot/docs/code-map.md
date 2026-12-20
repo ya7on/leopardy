@@ -9,7 +9,8 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load
   the user's games with `list-games` and create one `scenes/games/game_card.tscn`
   button per game in a scrollable column.
-- `scenes/game/game_screen.tscn` defines the 3D tile, pawn, light and camera.
+- `scenes/game/game_screen.tscn` defines the green ground plane, starting tile,
+  pawn, light and camera. Select `Path3D` in the editor to edit the route.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
