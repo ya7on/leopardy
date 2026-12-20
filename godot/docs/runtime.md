@@ -77,7 +77,9 @@ stops retrying. Restart the app to restore the session or sign in again.
 The white road winds through grassy hills, trees, rocks and wildflowers.
 Gusts move across the meadow. Grass and flower stems bend faster than the
 treetops. The road and round, white-rimmed tiles stay still in the wind.
-Bonus tiles are teal, penalties are coral and gifts are yellow. If the board
+Bonus tiles are teal, penalties are coral and gifts are yellow. The last
+tile past the start has a 4×4 graphite and ivory checkerboard in place of
+its usual color. It keeps its original effect and tooltip. If the board
 has no tile at position zero, the game adds a blue starting tile.
 
 The gold coin stack in the upper left shows the signed-in player's balance

@@ -11,6 +11,7 @@ const TILE_COLORS := {
 
 @export_category("Board")
 @export var tile_scene: PackedScene
+@export var finish_material: ShaderMaterial
 @export var pawn_scene: PackedScene
 
 var _state: GameState
@@ -93,7 +94,10 @@ func show_board(board: GetBoardResponse, state: GameState) -> void:
 			var kind := board.tile_kinds[cell]
 			_titles[tile] = "BOARD_" + kind.to_upper()
 			var face: MeshInstance3D = tile.get_node("Face")
-			face.material_override.albedo_color = TILE_COLORS[kind]
+			if cell != 0 and cell == positions.back():
+				face.material_override = finish_material
+			else:
+				face.material_override.albedo_color = TILE_COLORS[kind]
 	show()
 
 

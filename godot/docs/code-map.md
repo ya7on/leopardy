@@ -51,7 +51,8 @@
   tooltip and displays the localized title and optional description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
-  along the curve, colors their faces by kind and rotates `CameraPivot`
+  along the curve, colors their faces by kind, applies `scripts/game/finish.gdshader`
+  to the last tile after the start and rotates `CameraPivot`
   around the center of the board while the game screen is visible.
   It also matches pawns to players by ID and groups them by tile.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
