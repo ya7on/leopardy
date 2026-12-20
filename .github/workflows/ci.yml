@@ -31,10 +31,6 @@ jobs:
       - run: godot --headless --import
       - run: godot --headless --quit
       - run: mkdir -p build/web && godot --headless --export-release HTML5
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: godot/build/web
 
   supabase:
     runs-on: ubuntu-latest
@@ -47,19 +43,3 @@ jobs:
         with:
           node-version: 24
       - run: make check
-
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [godot, supabase]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    concurrency: pages
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: game
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v5
-        id: deployment
