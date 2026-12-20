@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
+[ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="3_pawn"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -30,16 +31,6 @@ material = SubResource("Material_road")
 top_radius = 0.2
 bottom_radius = 0.2
 height = 0.098
-
-[sub_resource type="StandardMaterial3D" id="Material_pawn"]
-albedo_color = Color(0.9, 0.12, 0.1, 1)
-roughness = 0.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_pawn"]
-material = SubResource("Material_pawn")
-top_radius = 0.28
-bottom_radius = 0.28
-height = 0.5
 
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
@@ -87,9 +78,8 @@ mesh = SubResource("CylinderMesh_road_end")
 [node name="Start" parent="Path3D" instance=ExtResource("2_tile")]
 position = Vector3(-8, 0, 6)
 
-[node name="Pawn" type="MeshInstance3D" parent="Path3D/Start"]
-position = Vector3(0, 0.47, 0)
-mesh = SubResource("CylinderMesh_pawn")
+[node name="Pawn" parent="Path3D/Start" instance=ExtResource("3_pawn")]
+position = Vector3(0, 0.22, 0)
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]

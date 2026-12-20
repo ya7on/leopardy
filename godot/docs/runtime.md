@@ -44,8 +44,8 @@ with an error so the player can retry. On success, `game_selected` sends
 the game and board data to `Main`, which opens the 3D field.
 
 The board shows round tiles with white rims along a narrow white road.
-Bonus tiles are teal, penalties are coral and gifts are yellow. The red
-pawn stays at position zero. If the board has no tile there, the game adds
+Bonus tiles are teal, penalties are coral and gifts are yellow. The glossy
+red pawn stays at position zero. If the board has no tile there, the game adds
 a blue starting tile. An empty board shows just that tile and the pawn.
 
 Tiles follow ascending position order. Their centers are equally spaced

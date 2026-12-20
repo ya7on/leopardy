@@ -9,10 +9,12 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/games/game_card.tscn` button for
   each game and load the selected board with `get-board`.
-- `scenes/game/game_screen.tscn` defines the field, starting tile, pawn, light
+- `scenes/game/game_screen.tscn` defines the field, starting tile, light
   and camera. Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve, and `RouteEnd` positions
   the round cap at the last point.
+- `scenes/game/pawn.tscn` forms the red pawn by revolving a profile around
+  the vertical axis. Its origin is at the center of the base.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
   along the curve and colors their faces by kind.
