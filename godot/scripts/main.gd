@@ -11,4 +11,11 @@ func _ready() -> void:
 	if url.begins_with("https://") or (allow_http and url.begins_with("http://")):
 		var supabase := Supabase.new(url, key)
 		add_child(supabase)
+		supabase.auth.signed_in.connect(_on_signed_in.bind(supabase))
 		$AuthScreen.auth = supabase.auth
+
+
+func _on_signed_in(supabase: Supabase) -> void:
+	var response := await supabase.functions.invoke("get-me")
+	if OS.is_debug_build():
+		print("get-me: ", JSON.stringify(response))
