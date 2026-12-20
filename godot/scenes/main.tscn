@@ -9,6 +9,7 @@
 script = ExtResource("2_main")
 
 [node name="AuthScreen" parent="." instance=ExtResource("1_auth")]
+visible = false
 
 [node name="GamesScreen" parent="." instance=ExtResource("3_games")]
 visible = false

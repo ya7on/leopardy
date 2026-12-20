@@ -12,7 +12,11 @@ func _ready() -> void:
 		var supabase := Supabase.new(url, key)
 		add_child(supabase)
 		supabase.auth.signed_in.connect(_on_signed_in.bind(supabase))
+		if await supabase.auth.restore_session():
+			return
 		$AuthScreen.auth = supabase.auth
+
+	$AuthScreen.show()
 
 
 func _on_signed_in(supabase: Supabase) -> void:

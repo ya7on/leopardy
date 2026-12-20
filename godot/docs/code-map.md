@@ -2,10 +2,10 @@
 
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
-- `scenes/main.tscn` and `scripts/main.gd` switch between sign-in, the games
-  list and the selected game.
+- `scenes/main.tscn` and `scripts/main.gd` use the result of `restore_session()`
+  to choose the initial screen and open the selected game from the games list.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
-  email and password input and show sign-in errors.
+  email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load
   the user's games with `list-games` and create one `scenes/games/game_card.tscn`
   button per game in a scrollable column.
@@ -17,8 +17,9 @@
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
   access token when signed in and handles JSON requests and responses.
-  In the same directory, `auth.gd` manages the session in memory and
-  `functions.gd` invokes Edge Functions.
+  In the same directory, `auth.gd` manages sign-in and session restoration,
+  `token_storage.gd` provides static methods to manage the token in `user://`,
+  and `functions.gd` invokes Edge Functions.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.

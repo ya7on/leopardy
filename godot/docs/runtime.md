@@ -1,11 +1,21 @@
 # Runtime
 
-Open `godot/project.godot` in Godot 4.8 and press F5. The main scene displays
-a centered sign-in form. Click the sign-in button or press Enter in either
+Open `godot/project.godot` in Godot 4.8 and press F5. The main scene keeps
+the sign-in form hidden while restoring a saved session. A successful restore
+opens the games screen directly. If there is no saved token or restoration
+fails, the form appears. Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen.
-The session lasts only in memory and is lost on restart or browser reload.
+
+**Remember me** is off by default. Checking it saves only the refresh token
+in plain text in `user://auth.token`. On startup or browser reload the client
+exchanges that token for a new session and replaces the saved token. The active
+session stays in memory. There is no background refresh or sign-out button.
+
+A rejected token is removed.
+A network failure leaves it available for the next launch. Signing in
+successfully with the box unchecked removes any previously saved token.
 
 ## Local sign-in
 
@@ -15,7 +25,8 @@ F5 and debug exports use the local Supabase URL and publishable key from
 the `.debug` overrides in `project.godot`. The client requires HTTPS by
 default. Debug builds set `supabase/allow_http` to `true` for local HTTP
 development. Release exports use the production Supabase URL and publishable
-key over HTTPS. Use debug builds for local sign-in tests.
+key over HTTPS. Use debug builds for local sign-in tests. Run local and
+production Web builds on separate origins so they do not share a saved token.
 
 Project settings can be read from exported builds. Never put a secret or
 service role key there.

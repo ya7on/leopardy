@@ -1,6 +1,7 @@
 keys,ru,en
 AUTH_EMAIL,Электронная почта,Email
 AUTH_PASSWORD,Пароль,Password
+AUTH_REMEMBER,Запомнить меня,Remember me
 AUTH_LOGIN,Войти,Sign in
 AUTH_REQUIRED,Введи почту и пароль.,Enter your email and password.
 AUTH_BUSY,Входим…,Signing in…

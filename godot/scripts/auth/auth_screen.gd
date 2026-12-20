@@ -6,6 +6,7 @@ var auth: SupabaseAuth
 
 @onready var _email: LineEdit = $Email
 @onready var _password: LineEdit = $Password
+@onready var _remember: CheckBox = $RememberMe
 @onready var _login: Button = $LoginButton
 @onready var _message: Label = $Message
 
@@ -26,12 +27,14 @@ func _submit() -> void:
 	_login.disabled = true
 	_email.editable = false
 	_password.editable = false
+	_remember.disabled = true
 	_message.text = "AUTH_BUSY"
-	var result := await auth.sign_in(email, _password.text)
+	var result := await auth.sign_in(email, _password.text, _remember.button_pressed)
 	_password.clear()
 	_login.disabled = false
 	_email.editable = true
 	_password.editable = true
+	_remember.disabled = false
 
 	match result:
 		SupabaseAuth.SignInResult.INVALID_CREDENTIALS:
