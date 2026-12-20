@@ -13,8 +13,9 @@ Run `make start` from the repository root to provision the
 F5 and debug exports use the local Supabase URL and publishable key from
 the `.debug` overrides in `project.godot`. The client requires HTTPS by
 default. Debug builds set `supabase/allow_http` to `true` for local HTTP
-development. The release URL and key are empty, so a release build reports
-that sign-in is not configured.
+development. Release exports use the production Supabase URL and publishable
+key over HTTPS. Use debug builds for local sign-in tests.
+
 Project settings can be read from exported builds. Never put a secret or
 service role key there.
 

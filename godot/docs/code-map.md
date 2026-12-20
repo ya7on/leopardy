@@ -1,6 +1,7 @@
 # Code map
 
-- `project.godot` sets the main scene, the renderer and the Supabase debug overrides.
+- `project.godot` sets the main scene, renderer, production Supabase settings
+  and local debug overrides.
 - `scenes/main.tscn` and `scripts/main.gd` connect the sign-in form to Supabase.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input and show the result.
