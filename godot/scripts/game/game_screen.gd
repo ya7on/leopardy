@@ -30,6 +30,8 @@ var _mouse_inside := true
 @onready var _tooltip: BoardTooltip = $Tooltip
 @onready var _reward_popup: RewardPopup = $RewardPopup
 @onready var _dice: DiceButton = $DiceButton
+@onready var _inventory_button: Button = $DiceButton/Inventory
+@onready var _inventory: InventoryPopup = $InventoryPopup
 @onready var _roll_popup: DiceRollPopup = $DiceRollPopup
 @onready var _error_popup: ErrorPopup = $ErrorPopup
 @onready var _titles: Dictionary[Area3D, String] = {
@@ -68,7 +70,13 @@ func _physics_process(_delta: float) -> void:
 
 	# The camera sways even when the mouse is still.
 	var cursor := get_viewport().get_mouse_position()
-	if _dice.is_visible_in_tree() and _dice.get_global_rect().has_point(cursor):
+	if (
+		_dice.is_visible_in_tree()
+		and (
+			_dice.get_global_rect().has_point(cursor)
+			or _inventory_button.get_global_rect().has_point(cursor)
+		)
+	):
 		_tooltip.hide()
 		return
 	var origin := _camera.project_ray_origin(cursor)
@@ -123,7 +131,23 @@ func show_board(game: Game, board: GetBoardResponse, state: GameState) -> void:
 
 
 func _popup_open() -> bool:
-	return _roll_popup.visible or _error_popup.visible or _reward_popup.visible
+	return (
+		_roll_popup.visible or _error_popup.visible or _reward_popup.visible or _inventory.visible
+	)
+
+
+func _on_inventory_pressed() -> void:
+	if _popup_open() or not _dice.visible:
+		return
+	_tooltip.hide()
+	_dice.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_inventory.open(_state)
+
+
+func _on_inventory_hidden() -> void:
+	_dice.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	if _inventory_button.is_visible_in_tree():
+		_inventory_button.grab_focus()
 
 
 func _on_dice_pressed() -> void:

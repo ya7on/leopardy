@@ -133,6 +133,24 @@ the roll. The client refreshes the game, private player and roster immediately
 because the server may have committed the move. It never retries the roll
 automatically. **Got it** only closes the popup.
 
+### Inventory
+
+The **Inventory** button appears below the die and stays enabled during
+the countdown. Hiding the die also closes the inventory. While the inventory
+is open, rolls and board tooltips are blocked and rewards wait in the queue.
+
+Each opening calls [list-my-inventory](../../docs/games.md#list-my-inventory)
+for the selected game. The scrollable grid shows one cell per copy, oldest
+first. It uses the same item catalog as rewards and renders each model once
+for all copies of that kind. An empty inventory shows a message. A failed
+load offers **Try again**. Closing and reopening the inventory discards
+any late response from the previous opening.
+
+Selecting a cell opens **Use item?** with a preview. **No** returns to the
+selected cell. **Yes** passes that copy's ID to the local `use_item`
+placeholder and closes both windows. It sends no request, consumes no item
+and applies no effect. **Close** returns to the board without selecting a copy.
+
 ### Rewards
 
 After sync, a local balance change in `player.updated` shows a centered

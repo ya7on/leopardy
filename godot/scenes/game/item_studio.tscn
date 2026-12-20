@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Studio"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.84, 0.64, 1)
+ambient_light_energy = 0.45
+
+[node name="Studio" type="SubViewport"]
+own_world_3d = true
+transparent_bg = true
+msaa_3d = 2
+size = Vector2i(168, 168)
+render_target_update_mode = 2
+
+[node name="Camera" type="Camera3D" parent="."]
+environment = SubResource("Studio")
+projection = 1
+size = 2.44
+position = Vector3(0, 0, 4)
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, -35, 0)
+light_energy = 1.4
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(18, 68, 0)
+light_color = Color(1, 0.9, 0.7, 1)
+light_energy = 0.72

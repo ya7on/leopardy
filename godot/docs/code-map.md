@@ -8,7 +8,7 @@
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
-  board tooltips, rewards and errors.
+  board tooltips, inventory, rewards and errors.
   In the same directory, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
@@ -39,6 +39,8 @@
   with `player-private.updated` events for the selected game.
   It submits `daily-roll`, tracks the finish via `get-game` and `game.updated`,
   and maps private `inventory.added` events to item kinds using `list-items`.
+  It also resolves `list-my-inventory` against that catalog and holds the
+  `use_item` placeholder.
 - `scripts/game/coin_counter.gd` animates the amount in the game screen's
   `CoinCounter`. The icon comes from `assets/exports/coin_stack.svg`.
 - `scripts/game/dice_button.gd` controls the top-right `DiceButton` and its
@@ -51,6 +53,11 @@
   and numeric results with `scripts/game/die.gdshader` for bevels and pips.
 - `scenes/menu/error_popup.tscn` and `scripts/menu/error_popup.gd` display
   a localized message with a dismiss button.
+- `DiceButton/Inventory` opens `scenes/game/inventory_popup.tscn`.
+  `scripts/game/inventory_popup.gd` builds the grid from
+  `scenes/game/inventory_slot.tscn` and confirms the selected copy.
+  `scenes/game/item_studio.tscn` supplies the camera and lights for the
+  static inventory previews and animated rewards.
 - `scripts/game/game_screen.gd` starts the roll, holds the local pawn until
   the result fades out and queues balance changes and inventory additions
   for `scenes/game/reward_popup.tscn` and waits for the local pawn to arrive.
@@ -90,6 +97,9 @@
   with a simulated early player update. After importing the project, run
   `godot --headless --fixed-fps 60 --script res://scripts/tests/daily_roll.gd`
   from the Godot project directory.
+- `scripts/tests/inventory.gd` checks inventory loading, selection, cancellation,
+  confirmation and retries with local responses. Run
+  `godot --headless --fixed-fps 60 --script res://scripts/tests/inventory.gd`.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
 - `export_presets.cfg` defines the HTML5 export.

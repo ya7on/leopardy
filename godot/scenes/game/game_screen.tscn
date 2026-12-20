@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/dice.svg" id="13_dice"]
 [ext_resource type="PackedScene" path="res://scenes/game/dice_roll_popup.tscn" id="14_roll"]
 [ext_resource type="PackedScene" path="res://scenes/menu/error_popup.tscn" id="15_error"]
+[ext_resource type="PackedScene" path="res://scenes/game/inventory_popup.tscn" id="16_inventory"]
 
 [sub_resource type="AtlasTexture" id="Dice_available"]
 atlas = ExtResource("13_dice")
@@ -217,6 +218,19 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Inventory" type="Button" parent="DiceButton"]
+layout_mode = 0
+offset_left = -82.0
+offset_top = 78.0
+offset_right = 64.0
+offset_bottom = 124.0
+grow_horizontal = 0
+mouse_default_cursor_shape = 2
+theme = ExtResource("6_theme")
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 20
+text = "INVENTORY_TITLE"
+
 [node name="Tooltip" type="PanelContainer" parent="."]
 visible = false
 mouse_filter = 2
@@ -236,6 +250,9 @@ layout_mode = 2
 theme_type_variation = &"BoardTooltipDescription"
 autowrap_mode = 3
 
+[node name="InventoryPopup" parent="." instance=ExtResource("16_inventory")]
+visible = false
+
 [node name="RewardPopup" parent="." instance=ExtResource("10_popup")]
 visible = false
 
@@ -249,3 +266,6 @@ visible = false
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="resized" from="CoinCounter" to="." method="_fit_hud"]
 [connection signal="pressed" from="DiceButton" to="." method="_on_dice_pressed"]
+[connection signal="pressed" from="DiceButton/Inventory" to="." method="_on_inventory_pressed"]
+[connection signal="hidden" from="DiceButton" to="InventoryPopup" method="hide"]
+[connection signal="hidden" from="InventoryPopup" to="." method="_on_inventory_hidden"]
