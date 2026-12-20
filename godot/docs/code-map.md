@@ -2,8 +2,8 @@
 
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
-- `scenes/main.tscn` and `scripts/main.gd` switch between sign-in, the games
-  list and the selected game.
+- `scenes/main.tscn` and `scripts/main.gd` try to restore the session at startup
+  and switch between sign-in, the games list and the selected game.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load

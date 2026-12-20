@@ -1,7 +1,9 @@
 # Runtime
 
-Open `godot/project.godot` in Godot 4.8 and press F5. The main scene displays
-a centered sign-in form. Click the sign-in button or press Enter in either
+Open `godot/project.godot` in Godot 4.8 and press F5. The main scene keeps
+the sign-in form hidden while restoring a saved session. A successful restore
+opens the games screen directly. If there is no saved token or restoration
+fails, the form appears. Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen.
@@ -12,7 +14,7 @@ URL. On startup or browser reload the client exchanges that token for a new
 session and replaces the saved token. The active session stays in memory.
 There is no background refresh or sign-out button.
 
-If restoration fails, the form becomes available. A rejected token is removed.
+A rejected token is removed.
 A network failure leaves it available for the next launch. Signing in
 successfully with the box unchecked removes any previously saved token.
 
