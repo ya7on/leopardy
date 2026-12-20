@@ -9,18 +9,18 @@ enum SignInResult { SUCCESS, INVALID_CREDENTIALS, FAILED }
 
 var session: Dictionary = {}
 
-var _http: SupabaseHttp
+var _supabase: Supabase
 
 
-func _init(http: SupabaseHttp) -> void:
-	_http = http
+func _init(supabase: Supabase) -> void:
+	_supabase = supabase
 
 
 ## Exchanges an email and password for a session without persisting credentials.
 func sign_in(email: String, password: String) -> SignInResult:
 	session = {}
 	var body := {"email": email, "password": password}
-	var result := await _http.post("/auth/v1/token?grant_type=password", body)
+	var result := await _supabase.post("/auth/v1/token?grant_type=password", body)
 	if result.status == 400 and result.error.code == "invalid_credentials":
 		return SignInResult.INVALID_CREDENTIALS
 	if result.status != 200 or result.error:
