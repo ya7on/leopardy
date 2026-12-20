@@ -1,12 +1,8 @@
 class_name TokenStorage
 extends RefCounted
-## Stores one refresh token per Supabase project in user://.
+## Keeps debug and release refresh tokens in separate files.
 
-var _path: String
-
-
-func _init(url: String) -> void:
-	_path = "user://auth-%s.token" % url.sha256_text()
+var _path := "user://auth_debug.token" if OS.is_debug_build() else "user://auth.token"
 
 
 ## Returns an empty string when no token is available.

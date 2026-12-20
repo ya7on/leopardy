@@ -9,9 +9,10 @@ submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen.
 
 **Remember me** is off by default. Checking it saves only the refresh token
-in plain text in `user://auth-<URL hash>.token`, separately for each Supabase
-URL. On startup or browser reload the client exchanges that token for a new
-session and replaces the saved token. The active session stays in memory.
+in plain text in `user://auth_debug.token` for F5 and debug builds or
+`user://auth.token` for release builds. On startup or browser reload the
+client exchanges that token for a new session and replaces the saved token.
+The active session stays in memory.
 There is no background refresh or sign-out button.
 
 A rejected token is removed.
