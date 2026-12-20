@@ -43,7 +43,8 @@ give way to a loading message. If the request fails, the cards reappear
 with an error so the player can retry. On success, `game_selected` sends
 the game and board data to `Main`, which opens the 3D field.
 
-The board shows round tiles with white rims along a narrow white road.
+The white road winds through grassy hills, trees, rocks and wildflowers.
+The scenery stays in place as the number of round, white-rimmed tiles varies.
 Bonus tiles are teal, penalties are coral and gifts are yellow. The glossy
 red pawn stays at position zero. If the board has no tile there, the game adds
 a blue starting tile. An empty board shows just that tile and the pawn.
