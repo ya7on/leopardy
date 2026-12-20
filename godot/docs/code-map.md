@@ -5,7 +5,7 @@
 - `scenes/main.tscn` and `scripts/main.gd` switch between sign-in, the games
   list and the selected game.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
-  email and password input and show sign-in errors.
+  email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load
   the user's games with `list-games` and create one `scenes/games/game_card.tscn`
   button per game in a scrollable column.
@@ -17,7 +17,8 @@
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
   access token when signed in and handles JSON requests and responses.
-  In the same directory, `auth.gd` manages the session in memory and
+  In the same directory, `auth.gd` manages the in-memory session and optional
+  startup restoration from a saved refresh token, and
   `functions.gd` invokes Edge Functions.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).

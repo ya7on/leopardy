@@ -5,7 +5,16 @@ a centered sign-in form. Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen.
-The session lasts only in memory and is lost on restart or browser reload.
+
+**Remember me** is off by default. Checking it saves only the refresh token
+in plain text in `user://auth-<URL hash>.token`, separately for each Supabase
+URL. On startup or browser reload the client exchanges that token for a new
+session and replaces the saved token. The active session stays in memory.
+There is no background refresh or sign-out button.
+
+If restoration fails, the form becomes available. A rejected token is removed.
+A network failure leaves it available for the next launch. Signing in
+successfully with the box unchecked removes any previously saved token.
 
 ## Local sign-in
 

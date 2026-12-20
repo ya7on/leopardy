@@ -14,7 +14,7 @@ func _init(url: String, publishable_key: String) -> void:
 	_url = url.trim_suffix("/")
 	_publishable_key = publishable_key
 	add_child(_http)
-	auth = SupabaseAuth.new(self)
+	auth = SupabaseAuth.new(self, _url)
 	functions = SupabaseFunctions.new(self)
 
 

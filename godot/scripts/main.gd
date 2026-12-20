@@ -12,7 +12,7 @@ func _ready() -> void:
 		var supabase := Supabase.new(url, key)
 		add_child(supabase)
 		supabase.auth.signed_in.connect(_on_signed_in.bind(supabase))
-		$AuthScreen.auth = supabase.auth
+		$AuthScreen.start(supabase.auth)
 
 
 func _on_signed_in(supabase: Supabase) -> void:
