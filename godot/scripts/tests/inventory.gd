@@ -3,7 +3,7 @@ extends SceneTree
 
 var _functions := InventoryFunctions.new()
 var _state := TestState.new("game", _functions, "user:me")
-var _button: Button
+var _button: TextureButton
 var _popup: InventoryPopup
 var _grid: GridContainer
 
@@ -28,6 +28,10 @@ func _run() -> void:
 	_state.on_subscribed("user:me")
 	if not _button.is_visible_in_tree() or _button.disabled or not die.disabled:
 		return _fail("Inventory must be available during the countdown")
+	if not _button.texture_normal or _button.size != die.size:
+		return _fail("The pouch must have an icon the same size as the die")
+	if _button.position != Vector2(0, die.size.y + 14):
+		return _fail("The pouch must sit directly below the die")
 	_button.pressed.emit()
 	if _popup.get_node("%Message").text != "INVENTORY_LOADING":
 		return _fail("The inventory must wait for the catalog")

@@ -135,8 +135,9 @@ automatically. **Got it** only closes the popup.
 
 ### Inventory
 
-The **Inventory** button appears below the die and stays enabled during
-the countdown. Hiding the die also closes the inventory. While the inventory
+The pouch icon below the die scales with it and stays enabled during
+the countdown. Hovering over the pouch shows **Inventory**.
+Hiding the die also closes the inventory. While the inventory
 is open, rolls and board tooltips are blocked and rewards wait in the queue.
 
 Each opening calls [list-my-inventory](../../docs/games.md#list-my-inventory)

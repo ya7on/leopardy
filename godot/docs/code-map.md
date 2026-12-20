@@ -53,7 +53,8 @@
   and numeric results with `scripts/game/die.gdshader` for bevels and pips.
 - `scenes/menu/error_popup.tscn` and `scripts/menu/error_popup.gd` display
   a localized message with a dismiss button.
-- `DiceButton/Inventory` opens `scenes/game/inventory_popup.tscn`.
+- `DiceButton/Inventory` uses the pouch icon in `assets/exports/inventory.svg`
+  and opens `scenes/game/inventory_popup.tscn`.
   `scripts/game/inventory_popup.gd` builds the grid from
   `scenes/game/inventory_slot.tscn` and confirms the selected copy.
   `scenes/game/item_studio.tscn` supplies the camera and lights for the
