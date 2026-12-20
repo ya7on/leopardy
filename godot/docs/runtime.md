@@ -25,16 +25,14 @@ The form should show a credentials error and then give way to **My games**.
 The screen calls `list-games` once and lists game names in server order.
 The local account should see **Тестовая игра**. Games without a name appear
 as **Untitled**. The screen shows a message while loading, when the list
-is empty or when the request fails. An invalid game entry triggers the same
-error message as a failed request.
+is empty or when the request fails.
 
 Each successful sign-in also triggers one `POST /functions/v1/get-me` request.
 In a debug build, look for `get-me` in the Godot Output panel or browser
 console. The local account should see HTTP 200, its user ID, the `player`
 role and the `game.play` permission. For HTTP errors, `error` contains the server's
 JSON object unchanged. A status of 0 means there was no HTTP response.
-An invalid success payload produces a debug warning. The result does not
-change the screen.
+The result does not change the screen.
 
 ## Localization
 

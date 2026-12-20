@@ -21,12 +21,12 @@ func _on_signed_in(supabase: Supabase) -> void:
 	$GamesScreen.load_games(supabase.functions)
 
 	var result := await supabase.functions.invoke("get-me")
-	var me := GetMeResponse.from_dict(result.data)
-	if OS.is_debug_build():
-		if result.error != null:
+	if result.error != null:
+		if OS.is_debug_build():
 			print("get-me: ", JSON.stringify(result))
-		elif me == null:
-			push_warning("Invalid get-me response")
-		else:
-			var fields := [result.status, me.id, me.roles, me.permissions]
-			print("get-me: %d id=%s roles=%s permissions=%s" % fields)
+		return
+
+	var me := GetMeResponse.new(result.data)
+	if OS.is_debug_build():
+		var fields := [result.status, me.id, me.roles, me.permissions]
+		print("get-me: %d id=%s roles=%s permissions=%s" % fields)

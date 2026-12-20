@@ -8,11 +8,11 @@ extends VBoxContainer
 ## Loads the game names for the current session.
 func load_games(functions: SupabaseFunctions) -> void:
 	var result := await functions.invoke("list-games")
-	var response := ListGamesResponse.from_dict(result.data)
-	if response == null:
+	if result.error != null:
 		$Message.text = "GAMES_FAILED"
 		return
 
+	var response := ListGamesResponse.new(result.data)
 	if response.games.is_empty():
 		$Message.text = "GAMES_EMPTY"
 		return
