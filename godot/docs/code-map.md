@@ -9,6 +9,9 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load
   the user's games with `list-games` and create one `scenes/games/game_card.tscn`
   instance per game in a scrollable column.
+- `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
+  convert Edge Function payloads into typed responses. `scripts/models/game.gd`
+  maps each game to snake_case fields and keeps UTC timestamps as strings.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
