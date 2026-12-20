@@ -16,6 +16,9 @@
   and camera. Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve, and `RouteEnd` positions
   the round cap at the last point.
+- `scripts/game/cloud_shadows.gdshader` scrolls two samples of the same
+  seamless noise texture over the board. The `CloudShadows` plane sits
+  above the trees and is offset toward the camera to cover the meadow.
 - `scenes/game/meadow.scn` contains the terrain and scenery as a compressed
   Godot scene. Open it in Godot to move individual trees, rock groups and
   flower patches. The terrain follows the current road layout. Check the

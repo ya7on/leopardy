@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="3_pawn"]
 [ext_resource type="PackedScene" path="res://scenes/game/meadow.scn" id="4_meadow"]
+[ext_resource type="Shader" path="res://scripts/game/cloud_shadows.gdshader" id="5_clouds"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -21,6 +22,25 @@ fog_depth_end = 45.0
 adjustment_enabled = true
 adjustment_contrast = 1.04
 adjustment_saturation = 0.96
+
+[sub_resource type="FastNoiseLite" id="Noise_clouds"]
+frequency = 0.014
+fractal_octaves = 3
+fractal_gain = 0.4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture_clouds"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("Noise_clouds")
+
+[sub_resource type="ShaderMaterial" id="Material_clouds"]
+shader = ExtResource("5_clouds")
+shader_parameter/cloud_noise = SubResource("NoiseTexture_clouds")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_clouds"]
+material = SubResource("Material_clouds")
+size = Vector2(24, 80)
 
 [sub_resource type="Curve3D" id="Curve3D_route"]
 _data = {
@@ -66,6 +86,11 @@ light_energy = 0.032
 light_specular = 3.0
 
 [node name="Meadow" parent="." instance=ExtResource("4_meadow")]
+
+[node name="CloudShadows" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6, 6)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_clouds")
 
 [node name="Path3D" type="Path3D" parent="."]
 curve = SubResource("Curve3D_route")
