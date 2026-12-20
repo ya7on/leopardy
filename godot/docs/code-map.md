@@ -27,7 +27,8 @@
   the vertical axis. Its origin is at the center of the base.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
-  along the curve and colors their faces by kind.
+  along the curve, colors their faces by kind and rotates `CameraPivot`
+  around the center of the board while the game screen is visible.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
