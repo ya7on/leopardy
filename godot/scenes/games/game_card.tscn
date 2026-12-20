@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
-[node name="GameCard" type="Label"]
+[node name="GameCard" type="Button"]
 auto_translate_mode = 2
+flat = true
+alignment = 0
 autowrap_mode = 3

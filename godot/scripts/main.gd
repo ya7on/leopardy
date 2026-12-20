@@ -1,6 +1,6 @@
 class_name Main
 extends Node
-## Switches from sign-in to the user's games.
+## Switches between sign-in, the games list and the selected game.
 
 
 func _ready() -> void:
@@ -19,3 +19,9 @@ func _on_signed_in(supabase: Supabase) -> void:
 	$AuthScreen.hide()
 	$GamesScreen.show()
 	$GamesScreen.load_games(supabase.functions)
+
+
+func _on_game_selected(game: Game) -> void:
+	$GamesScreen.hide()
+	$GameScreen.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
+	$GameScreen.show()

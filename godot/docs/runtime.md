@@ -27,6 +27,10 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
+Selecting a card sends the corresponding `Game` from `list-games` to `Main`
+through `game_selected`. The list gives way to a screen showing only the
+game's name without another request.
+
 ## Localization
 
 Godot uses the system locale to select Russian or English. Other languages

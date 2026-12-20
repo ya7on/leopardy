@@ -2,6 +2,9 @@ class_name GamesScreen
 extends VBoxContainer
 ## Displays the signed-in user's games in server order.
 
+## Emitted when the user selects a game card.
+signal game_selected(game: Game)
+
 @export var game_card_scene: PackedScene
 
 
@@ -18,8 +21,9 @@ func load_games(functions: SupabaseFunctions) -> void:
 		return
 
 	for game: Game in response.games:
-		var card: Label = game_card_scene.instantiate()
+		var card: Button = game_card_scene.instantiate()
 		card.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
+		card.pressed.connect(game_selected.emit.bind(game))
 		$Scroll/Cards.add_child(card)
 	$Message.hide()
 	$Scroll.show()
