@@ -1,5 +1,5 @@
 import type { QueryExecutor } from '../db.ts'
-import { NotFoundError } from '../error.ts'
+import { InternalServerError, NotFoundError } from '../error.ts'
 
 export type GameRow = {
   id: string
@@ -20,6 +20,30 @@ export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game
     WHERE id = $1
   `, [gameId])
   if (!rows[0]) throw new NotFoundError('Game not found')
+  return rows[0]
+}
+
+export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    SELECT *
+    FROM public.games
+    WHERE id = $1
+    FOR NO KEY UPDATE
+  `, [gameId])
+  if (!rows[0]) throw new NotFoundError('Game not found')
+  return rows[0]
+}
+
+type FinishInput = { gameId: string }
+
+export async function finish(db: QueryExecutor, { gameId }: FinishInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    UPDATE public.games
+    SET finished_at = CLOCK_TIMESTAMP(), updated_at = CLOCK_TIMESTAMP()
+    WHERE id = $1
+    RETURNING *
+  `, [gameId])
+  if (!rows[0]) throw new InternalServerError('Game was not finished')
   return rows[0]
 }
 
