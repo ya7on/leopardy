@@ -1,6 +1,6 @@
 class_name SupabaseFunctions
 extends RefCounted
-## Invokes Supabase Edge Functions with the current session.
+## Invokes Supabase Edge Functions.
 
 var _supabase: Supabase
 
@@ -9,6 +9,6 @@ func _init(supabase: Supabase) -> void:
 	_supabase = supabase
 
 
-## Returns data, error and status for the signed-in user's request.
+## Returns the function's data, error and HTTP status.
 func invoke(function_name: String) -> Dictionary:
-	return await _supabase.post("/functions/v1/" + function_name, {}, true)
+	return await _supabase.post("/functions/v1/" + function_name, {})

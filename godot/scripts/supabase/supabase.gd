@@ -18,14 +18,12 @@ func _init(url: String, publishable_key: String) -> void:
 	functions = SupabaseFunctions.new(self)
 
 
-## Posts JSON to this project, optionally requiring the current user's session.
-func post(path: String, body: Dictionary, require_session: bool = false) -> Dictionary:
+## Posts JSON with the current access token when signed in.
+func post(path: String, body: Dictionary) -> Dictionary:
 	var headers := PackedStringArray(
 		["Content-Type: application/json", "apikey: " + _publishable_key]
 	)
-	if require_session:
-		if auth.session.is_empty():
-			return _failure("NO_SESSION")
+	if not auth.session.is_empty():
 		headers.append("Authorization: Bearer " + auth.session.access_token)
 
 	var response := await _http.request(

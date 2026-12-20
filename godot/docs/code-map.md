@@ -8,9 +8,10 @@
   email and password input and show the result.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
-- `scripts/supabase/supabase.gd` builds project URLs and headers, encodes JSON
-  and interprets Supabase responses. In the same directory, `auth.gd` manages
-  the session in memory and `functions.gd` invokes authenticated Edge Functions.
+- `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
+  access token when signed in and handles JSON requests and responses.
+  In the same directory, `auth.gd` manages the session in memory and
+  `functions.gd` invokes Edge Functions.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
