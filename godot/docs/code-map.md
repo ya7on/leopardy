@@ -17,9 +17,9 @@
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
   access token when signed in and handles JSON requests and responses.
-  In the same directory, `auth.gd` manages the in-memory session and optional
-  startup restoration from a saved refresh token, and
-  `functions.gd` invokes Edge Functions.
+  In the same directory, `auth.gd` manages sign-in and session restoration,
+  `token_storage.gd` reads, writes and removes the refresh token in `user://`,
+  and `functions.gd` invokes Edge Functions.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
