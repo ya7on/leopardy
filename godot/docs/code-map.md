@@ -23,6 +23,11 @@
   Godot scene. Open it in Godot to move individual trees, rock groups and
   flower patches. The terrain follows the current road layout. Check the
   clearance around the tiles after editing `Path3D`.
+- `scripts/game/wind.gdshader` drives the shared `Wind` material on the
+  meadow's `Plants` surfaces. In the material inspector, adjust `strength`,
+  `speed` and `direction_degrees` for the whole field. Each plant stores its
+  local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
+  controls how far each vertex bends, with zero anchoring the roots.
 - `scenes/game/pawn.tscn` forms the red pawn by revolving a profile around
   the vertical axis. Its origin is at the center of the base.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
