@@ -21,7 +21,7 @@ func sign_in(email: String, password: String) -> SignInResult:
 	session = {}
 	var body := {"email": email, "password": password}
 	var result := await _supabase.post("/auth/v1/token?grant_type=password", body)
-	if result.status == 400 and result.error.code == "invalid_credentials":
+	if result.status == 400 and result.error.get("error_code") == "invalid_credentials":
 		return SignInResult.INVALID_CREDENTIALS
 	if result.status != 200 or result.error:
 		return SignInResult.FAILED

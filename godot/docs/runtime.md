@@ -25,8 +25,9 @@ Each successful sign-in triggers one `POST /functions/v1/get-me` request.
 In a debug build, look for `get-me` in the Godot Output panel or browser
 console. The local account should receive `status` 200, `error` set to
 `null` and `data` containing its user ID, the `player` role and the
-`game.play` permission. On failure, check `error.code`. A status of 0
-means there was no HTTP response. The result does not change the screen.
+`game.play` permission. For HTTP errors, `error` contains the server's
+JSON object unchanged. A status of 0 means there was no HTTP response.
+The result does not change the screen.
 
 ## Localization
 

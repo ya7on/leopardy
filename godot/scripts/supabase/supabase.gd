@@ -38,13 +38,8 @@ func post(path: String, body: Dictionary) -> Dictionary:
 		return _failure("INVALID_RESPONSE", status)
 	if status >= 200 and status < 300:
 		return {"data": data, "error": null, "status": status}
-
-	var code: Variant = data.get("error_code", data.get("code"))
-	var message: Variant = data.get("message", data.get("msg"))
-	return _failure(
-		code if code is String else "HTTP_ERROR", status, message if message is String else ""
-	)
+	return {"data": null, "error": data, "status": status}
 
 
-func _failure(code: String, status: int = 0, message: String = "") -> Dictionary:
-	return {"data": null, "error": {"code": code, "message": message}, "status": status}
+func _failure(code: String, status: int = 0) -> Dictionary:
+	return {"data": null, "error": {"code": code, "message": ""}, "status": status}
