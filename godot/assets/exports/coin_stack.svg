@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="140" viewBox="0 0 80 70">
+  <defs>
+    <linearGradient id="rim" x2=".2" y2="1">
+      <stop stop-color="#fffec3"/>
+      <stop offset=".28" stop-color="#fff56c"/>
+      <stop offset=".68" stop-color="#ffc122"/>
+      <stop offset=".95" stop-color="#ff9a0b"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".1" y1="0" x2=".72" y2="1">
+      <stop stop-color="#fff275"/>
+      <stop offset=".42" stop-color="#ffce27"/>
+      <stop offset="1" stop-color="#ffa50a"/>
+    </linearGradient>
+    <linearGradient id="stamp" x2="0" y2="1">
+      <stop stop-color="#b94c04"/>
+      <stop offset="1" stop-color="#e87900"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#c25804"/>
+      <stop offset=".23" stop-color="#ffad0e"/>
+      <stop offset=".43" stop-color="#ffe23d"/>
+      <stop offset=".72" stop-color="#f68b00"/>
+      <stop offset="1" stop-color="#af4601"/>
+    </linearGradient>
+    <g id="round">
+      <circle cx="32" cy="34" r="29" fill="#d96805" stroke="#8c4005" stroke-width="1.6"/>
+      <circle cx="32" cy="30.5" r="29" fill="url(#rim)" stroke="#d57600" stroke-width="1.4"/>
+      <circle cx="32" cy="31" r="22.7" fill="url(#face)" stroke="#ef9006" stroke-width="2.5"/>
+      <path d="M11 41Q19 57 38 53Q47 51 53 41" fill="none" stroke="#ffe659" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M9 19Q14 8 27 5" stroke="#fffbd6" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M9 12L11 17L17 18L11 20L9 26L7 20L2 18L7 17Z" fill="#fffde3"/>
+    </g>
+    <g id="stack">
+      <path d="M2 10v7a22 8 0 0 0 44 0v-7" fill="url(#edge)" stroke="#983a00" stroke-width="2"/>
+      <ellipse cx="24" cy="10" rx="22" ry="8" fill="#ffdb26" stroke="#9b4109" stroke-width="2"/>
+      <ellipse cx="24" cy="10" rx="19" ry="6" stroke="#fff18b" stroke-width="2" fill="none"/>
+    </g>
+    <path id="star" d="M32 13L37 24L49 26L40 34L42 46L32 40L22 46L24 34L15 26L27 24Z"/>
+  </defs>
+  <use xlink:href="#stack" x="2" y="41"/>
+  <use xlink:href="#stack" x="3" y="31"/>
+  <use xlink:href="#stack" x="1" y="21"/>
+  <use xlink:href="#stack" x="1" y="11"/>
+  <g transform="translate(25 12) rotate(13 26 26) scale(.86)">
+    <use xlink:href="#round"/>
+    <use xlink:href="#star" y="2" fill="#ffef75"/>
+    <use xlink:href="#star" fill="url(#stamp)"/>
+  </g>
+</svg>

@@ -33,6 +33,9 @@
 - `scripts/game/game_state.gd` holds the roster for one game. It loads
   `list-players` after each game subscription and applies `player.updated`.
   Both sources use `scripts/models/player.gd` for player ID, position and coins.
+  It matches the ID from `get-my-player` to the roster to report the local balance.
+- `scripts/game/coin_counter.gd` animates the amount in the game screen's
+  `CoinCounter`. The icon comes from `assets/exports/coin_stack.svg`.
 - `scenes/game/pawn.tscn` has a `PathFollow3D` root and a red piece with a
   hover area. The root follows the road's heading. `scripts/game/pawn.gd`
   controls the walking speed, stride, lean and spacing on shared tiles.

@@ -67,6 +67,7 @@ func show_board(board: GetBoardResponse, state: GameState) -> void:
 	_state = state
 	_state.players_loaded.connect(_sync_pawns.bind(false))
 	_state.player_updated.connect(_on_player_updated)
+	_state.balance_updated.connect($CoinCounter.show_balance)
 
 	var positions := board.tile_kinds.keys()
 	if not board.tile_kinds.has(0):

@@ -80,6 +80,12 @@ treetops. The road and round, white-rimmed tiles stay still in the wind.
 Bonus tiles are teal, penalties are coral and gifts are yellow. If the board
 has no tile at position zero, the game adds a blue starting tile.
 
+The gold coin stack in the upper left shows the signed-in player's balance
+for this game. It appears once `get-my-player` identifies the player and
+their public state is available. The first amount appears immediately.
+Later changes count up or down from the visible number, even when another
+update arrives mid-count. Other players' balances do not affect the counter.
+
 Each player has a red pawn. A single pawn stands in the center of its tile.
 Players sharing a tile form a circle at full size, which can extend beyond
 the rim. A `player.updated` event with a changed position moves that pawn
