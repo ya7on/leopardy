@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/coin_popup.gd" id="1_popup"]
+[ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://scenes/menu/gloss.gdshader" id="3_gloss"]
+[ext_resource type="Texture2D" path="res://assets/exports/coin_stack.svg" id="4_coins"]
+
+[sub_resource type="ShaderMaterial" id="Gloss"]
+shader = ExtResource("3_gloss")
+
+[sub_resource type="FontVariation" id="Font_coins"]
+variation_embolden = 1.2
+
+[node name="CoinPopup" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+color = Color(0.024, 0.059, 0.204, 0.43)
+script = ExtResource("1_popup")
+
+[node name="Frame" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(424, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 10.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuFrame"
+
+[node name="Content" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="Control" parent="Frame/Content"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Frame/Content/Header"]
+material = SubResource("Gloss")
+layout_mode = 1
+anchor_left = 0.16
+anchor_right = 0.84
+offset_top = -48.0
+offset_bottom = 24.0
+theme_type_variation = &"MenuTitle"
+text = "COINS_TITLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Interior" type="PanelContainer" parent="Frame/Content"]
+layout_mode = 2
+theme_type_variation = &"MenuInterior"
+
+[node name="Reward" type="VBoxContainer" parent="Frame/Content/Interior"]
+layout_mode = 2
+theme_override_constants/separation = -10
+
+[node name="Icon" type="TextureRect" parent="Frame/Content/Interior/Reward"]
+custom_minimum_size = Vector2(160, 150)
+layout_mode = 2
+texture = ExtResource("4_coins")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Frame/Content/Interior/Reward"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.925, 0.451, 1)
+theme_override_colors/font_outline_color = Color(0.329, 0.161, 0.047, 1)
+theme_override_colors/font_shadow_color = Color(0.45, 0.196, 0.043, 1)
+theme_override_constants/outline_size = 10
+theme_override_constants/shadow_outline_size = 10
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_fonts/font = SubResource("Font_coins")
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+
+[node name="Confirm" type="Button" parent="Frame/Content"]
+unique_name_in_owner = true
+material = SubResource("Gloss")
+custom_minimum_size = Vector2(246, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GoldButton"
+
+[connection signal="resized" from="." to="." method="_on_resized"]
+[connection signal="resized" from="Frame" to="." method="_on_resized"]
+[connection signal="pressed" from="Frame/Content/Confirm" to="." method="hide"]

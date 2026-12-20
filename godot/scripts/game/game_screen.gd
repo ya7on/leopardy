@@ -16,12 +16,14 @@ const TILE_COLORS := {
 var _state: GameState
 var _distances: Dictionary[int, float] = {}
 var _pawns: Dictionary[String, Pawn] = {}
+var _coin_queue: Array[Dictionary] = []
 var _sway_time := 0.0
 var _mouse_inside := true
 
 @onready var _camera_pivot: Node3D = $CameraPivot
 @onready var _camera: Camera3D = $CameraPivot/Camera3D
 @onready var _tooltip: BoardTooltip = $Tooltip
+@onready var _coin_popup: CoinPopup = $CoinPopup
 @onready var _titles: Dictionary[Area3D, String] = {
 	$Path3D/Start: "BOARD_START",
 }
@@ -38,13 +40,16 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 
+	if not _coin_queue.is_empty() and not _coin_popup.visible:
+		_show_next_balance()
+
 	_sway_time = fmod(_sway_time + delta, SWAY_PERIOD)
 	var phase := TAU * _sway_time / SWAY_PERIOD
 	_camera_pivot.rotation_degrees = Vector3(0.35 * sin(2.0 * phase), 0.6 * sin(phase), 0.0)
 
 
 func _physics_process(_delta: float) -> void:
-	if not is_visible_in_tree() or not _mouse_inside:
+	if not is_visible_in_tree() or not _mouse_inside or _coin_popup.visible:
 		_tooltip.hide()
 		return
 
@@ -67,7 +72,7 @@ func show_board(board: GetBoardResponse, state: GameState) -> void:
 	_state = state
 	_state.players_loaded.connect(_sync_pawns.bind(false))
 	_state.player_updated.connect(_on_player_updated)
-	_state.balance_updated.connect($CoinCounter.show_balance)
+	_state.balance_updated.connect(_on_balance_updated)
 
 	var positions := board.tile_kinds.keys()
 	if not board.tile_kinds.has(0):
@@ -95,6 +100,23 @@ func show_board(board: GetBoardResponse, state: GameState) -> void:
 func _on_player_updated(player: Player, previous: Player) -> void:
 	if not previous or player.position != previous.position:
 		_sync_pawns(true)
+
+
+func _on_balance_updated(player: Player, change: int) -> void:
+	_coin_queue.append({"id": player.id, "coins": player.coins, "change": change})
+
+
+func _show_next_balance() -> void:
+	var update := _coin_queue[0]
+	var pawn: Pawn = _pawns.get(update.id)
+	if update.change != 0 and pawn and pawn.is_walking():
+		return
+
+	_coin_queue.pop_front()
+	$CoinCounter.show_balance(update.coins)
+	if update.change != 0:
+		_tooltip.hide()
+		_coin_popup.show_change(update.change)
 
 
 func _sync_pawns(animate: bool) -> void:

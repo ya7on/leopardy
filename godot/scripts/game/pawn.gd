@@ -18,6 +18,11 @@ var _offset := Vector3.ZERO
 @onready var _center := _piece.position
 
 
+## Only travel along the road delays the coin popup.
+func is_walking() -> bool:
+	return _move != null and _move.is_running() and not is_equal_approx(progress, _destination)
+
+
 ## Snaps to a loaded position or walks from the current point on the road.
 func place(distance: float, index: int, count: int, animate: bool) -> void:
 	var offset := _center

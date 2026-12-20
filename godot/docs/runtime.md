@@ -83,8 +83,19 @@ has no tile at position zero, the game adds a blue starting tile.
 The gold coin stack in the upper left shows the signed-in player's balance
 for this game. It appears once `get-my-player` identifies the player and
 their public state is available. The first amount appears immediately.
-Later changes count up or down from the visible number, even when another
-update arrives mid-count. Other players' balances do not affect the counter.
+Later changes count up or down from the visible number. The initial load
+and reconnect sync only update the counter. Other players' balances and
+repeated values do not trigger a popup.
+
+After sync, a local balance change in `player.updated` shows a centered
+**Coins** popup with the signed difference. If the pawn is walking, the
+popup and counter animation wait for it to arrive. The board dims and
+tooltips stay hidden until the player presses **Great!** for a gain or
+**Got it** for a loss. The button only dismisses the popup.
+
+Changes appear in order, each with its own counter target. A reconnect
+preserves the open popup and pending changes. The refreshed balance follows
+them without a popup for missed transactions.
 
 Each player has a red pawn. A single pawn stands in the center of its tile.
 Players sharing a tile form a circle at full size, which can extend beyond
