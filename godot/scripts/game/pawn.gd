@@ -89,11 +89,11 @@ var _offset := Vector3.ZERO
 @onready var _center := _piece.position
 
 
-## Assigns a color from bits 0–5 and a shape from bits 6–8 of the player ID hash.
+## Uses the low six hash bits for color and the remaining bits for shape.
 func setup(player_id: String) -> void:
 	var id_hash := player_id.hash()
 	plastic.albedo_color = COLORS[id_hash & 63]
-	hover_area = shapes[(id_hash >> 6) & 7].instantiate()
+	hover_area = shapes[(id_hash >> 6) % shapes.size()].instantiate()
 	for part in hover_area.get_children():
 		if part is GeometryInstance3D:
 			part.material_override = plastic

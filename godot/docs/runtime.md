@@ -116,10 +116,11 @@ Coin changes each have their own counter target. A reconnect
 preserves the open popup and pending changes. The refreshed balance follows
 them without a popup for missed transactions.
 
-Each player ID consistently selects one of 64 colors and one of eight pawn
-shapes (classic, tower, mushroom, crystal, ring, cat, star or rocket).
-The client uses bits 0–5 of the ID's `String.hash()` for the color and
-bits 6–8 for the shape. Different IDs can share the same appearance.
+Each player ID consistently selects one of 64 colors and one of five pawn
+shapes (classic, chess knight, steam locomotive, star or tower).
+The client uses the low six bits of the ID's `String.hash()` for the color.
+It shifts the hash right by six bits and takes the remainder modulo five
+for the shape. Different IDs can share the same appearance.
 
 A single pawn stands in the center of its tile.
 Players sharing a tile form a circle at full size, which can extend beyond

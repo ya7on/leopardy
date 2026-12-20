@@ -1,15 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game/pawn.gd" id="1_pawn"]
-
 [ext_resource type="PackedScene" path="res://scenes/game/pawns/classic.tscn" id="Classic"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawns/tower.tscn" id="Tower"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawns/mushroom.tscn" id="Mushroom"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawns/crystal.tscn" id="Crystal"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawns/ring.tscn" id="Ring"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawns/cat.tscn" id="Cat"]
+[ext_resource type="PackedScene" path="res://scenes/game/pawns/knight.scn" id="Knight"]
+[ext_resource type="PackedScene" path="res://scenes/game/pawns/locomotive.scn" id="Locomotive"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawns/star.tscn" id="Star"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawns/rocket.tscn" id="Rocket"]
+[ext_resource type="PackedScene" path="res://scenes/game/pawns/tower.tscn" id="Tower"]
 
 [sub_resource type="StandardMaterial3D" id="Material_plastic"]
 resource_local_to_scene = true
@@ -21,7 +17,7 @@ rotation_mode = 1
 cubic_interp = false
 loop = false
 script = ExtResource("1_pawn")
-shapes = Array[PackedScene]([ExtResource("Classic"), ExtResource("Tower"), ExtResource("Mushroom"), ExtResource("Crystal"), ExtResource("Ring"), ExtResource("Cat"), ExtResource("Star"), ExtResource("Rocket")])
+shapes = Array[PackedScene]([ExtResource("Classic"), ExtResource("Knight"), ExtResource("Locomotive"), ExtResource("Star"), ExtResource("Tower")])
 plastic = SubResource("Material_plastic")
 
 [node name="Piece" type="Node3D" parent="."]
