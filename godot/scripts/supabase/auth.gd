@@ -2,6 +2,8 @@ class_name SupabaseAuth
 extends HTTPRequest
 ## Signs in with Supabase Auth and keeps the session in memory.
 
+signal signed_in
+
 ## Distinguishes rejected credentials from other sign-in failures.
 enum SignInResult { SUCCESS, INVALID_CREDENTIALS, FAILED }
 
@@ -36,5 +38,6 @@ func sign_in(email: String, password: String) -> SignInResult:
 			return SignInResult.INVALID_CREDENTIALS
 		{"access_token": var token, ..} when status == 200 and token is String and token != "":
 			session = data
+			signed_in.emit()
 			return SignInResult.SUCCESS
 	return SignInResult.FAILED

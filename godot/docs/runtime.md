@@ -21,6 +21,11 @@ service role key there.
 
 Try an incorrect password, then retry with the local account's password.
 The form should show a credentials error and then a success message.
+Each successful sign-in triggers one `POST /functions/v1/get-me` request.
+Check the Godot Output panel or the browser console in a debug build for
+the HTTP status and response body. The local account should receive HTTP 200
+with its user ID, the `player` role and the `game.play` permission.
+The response does not change the sign-in screen.
 
 ## Localization
 
