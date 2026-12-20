@@ -10,5 +10,5 @@ func _init(supabase: Supabase) -> void:
 
 
 ## Returns the function's data, error and HTTP status.
-func invoke(function_name: String) -> Dictionary:
-	return await _supabase.post("/functions/v1/" + function_name, {})
+func invoke(function_name: String, body: Dictionary = {}) -> Dictionary:
+	return await _supabase.post("/functions/v1/" + function_name, body)
