@@ -30,8 +30,9 @@ func _on_signed_in() -> void:
 
 func _on_game_selected(game: Game, board: GetBoardResponse) -> void:
 	$GamesScreen.hide()
-	var state := GameState.new(game.id, _supabase.functions)
+	var user_topic: String = "user:" + _supabase.auth.session.user.id
+	var state := GameState.new(game.id, _supabase.functions, user_topic)
 	$GameScreen.show_board(board, state)
 	_supabase.realtime.subscribed.connect(state.on_subscribed)
 	_supabase.realtime.broadcast_received.connect(state.on_broadcast_received)
-	_supabase.realtime.start(["game:" + game.id, "user:" + _supabase.auth.session.user.id])
+	_supabase.realtime.start(["game:" + game.id, user_topic])

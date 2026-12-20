@@ -3,6 +3,8 @@ extends Node3D
 ## Places tiles and player pawns and identifies the piece under the cursor.
 
 const SWAY_PERIOD := 18.0
+# A gift can arrive on the user channel just before the move on the game channel.
+const ITEM_DELAY_MS := 250
 const TILE_COLORS := {
 	"bonus": Color("25cfa4"),
 	"penalty": Color("ff665b"),
@@ -17,14 +19,14 @@ const TILE_COLORS := {
 var _state: GameState
 var _distances: Dictionary[int, float] = {}
 var _pawns: Dictionary[String, Pawn] = {}
-var _coin_queue: Array[Dictionary] = []
+var _reward_queue: Array[Dictionary] = []
 var _sway_time := 0.0
 var _mouse_inside := true
 
 @onready var _camera_pivot: Node3D = $CameraPivot
 @onready var _camera: Camera3D = $CameraPivot/Camera3D
 @onready var _tooltip: BoardTooltip = $Tooltip
-@onready var _coin_popup: CoinPopup = $CoinPopup
+@onready var _reward_popup: RewardPopup = $RewardPopup
 @onready var _titles: Dictionary[Area3D, String] = {
 	$Path3D/Start: "BOARD_START",
 }
@@ -41,8 +43,8 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 
-	if not _coin_queue.is_empty() and not _coin_popup.visible:
-		_show_next_balance()
+	if not _reward_queue.is_empty() and not _reward_popup.visible:
+		_show_next_reward()
 
 	_sway_time = fmod(_sway_time + delta, SWAY_PERIOD)
 	var phase := TAU * _sway_time / SWAY_PERIOD
@@ -50,7 +52,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not is_visible_in_tree() or not _mouse_inside or _coin_popup.visible:
+	if not is_visible_in_tree() or not _mouse_inside or _reward_popup.visible:
 		_tooltip.hide()
 		return
 
@@ -74,6 +76,7 @@ func show_board(board: GetBoardResponse, state: GameState) -> void:
 	_state.players_loaded.connect(_sync_pawns.bind(false))
 	_state.player_updated.connect(_on_player_updated)
 	_state.balance_updated.connect(_on_balance_updated)
+	_state.item_added.connect(_on_item_added)
 
 	var positions := board.tile_kinds.keys()
 	if not board.tile_kinds.has(0):
@@ -107,20 +110,33 @@ func _on_player_updated(player: Player, previous: Player) -> void:
 
 
 func _on_balance_updated(player: Player, change: int) -> void:
-	_coin_queue.append({"id": player.id, "coins": player.coins, "change": change})
+	_reward_queue.append({"id": player.id, "coins": player.coins, "change": change})
 
 
-func _show_next_balance() -> void:
-	var update := _coin_queue[0]
+func _on_item_added(player_id: String, kind: String) -> void:
+	var ready_at := Time.get_ticks_msec() + ITEM_DELAY_MS
+	_reward_queue.append({"id": player_id, "kind": kind, "ready_at": ready_at})
+
+
+func _show_next_reward() -> void:
+	var update := _reward_queue[0]
+	if update.get("change") == 0:
+		_reward_queue.pop_front()
+		$CoinCounter.show_balance(update.coins)
+		return
+	if Time.get_ticks_msec() < update.get("ready_at", 0):
+		return
 	var pawn: Pawn = _pawns.get(update.id)
-	if update.change != 0 and pawn and pawn.is_walking():
+	if pawn and pawn.is_walking():
 		return
 
-	_coin_queue.pop_front()
-	$CoinCounter.show_balance(update.coins)
-	if update.change != 0:
-		_tooltip.hide()
-		_coin_popup.show_change(update.change)
+	_reward_queue.pop_front()
+	_tooltip.hide()
+	if update.has("kind"):
+		_reward_popup.show_item(update.kind)
+	else:
+		$CoinCounter.show_balance(update.coins)
+		_reward_popup.show_change(update.change)
 
 
 func _sync_pawns(animate: bool) -> void:

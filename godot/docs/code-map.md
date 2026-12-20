@@ -8,7 +8,7 @@
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
-  board tooltips and coin popup.
+  board tooltips and reward popup.
   In the same directory, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
@@ -34,13 +34,16 @@
   `list-players` after each game subscription and applies `player.updated`.
   Both sources use `scripts/models/player.gd` for player ID, position and coins.
   It matches the ID from `get-my-player` to the roster and reports the local
-  balance and signed changes.
+  balance and signed changes. It maps private `inventory.added` events to
+  item kinds using `list-items`.
 - `scripts/game/coin_counter.gd` animates the amount in the game screen's
   `CoinCounter`. The icon comes from `assets/exports/coin_stack.svg`.
-- `scripts/game/game_screen.gd` queues balance updates and waits for the local
-  pawn to arrive before showing the counter change and `scenes/game/coin_popup.tscn`.
-  `scripts/game/coin_popup.gd` sets the signed amount and confirmation label
-  and spins the coin in a separate `SubViewport` with its own camera and lights.
+- `scripts/game/game_screen.gd` queues balance changes and inventory additions
+  for `scenes/game/reward_popup.tscn` and waits for the local pawn to arrive.
+  `scripts/game/reward_popup.gd` sets the localized labels and spins the
+  selected model in a separate `SubViewport` with its own camera and lights.
+- `scenes/game/banana.scn` and `scenes/game/magnet.scn` contain the editable
+  3D item models, including their individual meshes and materials.
 - `scenes/game/coin.tscn` defines the gold disk, raised rims and a shared
   `TextMesh` for the dollar sign on each side.
 - `scenes/game/pawn.tscn` has a `PathFollow3D` root and a red piece with a
