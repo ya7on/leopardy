@@ -362,11 +362,11 @@ user ID and the requested game UUID. The Edge Function fixes the daily
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
 or the result.
 
-The finish is one position past the highest tile position on the game's board.
+Each playable board needs at least one tile. The finish is one position past
+the highest tile position on the game's board.
 It has no tile effect. On the default board, landing on 10 still awards the
 bonus. From position 9, rolling either 2 or 3 ends the game at 11. The response
-and the saved roll keep the original die value. An empty board or a board with
-only negative positions allows movement without an automatic finish.
+and the saved roll keep the original die value.
 
 Only the tile at the final position takes effect.
 
@@ -403,7 +403,7 @@ reads or updates.
    using the game ID from the caller's player row.
 5. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
    linking the player, roll and event.
-6. [Find the last tile position](../supabase/functions/_shared/repo/tiles.ts)
+6. [Load the last tile](../supabase/functions/_shared/repo/tiles.ts)
    and [move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value, stopping at the finish. The update checks both the
    player ID and the verified user ID. If ownership has changed, the
@@ -436,8 +436,9 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. A duplicate movement rolls
 back both the new roll and the event.
 
-Both `games.getForUpdate` and `players.getByUserId` throw `NotFoundError` for a missing
-row. The handler throws `ForbiddenError` for an inactive game. After rollback,
+`games.getForUpdate`, `players.getByUserId` and `tiles.getLastByBoardId` throw
+`NotFoundError` for a missing row. The handler throws `ForbiddenError` for an
+inactive game. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 maps these errors to the responses below.
 
@@ -452,7 +453,7 @@ receives a generic HTTP 500.
 | 400 | `BAD_REQUEST` | Use POST with a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
 | 403 | `FORBIDDEN` | The caller lacks `game.play`, or the game has not started or has already finished. |
-| 404 | `NOT_FOUND` | The game does not exist or the caller has no player in it. |
+| 404 | `NOT_FOUND` | The game does not exist, the caller has no player in it, or the board has no tiles. |
 | 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
 

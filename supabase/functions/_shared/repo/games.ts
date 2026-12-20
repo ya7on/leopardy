@@ -40,7 +40,7 @@ export async function finish(db: QueryExecutor, { gameId }: FinishInput): Promis
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
     SET finished_at = CLOCK_TIMESTAMP(), updated_at = CLOCK_TIMESTAMP()
-    WHERE id = $1 AND finished_at IS NULL
+    WHERE id = $1
     RETURNING *
   `, [gameId])
   if (!rows[0]) throw new InternalServerError('Game was not finished')

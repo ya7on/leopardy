@@ -1,4 +1,5 @@
 import type { QueryExecutor } from '../db.ts'
+import { NotFoundError } from '../error.ts'
 
 export type TileKind = 'bonus' | 'penalty' | 'gift'
 
@@ -22,15 +23,18 @@ export async function findByPosition(db: QueryExecutor, { boardId, position }: F
   return rows[0] ?? null
 }
 
-type FindLastPositionInput = { boardId: string }
+type GetLastByBoardIdInput = { boardId: string }
 
-export async function findLastPosition(db: QueryExecutor, { boardId }: FindLastPositionInput): Promise<number | null> {
-  const { rows } = await db.query<{ position: number | null }>(`
-    SELECT MAX(position) AS position
+export async function getLastByBoardId(db: QueryExecutor, { boardId }: GetLastByBoardIdInput): Promise<TileRow> {
+  const { rows } = await db.query<TileRow>(`
+    SELECT *
     FROM public.tiles
     WHERE board_id = $1
+    ORDER BY position DESC
+    LIMIT 1
   `, [boardId])
-  return rows[0].position
+  if (!rows[0]) throw new NotFoundError('Tile not found')
+  return rows[0]
 }
 
 type ListByBoardIdInput = { boardId: string }

@@ -55,9 +55,9 @@ export default {
         const movement = await playerMovements.create(tx, {
           playerId: player.id, diceRollId: roll.id, eventId: event.id,
         })
-        const lastPosition = await tiles.findLastPosition(tx, { boardId: game.board_id })
-        const finish = lastPosition !== null && lastPosition >= 0 ? lastPosition + 1 : null
-        const steps = finish === null ? roll.value : Math.min(roll.value, finish - player.position)
+        const lastTile = await tiles.getLastByBoardId(tx, { boardId: game.board_id })
+        const finish = lastTile.position + 1
+        const steps = Math.min(roll.value, finish - player.position)
         let updated = await players.movePosition(tx, { playerId: player.id, userId, steps })
         const finished = updated.position === finish
         const tile = finished ? null : await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })

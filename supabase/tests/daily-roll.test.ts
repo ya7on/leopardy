@@ -38,6 +38,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
 
     await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Daily roll')", [boardId])
     try {
+      await db.query("INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 11, 'bonus')", [boardId])
       await db.query(`
         INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
       `, [gameId, boardId])
@@ -110,7 +111,9 @@ Deno.test('daily-roll stops at the finish and broadcasts the finished game once 
       const players = [first, second].map(user => ({ ...user, playerId: crypto.randomUUID() }))
       await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Finish')", [boardId])
       try {
-        await db.query("INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 5, 'bonus')", [boardId])
+        await db.query(`
+          INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 1, 'gift'), ($1, 5, 'bonus')
+        `, [boardId])
         await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
         for (const { id, playerId } of players) {
           await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
