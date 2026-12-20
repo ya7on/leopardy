@@ -3,10 +3,12 @@
 Open `godot/project.godot` in Godot 4.8 and press F5. The main scene keeps
 the sign-in form hidden while restoring a saved session. A successful restore
 opens the games screen directly. If there is no saved token or restoration
-fails, the form appears. Click the sign-in button or press Enter in either
+fails, the form appears over a slowly drifting blue leopard print.
+Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
-Successful sign-in opens the games screen.
+Successful sign-in opens the games screen. On short screens the form scrolls
+vertically and follows keyboard focus. Status messages appear below the button.
 
 **Remember me** is off by default. Checking it saves only the refresh token
 in plain text in `user://auth.token`. On startup or browser reload the client
@@ -34,13 +36,16 @@ service role key there.
 Try an incorrect password, then retry with the local account's password.
 The form should show a credentials error and then give way to **My games**.
 The screen calls `list-games` once and lists game names in server order.
+The panel grows to fit short lists. Longer lists scroll under a fixed title,
+and keyboard focus keeps the selected card in view.
 The local account should see **Тестовая игра**. Games without a name appear
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
 Selecting a card calls `get-board` with the game's `boardId`. The cards
 give way to a loading message. If the request fails, the cards reappear
-with an error so the player can retry. On success, `game_selected` sends
+with an error and focus returns to the selected card for retry.
+On success, `game_selected` sends
 the game and board data to `Main`, which opens the 3D field.
 
 The white road winds through grassy hills, trees, rocks and wildflowers.

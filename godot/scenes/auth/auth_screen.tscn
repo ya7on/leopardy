@@ -1,42 +1,147 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
+[ext_resource type="Shader" path="res://scenes/menu/backdrop.gdshader" id="2_backdrop"]
+[ext_resource type="Shader" path="res://scenes/menu/gloss.gdshader" id="3_gloss"]
+[ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="4_theme"]
 
-[node name="AuthScreen" type="VBoxContainer"]
-custom_minimum_size = Vector2(280, 0)
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
+[sub_resource type="ShaderMaterial" id="Backdrop"]
+shader = ExtResource("2_backdrop")
+
+[sub_resource type="ShaderMaterial" id="Gloss"]
+shader = ExtResource("3_gloss")
+
+[sub_resource type="StyleBoxFlat" id="CheckboxFrame"]
+bg_color = Color(0.31, 0.68, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.95, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="AuthScreen" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("4_theme")
 script = ExtResource("1_auth")
 
-[node name="Email" type="LineEdit" parent="."]
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("Backdrop")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Padding" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 60
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 28
+
+[node name="Frame" type="PanelContainer" parent="Scroll/Padding"]
+layout_mode = 2
+theme_type_variation = &"MenuFrame"
+
+[node name="Interior" type="PanelContainer" parent="Scroll/Padding/Frame"]
+layout_mode = 2
+theme_type_variation = &"MenuInterior"
+
+[node name="Form" type="VBoxContainer" parent="Scroll/Padding/Frame/Interior"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="Control" parent="Scroll/Padding/Frame/Interior/Form"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Scroll/Padding/Frame/Interior/Form/Header"]
+material = SubResource("Gloss")
+custom_minimum_size = Vector2(234, 0)
+layout_mode = 1
+anchor_left = 0.075
+anchor_right = 0.925
+grow_horizontal = 2
+offset_top = -52.0
+offset_bottom = 26.0
+theme_type_variation = &"MenuTitle"
+text = "Leopardy"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Email" type="LineEdit" parent="Scroll/Padding/Frame/Interior/Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 placeholder_text = "AUTH_EMAIL"
 virtual_keyboard_type = 5
 
-[node name="Password" type="LineEdit" parent="."]
+[node name="Password" type="LineEdit" parent="Scroll/Padding/Frame/Interior/Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 placeholder_text = "AUTH_PASSWORD"
 secret = true
 virtual_keyboard_type = 6
 
-[node name="RememberMe" type="CheckBox" parent="."]
+[node name="RememberMe" type="CheckBox" parent="Scroll/Padding/Frame/Interior/Form"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 10
 text = "AUTH_REMEMBER"
 
-[node name="LoginButton" type="Button" parent="."]
+[node name="Box" type="Panel" parent="Scroll/Padding/Frame/Interior/Form/RememberMe"]
+show_behind_parent = true
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 1.0
+offset_top = -11.0
+offset_right = 23.0
+offset_bottom = 11.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CheckboxFrame")
+
+[node name="LoginButton" type="Button" parent="Scroll/Padding/Frame/Interior/Form"]
+unique_name_in_owner = true
+material = SubResource("Gloss")
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GoldButton"
 text = "AUTH_LOGIN"
 
-[node name="Message" type="Label" parent="."]
+[node name="Message" type="Label" parent="Scroll/Padding/Frame/Interior/Form"]
+unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.914, 0.6, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
 autowrap_mode = 3
 
-[connection signal="text_submitted" from="Email" to="." method="_submit" unbinds=1]
-[connection signal="text_submitted" from="Password" to="." method="_submit" unbinds=1]
-[connection signal="pressed" from="LoginButton" to="." method="_submit"]
+[connection signal="resized" from="." to="." method="_on_resized"]
+[connection signal="text_submitted" from="Scroll/Padding/Frame/Interior/Form/Email" to="." method="_submit" unbinds=1]
+[connection signal="text_submitted" from="Scroll/Padding/Frame/Interior/Form/Password" to="." method="_submit" unbinds=1]
+[connection signal="pressed" from="Scroll/Padding/Frame/Interior/Form/LoginButton" to="." method="_submit"]

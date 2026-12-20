@@ -6,6 +6,9 @@
   to choose the initial screen and open the selected game from the games list.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
+- `scenes/menu/menu_theme.tres` styles the sign-in screen and games list.
+  In the same directory, `backdrop.gdshader` animates the leopard print and
+  `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/games/game_card.tscn` button for
   each game and load the selected board with `get-board`.
