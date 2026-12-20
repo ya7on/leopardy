@@ -96,8 +96,10 @@ func show_board(board: GetBoardResponse, state: GameState) -> void:
 		if board.tile_kinds.has(cell):
 			var kind := board.tile_kinds[cell]
 			_titles[tile] = "BOARD_" + kind.to_upper()
+			if cell == 0:
+				continue
 			var face: MeshInstance3D = tile.get_node("Face")
-			if cell != 0 and cell == positions.back():
+			if cell == positions.back():
 				face.material_override = finish_material
 			else:
 				face.material_override.albedo_color = TILE_COLORS[kind]
