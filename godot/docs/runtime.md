@@ -95,6 +95,11 @@ Later changes count up or down from the visible number. The initial load
 and reconnect sync only update the counter. Other players' balances and
 repeated values do not trigger a popup.
 
+Hovering over the coin counter, die or pouch shows **Coins**, **Roll the die**
+or **Inventory** beside the pointer. These labels follow the pointer, take
+priority over the board underneath and disappear while a popup is open.
+The die still shows its label during the countdown.
+
 ### Daily roll
 
 The upper-right die stays hidden until the game starts and the client has
@@ -136,7 +141,7 @@ automatically. **Got it** only closes the popup.
 ### Inventory
 
 The pouch icon below the die scales with it and stays enabled during
-the countdown. Hovering over the pouch shows **Inventory**.
+the countdown.
 Hiding the die also closes the inventory. While the inventory
 is open, rolls and board tooltips are blocked and rewards wait in the queue.
 

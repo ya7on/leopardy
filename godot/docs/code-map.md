@@ -72,9 +72,10 @@
   material and an ordered list of shapes. Each scene in `scenes/game/pawns/`
   defines one model and its hover area. `scripts/game/pawn.gd` selects the
   shape and palette color by player ID and controls movement and spacing.
-- `scripts/game/game_screen.gd` casts a ray from the camera to pick the nearest
-  pawn or tile area. `scripts/game/board_tooltip.gd` positions the shared
-  tooltip and displays the localized title and optional description.
+- `scripts/game/game_screen.gd` checks the coin counter, die and pouch before
+  casting a ray from the camera to pick the nearest pawn or tile area.
+  `scripts/game/board_tooltip.gd` positions the shared tooltip and displays
+  the localized title and optional tile description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
   along the curve, colors their faces by kind, applies `scripts/game/finish.gdshader`

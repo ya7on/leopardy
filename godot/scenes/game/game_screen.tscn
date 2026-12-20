@@ -224,7 +224,6 @@ layout_mode = 0
 offset_top = 94.0
 offset_right = 80.0
 offset_bottom = 174.0
-tooltip_text = "INVENTORY_TITLE"
 accessibility_name = "INVENTORY_TITLE"
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("17_bag")
