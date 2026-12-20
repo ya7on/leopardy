@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
+
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.81, 0.95, 1)
@@ -28,13 +31,6 @@ top_radius = 0.2
 bottom_radius = 0.2
 height = 0.098
 
-[sub_resource type="StandardMaterial3D" id="Material_tile"]
-albedo_color = Color(0.95, 0.91, 0.8, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tile"]
-material = SubResource("Material_tile")
-size = Vector3(2, 0.22, 2)
-
 [sub_resource type="StandardMaterial3D" id="Material_pawn"]
 albedo_color = Color(0.9, 0.12, 0.1, 1)
 roughness = 0.4
@@ -46,6 +42,8 @@ bottom_radius = 0.28
 height = 0.5
 
 [node name="GameScreen" type="Node3D"]
+script = ExtResource("1_game")
+tile_scene = ExtResource("2_tile")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 22, 22)
@@ -84,12 +82,13 @@ loop = false
 [node name="Cap" type="MeshInstance3D" parent="Path3D/RouteEnd"]
 mesh = SubResource("CylinderMesh_road_end")
 
-[node name="Tile" type="MeshInstance3D" parent="."]
-position = Vector3(-8, 0.11, 6)
-mesh = SubResource("BoxMesh_tile")
+[node name="Tiles" type="Node3D" parent="Path3D"]
 
-[node name="Pawn" type="MeshInstance3D" parent="."]
-position = Vector3(-8, 0.47, 6)
+[node name="Start" parent="Path3D" instance=ExtResource("2_tile")]
+position = Vector3(-8, 0, 6)
+
+[node name="Pawn" type="MeshInstance3D" parent="Path3D/Start"]
+position = Vector3(0, 0.47, 0)
 mesh = SubResource("CylinderMesh_pawn")
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
