@@ -7,7 +7,7 @@ var functions: SupabaseFunctions
 
 
 func _init(url: String, publishable_key: String) -> void:
-	auth = SupabaseAuth.new(url, publishable_key)
-	add_child(auth)
-	functions = SupabaseFunctions.new(url, publishable_key, auth)
-	add_child(functions)
+	var http := SupabaseHttp.new(url, publishable_key)
+	add_child(http)
+	auth = SupabaseAuth.new(http)
+	functions = SupabaseFunctions.new(http, auth)

@@ -6,9 +6,9 @@
   and invoke `get-me` after sign-in.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input and show the result.
-- `scripts/supabase/supabase.gd` creates the client. In the same directory,
-  `auth.gd` handles password sign-in and keeps the session in memory.
-  `functions.gd` calls Edge Functions with the current access token.
+- `scripts/supabase/supabase.gd` creates a shared HTTP client. In the same
+  directory, `http.gd` sends JSON requests and handles errors, `auth.gd` manages
+  the session in memory and `functions.gd` calls Edge Functions with its token.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.

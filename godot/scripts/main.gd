@@ -18,4 +18,4 @@ func _ready() -> void:
 func _on_signed_in(supabase: Supabase) -> void:
 	var response := await supabase.functions.invoke("get-me")
 	if OS.is_debug_build():
-		print("get-me: ", JSON.stringify(response) if response else "No response")
+		print("get-me: ", JSON.stringify(response))
