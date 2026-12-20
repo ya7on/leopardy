@@ -76,9 +76,14 @@ stops retrying. Restart the app to restore the session or sign in again.
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
 Gusts move across the meadow. Grass and flower stems bend faster than the
-treetops. The road and round, white-rimmed tiles stay still in the wind.
-Bonus tiles are teal, penalties are coral and gifts are yellow. If the board
-has no tile at position zero, the game adds a blue starting tile.
+treetops. The road and tiles stay still in the wind.
+At position zero, pawns start on a white square platform with rounded
+corners. It is 1.7 times as wide as a round tile and shares the road's color.
+If the board defines a tile at zero, its tooltip still describes that tile.
+The other tiles are round with white rims.
+Bonus tiles are teal, penalties are coral and gifts are yellow. The last
+tile past the start has a 4×4 graphite and ivory checkerboard in place of
+its usual color. It keeps its original effect and tooltip.
 
 The gold coin stack in the upper left shows the signed-in player's balance
 for this game. It appears once `get-my-player` identifies the player and

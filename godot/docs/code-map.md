@@ -14,8 +14,9 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/games/game_card.tscn` button for
   each game and load the selected board with `get-board`.
-- `scenes/game/game_screen.tscn` defines the field, starting tile, light
-  and camera. Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
+- `scenes/game/game_screen.tscn` defines the field, light and camera.
+  `Path3D/Start` contains the white platform and its matching hover polygon.
+  Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve, and `RouteEnd` positions
   the round cap at the last point.
 - `scripts/game/cloud_shadows.gdshader` scrolls two samples of the same
@@ -55,7 +56,8 @@
   tooltip and displays the localized title and optional description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
-  along the curve, colors their faces by kind and rotates `CameraPivot`
+  along the curve, colors their faces by kind, applies `scripts/game/finish.gdshader`
+  to the last tile after the start and rotates `CameraPivot`
   around the center of the board while the game screen is visible.
   It also matches pawns to players by ID and groups them by tile.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
