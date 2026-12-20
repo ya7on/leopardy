@@ -51,10 +51,11 @@ a blue starting tile. An empty board shows just that tile and the pawn.
 
 Tiles follow ascending position order. Their centers are equally spaced
 along the full length of the curve, even when position numbers have gaps.
-The local test board has ten tiles plus the start. An orthographic camera
-looks down at 45 degrees. Warm light and subtle glow highlight the board.
-Soft cloud shadows drift across the meadow, road and pieces while the
-camera stays still. Depth fog softens the far edge. The 3D view uses 4× MSAA
+The local test board has ten tiles plus the start. The orthographic camera
+looks down at about 45 degrees and sways gently over an 18-second cycle,
+keeping the center of the board in place. Warm light and subtle glow
+highlight the board. Soft cloud shadows drift across the meadow, road
+and pieces. Depth fog softens the far edge. The 3D view uses 4× MSAA
 to smooth the tile rims and road edges.
 
 ## Localization

@@ -2,6 +2,7 @@ class_name GameScreen
 extends Node3D
 ## Places the selected board's tiles along the fixed road.
 
+const SWAY_PERIOD := 18.0
 const TILE_COLORS := {
 	"bonus": Color("25cfa4"),
 	"penalty": Color("ff665b"),
@@ -10,6 +11,19 @@ const TILE_COLORS := {
 
 @export_category("Board")
 @export var tile_scene: PackedScene
+
+var _sway_time := 0.0
+
+@onready var _camera_pivot: Node3D = $CameraPivot
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+
+	_sway_time = fmod(_sway_time + delta, SWAY_PERIOD)
+	var phase := TAU * _sway_time / SWAY_PERIOD
+	_camera_pivot.rotation_degrees = Vector3(0.35 * sin(2.0 * phase), 0.6 * sin(phase), 0.0)
 
 
 ## Spaces tiles evenly along the curve, including the start at position zero.
