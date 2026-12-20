@@ -88,10 +88,13 @@ and reconnect sync only update the counter. Other players' balances and
 repeated values do not trigger a popup.
 
 After sync, a local balance change in `player.updated` shows a centered
-**Coins** popup with the signed difference. If the pawn is walking, the
-popup and counter animation wait for it to arrive. The board dims and
-tooltips stay hidden until the player presses **Great!** for a gain or
-**Got it** for a loss. The button only dismisses the popup.
+**Coins** popup. A gold coin with a raised dollar sign on each side floats
+above the signed difference. It turns once every three seconds around its
+vertical axis while the amount stays still.
+If the pawn is walking, the popup and counter animation wait for it to
+arrive. The board dims and tooltips stay hidden until the player presses
+**Great!** for a gain or **Got it** for a loss. The button only dismisses
+the popup.
 
 Changes appear in order, each with its own counter target. A reconnect
 preserves the open popup and pending changes. The refreshed balance follows

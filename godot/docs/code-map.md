@@ -39,7 +39,10 @@
   `CoinCounter`. The icon comes from `assets/exports/coin_stack.svg`.
 - `scripts/game/game_screen.gd` queues balance updates and waits for the local
   pawn to arrive before showing the counter change and `scenes/game/coin_popup.tscn`.
-  `scripts/game/coin_popup.gd` sets the signed amount and confirmation label.
+  `scripts/game/coin_popup.gd` sets the signed amount and confirmation label
+  and spins the coin in a separate `SubViewport` with its own camera and lights.
+- `scenes/game/coin.tscn` defines the gold disk, raised rims and a shared
+  `TextMesh` for the dollar sign on each side.
 - `scenes/game/pawn.tscn` has a `PathFollow3D` root and a red piece with a
   hover area. The root follows the road's heading. `scripts/game/pawn.gd`
   controls the walking speed, stride, lean and spacing on shared tiles.
