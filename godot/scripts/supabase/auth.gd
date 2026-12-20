@@ -11,7 +11,6 @@ enum SignInResult { SUCCESS, INVALID_CREDENTIALS, FAILED }
 var session: Dictionary = {}
 
 var _supabase: Supabase
-var _storage := TokenStorage.new()
 
 
 func _init(supabase: Supabase) -> void:
@@ -29,18 +28,19 @@ func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	return _set_session(result.data, remember)
 
 
-## Exchanges the saved token once at startup. Keep it on transient failures.
-func restore_session() -> void:
-	var token := _storage.load_token()
+## Returns true only if the saved token yielded a valid session.
+func restore_session() -> bool:
+	var token := TokenStorage.load_token()
 	if token.is_empty():
-		return
+		return false
 
 	var body := {"refresh_token": token}
 	var result := await _supabase.post("/auth/v1/token?grant_type=refresh_token", body)
+	if result.status == 200 and result.error == null:
+		return _set_session(result.data, true) == SignInResult.SUCCESS
 	if result.status in [400, 401, 403]:
-		_storage.clear_token()
-	elif result.status == 200 and result.error == null:
-		_set_session(result.data, true)
+		TokenStorage.clear_token()
+	return false
 
 
 func _set_session(data: Dictionary, remember: bool) -> SignInResult:
@@ -53,9 +53,9 @@ func _set_session(data: Dictionary, remember: bool) -> SignInResult:
 
 	session = data
 	if remember:
-		_storage.save_token(refresh)
+		TokenStorage.save_token(refresh)
 	else:
-		_storage.clear_token()
+		TokenStorage.clear_token()
 
 	signed_in.emit()
 	return SignInResult.SUCCESS
