@@ -75,5 +75,9 @@
 - In a linked worktree, use one branch and PR per task. After checks pass,
   push and open the PR ready for review unless the user requests otherwise.
   Summarize the changes and checks, and push follow-ups to the same branch.
+- After opening a PR, avoid actively waiting for CI. If follow-up is needed,
+  schedule a callback to resume work when the checks finish.
 - Keep the PR current with `main` and require passing CI before merging.
-  Only merge or enable auto-merge at the user's explicit request.
+  Only merge or enable auto-merge at the user's explicit request. When the
+  user requests a merge and CI is pending, prefer GitHub auto-merge if it
+  waits for the required checks.
