@@ -27,6 +27,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [supabase]
 
+allow_http=false
+allow_http.debug=true
 url=""
 url.debug="http://127.0.0.1:54321"
 publishable_key=""

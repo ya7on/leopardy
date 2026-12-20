@@ -11,8 +11,10 @@ The session lasts only in memory and is lost on restart or browser reload.
 Run `make start` from the repository root to provision the
 [local account](../../docs/telegram-access.md#local-sign-in).
 F5 and debug exports use the local Supabase URL and publishable key from
-the `.debug` overrides in `project.godot`. The release defaults are empty,
-so a release build reports that sign-in is not configured.
+the `.debug` overrides in `project.godot`. The client requires HTTPS by
+default. Debug builds set `supabase/allow_http` to `true` for local HTTP
+development. The release URL and key are empty, so a release build reports
+that sign-in is not configured.
 Project settings can be read from exported builds. Never put a secret or
 service role key there.
 
