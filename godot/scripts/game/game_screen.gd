@@ -1,6 +1,6 @@
 class_name GameScreen
 extends Node3D
-## Places the board's tiles and identifies the piece under the cursor.
+## Places tiles and player pawns and identifies the piece under the cursor.
 
 const SWAY_PERIOD := 18.0
 const TILE_COLORS := {
@@ -11,7 +11,11 @@ const TILE_COLORS := {
 
 @export_category("Board")
 @export var tile_scene: PackedScene
+@export var pawn_scene: PackedScene
 
+var _state: GameState
+var _distances: Dictionary[int, float] = {}
+var _pawns: Dictionary[String, Pawn] = {}
 var _sway_time := 0.0
 var _mouse_inside := true
 
@@ -20,7 +24,6 @@ var _mouse_inside := true
 @onready var _tooltip: BoardTooltip = $Tooltip
 @onready var _titles: Dictionary[Area3D, String] = {
 	$Path3D/Start: "BOARD_START",
-	$Path3D/Start/Pawn/HoverArea: "BOARD_PLAYER",
 }
 
 
@@ -60,7 +63,11 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Spaces tiles evenly along the curve, including the start at position zero.
-func show_board(board: GetBoardResponse) -> void:
+func show_board(board: GetBoardResponse, state: GameState) -> void:
+	_state = state
+	_state.players_loaded.connect(_sync_pawns.bind(false))
+	_state.player_updated.connect(_on_player_updated)
+
 	var positions := board.tile_kinds.keys()
 	if not board.tile_kinds.has(0):
 		positions.append(0)
@@ -74,7 +81,8 @@ func show_board(board: GetBoardResponse) -> void:
 		if cell != 0:
 			tile = tile_scene.instantiate()
 			$Path3D/Tiles.add_child(tile)
-		tile.position = curve.sample_baked(index * step)
+		_distances[cell] = index * step
+		tile.position = curve.sample_baked(_distances[cell])
 		if board.tile_kinds.has(cell):
 			var kind := board.tile_kinds[cell]
 			_titles[tile] = "BOARD_" + kind.to_upper()
@@ -83,6 +91,39 @@ func show_board(board: GetBoardResponse) -> void:
 	show()
 
 
-## Logs incoming events without changing the board.
-func on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
-	print("[Realtime] ", topic, " ", event, " ", JSON.stringify(payload))
+func _on_player_updated(player: Player, previous: Player) -> void:
+	if not previous or player.position != previous.position:
+		_sync_pawns(true)
+
+
+func _sync_pawns(animate: bool) -> void:
+	var groups: Dictionary[int, Array] = {}
+	for player: Player in _state.players.values():
+		if not _distances.has(player.position):
+			continue
+		if not groups.has(player.position):
+			groups[player.position] = []
+		groups[player.position].append(player.id)
+
+	for id in _pawns.keys():
+		var player: Player = _state.players.get(id)
+		if not player or not _distances.has(player.position):
+			_titles.erase(_pawns[id].hover_area)
+			_pawns[id].queue_free()
+			_pawns.erase(id)
+
+	for cell in groups:
+		var ids := groups[cell]
+		for index in ids.size():
+			var id: String = ids[index]
+			var existing := _pawns.has(id)
+			if not existing:
+				_add_pawn(id)
+			_pawns[id].place(_distances[cell], index, ids.size(), animate and existing)
+
+
+func _add_pawn(id: String) -> void:
+	var pawn: Pawn = pawn_scene.instantiate()
+	$Path3D.add_child(pawn)
+	_pawns[id] = pawn
+	_titles[pawn.hover_area] = "BOARD_PLAYER"

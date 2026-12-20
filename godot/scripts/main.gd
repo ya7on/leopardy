@@ -14,7 +14,6 @@ func _ready() -> void:
 		_supabase = Supabase.new(url, key)
 		add_child(_supabase)
 		_supabase.auth.signed_in.connect(_on_signed_in)
-		_supabase.realtime.broadcast_received.connect($GameScreen.on_broadcast_received)
 		$GameScreen.tree_exiting.connect(_supabase.realtime.stop)
 		if await _supabase.auth.restore_session():
 			return
@@ -31,5 +30,8 @@ func _on_signed_in() -> void:
 
 func _on_game_selected(game: Game, board: GetBoardResponse) -> void:
 	$GamesScreen.hide()
-	$GameScreen.show_board(board)
+	var state := GameState.new(game.id, _supabase.functions)
+	$GameScreen.show_board(board, state)
+	_supabase.realtime.subscribed.connect(state.on_subscribed)
+	_supabase.realtime.broadcast_received.connect(state.on_broadcast_received)
 	_supabase.realtime.start(["game:" + game.id, "user:" + _supabase.auth.session.user.id])

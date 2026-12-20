@@ -30,8 +30,12 @@
   `speed` and `direction_degrees` for the whole field. Each plant stores its
   local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
   controls how far each vertex bends, with zero anchoring the roots.
-- `scenes/game/pawn.tscn` forms the red pawn by revolving a profile around
-  the vertical axis. Its origin is at the center of the base.
+- `scripts/game/game_state.gd` holds the roster for one game. It loads
+  `list-players` after each game subscription and applies `player.updated`.
+  Both sources use `scripts/models/player.gd` for player ID, position and coins.
+- `scenes/game/pawn.tscn` has a `PathFollow3D` root and a red piece with a
+  hover area. The root follows the road's heading. `scripts/game/pawn.gd`
+  controls the walking speed, stride, lean and spacing on shared tiles.
 - `scripts/game/game_screen.gd` casts a ray from the camera to pick the nearest
   pawn or tile area. `scripts/game/board_tooltip.gd` positions the shared
   tooltip and displays the localized title and optional description.
@@ -39,7 +43,7 @@
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
   along the curve, colors their faces by kind and rotates `CameraPivot`
   around the center of the board while the game screen is visible.
-  Its Broadcast handler prints the topic, event name and payload.
+  It also matches pawns to players by ID and groups them by tile.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
@@ -50,8 +54,8 @@
   In the same directory, `auth.gd` manages sign-in and session restoration,
   `token_storage.gd` provides static methods to manage the token in `user://`,
   and `functions.gd` invokes Edge Functions.
-- `scripts/supabase/realtime.gd` owns one WebSocket, joins private topics,
-  sends heartbeats and restores subscriptions after a disconnect.
+- `scripts/supabase/realtime.gd` owns one WebSocket, signals each confirmed
+  subscription, sends heartbeats and rejoins private topics after a disconnect.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
