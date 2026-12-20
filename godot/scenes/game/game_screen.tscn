@@ -7,6 +7,11 @@
 [ext_resource type="Shader" path="res://scripts/game/cloud_shadows.gdshader" id="5_clouds"]
 [ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="6_theme"]
 [ext_resource type="Script" path="res://scripts/game/board_tooltip.gd" id="7_tooltip"]
+[ext_resource type="Texture2D" path="res://assets/exports/coin_stack.svg" id="8_coins"]
+[ext_resource type="Script" path="res://scripts/game/coin_counter.gd" id="9_counter"]
+
+[sub_resource type="FontVariation" id="Font_coins"]
+variation_embolden = 1.2
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -119,6 +124,35 @@ mesh = SubResource("CylinderMesh_road_end")
 
 [node name="Start" parent="Path3D" instance=ExtResource("2_tile")]
 position = Vector3(-8, 0, 6)
+
+[node name="CoinCounter" type="HBoxContainer" parent="."]
+visible = false
+offset_left = 24.0
+offset_top = 24.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+script = ExtResource("9_counter")
+
+[node name="Icon" type="TextureRect" parent="CoinCounter"]
+custom_minimum_size = Vector2(64, 56)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_coins")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="CoinCounter"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.925, 0.451, 1)
+theme_override_colors/font_outline_color = Color(0.329, 0.161, 0.047, 1)
+theme_override_colors/font_shadow_color = Color(0.45, 0.196, 0.043, 1)
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 8
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = SubResource("Font_coins")
+theme_override_font_sizes/font_size = 36
 
 [node name="Tooltip" type="PanelContainer" parent="."]
 visible = false

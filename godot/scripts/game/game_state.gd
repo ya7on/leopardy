@@ -6,10 +6,13 @@ extends RefCounted
 signal players_loaded
 ## A broadcast replaced one player. The previous value is null for a new player.
 signal player_updated(player: Player, previous: Player)
+## The signed-in player's balance is available from the roster or a broadcast.
+signal balance_updated(coins: int)
 
 var players: Dictionary[String, Player] = {}
 
 var _game_id: String
+var _my_player_id: String
 var _functions: SupabaseFunctions
 var _loading := false
 var _reload := false
@@ -29,6 +32,8 @@ func on_subscribed(topic: String) -> void:
 		return
 
 	_loading = true
+	if _my_player_id.is_empty():
+		_load_my_player()
 	while true:
 		_reload = false
 		var result := await _functions.invoke("list-players", {"gameId": _game_id})
@@ -58,6 +63,23 @@ func on_broadcast_received(topic: String, event: String, payload: Dictionary) ->
 	var previous: Player = players.get(player.id)
 	players[player.id] = player
 	player_updated.emit(player, previous)
+	if player.id == _my_player_id:
+		balance_updated.emit(player.coins)
+
+
+func _load_my_player() -> void:
+	var result := await _functions.invoke("get-my-player", {"gameId": _game_id})
+	if result.error != null or not result.data.get("playerId") is String:
+		push_warning("Could not identify the current player")
+		return
+	_my_player_id = result.data.playerId
+	_emit_balance()
+
+
+func _emit_balance() -> void:
+	# The identity and roster requests can finish in either order.
+	if players.has(_my_player_id):
+		balance_updated.emit(players[_my_player_id].coins)
 
 
 func _replace_players(entries: Variant) -> void:
@@ -73,3 +95,4 @@ func _replace_players(entries: Variant) -> void:
 		roster[player.id] = player
 	players = roster
 	players_loaded.emit()
+	_emit_balance()
