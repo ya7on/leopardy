@@ -13,6 +13,8 @@
 [ext_resource type="Shader" path="res://scripts/game/finish.gdshader" id="11_finish"]
 [ext_resource type="Script" path="res://scripts/game/dice_button.gd" id="12_dice"]
 [ext_resource type="Texture2D" path="res://assets/exports/dice.svg" id="13_dice"]
+[ext_resource type="PackedScene" path="res://scenes/game/dice_roll_popup.tscn" id="14_roll"]
+[ext_resource type="PackedScene" path="res://scenes/menu/error_popup.tscn" id="15_error"]
 
 [sub_resource type="AtlasTexture" id="Dice_available"]
 atlas = ExtResource("13_dice")
@@ -237,6 +239,13 @@ autowrap_mode = 3
 [node name="RewardPopup" parent="." instance=ExtResource("10_popup")]
 visible = false
 
+[node name="DiceRollPopup" parent="." instance=ExtResource("14_roll")]
+visible = false
+
+[node name="ErrorPopup" parent="." instance=ExtResource("15_error")]
+visible = false
+
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="resized" from="CoinCounter" to="." method="_fit_hud"]
+[connection signal="pressed" from="DiceButton" to="." method="_on_dice_pressed"]

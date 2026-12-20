@@ -25,10 +25,14 @@ func _process(_delta: float) -> void:
 func configure(game: Game, state: GameState) -> void:
 	if game.finished_at.is_empty():
 		_starts_at = Time.get_unix_time_from_datetime_string(game.starts_at)
-		state.last_roll_updated.connect(_on_last_roll_updated)
+		state.roll_status_changed.connect(_on_roll_status_changed)
 
 
-func _on_last_roll_updated(timestamp: int) -> void:
+func _on_roll_status_changed(timestamp: int) -> void:
+	if timestamp < 0:
+		hide()
+		set_process(false)
+		return
 	_next_roll_at = timestamp - timestamp % DAY_SECONDS + DAY_SECONDS if timestamp else 0
 	_refresh(int(Time.get_unix_time_from_system()))
 

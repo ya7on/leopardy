@@ -8,17 +8,20 @@ signal players_loaded
 signal player_updated(player: Player, previous: Player)
 ## A zero change sets the local balance silently on first load or resync.
 signal balance_updated(player: Player, change: int)
-## The last roll in UTC seconds, or zero if the player has never rolled.
-signal last_roll_updated(timestamp: int)
+## The last roll in UTC seconds, zero for no rolls or -1 while unavailable.
+signal roll_status_changed(timestamp: int)
 ## A new inventory copy belongs to the signed-in player in this game.
 signal item_added(player_id: String, kind: String)
 
 var players: Dictionary[String, Player] = {}
+var my_player_id: String
 
 var _game_id: String
 var _user_topic: String
-var _my_player_id: String
 var _last_roll_at := -1
+var _finished := false
+var _game_checked := false
+var _snapshot_version := 0
 var _item_kinds: Dictionary[String, String] = {}
 var _loading_items := false
 var _pending_items: Array[Dictionary] = []
@@ -43,6 +46,105 @@ func on_subscribed(topic: String) -> void:
 		return
 	if topic != "game:" + _game_id:
 		return
+	_load_game()
+	_load_players()
+
+
+## Submit one roll. A failed response may still represent a committed move.
+func roll(finish: int) -> Dictionary:
+	var previous_roll := _last_roll_at
+	var result := await _functions.invoke("daily-roll", {"gameId": _game_id})
+	_snapshot_version += 1
+	if result.error != null or not _valid_roll(result.data, finish):
+		_game_checked = false
+		_last_roll_at = -1
+		_emit_roll_status()
+		_load_game()
+		_load_my_player()
+		_load_players()
+		return {}
+
+	# A slower roster request must not roll back the confirmed destination.
+	if _loading:
+		_reload = true
+	var player: Player = players[my_player_id]
+	player.position = maxi(player.position, int(result.data.position))
+	# The winner can lose Realtime before game.updated arrives.
+	if player.position == finish:
+		_finished = true
+		_emit_roll_status()
+	elif _last_roll_at == previous_roll:
+		_last_roll_at = -1
+		_emit_roll_status()
+		_load_my_player()
+	return result.data
+
+
+## Routes game and private player events for the selected board.
+func on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
+	print("[Realtime] ", topic, " ", event, " ", JSON.stringify(payload))
+	if topic == _user_topic:
+		if event == "player-private.updated":
+			_receive_private_player(payload.get("playerPrivate"))
+		elif event == "inventory.added":
+			_receive_item(payload.get("item"))
+	elif topic == "game:" + _game_id:
+		if event == "game.updated":
+			_receive_game(payload.get("game"))
+		elif event == "player.updated":
+			_receive_player(payload.get("player"))
+
+
+func _receive_player(data: Variant) -> void:
+	var player := Player.from_data(data)
+	if not player:
+		push_warning("Invalid player.updated payload")
+		return
+
+	if _loading:
+		_reload = true
+	var previous: Player = players.get(player.id)
+	players[player.id] = player
+	player_updated.emit(player, previous)
+	if player.id != my_player_id:
+		return
+	if not _balance_synced or not previous:
+		# A first update after a failed refresh can include missed transactions.
+		_balance_synced = not _loading
+		_emit_balance()
+	elif player.coins != previous.coins:
+		balance_updated.emit(player, player.coins - previous.coins)
+
+
+func _valid_roll(data: Dictionary, finish: int) -> bool:
+	for key in ["value", "position"]:
+		var number: Variant = data.get(key)
+		if not (number is int or number is float) or number < 1 or int(number) != number:
+			return false
+	return data.position <= finish
+
+
+func _load_game() -> void:
+	var version := _snapshot_version
+	var result := await _functions.invoke("get-game", {"gameId": _game_id})
+	if result.error != null:
+		push_warning("Could not load the game")
+		return
+	var game: Variant = result.data.get("game")
+	# A finish is final even if a local roll completed during the request.
+	if version == _snapshot_version or (game is Dictionary and game.get("finishedAt") != null):
+		_receive_game(game)
+
+
+func _receive_game(data: Variant) -> void:
+	if not data is Dictionary or data.get("id") != _game_id or not data.has("finishedAt"):
+		return
+	_game_checked = true
+	_finished = _finished or data.finishedAt != null
+	_emit_roll_status()
+
+
+func _load_players() -> void:
 	_balance_synced = false
 	if _loading:
 		_reload = true
@@ -64,39 +166,11 @@ func on_subscribed(topic: String) -> void:
 	_flush_items()
 
 
-## Routes public and private player events for this game.
-func on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
-	print("[Realtime] ", topic, " ", event, " ", JSON.stringify(payload))
-	if topic == _user_topic and event == "player-private.updated":
-		_receive_private_player(payload.get("playerPrivate"))
-		return
-	if topic == _user_topic and event == "inventory.added":
-		_receive_item(payload.get("item"))
-		return
-	if topic != "game:" + _game_id or event != "player.updated":
-		return
-	var player := Player.from_data(payload.get("player"))
-	if not player:
-		push_warning("Invalid player.updated payload")
-		return
-
-	if _loading:
-		_reload = true
-	var previous: Player = players.get(player.id)
-	players[player.id] = player
-	player_updated.emit(player, previous)
-	if player.id != _my_player_id:
-		return
-	if not _balance_synced or not previous:
-		# A first update after a failed refresh can include missed transactions.
-		_balance_synced = not _loading
-		_emit_balance()
-	elif player.coins != previous.coins:
-		balance_updated.emit(player, player.coins - previous.coins)
-
-
 func _load_my_player() -> void:
+	var version := _snapshot_version
 	var result := await _functions.invoke("get-my-player", {"gameId": _game_id})
+	if version != _snapshot_version:
+		return
 	if result.error != null:
 		push_warning("Could not identify the current player")
 		return
@@ -108,12 +182,12 @@ func _receive_private_player(data: Variant) -> void:
 		return
 	if not data.get("playerId") is String or data.playerId.is_empty():
 		return
-	if _my_player_id.is_empty():
-		_my_player_id = data.playerId
+	if my_player_id.is_empty():
+		my_player_id = data.playerId
 		_emit_balance()
 		_flush_items()
 
-	if data.playerId != _my_player_id or not data.has("lastRollAt"):
+	if data.playerId != my_player_id or not data.has("lastRollAt"):
 		return
 	var timestamp := 0
 	if data.lastRollAt != null:
@@ -125,7 +199,12 @@ func _receive_private_player(data: Variant) -> void:
 	# A pending snapshot can arrive after a more recent private broadcast.
 	if timestamp > _last_roll_at:
 		_last_roll_at = timestamp
-		last_roll_updated.emit(timestamp)
+		_emit_roll_status()
+
+
+func _emit_roll_status() -> void:
+	var ready := _game_checked and not _finished and players.has(my_player_id)
+	roll_status_changed.emit(_last_roll_at if ready else -1)
 
 
 func _load_items() -> void:
@@ -158,22 +237,22 @@ func _receive_item(item: Variant) -> void:
 
 func _flush_items() -> void:
 	# Wait for the player's identity, initial balance and item catalog.
-	if _my_player_id.is_empty() or _loading or _item_kinds.is_empty():
+	if my_player_id.is_empty() or _loading or _item_kinds.is_empty():
 		return
 	for item in _pending_items:
-		if item.playerId != _my_player_id or _seen_items.has(item.id):
+		if item.playerId != my_player_id or _seen_items.has(item.id):
 			continue
 		var kind: String = _item_kinds.get(item.itemId, "")
 		if kind in ["banana", "magnet"]:
 			_seen_items[item.id] = true
-			item_added.emit(_my_player_id, kind)
+			item_added.emit(my_player_id, kind)
 	_pending_items.clear()
 
 
 func _emit_balance() -> void:
 	# The identity and roster requests can finish in either order.
-	if players.has(_my_player_id):
-		balance_updated.emit(players[_my_player_id], 0)
+	if players.has(my_player_id):
+		balance_updated.emit(players[my_player_id], 0)
 
 
 func _replace_players(entries: Variant) -> void:
@@ -191,3 +270,4 @@ func _replace_players(entries: Variant) -> void:
 	_balance_synced = true
 	players_loaded.emit()
 	_emit_balance()
+	_emit_roll_status()
