@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="Merlon"]
+size = Vector3(0.193, 0.235, 0.143)
+
+[sub_resource type="CylinderShape3D" id="Foot"]
+radius = 0.41
+height = 0.18
+
+[sub_resource type="ConvexPolygonShape3D" id="Shaft"]
+points = PackedVector3Array(0.35, 0.18, 0, 0.30311, 0.18, 0.175, 0.175, 0.18, 0.30311, 0, 0.18, 0.35, -0.175, 0.18, 0.30311, -0.30311, 0.18, 0.175, -0.35, 0.18, 0, -0.30311, 0.18, -0.175, -0.175, 0.18, -0.30311, 0, 0.18, -0.35, 0.175, 0.18, -0.30311, 0.30311, 0.18, -0.175, 0.24, 1.08, 0, 0.20785, 1.08, 0.12, 0.12, 1.08, 0.20785, 0, 1.08, 0.24, -0.12, 1.08, 0.20785, -0.20785, 1.08, 0.12, -0.24, 1.08, 0, -0.20785, 1.08, -0.12, -0.12, 1.08, -0.20785, 0, 1.08, -0.24, 0.12, 1.08, -0.20785, 0.20785, 1.08, -0.12)
+
+[sub_resource type="CylinderShape3D" id="Crown"]
+radius = 0.394
+height = 0.42
+
+[node name="Tower" type="Area3D"]
+monitoring = false
+
+[node name="Keep" type="CSGPolygon3D" parent="."]
+polygon = PackedVector2Array(0, 0, 0.36, 0, 0.382, 0.004, 0.399, 0.015, 0.408, 0.032, 0.41, 0.052, 0.41, 0.126, 0.405, 0.148, 0.392, 0.167, 0.37, 0.18, 0.368, 0.2, 0.365, 0.234, 0.358, 0.251, 0.339, 0.262, 0.313, 0.263, 0.302, 0.285, 0.238, 0.99, 0.243, 1.02, 0.26, 1.043, 0.36, 1.08, 0.383, 1.098, 0.392, 1.126, 0.392, 1.26, 0.384, 1.283, 0.363, 1.294, 0.261, 1.294, 0.243, 1.28, 0.234, 1.26, 0.234, 1.206, 0.221, 1.19, 0, 1.19)
+mode = 1
+spin_sides = 48
+smooth_faces = true
+
+[node name="Merlon1" type="MeshInstance3D" parent="."]
+position = Vector3(0.154, 1.386, 0.26674)
+rotation_degrees = Vector3(0, 30, 0)
+mesh = SubResource("Merlon")
+
+[node name="Merlon2" type="MeshInstance3D" parent="."]
+position = Vector3(0.308, 1.386, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("Merlon")
+
+[node name="Merlon3" type="MeshInstance3D" parent="."]
+position = Vector3(0.154, 1.386, -0.26674)
+rotation_degrees = Vector3(0, 150, 0)
+mesh = SubResource("Merlon")
+
+[node name="Merlon4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.154, 1.386, -0.26674)
+rotation_degrees = Vector3(0, 210, 0)
+mesh = SubResource("Merlon")
+
+[node name="Merlon5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.308, 1.386, 0)
+rotation_degrees = Vector3(0, 270, 0)
+mesh = SubResource("Merlon")
+
+[node name="Merlon6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.154, 1.386, 0.26674)
+rotation_degrees = Vector3(0, 330, 0)
+mesh = SubResource("Merlon")
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.09, 0)
+shape = SubResource("Foot")
+
+[node name="Shaft" type="CollisionShape3D" parent="."]
+shape = SubResource("Shaft")
+
+[node name="Crown" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.29, 0)
+shape = SubResource("Crown")

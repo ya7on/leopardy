@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[sub_resource type="TorusMesh" id="Loop"]
+inner_radius = 0.203
+outer_radius = 0.421
+rings = 48
+ring_segments = 20
+
+[sub_resource type="CylinderShape3D" id="Foot"]
+radius = 0.41
+height = 0.18
+
+[sub_resource type="ConvexPolygonShape3D" id="Stem"]
+points = PackedVector3Array(0.32, 0.18, 0, 0.27713, 0.18, 0.16, 0.16, 0.18, 0.27713, 0, 0.18, 0.32, -0.16, 0.18, 0.27713, -0.27713, 0.18, 0.16, -0.32, 0.18, 0, -0.27713, 0.18, -0.16, -0.16, 0.18, -0.27713, 0, 0.18, -0.32, 0.16, 0.18, -0.27713, 0.27713, 0.18, -0.16, 0.16, 0.81, 0, 0.13856, 0.81, 0.08, 0.08, 0.81, 0.13856, 0, 0.81, 0.16, -0.08, 0.81, 0.13856, -0.13856, 0.81, 0.08, -0.16, 0.81, 0, -0.13856, 0.81, -0.08, -0.08, 0.81, -0.13856, 0, 0.81, -0.16, 0.08, 0.81, -0.13856, 0.13856, 0.81, -0.08)
+
+[sub_resource type="CapsuleShape3D" id="Arc"]
+radius = 0.112
+height = 0.46
+
+[node name="Ring" type="Area3D"]
+monitoring = false
+
+[node name="Pedestal" type="CSGPolygon3D" parent="."]
+polygon = PackedVector2Array(0, 0, 0.36, 0, 0.382, 0.004, 0.399, 0.015, 0.408, 0.032, 0.41, 0.052, 0.41, 0.126, 0.405, 0.148, 0.392, 0.167, 0.37, 0.18, 0.335, 0.183, 0.318, 0.193, 0.305, 0.21, 0.276, 0.29, 0.19, 0.64, 0.17, 0.755, 0.17, 0.828, 0, 0.828)
+mode = 1
+spin_sides = 48
+smooth_faces = true
+
+[node name="Loop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.13, 0)
+rotation_degrees = Vector3(65, 0, 0)
+mesh = SubResource("Loop")
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.09, 0)
+shape = SubResource("Foot")
+
+[node name="Stem" type="CollisionShape3D" parent="."]
+shape = SubResource("Stem")
+
+[node name="Arc1" type="CollisionShape3D" parent="."]
+position = Vector3(0.301, 1.13, 0)
+rotation_degrees = Vector3(-25, 0, 0)
+shape = SubResource("Arc")
+
+[node name="Arc2" type="CollisionShape3D" parent="."]
+position = Vector3(0.21284, 1.3229, -0.08995)
+rotation_degrees = Vector3(-25, 0, 45)
+shape = SubResource("Arc")
+
+[node name="Arc3" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.4028, -0.12721)
+rotation_degrees = Vector3(-25, 0, 90)
+shape = SubResource("Arc")
+
+[node name="Arc4" type="CollisionShape3D" parent="."]
+position = Vector3(-0.21284, 1.3229, -0.08995)
+rotation_degrees = Vector3(-25, 0, 135)
+shape = SubResource("Arc")
+
+[node name="Arc5" type="CollisionShape3D" parent="."]
+position = Vector3(-0.301, 1.13, 0)
+rotation_degrees = Vector3(-25, 0, 180)
+shape = SubResource("Arc")
+
+[node name="Arc6" type="CollisionShape3D" parent="."]
+position = Vector3(-0.21284, 0.9371, 0.08995)
+rotation_degrees = Vector3(-25, 0, 225)
+shape = SubResource("Arc")
+
+[node name="Arc7" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8572, 0.12721)
+rotation_degrees = Vector3(-25, 0, 270)
+shape = SubResource("Arc")
+
+[node name="Arc8" type="CollisionShape3D" parent="."]
+position = Vector3(0.21284, 0.9371, 0.08995)
+rotation_degrees = Vector3(-25, 0, 315)
+shape = SubResource("Arc")

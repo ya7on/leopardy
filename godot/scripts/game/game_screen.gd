@@ -164,5 +164,6 @@ func _sync_pawns(animate: bool) -> void:
 func _add_pawn(id: String) -> void:
 	var pawn: Pawn = pawn_scene.instantiate()
 	$Path3D.add_child(pawn)
+	pawn.setup(id)
 	_pawns[id] = pawn
 	_titles[pawn.hover_area] = "BOARD_PLAYER"

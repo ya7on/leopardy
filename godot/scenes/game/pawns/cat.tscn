@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[sub_resource type="SphereMesh" id="Head"]
+radius = 0.35
+height = 0.7
+radial_segments = 40
+rings = 20
+
+[sub_resource type="CylinderMesh" id="Ear"]
+top_radius = 0.012
+bottom_radius = 0.172
+height = 0.355
+radial_segments = 24
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Tip"]
+points = PackedVector3Array(-0.16, -0.175, 0, 0, -0.175, -0.16, 0.16, -0.175, 0, 0, -0.175, 0.16, 0, 0.175, 0)
+
+[sub_resource type="CylinderShape3D" id="Foot"]
+radius = 0.41
+height = 0.18
+
+[sub_resource type="ConvexPolygonShape3D" id="Stem"]
+points = PackedVector3Array(0.32, 0.18, 0, 0.27713, 0.18, 0.16, 0.16, 0.18, 0.27713, 0, 0.18, 0.32, -0.16, 0.18, 0.27713, -0.27713, 0.18, 0.16, -0.32, 0.18, 0, -0.27713, 0.18, -0.16, -0.16, 0.18, -0.27713, 0, 0.18, -0.32, 0.16, 0.18, -0.27713, 0.27713, 0.18, -0.16, 0.16, 0.81, 0, 0.13856, 0.81, 0.08, 0.08, 0.81, 0.13856, 0, 0.81, 0.16, -0.08, 0.81, 0.13856, -0.13856, 0.81, 0.08, -0.16, 0.81, 0, -0.13856, 0.81, -0.08, -0.08, 0.81, -0.13856, 0, 0.81, -0.16, 0.08, 0.81, -0.13856, 0.13856, 0.81, -0.08)
+
+[sub_resource type="SphereShape3D" id="Face"]
+radius = 0.365
+
+[node name="Cat" type="Area3D"]
+monitoring = false
+
+[node name="Pedestal" type="CSGPolygon3D" parent="."]
+polygon = PackedVector2Array(0, 0, 0.36, 0, 0.382, 0.004, 0.399, 0.015, 0.408, 0.032, 0.41, 0.052, 0.41, 0.126, 0.405, 0.148, 0.392, 0.167, 0.37, 0.18, 0.335, 0.183, 0.318, 0.193, 0.305, 0.21, 0.276, 0.29, 0.19, 0.64, 0.17, 0.755, 0.17, 0.828, 0, 0.828)
+mode = 1
+spin_sides = 48
+smooth_faces = true
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.077, 0)
+scale = Vector3(1.115, 1, 0.96)
+mesh = SubResource("Head")
+
+[node name="LeftEar" type="MeshInstance3D" parent="."]
+position = Vector3(-0.255, 1.393, -0.06)
+rotation_degrees = Vector3(0, 0, 17)
+mesh = SubResource("Ear")
+
+[node name="LeftTip" type="CollisionShape3D" parent="."]
+position = Vector3(-0.255, 1.393, -0.06)
+rotation_degrees = Vector3(0, 0, 17)
+shape = SubResource("Tip")
+
+[node name="RightEar" type="MeshInstance3D" parent="."]
+position = Vector3(0.255, 1.393, -0.06)
+rotation_degrees = Vector3(0, 0, -17)
+mesh = SubResource("Ear")
+
+[node name="RightTip" type="CollisionShape3D" parent="."]
+position = Vector3(0.255, 1.393, -0.06)
+rotation_degrees = Vector3(0, 0, -17)
+shape = SubResource("Tip")
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.09, 0)
+shape = SubResource("Foot")
+
+[node name="Stem" type="CollisionShape3D" parent="."]
+shape = SubResource("Stem")
+
+[node name="Face" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.077, 0)
+shape = SubResource("Face")

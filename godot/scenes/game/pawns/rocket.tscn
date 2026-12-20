@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[sub_resource type="TorusMesh" id="Porthole"]
+inner_radius = 0.068
+outer_radius = 0.111
+rings = 32
+ring_segments = 12
+
+[sub_resource type="CylinderShape3D" id="Foot"]
+radius = 0.41
+height = 0.18
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull"]
+points = PackedVector3Array(0.18, 0.18, 0, 0.15588, 0.18, 0.09, 0.09, 0.18, 0.15588, 0, 0.18, 0.18, -0.09, 0.18, 0.15588, -0.15588, 0.18, 0.09, -0.18, 0.18, 0, -0.15588, 0.18, -0.09, -0.09, 0.18, -0.15588, 0, 0.18, -0.18, 0.09, 0.18, -0.15588, 0.15588, 0.18, -0.09, 0.24, 0.4, 0, 0.20785, 0.4, 0.12, 0.12, 0.4, 0.20785, 0, 0.4, 0.24, -0.12, 0.4, 0.20785, -0.20785, 0.4, 0.12, -0.24, 0.4, 0, -0.20785, 0.4, -0.12, -0.12, 0.4, -0.20785, 0, 0.4, -0.24, 0.12, 0.4, -0.20785, 0.20785, 0.4, -0.12, 0.24, 1.02, 0, 0.20785, 1.02, 0.12, 0.12, 1.02, 0.20785, 0, 1.02, 0.24, -0.12, 1.02, 0.20785, -0.20785, 1.02, 0.12, -0.24, 1.02, 0, -0.20785, 1.02, -0.12, -0.12, 1.02, -0.20785, 0, 1.02, -0.24, 0.12, 1.02, -0.20785, 0.20785, 1.02, -0.12, 0.17, 1.32, 0, 0.14722, 1.32, 0.085, 0.085, 1.32, 0.14722, 0, 1.32, 0.17, -0.085, 1.32, 0.14722, -0.14722, 1.32, 0.085, -0.17, 1.32, 0, -0.14722, 1.32, -0.085, -0.085, 1.32, -0.14722, 0, 1.32, -0.17, 0.085, 1.32, -0.14722, 0.14722, 1.32, -0.085, 0.012, 1.59, 0, 0.01039, 1.59, 0.006, 0.006, 1.59, 0.01039, 0, 1.59, 0.012, -0.006, 1.59, 0.01039, -0.01039, 1.59, 0.006, -0.012, 1.59, 0, -0.01039, 1.59, -0.006, -0.006, 1.59, -0.01039, 0, 1.59, -0.012, 0.006, 1.59, -0.01039, 0.01039, 1.59, -0.006)
+
+[sub_resource type="BoxShape3D" id="Fins"]
+size = Vector3(0.757, 0.279, 0.105)
+
+[node name="Rocket" type="Area3D"]
+monitoring = false
+
+[node name="Fuselage" type="CSGPolygon3D" parent="."]
+polygon = PackedVector2Array(0, 0, 0.36, 0, 0.382, 0.004, 0.399, 0.015, 0.408, 0.032, 0.41, 0.052, 0.41, 0.126, 0.405, 0.148, 0.392, 0.167, 0.37, 0.18, 0.181, 0.181, 0.177, 0.212, 0.122, 0.325, 0.121, 0.383, 0.207, 0.389, 0.226, 0.411, 0.238, 0.492, 0.238, 0.953, 0.233, 1.047, 0.214, 1.16, 0.181, 1.271, 0.134, 1.389, 0.076, 1.5, 0.023, 1.577, 0, 1.59)
+mode = 1
+spin_sides = 48
+smooth_faces = true
+
+[node name="Fin1" type="CSGPolygon3D" parent="."]
+position = Vector3(0, 0, 0.0525)
+polygon = PackedVector2Array(0.155, 0.31, 0.398, 0.255, 0.398, 0.365, 0.23, 0.773, 0.155, 0.71)
+depth = 0.105
+
+[node name="Fin2" type="CSGPolygon3D" parent="."]
+position = Vector3(0.0525, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+polygon = PackedVector2Array(0.155, 0.31, 0.398, 0.255, 0.398, 0.365, 0.23, 0.773, 0.155, 0.71)
+depth = 0.105
+
+[node name="Fin3" type="CSGPolygon3D" parent="."]
+position = Vector3(0, 0, -0.0525)
+rotation_degrees = Vector3(0, 180, 0)
+polygon = PackedVector2Array(0.155, 0.31, 0.398, 0.255, 0.398, 0.365, 0.23, 0.773, 0.155, 0.71)
+depth = 0.105
+
+[node name="Fin4" type="CSGPolygon3D" parent="."]
+position = Vector3(-0.0525, 0, 0)
+rotation_degrees = Vector3(0, 270, 0)
+polygon = PackedVector2Array(0.155, 0.31, 0.398, 0.255, 0.398, 0.365, 0.23, 0.773, 0.155, 0.71)
+depth = 0.105
+
+[node name="Porthole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.914, 0.23)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Porthole")
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.09, 0)
+shape = SubResource("Foot")
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("Hull")
+
+[node name="SideFins" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.43, 0)
+shape = SubResource("Fins")
+
+[node name="FrontFins" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.43, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("Fins")
