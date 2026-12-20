@@ -62,11 +62,14 @@ height = 0.098
 script = ExtResource("1_game")
 tile_scene = ExtResource("2_tile")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="CameraPivot" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
 position = Vector3(0, 22, 22)
 rotation_degrees = Vector3(-45, 0, 0)
 keep_aspect = 0
 environment = SubResource("Environment_board")
+v_offset = 0.22
 projection = 1
 size = 23.0
 far = 62.0
