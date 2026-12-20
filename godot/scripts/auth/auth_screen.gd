@@ -1,6 +1,6 @@
 class_name AuthScreen
 extends VBoxContainer
-## Submits credentials and displays the sign-in result.
+## Submits credentials and displays sign-in errors.
 
 var auth: SupabaseAuth
 
@@ -34,8 +34,6 @@ func _submit() -> void:
 	_password.editable = true
 
 	match result:
-		SupabaseAuth.SignInResult.SUCCESS:
-			_message.text = "AUTH_SUCCESS"
 		SupabaseAuth.SignInResult.INVALID_CREDENTIALS:
 			_message.text = "AUTH_INVALID"
 		SupabaseAuth.SignInResult.FAILED:
