@@ -6,7 +6,8 @@ opens the games screen directly. If there is no saved token or restoration
 fails, the form appears. Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
-Successful sign-in opens the games screen.
+Successful sign-in opens the games screen. On short screens the form scrolls
+vertically and follows keyboard focus. Status messages appear below the button.
 
 **Remember me** is off by default. Checking it saves only the refresh token
 in plain text in `user://auth.token`. On startup or browser reload the client
