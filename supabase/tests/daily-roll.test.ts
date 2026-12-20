@@ -38,6 +38,7 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
 
     await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Daily roll')", [boardId])
     try {
+      await db.query("INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 11, 'bonus')", [boardId])
       await db.query(`
         INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
       `, [gameId, boardId])
@@ -99,6 +100,64 @@ Deno.test('daily-roll enforces game.play and game activity and advances only the
     } finally {
       await removeGame(db, gameId, boardId, id)
     }
+  })
+})
+
+Deno.test('daily-roll stops at the finish and broadcasts the finished game once for competing players', async () => {
+  await withUsers(async (db, first) => {
+    await withUsers(async (_, second) => {
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      const players = [first, second].map(user => ({ ...user, playerId: crypto.randomUUID() }))
+      await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Finish')", [boardId])
+      try {
+        await db.query(`
+          INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 1, 'gift'), ($1, 5, 'bonus')
+        `, [boardId])
+        await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+        for (const { id, playerId } of players) {
+          await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
+          await db.query(`
+            INSERT INTO public.players (id, game_id, user_id, position) VALUES ($1, $2, $3, 5)
+          `, [playerId, gameId, id])
+        }
+
+        const results = await Promise.all(players.map(async player => ({
+          player, response: await request(path, { gameId }, player.token),
+        })))
+        results.sort((a, b) => a.response.status - b.response.status)
+        const [{ player: winner, response: roll }, { player: other, response: denied }] = results
+        assert.equal(roll.status, 200)
+        assert.equal(denied.status, 403)
+        assert.equal(roll.body.position, 6)
+        assert.ok(roll.body.value >= 1 && roll.body.value <= 3)
+        const saved = await db.query(`
+          SELECT p.id, p.position, r.value
+          FROM public.players AS p
+          LEFT JOIN public.player_movements AS m ON m.player_id = p.id
+          LEFT JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
+          WHERE p.game_id = $1
+          ORDER BY p.position
+        `, [gameId])
+        assert.deepEqual(saved.rows, [
+          { id: other.playerId, position: 5, value: null },
+          { id: winner.playerId, position: 6, value: roll.body.value },
+        ])
+
+        const game = await request('/functions/v1/get-game', { gameId }, other.token)
+        assert.equal(game.status, 200)
+        assert.ok(game.body.game.finishedAt)
+        await assertBroadcasts(db, `game:${gameId}`,
+          { event: 'game.updated', payload: game.body },
+          { event: 'player.updated', payload: { player: { id: winner.playerId, position: 6, coins: 0 } } },
+        )
+        await assertBroadcasts(db, `user:${winner.id}`, await playerPrivateUpdate(gameId, winner.token))
+        await assertBroadcasts(db, `user:${other.id}`)
+      } finally {
+        await removeGame(db, gameId, boardId, first.id)
+        await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`user:${second.id}`])
+      }
+    })
   })
 })
 
