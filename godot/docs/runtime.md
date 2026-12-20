@@ -83,7 +83,9 @@ has no tile at position zero, the game adds a blue starting tile.
 Each player has a red pawn. A single pawn stands in the center of its tile.
 Players sharing a tile form a circle at full size, which can extend beyond
 the rim. A `player.updated` event with a changed position moves that pawn
-smoothly along the road and rearranges both groups. A balance change alone
+along the road and rearranges both groups. The pawn faces the direction of
+travel around bends, leans forward and rocks from side to side with each step.
+It stands upright on arrival and when shifting within a tile. A balance change alone
 leaves the pawns in place. A player whose position has no matching tile stays
 in the roster without a visible pawn.
 

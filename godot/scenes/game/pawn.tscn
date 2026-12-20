@@ -14,7 +14,7 @@ points = PackedVector3Array(0.41, 0, 0, 0.29, 0, 0.29, 0, 0, 0.41, -0.29, 0, 0.2
 radius = 0.275
 
 [node name="Pawn" type="PathFollow3D"]
-rotation_mode = 0
+rotation_mode = 1
 cubic_interp = false
 loop = false
 script = ExtResource("1_pawn")

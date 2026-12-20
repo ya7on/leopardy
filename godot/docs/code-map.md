@@ -34,8 +34,8 @@
   `list-players` after each game subscription and applies `player.updated`.
   Both sources use `scripts/models/player.gd` for player ID, position and coins.
 - `scenes/game/pawn.tscn` has a `PathFollow3D` root and a red piece with a
-  hover area. `scripts/game/pawn.gd` moves the root along the road and
-  offsets the piece when several players share a tile.
+  hover area. The root follows the road's heading. `scripts/game/pawn.gd`
+  controls the walking speed, stride, lean and spacing on shared tiles.
 - `scripts/game/game_screen.gd` casts a ray from the camera to pick the nearest
   pawn or tile area. `scripts/game/board_tooltip.gd` positions the shared
   tooltip and displays the localized title and optional description.
