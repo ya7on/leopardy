@@ -1,6 +1,6 @@
 class_name Main
 extends Node
-## Connects the sign-in screen to the configured Supabase project.
+## Switches from sign-in to the user's games.
 
 
 func _ready() -> void:
@@ -16,6 +16,10 @@ func _ready() -> void:
 
 
 func _on_signed_in(supabase: Supabase) -> void:
+	$AuthScreen.hide()
+	$GamesScreen.show()
+	$GamesScreen.load_games(supabase.functions)
+
 	var response := await supabase.functions.invoke("get-me")
 	if OS.is_debug_build():
 		print("get-me: ", JSON.stringify(response))
