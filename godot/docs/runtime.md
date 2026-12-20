@@ -36,13 +36,16 @@ service role key there.
 Try an incorrect password, then retry with the local account's password.
 The form should show a credentials error and then give way to **My games**.
 The screen calls `list-games` once and lists game names in server order.
+The panel grows to fit short lists. Longer lists scroll under a fixed title,
+and keyboard focus keeps the selected card in view.
 The local account should see **Тестовая игра**. Games without a name appear
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
 Selecting a card calls `get-board` with the game's `boardId`. The cards
 give way to a loading message. If the request fails, the cards reappear
-with an error so the player can retry. On success, `game_selected` sends
+with an error and focus returns to the selected card for retry.
+On success, `game_selected` sends
 the game and board data to `Main`, which opens the 3D field.
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
