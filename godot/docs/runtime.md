@@ -39,8 +39,10 @@ as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
 Selecting a card sends the corresponding `Game` from `list-games` to `Main`
-through `game_selected`. The list gives way to a screen showing only the
-game's name without another request.
+through `game_selected`. The list gives way to a static 3D scene with a red
+cylindrical pawn on a single light-colored tile. An orthographic camera
+looks down at 45 degrees. All games show the same scene without another
+request.
 
 ## Localization
 

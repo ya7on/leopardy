@@ -1,12 +1,48 @@
 [gd_scene format=3]
 
-[node name="GameScreen" type="Label"]
-auto_translate_mode = 2
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+[sub_resource type="Environment" id="Environment_board"]
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.81, 0.95, 1)
+ambient_light_energy = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Material_tile"]
+albedo_color = Color(0.95, 0.91, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tile"]
+material = SubResource("Material_tile")
+size = Vector3(2, 0.22, 2)
+
+[sub_resource type="StandardMaterial3D" id="Material_pawn"]
+albedo_color = Color(0.9, 0.12, 0.1, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pawn"]
+material = SubResource("Material_pawn")
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.5
+
+[node name="GameScreen" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(2, 4, 3.464102)
+rotation_degrees = Vector3(-45, 30, 0)
+environment = SubResource("Environment_board")
+projection = 1
+size = 3.8
+far = 10.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-56, -38, 0)
+light_energy = 0.23
+shadow_enabled = true
+shadow_opacity = 0.7
+shadow_blur = 4.0
+directional_shadow_mode = 0
+
+[node name="Tile" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_tile")
+
+[node name="Pawn" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.36, 0)
+mesh = SubResource("CylinderMesh_pawn")
