@@ -27,8 +27,9 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
-Selecting a game card hides the list and opens a screen showing only the
-name from the card. This uses the existing list data without another request.
+Selecting a card sends the corresponding `Game` from `list-games` to `Main`
+through `game_selected`. The list gives way to a screen showing only the
+game's name without another request.
 
 ## Localization
 
