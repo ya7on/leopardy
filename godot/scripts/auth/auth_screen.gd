@@ -1,14 +1,20 @@
 class_name AuthScreen
-extends VBoxContainer
+extends Control
 ## Submits credentials and displays sign-in errors.
 
 var auth: SupabaseAuth
 
-@onready var _email: LineEdit = $Email
-@onready var _password: LineEdit = $Password
-@onready var _remember: CheckBox = $RememberMe
-@onready var _login: Button = $LoginButton
-@onready var _message: Label = $Message
+@onready var _email: LineEdit = %Email
+@onready var _password: LineEdit = %Password
+@onready var _remember: CheckBox = %RememberMe
+@onready var _login: Button = %LoginButton
+@onready var _message: Label = %Message
+
+
+func _on_resized() -> void:
+	var margin := maxf(0.0, (size.x - 500.0) / 2.0)
+	$Scroll.offset_left = margin
+	$Scroll.offset_right = -margin
 
 
 func _submit() -> void:
