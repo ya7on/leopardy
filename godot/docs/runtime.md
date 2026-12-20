@@ -116,11 +116,17 @@ Coin changes each have their own counter target. A reconnect
 preserves the open popup and pending changes. The refreshed balance follows
 them without a popup for missed transactions.
 
-Each player has a red pawn. A single pawn stands in the center of its tile.
+Each player ID consistently selects one of 64 colors and one of five pawn
+shapes (classic, chess knight, steam locomotive, star or tower).
+The client uses the low six bits of the ID's `String.hash()` for the color.
+It shifts the hash right by six bits and takes the remainder modulo five
+for the shape. Different IDs can share the same appearance.
+
+A single pawn stands in the center of its tile.
 Players sharing a tile form a circle at full size, which can extend beyond
 the rim. A `player.updated` event with a changed position moves that pawn
-along the road and rearranges both groups. The pawn faces the direction of
-travel around bends, leans forward and rocks from side to side with each step.
+along the road and rearranges both groups. The pawn keeps its silhouette
+facing the camera, leans in the direction of travel and rocks with each step.
 It stands upright on arrival and when shifting within a tile. A balance change alone
 leaves the pawns in place. A player whose position has no matching tile stays
 in the roster without a visible pawn.
