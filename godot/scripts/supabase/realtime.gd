@@ -2,6 +2,8 @@ class_name SupabaseRealtime
 extends Node
 ## Receives private Supabase Broadcast messages over one WebSocket.
 
+## Emitted for each confirmed topic, including after reconnecting.
+signal subscribed(topic: String)
 ## Carries the subscribed topic and the event name and data sent by the backend.
 signal broadcast_received(topic: String, event: String, payload: Dictionary)
 
@@ -140,7 +142,9 @@ func _receive(packet: String) -> void:
 				return
 			_pending.erase(topic)
 			if topic != "phoenix":
-				print("[Realtime] Subscribed ", topic.trim_prefix("realtime:"))
+				var channel: String = topic.trim_prefix("realtime:")
+				print("[Realtime] Subscribed ", channel)
+				subscribed.emit(channel)
 		"broadcast":
 			var name: Variant = payload.get("event")
 			var data: Variant = payload.get("payload")

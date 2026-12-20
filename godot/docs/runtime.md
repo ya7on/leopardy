@@ -59,7 +59,14 @@ subscription and logs the topic, name and JSON payload of each
 - `user:<userId>` receives `player-private.updated` and `inventory.added`
   across all games for the signed-in user.
 
-Events leave the board unchanged. Realtime sends a heartbeat every 25 seconds.
+Each confirmed game subscription triggers `list-players`. The initial response
+places the pawns immediately. If Realtime is unavailable at first, the field
+opens without pawns. After a reconnect the list restores current positions
+without replaying missed moves. If a player update arrives during the request,
+the client applies the update, discards the pending response and fetches
+a fresh list. A failed request logs a warning and leaves existing data intact.
+
+Realtime sends a heartbeat every 25 seconds.
 After a disconnect or missed reply, it retries every 5 seconds and rejoins
 both topics. Events missed while offline are not replayed. If the access token
 expires or the server rejects a subscription, the client logs a warning and
@@ -70,11 +77,17 @@ stops retrying. Restart the app to restore the session or sign in again.
 The white road winds through grassy hills, trees, rocks and wildflowers.
 Gusts move across the meadow. Grass and flower stems bend faster than the
 treetops. The road and round, white-rimmed tiles stay still in the wind.
-Bonus tiles are teal, penalties are coral and gifts are yellow. The glossy
-red pawn stays at position zero. If the board has no tile there, the game adds
-a blue starting tile. An empty board shows just that tile and the pawn.
+Bonus tiles are teal, penalties are coral and gifts are yellow. If the board
+has no tile at position zero, the game adds a blue starting tile.
 
-Hover over the pawn to see **Player**. Move the pointer onto the exposed
+Each player has a red pawn. A single pawn stands in the center of its tile.
+Players sharing a tile form a circle at full size, which can extend beyond
+the rim. A `player.updated` event with a changed position moves that pawn
+smoothly along the road and rearranges both groups. A balance change alone
+leaves the pawns in place. A player whose position has no matching tile stays
+in the roster without a visible pawn.
+
+Hover over any pawn to see **Player**. Move the pointer onto the exposed
 part of its tile to see the tile name and what happens when a pawn lands
 there. The tooltip follows the pointer, switches sides near the window
 edges and disappears over the scenery or outside the window. The game

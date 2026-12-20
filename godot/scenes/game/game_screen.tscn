@@ -63,6 +63,7 @@ height = 0.098
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
 tile_scene = ExtResource("2_tile")
+pawn_scene = ExtResource("3_pawn")
 
 [node name="CameraPivot" type="Node3D" parent="."]
 
@@ -118,9 +119,6 @@ mesh = SubResource("CylinderMesh_road_end")
 
 [node name="Start" parent="Path3D" instance=ExtResource("2_tile")]
 position = Vector3(-8, 0, 6)
-
-[node name="Pawn" parent="Path3D/Start" instance=ExtResource("3_pawn")]
-position = Vector3(0, 0.22, 0)
 
 [node name="Tooltip" type="PanelContainer" parent="."]
 visible = false
