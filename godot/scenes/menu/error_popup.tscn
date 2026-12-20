@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu/error_popup.gd" id="1_popup"]
+[ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://scenes/menu/gloss.gdshader" id="3_gloss"]
+
+[sub_resource type="ShaderMaterial" id="Gloss"]
+shader = ExtResource("3_gloss")
+
+[sub_resource type="StyleBoxFlat" id="RedFrame"]
+content_margin_left = 12
+content_margin_right = 12
+content_margin_top = 11
+content_margin_bottom = 16
+bg_color = Color(0.92, 0.2, 0.26, 1)
+border_width_left = 4
+border_width_top = 6
+border_width_right = 4
+border_width_bottom = 1
+border_color = Color(1, 0.53, 0.51, 1)
+corner_radius_top_left = 46
+corner_radius_top_right = 46
+corner_radius_bottom_right = 46
+corner_radius_bottom_left = 46
+shadow_color = Color(0.51, 0.08, 0.17, 1)
+shadow_size = 4
+shadow_offset = Vector2(0, 9)
+
+[sub_resource type="StyleBoxFlat" id="RedInterior"]
+content_margin_left = 24
+content_margin_right = 24
+content_margin_top = 28
+content_margin_bottom = 28
+bg_color = Color(0.59, 0.12, 0.2, 1)
+border_width_top = 5
+border_color = Color(0.51, 0.09, 0.17, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(1, 0.39, 0.37, 1)
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="RedTitle"]
+bg_color = Color(1, 0.34, 0.29, 1)
+border_width_left = 3
+border_width_top = 4
+border_width_right = 3
+border_width_bottom = 1
+border_color = Color(1, 0.75, 0.64, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+shadow_color = Color(0.65, 0.13, 0.2, 1)
+shadow_size = 2
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 1.0
+
+[node name="ErrorPopup" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+color = Color(0.024, 0.059, 0.204, 0.45)
+script = ExtResource("1_popup")
+
+[node name="Frame" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(424, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 10.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("RedFrame")
+
+[node name="Content" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="Control" parent="Frame/Content"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Frame/Content/Header"]
+material = SubResource("Gloss")
+layout_mode = 1
+anchor_left = 0.16
+anchor_right = 0.84
+offset_top = -48.0
+offset_bottom = 24.0
+theme_type_variation = &"MenuTitle"
+theme_override_colors/font_outline_color = Color(0.64, 0.11, 0.18, 1)
+theme_override_colors/font_shadow_color = Color(0.6, 0.09, 0.17, 1)
+theme_override_styles/normal = SubResource("RedTitle")
+text = "ERROR_TITLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Message" type="Label" parent="Frame/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("Bold")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("RedInterior")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Confirm" type="Button" parent="Frame/Content"]
+unique_name_in_owner = true
+material = SubResource("Gloss")
+custom_minimum_size = Vector2(246, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"GoldButton"
+mouse_default_cursor_shape = 2
+text = "ERROR_OK"
+
+[connection signal="resized" from="." to="." method="_on_resized"]
+[connection signal="resized" from="Frame" to="." method="_on_resized"]
+[connection signal="pressed" from="Frame/Content/Confirm" to="." method="hide"]
