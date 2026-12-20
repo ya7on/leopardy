@@ -2,8 +2,7 @@
 
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
-- `scenes/main.tscn` and `scripts/main.gd` switch from sign-in to the games
-  screen and invoke `get-me` after sign-in.
+- `scenes/main.tscn` and `scripts/main.gd` open the games screen after sign-in.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input and show sign-in errors.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` load

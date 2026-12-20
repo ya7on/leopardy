@@ -19,14 +19,3 @@ func _on_signed_in(supabase: Supabase) -> void:
 	$AuthScreen.hide()
 	$GamesScreen.show()
 	$GamesScreen.load_games(supabase.functions)
-
-	var result := await supabase.functions.invoke("get-me")
-	if result.error != null:
-		if OS.is_debug_build():
-			print("get-me: ", JSON.stringify(result))
-		return
-
-	var me := GetMeResponse.new(result.data)
-	if OS.is_debug_build():
-		var fields := [result.status, me.id, me.roles, me.permissions]
-		print("get-me: %d id=%s roles=%s permissions=%s" % fields)

@@ -27,13 +27,6 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
-Each successful sign-in also triggers one `POST /functions/v1/get-me` request.
-In a debug build, look for `get-me` in the Godot Output panel or browser
-console. The local account should see HTTP 200, its user ID, the `player`
-role and the `game.play` permission. For HTTP errors, `error` contains the server's
-JSON object unchanged. A status of 0 means there was no HTTP response.
-The result does not change the screen.
-
 ## Localization
 
 Godot uses the system locale to select Russian or English. Other languages
