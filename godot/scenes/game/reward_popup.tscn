@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/game/coin_popup.gd" id="1_popup"]
+[ext_resource type="Script" path="res://scripts/game/reward_popup.gd" id="1_popup"]
 [ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://scenes/menu/gloss.gdshader" id="3_gloss"]
 [ext_resource type="PackedScene" path="res://scenes/game/coin.tscn" id="4_coin"]
+[ext_resource type="PackedScene" path="res://scenes/game/banana.scn" id="5_banana"]
+[ext_resource type="PackedScene" path="res://scenes/game/magnet.scn" id="6_magnet"]
 
 [sub_resource type="ShaderMaterial" id="Gloss"]
 shader = ExtResource("3_gloss")
@@ -16,7 +18,7 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 0.84, 0.64, 1)
 ambient_light_energy = 0.45
 
-[node name="CoinPopup" type="ColorRect"]
+[node name="RewardPopup" type="ColorRect"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -49,10 +51,12 @@ custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Frame/Content/Header"]
+unique_name_in_owner = true
 material = SubResource("Gloss")
 layout_mode = 1
 anchor_left = 0.16
 anchor_right = 0.84
+grow_horizontal = 2
 offset_top = -48.0
 offset_bottom = 24.0
 theme_type_variation = &"MenuTitle"
@@ -97,6 +101,14 @@ light_energy = 0.72
 
 [node name="Coin" parent="Frame/Content/Interior/Reward/Preview/Studio" instance=ExtResource("4_coin")]
 unique_name_in_owner = true
+
+[node name="Banana" parent="Frame/Content/Interior/Reward/Preview/Studio" instance=ExtResource("5_banana")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Magnet" parent="Frame/Content/Interior/Reward/Preview/Studio" instance=ExtResource("6_magnet")]
+unique_name_in_owner = true
+visible = false
 
 [node name="Amount" type="Label" parent="Frame/Content/Interior/Reward"]
 unique_name_in_owner = true

@@ -96,7 +96,18 @@ arrive. The board dims and tooltips stay hidden until the player presses
 **Great!** for a gain or **Got it** for a loss. The button only dismisses
 the popup.
 
-Changes appear in order, each with its own counter target. A reconnect
+An `inventory.added` event for the local player in this game shows **New item**
+with a spinning **Banana** or **Magnet** and its name. The client loads
+`list-items` when the private user channel joins and caches the mapping from
+item IDs to kinds. Each inventory copy ID triggers at most one popup per
+game session. Loading the catalog alone does not trigger a popup.
+
+Items and coin changes share one queue. An item waits 250 ms for a possible
+move on the game channel, then waits for the pawn to stop. If the move arrives
+later, the popup may already be visible. Purchases can produce both a coin
+deduction and an item popup.
+
+Coin changes each have their own counter target. A reconnect
 preserves the open popup and pending changes. The refreshed balance follows
 them without a popup for missed transactions.
 

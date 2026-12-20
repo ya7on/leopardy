@@ -8,24 +8,35 @@ signal players_loaded
 signal player_updated(player: Player, previous: Player)
 ## A zero change sets the local balance silently on first load or resync.
 signal balance_updated(player: Player, change: int)
+## A new inventory copy belongs to the signed-in player in this game.
+signal item_added(player_id: String, kind: String)
 
 var players: Dictionary[String, Player] = {}
 
 var _game_id: String
+var _user_topic: String
 var _my_player_id: String
+var _item_kinds: Dictionary[String, String] = {}
+var _loading_items := false
+var _pending_items: Array[Dictionary] = []
+var _seen_items: Dictionary[String, bool] = {}
 var _functions: SupabaseFunctions
 var _loading := false
 var _reload := false
 var _balance_synced := false
 
 
-func _init(game_id: String, functions: SupabaseFunctions) -> void:
+func _init(game_id: String, functions: SupabaseFunctions, user_topic: String) -> void:
 	_game_id = game_id
 	_functions = functions
+	_user_topic = user_topic
 
 
-## Refreshes the roster whenever the game subscription is confirmed.
+## Loads the item catalog for private events and refreshes the roster on each game join.
 func on_subscribed(topic: String) -> void:
+	if topic == _user_topic:
+		_load_items()
+		return
 	if topic != "game:" + _game_id:
 		return
 	_balance_synced = false
@@ -48,11 +59,15 @@ func on_subscribed(topic: String) -> void:
 			_replace_players(result.data.get("players"))
 		break
 	_loading = false
+	_flush_items()
 
 
-## Applies updates only from the current game's private channel.
+## Routes public player updates and private inventory additions for this game.
 func on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
 	print("[Realtime] ", topic, " ", event, " ", JSON.stringify(payload))
+	if topic == _user_topic and event == "inventory.added":
+		_receive_item(payload.get("item"))
+		return
 	if topic != "game:" + _game_id or event != "player.updated":
 		return
 	var player := Player.from_data(payload.get("player"))
@@ -82,6 +97,49 @@ func _load_my_player() -> void:
 		return
 	_my_player_id = result.data.playerId
 	_emit_balance()
+	_flush_items()
+
+
+func _load_items() -> void:
+	if _loading_items or not _item_kinds.is_empty():
+		return
+	_loading_items = true
+	var result := await _functions.invoke("list-items")
+	_loading_items = false
+	if result.error != null or not result.data.get("items") is Array:
+		push_warning("Could not load item catalog")
+		return
+	for item in result.data.items:
+		if item is Dictionary and item.get("id") is String and item.get("kind") is String:
+			_item_kinds[item.id] = item.kind
+	_flush_items()
+
+
+func _receive_item(item: Variant) -> void:
+	if not item is Dictionary:
+		return
+	for key in ["id", "playerId", "itemId"]:
+		if not item.get(key) is String or item[key].is_empty():
+			return
+	_pending_items.append(item)
+	if _item_kinds.is_empty():
+		_load_items()
+	else:
+		_flush_items()
+
+
+func _flush_items() -> void:
+	# Wait for the player's identity, initial balance and item catalog.
+	if _my_player_id.is_empty() or _loading or _item_kinds.is_empty():
+		return
+	for item in _pending_items:
+		if item.playerId != _my_player_id or _seen_items.has(item.id):
+			continue
+		var kind: String = _item_kinds.get(item.itemId, "")
+		if kind in ["banana", "magnet"]:
+			_seen_items[item.id] = true
+			item_added.emit(_my_player_id, kind)
+	_pending_items.clear()
 
 
 func _emit_balance() -> void:
