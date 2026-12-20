@@ -3,7 +3,8 @@
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
 - `scenes/main.tscn` and `scripts/main.gd` use the result of `restore_session()`
-  to choose the initial screen and open the selected game from the games list.
+  to choose the initial screen. Selecting a game opens the field and starts
+  Realtime for the game and the signed-in user.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen and games list.
@@ -34,6 +35,7 @@
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
   along the curve, colors their faces by kind and rotates `CameraPivot`
   around the center of the board while the game screen is visible.
+  Its Broadcast handler prints the topic, event name and payload.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
@@ -44,6 +46,8 @@
   In the same directory, `auth.gd` manages sign-in and session restoration,
   `token_storage.gd` provides static methods to manage the token in `user://`,
   and `functions.gd` invokes Edge Functions.
+- `scripts/supabase/realtime.gd` owns one WebSocket, joins private topics,
+  sends heartbeats and restores subscriptions after a disconnect.
 - `translations/translations.csv` supplies Russian and English UI strings.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.

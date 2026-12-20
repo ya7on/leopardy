@@ -48,6 +48,25 @@ with an error and focus returns to the selected card for retry.
 On success, `game_selected` sends
 the game and board data to `Main`, which opens the 3D field.
 
+## Realtime
+
+Opening the field starts one WebSocket connection. Sign-in and the games
+list leave it closed. The console shows a confirmation for each private
+subscription and logs the topic, name and JSON payload of each
+[Broadcast event](../../docs/games.md#private-broadcasts).
+
+- `game:<gameId>` receives `player.updated` for anyone in the selected game.
+- `user:<userId>` receives `player-private.updated` and `inventory.added`
+  across all games for the signed-in user.
+
+Events leave the board unchanged. Realtime sends a heartbeat every 25 seconds.
+After a disconnect or missed reply, it retries every 5 seconds and rejoins
+both topics. Events missed while offline are not replayed. If the access token
+expires or the server rejects a subscription, the client logs a warning and
+stops retrying. Restart the app to restore the session or sign in again.
+
+## Game field
+
 The white road winds through grassy hills, trees, rocks and wildflowers.
 Gusts move across the meadow. Grass and flower stems bend faster than the
 treetops. The road and round, white-rimmed tiles stay still in the wind.

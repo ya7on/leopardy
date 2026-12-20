@@ -46,3 +46,8 @@ func show_board(board: GetBoardResponse) -> void:
 			var face: MeshInstance3D = tile.get_node("Face")
 			face.material_override.albedo_color = TILE_COLORS[board.tile_kinds[cell]]
 	show()
+
+
+## Logs incoming events without changing the board.
+func on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
+	print("[Realtime] ", topic, " ", event, " ", JSON.stringify(payload))
