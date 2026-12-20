@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.92, 0.46, 0.018, 1)
+metallic = 0.38
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(1, 0.8, 0.19, 1)
+metallic = 0.26
+roughness = 0.26
+
+[sub_resource type="StandardMaterial3D" id="Face"]
+albedo_color = Color(1, 0.69, 0.06, 1)
+metallic = 0.12
+roughness = 0.46
+
+[sub_resource type="StandardMaterial3D" id="Stamp"]
+albedo_color = Color(0.93, 0.43, 0.022, 1)
+metallic = 0.34
+roughness = 0.36
+
+[sub_resource type="CylinderMesh" id="Disk"]
+material = SubResource("Edge")
+top_radius = 0.985
+bottom_radius = 0.985
+height = 0.24
+radial_segments = 64
+rings = 0
+
+[sub_resource type="TorusMesh" id="Bead"]
+material = SubResource("Gold")
+inner_radius = 0.82
+outer_radius = 1.0
+rings = 64
+ring_segments = 12
+
+[sub_resource type="CylinderMesh" id="Center"]
+material = SubResource("Face")
+top_radius = 0.82
+bottom_radius = 0.82
+height = 0.25
+radial_segments = 64
+rings = 0
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 0.5
+
+[sub_resource type="TextMesh" id="Dollar"]
+material = SubResource("Stamp")
+text = "$"
+font = SubResource("Bold")
+font_size = 128
+pixel_size = 0.012
+depth = 0.065
+
+[node name="Coin" type="Node3D"]
+
+[node name="Disk" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Disk")
+
+[node name="Center" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Center")
+
+[node name="FrontRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.11)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Bead")
+
+[node name="BackRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.11)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Bead")
+
+[node name="FrontStamp" type="MeshInstance3D" parent="."]
+position = Vector3(-0.02, 0.036, 0.155)
+scale = Vector3(1.12, 1, 1)
+mesh = SubResource("Dollar")
+
+[node name="BackStamp" type="MeshInstance3D" parent="."]
+position = Vector3(0.02, 0.036, -0.155)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.12, 1, 1)
+mesh = SubResource("Dollar")

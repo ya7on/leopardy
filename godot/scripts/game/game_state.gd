@@ -6,8 +6,8 @@ extends RefCounted
 signal players_loaded
 ## A broadcast replaced one player. The previous value is null for a new player.
 signal player_updated(player: Player, previous: Player)
-## The signed-in player's balance is available from the roster or a broadcast.
-signal balance_updated(coins: int)
+## A zero change sets the local balance silently on first load or resync.
+signal balance_updated(player: Player, change: int)
 
 var players: Dictionary[String, Player] = {}
 
@@ -16,6 +16,7 @@ var _my_player_id: String
 var _functions: SupabaseFunctions
 var _loading := false
 var _reload := false
+var _balance_synced := false
 
 
 func _init(game_id: String, functions: SupabaseFunctions) -> void:
@@ -27,6 +28,7 @@ func _init(game_id: String, functions: SupabaseFunctions) -> void:
 func on_subscribed(topic: String) -> void:
 	if topic != "game:" + _game_id:
 		return
+	_balance_synced = false
 	if _loading:
 		_reload = true
 		return
@@ -63,8 +65,14 @@ func on_broadcast_received(topic: String, event: String, payload: Dictionary) ->
 	var previous: Player = players.get(player.id)
 	players[player.id] = player
 	player_updated.emit(player, previous)
-	if player.id == _my_player_id:
-		balance_updated.emit(player.coins)
+	if player.id != _my_player_id:
+		return
+	if not _balance_synced or not previous:
+		# A first update after a failed refresh can include missed transactions.
+		_balance_synced = not _loading
+		_emit_balance()
+	elif player.coins != previous.coins:
+		balance_updated.emit(player, player.coins - previous.coins)
 
 
 func _load_my_player() -> void:
@@ -79,7 +87,7 @@ func _load_my_player() -> void:
 func _emit_balance() -> void:
 	# The identity and roster requests can finish in either order.
 	if players.has(_my_player_id):
-		balance_updated.emit(players[_my_player_id].coins)
+		balance_updated.emit(players[_my_player_id], 0)
 
 
 func _replace_players(entries: Variant) -> void:
@@ -94,5 +102,6 @@ func _replace_players(entries: Variant) -> void:
 			return
 		roster[player.id] = player
 	players = roster
+	_balance_synced = true
 	players_loaded.emit()
 	_emit_balance()

@@ -16,6 +16,9 @@ GAMES_UNNAMED,Без названия,Untitled
 BOARD_LOADING,Загружаем поле…,Loading board…
 BOARD_FAILED,Не удалось загрузить поле. Выбери игру ещё раз.,Could not load the board. Select the game again.
 BOARD_PLAYER,Игрок,Player
+COINS_TITLE,Монеты,Coins
+COINS_GAINED,Отлично!,Great!
+COINS_SPENT,Понятно,Got it
 BOARD_START,Старт,Start
 BOARD_START_DESCRIPTION,Здесь игроки начинают игру.,Players start here.
 BOARD_GIFT,Подарок,Gift

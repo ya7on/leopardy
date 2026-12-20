@@ -7,8 +7,8 @@
   Realtime for the game and the signed-in user.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
-- `scenes/menu/menu_theme.tres` styles the sign-in screen, games list and
-  board tooltips.
+- `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
+  board tooltips and coin popup.
   In the same directory, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
@@ -33,9 +33,16 @@
 - `scripts/game/game_state.gd` holds the roster for one game. It loads
   `list-players` after each game subscription and applies `player.updated`.
   Both sources use `scripts/models/player.gd` for player ID, position and coins.
-  It matches the ID from `get-my-player` to the roster to report the local balance.
+  It matches the ID from `get-my-player` to the roster and reports the local
+  balance and signed changes.
 - `scripts/game/coin_counter.gd` animates the amount in the game screen's
   `CoinCounter`. The icon comes from `assets/exports/coin_stack.svg`.
+- `scripts/game/game_screen.gd` queues balance updates and waits for the local
+  pawn to arrive before showing the counter change and `scenes/game/coin_popup.tscn`.
+  `scripts/game/coin_popup.gd` sets the signed amount and confirmation label
+  and spins the coin in a separate `SubViewport` with its own camera and lights.
+- `scenes/game/coin.tscn` defines the gold disk, raised rims and a shared
+  `TextMesh` for the dollar sign on each side.
 - `scenes/game/pawn.tscn` has a `PathFollow3D` root and a red piece with a
   hover area. The root follows the road's heading. `scripts/game/pawn.gd`
   controls the walking speed, stride, lean and spacing on shared tiles.

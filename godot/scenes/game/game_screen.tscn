@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/game/board_tooltip.gd" id="7_tooltip"]
 [ext_resource type="Texture2D" path="res://assets/exports/coin_stack.svg" id="8_coins"]
 [ext_resource type="Script" path="res://scripts/game/coin_counter.gd" id="9_counter"]
+[ext_resource type="PackedScene" path="res://scenes/game/coin_popup.tscn" id="10_popup"]
 
 [sub_resource type="FontVariation" id="Font_coins"]
 variation_embolden = 1.2
@@ -172,6 +173,9 @@ theme_type_variation = &"BoardTooltipTitle"
 layout_mode = 2
 theme_type_variation = &"BoardTooltipDescription"
 autowrap_mode = 3
+
+[node name="CoinPopup" parent="." instance=ExtResource("10_popup")]
+visible = false
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
