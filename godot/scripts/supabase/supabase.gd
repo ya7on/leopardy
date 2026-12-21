@@ -4,7 +4,6 @@ extends Node
 
 var auth: SupabaseAuth
 var functions: SupabaseFunctions
-var realtime: SupabaseRealtime
 
 var _http := Http.new()
 var _url: String
@@ -17,8 +16,6 @@ func _init(url: String, publishable_key: String) -> void:
 	add_child(_http)
 	auth = SupabaseAuth.new(self)
 	functions = SupabaseFunctions.new(self)
-	realtime = SupabaseRealtime.new(_url, _publishable_key, auth)
-	add_child(realtime)
 
 
 ## Posts JSON with the current access token when signed in.

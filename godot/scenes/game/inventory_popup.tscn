@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/game/inventory_popup.gd" id="1_popup"]
 [ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://scenes/menu/gloss.gdshader" id="3_gloss"]
-[ext_resource type="PackedScene" path="res://scenes/game/inventory_slot.tscn" id="4_slot"]
 [ext_resource type="PackedScene" path="res://scenes/game/banana.scn" id="5_banana"]
 [ext_resource type="PackedScene" path="res://scenes/game/magnet.scn" id="6_magnet"]
 [ext_resource type="PackedScene" path="res://scenes/game/item_studio.tscn" id="7_studio"]
@@ -20,7 +19,6 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 color = Color(0.024, 0.059, 0.204, 0.43)
 script = ExtResource("1_popup")
-slot_scene = ExtResource("4_slot")
 
 [node name="Banana" parent="." instance=ExtResource("7_studio")]
 render_target_update_mode = 1
@@ -194,7 +192,4 @@ text = "INVENTORY_NO"
 [connection signal="resized" from="." to="." method="_on_resized"]
 [connection signal="resized" from="Frame" to="." method="_on_resized"]
 [connection signal="resized" from="Confirm/Frame" to="." method="_on_resized"]
-[connection signal="pressed" from="Frame/Content/Interior/Status/Retry" to="." method="_load_inventory"]
 [connection signal="pressed" from="Frame/Content/Close" to="." method="hide"]
-[connection signal="pressed" from="Confirm/Frame/Content/Actions/Yes" to="." method="_on_yes_pressed"]
-[connection signal="pressed" from="Confirm/Frame/Content/Actions/No" to="." method="_on_no_pressed"]

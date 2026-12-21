@@ -1,6 +1,6 @@
 class_name BoardTooltip
 extends PanelContainer
-## Shows a localized label and optional tile description beside the cursor.
+## Shows a localized tile name and description beside the cursor.
 
 const CURSOR_GAP := 16.0
 const EDGE_MARGIN := 8.0
@@ -18,12 +18,11 @@ func _ready() -> void:
 
 
 ## Switches to the hovered object and keeps the card inside the window.
-func show_at(title_key: String, cursor: Vector2, with_description: bool = false) -> void:
+func show_at(title_key: String, cursor: Vector2) -> void:
 	var bounds := get_viewport_rect().grow(-EDGE_MARGIN)
 	if _title.text != title_key:
 		_title.text = title_key
-		_description.visible = with_description
-		_description.text = title_key + "_DESCRIPTION" if with_description else ""
+		_description.text = title_key + "_DESCRIPTION"
 
 	var padding := get_theme_stylebox("panel").get_minimum_size().x
 	_description.custom_minimum_size.x = minf(TEXT_WIDTH, bounds.size.x - padding)
