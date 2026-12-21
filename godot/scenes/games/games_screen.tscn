@@ -84,5 +84,5 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [connection signal="minimum_size_changed" from="Padding" to="." method="_fit_panel"]
-[connection signal="pressed" from="Padding/Frame/List/Retry" to="." method="load_games"]
+[connection signal="pressed" from="Padding/Frame/List/Retry" to="." method="_load_games"]
 [connection signal="minimum_size_changed" from="Padding/Frame/List/Scroll/Inset" to="." method="_fit_panel"]

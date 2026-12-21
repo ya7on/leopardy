@@ -16,3 +16,11 @@ func _process(delta: float) -> void:
 	_sway_time = fmod(_sway_time + delta, SWAY_PERIOD)
 	var phase := TAU * _sway_time / SWAY_PERIOD
 	_camera_pivot.rotation_degrees = Vector3(0.35 * sin(2.0 * phase), 0.6 * sin(phase), 0.0)
+
+
+func open(_game_id: String) -> void:
+	show()
+
+
+func close() -> void:
+	hide()

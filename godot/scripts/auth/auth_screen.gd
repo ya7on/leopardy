@@ -24,10 +24,16 @@ func _ready() -> void:
 		add_child(supabase)
 		_auth = supabase.auth
 		_auth.signed_in.connect(func() -> void: signed_in.emit(supabase.functions))
-		if await _auth.restore_session():
-			return
 
+
+func open() -> void:
+	if _auth and await _auth.restore_session():
+		return
 	show()
+
+
+func close() -> void:
+	hide()
 
 
 func _on_resized() -> void:

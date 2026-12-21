@@ -10,8 +10,20 @@ signal game_selected(game_id: String)
 var functions: SupabaseFunctions
 
 
-## Loads the game names for the current session.
-func load_games() -> void:
+func open() -> void:
+	%Message.hide()
+	%Scroll.hide()
+	for card in %Cards.get_children():
+		card.queue_free()
+	show()
+	_load_games()
+
+
+func close() -> void:
+	hide()
+
+
+func _load_games() -> void:
 	%Retry.hide()
 	UI.show_loading()
 	var result := await functions.invoke("list-games")

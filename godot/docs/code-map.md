@@ -3,8 +3,9 @@
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
 - `scenes/main.tscn` connects both screen signals to `scripts/main.gd`.
-  `Main` switches screens and passes the authenticated functions client
-  to the games list.
+  `Main` calls `open()` and `close()` to switch screens. It passes the
+  authenticated functions client to the games list and the selected ID to
+  `GameScreen.open(game_id)`.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` initialize
   Supabase, restore the session and handle password sign-in. Both successful
   paths emit `signed_in`.
