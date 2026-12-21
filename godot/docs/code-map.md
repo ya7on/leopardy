@@ -41,8 +41,9 @@
   `upsert_player()` emits `player_updated(previous, current)` after each write.
   `update_player_private()` emits `player_private_updated(previous, current)`
   after storing the current player's private state.
-- `scripts/models/board.gd` maps the `get-board` response to a board with an
-  ordered array of tiles. `scripts/models/tile.gd` stores the ID, position and kind.
+- `scripts/models/board.gd` maps the `get-board` response to an ordered array
+  of tiles and computes the step count from start to finish.
+  `scripts/models/tile.gd` stores the ID, position and kind.
 - `scripts/models/player.gd` stores each player's ID, position and coin balance.
 - `scripts/models/player_private.gd` maps the current player's game ID, player
   ID and last roll time from `get-my-player`.

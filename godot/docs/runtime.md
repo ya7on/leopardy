@@ -97,9 +97,10 @@ The white starting platform marks position 0. The last point of the road
 is reserved for the finish, one step past the highest tile position.
 There is no finish marker, pawn or gameplay control yet.
 
-Each opening clears the previous tiles. If the board has at least one positive
-position, the screen places every tile at its position multiplied by the step
-length along the curve. Missing positions leave gaps. Use positive positions
+Each opening clears the previous tiles. The screen divides the curve length
+by `GameState.board.step_count` and places each tile at its position times
+the resulting step length. Missing positions leave gaps. An empty board has
+one step from start to finish and displays no tiles. Use positive positions
 to keep the start clear. Godot places zero and negative offsets at the start.
 
 The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
