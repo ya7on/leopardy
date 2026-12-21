@@ -12,13 +12,11 @@ export type GameRow = {
   updated_at: Date
 }
 
-type GameWithActivityRow = GameRow & { is_active: boolean }
-
 type GetInput = { gameId: string }
 
-export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<GameWithActivityRow> {
-  const { rows } = await db.query<GameWithActivityRow>(`
-    SELECT *, starts_at <= NOW() AND finished_at IS NULL AS is_active
+export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    SELECT *
     FROM public.games
     WHERE id = $1
   `, [gameId])
@@ -26,9 +24,9 @@ export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game
   return rows[0]
 }
 
-export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameWithActivityRow> {
-  const { rows } = await db.query<GameWithActivityRow>(`
-    SELECT *, starts_at <= NOW() AND finished_at IS NULL AS is_active
+export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    SELECT *
     FROM public.games
     WHERE id = $1
     FOR NO KEY UPDATE
@@ -37,15 +35,23 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
-type UpdateInput = { id: string; turn_number: number; finished: boolean }
+type UpdateInput = {
+  id: string
+  board_id: string
+  name: string | null
+  turn_number: number
+  starts_at: Date
+  finished_at: Date | null
+}
 
 export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
-    SET turn_number = $2, finished_at = CASE WHEN $3 THEN NOW() END, updated_at = NOW()
+    SET board_id = $2, name = $3, turn_number = $4, starts_at = $5, finished_at = $6,
+        updated_at = NOW()
     WHERE id = $1
     RETURNING *
-  `, [game.id, game.turn_number, game.finished])
+  `, [game.id, game.board_id, game.name, game.turn_number, game.starts_at, game.finished_at])
   if (!rows[0]) throw new InternalServerError('Game was not updated')
   return rows[0]
 }

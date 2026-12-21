@@ -37,7 +37,9 @@ export default {
       const result = await getDatabase().transaction<BuyItemResponse>(async tx => {
         const player = await players.getForUpdate(tx, { userId, gameId })
         const game = await games.get(tx, { gameId: player.game_id })
-        if (!game.is_active) throw new ForbiddenError('Game is not active')
+        if (game.starts_at > new Date() || game.finished_at !== null) {
+          throw new ForbiddenError('Game is not active')
+        }
 
         const item = await items.get(tx, { itemId })
         if (item.price === null) throw new ForbiddenError('Item is not for sale')

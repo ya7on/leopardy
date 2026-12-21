@@ -53,8 +53,7 @@ Leave name validation to the Edge Functions that create or edit games.
 Supply `starts_at` as an instant in the past, present or future. Both timestamps
 use `TIMESTAMPTZ`. Include a UTC offset or `Z` when passing timestamps as text.
 
-Both `buy-item` and `roll-dice` compare the scheduled start with the
-transaction start time. To find games in progress, use
+A game starts as soon as its start time arrives. To find games in progress, use
 
 ```sql
 SELECT id, board_id, name, starts_at
@@ -226,12 +225,9 @@ the caller has not joined both return HTTP 404.
 
 ## Row timestamps
 
-All six tables default `created_at` to `NOW()`. The same default applies to
-`updated_at` on `boards`, `tiles`, `items`, `games` and `players`. PostgreSQL
-returns the transaction start time for every call to `NOW()`. A winning roll
-therefore records the same time for `games.finished_at`, `games.updated_at`
-and `players.updated_at`.
-
+All these tables default `created_at` to `NOW()`. The same default
+applies to `updated_at` on `boards`, `tiles`, `items`, `games` and `players`. PostgreSQL
+returns the transaction start time for every call to `NOW()`.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 
@@ -345,15 +341,15 @@ The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uu
 and runs the following steps in one transaction.
 
 1. [Lock the game](../supabase/functions/_shared/repo/games.ts) by ID with
-   `FOR NO KEY UPDATE`. The query also checks whether the game is active.
-   Concurrent rolls in the same game wait for this
+   `FOR NO KEY UPDATE`. Concurrent rolls in the same game wait for this
    transaction. Once a player finishes, the next roll sees `finished_at`
    and fails with HTTP 403 before rolling the die.
 2. [Lock the caller's player](../supabase/functions/_shared/repo/players.ts)
-   by verified user ID and game ID with `FOR UPDATE`. The handler
-   checks the game's activity flag from step 1, loads players in ascending
-   `created_at, id` order and checks the caller against the current player.
-   A waiting request uses the turn number in effect when it acquires the lock.
+   by verified user ID and game ID with `FOR UPDATE`. The Edge Function
+   compares `starts_at` with its current time and checks `finished_at`.
+   It loads players in ascending `created_at, id` order and checks the
+   caller against the current player. A waiting request uses the turn
+   number in effect when it acquires the lock.
 3. Generate the die value in the Edge Function with
    `randomInt(MIN_ROLL, MAX_ROLL + 1)` from `node:crypto`.
 4. [Load the last tile](../supabase/functions/_shared/repo/tiles.ts)
@@ -371,8 +367,8 @@ and runs the following steps in one transaction.
    [Broadcast](../supabase/functions/_shared/repo/realtime.ts) the final
    player state to the game channel as `player.updated`.
 9. Increment the turn number and set `finished_at` on a winning roll.
-   The [update](../supabase/functions/_shared/repo/games.ts) refreshes
-   `updated_at` and leaves the board, name and start time unchanged.
+   [Save the game](../supabase/functions/_shared/repo/games.ts) with the
+   original board, name and start time. The update refreshes `updated_at`.
    Send one `game.updated` broadcast with the saved game.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one

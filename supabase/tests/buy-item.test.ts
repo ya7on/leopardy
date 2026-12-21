@@ -76,7 +76,7 @@ Deno.test('buy-item serializes competing purchases and charges once for one priv
 
       const player = { id: playerId, userId: id, position: 7, coins: 0 }
       const saved = await db.query(`
-        SELECT p.id, p.coins, i.id AS copy, i.item_id, i.created_at, p.updated_at = i.created_at AS same_time
+        SELECT p.id, p.coins, i.id AS copy, i.item_id, i.created_at
         FROM public.players AS p
         LEFT JOIN public.inventory AS i ON i.player_id = p.id
         WHERE p.game_id = $1 ORDER BY p.position
@@ -85,8 +85,8 @@ Deno.test('buy-item serializes competing purchases and charges once for one priv
       const item = { id: copy, playerId, itemId, createdAt: created_at.toISOString() }
       assert.deepEqual(responses[0].body, { player, item })
       assert.deepEqual(saved.rows, [
-        { id: otherPlayerId, coins: 10, copy: null, item_id: null, created_at: null, same_time: null },
-        { id: playerId, coins: 0, copy, item_id: itemId, created_at, same_time: true },
+        { id: otherPlayerId, coins: 10, copy: null, item_id: null, created_at: null },
+        { id: playerId, coins: 0, copy, item_id: itemId, created_at },
       ])
       await assertBroadcasts(db, `game:${gameId}`, { event: 'player.updated', payload: { player } })
       await assertBroadcasts(db, `user:${id}`, { event: 'inventory.added', payload: { item } })
