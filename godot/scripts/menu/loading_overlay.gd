@@ -4,6 +4,13 @@ extends ColorRect
 var _angle := 0.0
 
 
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
 	if visible:
 		_angle = fmod(_angle + TAU * delta, TAU)

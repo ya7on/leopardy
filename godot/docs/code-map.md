@@ -8,8 +8,9 @@
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/ui.tscn` and `scripts/menu/ui.gd` provide the `UI` autoload.
-  It queues messages for `scenes/menu/error_popup.tscn` and counts pending
-  requests for the spinner drawn by `scripts/menu/loading_overlay.gd`.
+  It creates one `scenes/menu/error_popup.tscn` instance per queued message
+  and counts pending requests for the spinner. `scripts/menu/error_popup.gd`
+  and `scripts/menu/loading_overlay.gd` handle input for their own overlays.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
   board tooltips, inventory, rewards and errors.
   In the same directory, `backdrop.gdshader` animates the leopard print and

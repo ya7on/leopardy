@@ -1,6 +1,15 @@
 class_name ErrorPopup
 extends ColorRect
-## Reusable, dismissible message. The caller handles recovery.
+## Modal error message dismissed by the confirm button or the accept action.
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		get_viewport().set_input_as_handled()
+		if event.is_action_pressed("ui_accept"):
+			hide()
 
 
 ## Display a localized error over the current screen.

@@ -4,11 +4,11 @@
 [ext_resource type="Script" path="res://scripts/menu/loading_overlay.gd" id="2_loading"]
 [ext_resource type="PackedScene" path="res://scenes/menu/error_popup.tscn" id="3_error"]
 
-[node name="UI" type="CanvasLayer" node_paths=PackedStringArray("loading", "error_popup")]
+[node name="UI" type="CanvasLayer" node_paths=PackedStringArray("loading")]
 layer = 10
 script = ExtResource("1_ui")
 loading = NodePath("Loading")
-error_popup = NodePath("ErrorPopup")
+error_popup_scene = ExtResource("3_error")
 
 [node name="Loading" type="ColorRect" parent="."]
 visible = false
@@ -19,8 +19,3 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.024, 0.059, 0.204, 0.65)
 script = ExtResource("2_loading")
-
-[node name="ErrorPopup" parent="." instance=ExtResource("3_error")]
-visible = false
-
-[connection signal="hidden" from="ErrorPopup" to="." method="_on_error_popup_hidden" flags=1]
