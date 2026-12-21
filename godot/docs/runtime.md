@@ -1,6 +1,6 @@
 # Runtime
 
-Open `godot/project.godot` in Godot 4.8 and press F5. The main scene keeps
+Open `godot/project.godot` in Godot 4.8 and press F5. `AuthScreen` keeps
 the sign-in form hidden while restoring a saved session. A successful restore
 opens the games screen directly. If there is no saved token or restoration
 fails, the form appears on a solid blue background.
@@ -54,27 +54,17 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. An empty list shows a message. If the request fails, dismiss
 the error and press **Try again** to reload the list.
 
-Selecting a card calls `get-board` with the game's `boardId`. The cards
-stay behind the spinner. If the request fails, dismiss the error to retry.
-On success, `Main` displays the 3D board without pawns, a HUD or gameplay
-controls. The client does not connect to Realtime.
+Selecting a card opens the field immediately. It makes no additional API
+requests, leaves `GameState` unchanged and does not connect to Realtime.
 
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
 Gusts move across the meadow. Grass and flower stems bend faster than the
-treetops. The road and tiles stay still in the wind.
-The start at position zero is a white square platform with rounded
-corners. It is 1.7 times as wide as a round tile and shares the road's color.
-The other tiles are round with white rims.
-Bonus tiles are teal, penalties are coral and gifts are yellow. The finish
-has a 4×4 graphite and ivory checkerboard. It sits one position beyond
-the highest tile returned by `get-board`. The last regular tile keeps its color.
-
-Tiles follow ascending position order. Their centers are equally spaced
-along the full length of the curve, even when position numbers have gaps.
-The local board has ten tiles plus the start and finish. The orthographic camera
-looks down at about 45 degrees and sways gently over an 18-second cycle,
+treetops.
+The field shows a white starting platform with rounded corners. It has
+no generated tiles, finish marker, pawns or gameplay controls.
+The orthographic camera looks down at about 45 degrees and sways gently over an 18-second cycle,
 keeping the center of the board in place. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
 Depth fog softens the far edge. The 3D view uses 4× MSAA

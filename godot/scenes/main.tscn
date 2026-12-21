@@ -17,4 +17,5 @@ visible = false
 [node name="GameScreen" parent="." instance=ExtResource("4_game")]
 visible = false
 
+[connection signal="signed_in" from="AuthScreen" to="." method="_on_signed_in"]
 [connection signal="game_selected" from="GamesScreen" to="." method="_on_game_selected"]

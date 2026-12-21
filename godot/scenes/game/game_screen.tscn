@@ -1,13 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
-[ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
 [ext_resource type="PackedScene" path="res://scenes/game/meadow.scn" id="4_meadow"]
 [ext_resource type="Shader" path="res://shaders/game/cloud_shadows.gdshader" id="5_clouds"]
-[ext_resource type="Shader" path="res://shaders/game/finish.gdshader" id="11_finish"]
-
-[sub_resource type="ShaderMaterial" id="Material_finish"]
-shader = ExtResource("11_finish")
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -63,8 +58,6 @@ height = 0.098
 
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
-tile_scene = ExtResource("2_tile")
-finish_material = SubResource("Material_finish")
 
 [node name="CameraPivot" type="Node3D" parent="."]
 
@@ -115,8 +108,6 @@ loop = false
 
 [node name="Cap" type="MeshInstance3D" parent="Path3D/RouteEnd"]
 mesh = SubResource("CylinderMesh_road_end")
-
-[node name="Tiles" type="Node3D" parent="Path3D"]
 
 [node name="Start" type="Node3D" parent="Path3D"]
 position = Vector3(-7.4, 0, 5.78)

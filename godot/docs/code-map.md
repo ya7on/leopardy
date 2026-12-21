@@ -2,11 +2,12 @@
 
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
-- `scenes/main.tscn` and `scripts/main.gd` use the result of `restore_session()`
-  to choose the initial screen. Selecting a game opens the field
-  with the board returned by `get-board`.
-- `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
-  email and password input, the Remember me checkbox and sign-in errors.
+- `scenes/main.tscn` connects both screen signals to `scripts/main.gd`.
+  `Main` switches screens and passes the authenticated functions client
+  to the games list.
+- `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` initialize
+  Supabase, restore the session and handle password sign-in. Both successful
+  paths emit `signed_in`.
 - `scenes/ui/ui.tscn` and `scripts/ui/ui.gd` provide the `UI` autoload.
   It creates one `scenes/ui/error_popup.tscn` instance per queued message
   and counts pending requests for the spinner. `scripts/ui/error_popup.gd`
@@ -15,7 +16,7 @@
 - `scenes/ui/menu_theme.tres` styles the sign-in screen, games list and errors.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
-  each game and load the selected board with `get-board`.
+  each game and emit `game_selected` with the selected game ID.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white starting platform.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -26,18 +27,13 @@
   above the trees and is offset toward the camera to cover the meadow.
 - `scenes/game/meadow.scn` contains the terrain and scenery as a compressed
   Godot scene. Open it in Godot to move individual trees, rock groups and
-  flower patches. The terrain follows the current road layout. Check the
-  clearance around the tiles after editing `Path3D`.
+  flower patches. The terrain follows the current road layout.
 - `shaders/game/wind.gdshader` drives the shared `Wind` material on the
   meadow's `Plants` surfaces. In the material inspector, adjust `strength`,
   `speed` and `direction_degrees` for the whole field. Each plant stores its
   local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
   controls how far each vertex bends, with zero anchoring the roots.
-- `scripts/models/get_board_response.gd` maps board positions to tile kinds.
-  `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
-  along the curve, colors their faces by kind, applies `shaders/game/finish.gdshader`
-  to a separate finish at the highest position plus one and rotates `CameraPivot`
-  around the center of the board while the game screen is visible.
+- `scripts/game/game_screen.gd` gently rotates the camera around the field.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
@@ -60,7 +56,10 @@
   files with the CSV so the first launch can load them.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 
-## Standalone pawns
+## Standalone visuals
+
+- `scenes/game/tile.tscn` and `shaders/game/finish.gdshader` contain the round
+  tile model and checkerboard finish shader.
 
 - `scenes/game/pawns/` contains five static pawn models.
   The board does not instantiate them.

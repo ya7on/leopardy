@@ -2,8 +2,8 @@ class_name GamesScreen
 extends Control
 ## Displays the signed-in user's games in server order.
 
-## Emitted when the selected game's board is ready.
-signal game_selected(game: Game, board: GetBoardResponse)
+## Emitted when the user selects a game.
+signal game_selected(game_id: String)
 
 @export var game_card_scene: PackedScene
 
@@ -30,7 +30,7 @@ func load_games() -> void:
 	for game: Game in response.games:
 		var card: Button = game_card_scene.instantiate()
 		card.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
-		card.pressed.connect(func() -> void: _load_board(game))
+		card.pressed.connect(func() -> void: game_selected.emit(game.id))
 		%Cards.add_child(card)
 	%Scroll.show()
 
@@ -41,14 +41,3 @@ func _fit_panel() -> void:
 	var height: float = $Padding.get_combined_minimum_size().y
 	height += %Inset.get_combined_minimum_size().y
 	$Padding.custom_maximum_size.y = clampf(height, 300.0, 556.0)
-
-
-func _load_board(game: Game) -> void:
-	UI.show_loading()
-	var result := await functions.invoke("get-board", {"boardId": game.board_id})
-	UI.hide_loading()
-	if result.error != null:
-		UI.show_error("BOARD_FAILED")
-		return
-
-	game_selected.emit(game, GetBoardResponse.new(result.data))
