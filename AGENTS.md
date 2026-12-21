@@ -44,8 +44,10 @@
   Call `db.query()` with bound parameters and return models directly.
 - Server connections can bypass RLS. Take the caller's ID from verified
   `userClaims.id` and filter user-owned reads and updates by `user_id` in SQL.
-  Derive IDs for related writes from those scoped queries. Never trust an
-  owner ID from the request body.
+  An update may use the primary key alone when a `SELECT ... FOR UPDATE`
+  filtered by that `user_id` locked the row in the same transaction. Use the
+  key returned by that query. Derive IDs for related writes from scoped
+  queries. Never trust an owner ID from the request body.
 - Name repository reads by the result the caller expects. Add only the
   methods needed by current callers.
   - `get...` returns `Promise<T>` and throws `NotFoundError` if no row matches.

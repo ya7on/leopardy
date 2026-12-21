@@ -6,11 +6,8 @@ import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/er
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
-import * as coinTransactions from '../_shared/repo/coin-transactions.ts'
-import * as gameEvents from '../_shared/repo/game-events.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
-import * as itemEvents from '../_shared/repo/item-events.ts'
 import * as items from '../_shared/repo/items.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
@@ -48,12 +45,8 @@ export default {
         if (item.price === null) throw new ForbiddenError('Item is not for sale')
         if (player.coins < item.price) throw new ForbiddenError('Insufficient coins')
 
-        const amount = -item.price
-        const updated = await players.adjustCoins(tx, { playerId: player.id, userId, amount })
-        const event = await gameEvents.create(tx, { gameId: player.game_id })
-        await coinTransactions.create(tx, { playerId: player.id, eventId: event.id, amount })
+        const updated = await players.update(tx, { ...player, coins: player.coins - item.price })
         const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
-        await itemEvents.create(tx, { eventId: event.id, kind: 'add', playerId: player.id, itemId: item.id })
 
         const purchase = { player: toPlayer(updated), item: toInventoryItem(entry) }
         await realtime.sendGame(tx, {

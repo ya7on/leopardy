@@ -43,7 +43,6 @@ Deno.test('buy-item requires game.play, an active game, membership and an item f
         WHERE p.game_id = $1
       `, [gameId])
       assert.deepEqual(players.rows, [{ coins: 10, copy: null }, { coins: 10, copy: null }])
-      assert.deepEqual((await db.query('SELECT id FROM public.game_events WHERE game_id = $1', [gameId])).rows, [])
       await assertBroadcasts(db, `game:${gameId}`)
       await assertBroadcasts(db, `user:${id}`)
     } finally {
@@ -52,7 +51,7 @@ Deno.test('buy-item requires game.play, an active game, membership and an item f
   })
 })
 
-Deno.test('buy-item serializes competing purchases and records one debit and one private copy', async () => {
+Deno.test('buy-item serializes competing purchases and charges once for one private copy', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
@@ -89,14 +88,6 @@ Deno.test('buy-item serializes competing purchases and records one debit and one
         { id: otherPlayerId, coins: 10, copy: null, item_id: null, created_at: null },
         { id: playerId, coins: 0, copy, item_id: itemId, created_at },
       ])
-      const events = await db.query(`
-        SELECT t.player_id, t.amount, i.kind, i.item_id
-        FROM public.game_events AS e
-        LEFT JOIN public.coin_transactions AS t ON t.event_id = e.id
-        LEFT JOIN public.item_events AS i ON i.event_id = e.id AND i.player_id = t.player_id
-        WHERE e.game_id = $1
-      `, [gameId])
-      assert.deepEqual(events.rows, [{ player_id: playerId, amount: -5, kind: 'add', item_id: itemId }])
       await assertBroadcasts(db, `game:${gameId}`, { event: 'player.updated', payload: { player } })
       await assertBroadcasts(db, `user:${id}`, { event: 'inventory.added', payload: { item } })
       await assertBroadcasts(db, `user:${otherId}`)
@@ -128,8 +119,8 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
       assert.notEqual(copies[0], copies[1])
       const inventory = await db.query('SELECT id FROM public.inventory WHERE player_id = $1', [playerId])
       assert.deepEqual(inventory.rows.map(row => row.id).sort(), copies.sort())
-      const transactions = await db.query('SELECT amount FROM public.coin_transactions WHERE player_id = $1', [playerId])
-      assert.deepEqual(transactions.rows, [{ amount: 0 }, { amount: 0 }])
+      const player = await db.query('SELECT coins FROM public.players WHERE id = $1', [playerId])
+      assert.equal(player.rows[0].coins, 0)
     } finally {
       await db.query('UPDATE public.items SET price = $2 WHERE id = $1', [item.id, item.price])
       await removeGame(db, gameId, boardId, id)

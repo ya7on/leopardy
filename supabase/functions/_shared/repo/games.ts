@@ -35,7 +35,14 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
-type UpdateInput = Pick<GameRow, 'id' | 'board_id' | 'name' | 'turn_number' | 'starts_at' | 'finished_at'>
+type UpdateInput = {
+  id: string
+  board_id: string
+  name: string | null
+  turn_number: number
+  starts_at: Date
+  finished_at: Date | null
+}
 
 export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
