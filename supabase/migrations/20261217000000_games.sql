@@ -4,8 +4,8 @@ CREATE TYPE public.item_kind AS ENUM ('banana', 'magnet');
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE public.tiles (
@@ -13,8 +13,8 @@ CREATE TABLE public.tiles (
   board_id UUID NOT NULL REFERENCES public.boards (id),
   position INTEGER NOT NULL,
   kind public.tile_kind NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (board_id, position)
 );
 
@@ -23,8 +23,8 @@ CREATE TABLE public.items (
   kind public.item_kind NOT NULL UNIQUE,
   price INTEGER CHECK (price >= 0),
   drop_weight INTEGER CHECK (drop_weight > 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE public.games (
@@ -34,8 +34,8 @@ CREATE TABLE public.games (
   turn_number INTEGER NOT NULL DEFAULT 0,
   starts_at TIMESTAMPTZ NOT NULL,
   finished_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CHECK (finished_at >= starts_at)
 );
 
@@ -45,8 +45,8 @@ CREATE TABLE public.players (
   user_id UUID NOT NULL REFERENCES auth.users (id),
   position INTEGER NOT NULL DEFAULT 0 CHECK (position >= 0),
   coins INTEGER NOT NULL DEFAULT 0 CHECK (coins >= 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (game_id, user_id)
 );
 
@@ -54,7 +54,7 @@ CREATE TABLE public.inventory (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   player_id UUID NOT NULL REFERENCES public.players (id),
   item_id UUID NOT NULL REFERENCES public.items (id),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;

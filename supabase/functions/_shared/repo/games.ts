@@ -48,7 +48,7 @@ export async function update(db: QueryExecutor, game: UpdateInput): Promise<Game
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
     SET board_id = $2, name = $3, turn_number = $4, starts_at = $5, finished_at = $6,
-        updated_at = CLOCK_TIMESTAMP()
+        updated_at = NOW()
     WHERE id = $1
     RETURNING *
   `, [game.id, game.board_id, game.name, game.turn_number, game.starts_at, game.finished_at])

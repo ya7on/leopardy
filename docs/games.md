@@ -225,9 +225,9 @@ the caller has not joined both return HTTP 404.
 
 ## Row timestamps
 
-All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
+All these tables default `created_at` to `NOW()`. The same default
 applies to `updated_at` on `boards`, `tiles`, `items`, `games` and `players`. PostgreSQL
-reads the clock for each value, so timestamps can differ within one transaction.
+returns the transaction start time for every call to `NOW()`.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 
@@ -242,7 +242,7 @@ their changes.
 
 ```sql
 UPDATE public.players
-SET position = $2, coins = $3, updated_at = CLOCK_TIMESTAMP()
+SET position = $2, coins = $3, updated_at = NOW()
 WHERE id = $1
 RETURNING *;
 ```

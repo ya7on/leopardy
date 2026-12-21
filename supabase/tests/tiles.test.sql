@@ -25,9 +25,9 @@ WITH tile AS (
 )
 SELECT ok(
   id IS NOT NULL
-  AND created_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP()
-  AND updated_at BETWEEN STATEMENT_TIMESTAMP() AND CLOCK_TIMESTAMP(),
-  'A tile gets an ID and timestamps at insertion'
+  AND created_at = NOW()
+  AND updated_at = NOW(),
+  'A tile gets an ID and the transaction start time for both timestamps'
 )
 FROM tile;
 
