@@ -59,10 +59,6 @@
 - `translations/translations.csv` supplies Russian and English UI strings.
   Edit the CSV and let Godot reimport it. Commit the generated `.translation`
   files with the CSV so the first launch can load them.
-- `scripts/tests/board.gd` checks start and finish placement and the last
-  regular tile. After importing the project, run
-  `godot --headless --script res://scripts/tests/board.gd` from the Godot
-  project directory.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 
 ## Standalone pawns
