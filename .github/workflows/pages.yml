@@ -15,6 +15,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     environment:
       name: game
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,6 +36,9 @@ jobs:
       - run: mkdir -p build/web && godot --headless --export-release HTML5
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: godot/build/web
       - uses: actions/deploy-pages@v5
         id: deployment
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
