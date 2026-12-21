@@ -24,16 +24,9 @@ export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game
   return rows[0]
 }
 
-// Keep the original timestamp precision when writing the whole game back.
-type GameForUpdateRow = Pick<GameRow, 'id' | 'board_id' | 'name' | 'turn_number'> & {
-  starts_at: string
-  finished_at: string | null
-}
-
-export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameForUpdateRow> {
-  const { rows } = await db.query<GameForUpdateRow>(`
-    SELECT id, board_id, name, turn_number,
-           TO_JSON(starts_at) AS starts_at, TO_JSON(finished_at) AS finished_at
+export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    SELECT *
     FROM public.games
     WHERE id = $1
     FOR NO KEY UPDATE
@@ -42,7 +35,7 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
-type UpdateInput = GameForUpdateRow
+type UpdateInput = Pick<GameRow, 'id' | 'board_id' | 'name' | 'turn_number' | 'starts_at' | 'finished_at'>
 
 export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`

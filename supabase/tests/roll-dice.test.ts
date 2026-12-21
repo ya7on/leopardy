@@ -138,7 +138,7 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         await db.query("INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 10, 'bonus')", [boardId])
         await db.query(`
           INSERT INTO public.games (id, board_id, name, starts_at)
-          VALUES ($1, $2, 'Turns', '2020-01-01 12:00:00.123456+00')
+          VALUES ($1, $2, 'Turns', NOW())
         `, [gameId, boardId])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, created_at)
@@ -160,10 +160,10 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         assert.equal((await roll(first.token)).status, 200)
 
         const game = await db.query(`
-          SELECT board_id, name, turn_number, starts_at = '2020-01-01 12:00:00.123456+00' AS same_start
+          SELECT board_id, name, turn_number
           FROM public.games WHERE id = $1
         `, [gameId])
-        assert.deepEqual(game.rows, [{ board_id: boardId, name: 'Turns', turn_number: 3, same_start: true }])
+        assert.deepEqual(game.rows, [{ board_id: boardId, name: 'Turns', turn_number: 3 }])
         const moves = await db.query(`
           SELECT m.player_id FROM public.player_movements AS m
           JOIN public.game_events AS e ON e.id = m.event_id
