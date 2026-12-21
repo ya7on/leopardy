@@ -25,7 +25,7 @@ const MAX_ROLL = 3
 const BONUS_COINS = 5
 const PENALTY_COINS = 5
 
-type DailyRollResponse = {
+type RollDiceResponse = {
   value: number
   position: number
 }
@@ -43,12 +43,16 @@ export default {
       const gameId = body?.gameId
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
 
-      const result = await getDatabase().transaction<DailyRollResponse>(async tx => {
+      const result = await getDatabase().transaction<RollDiceResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
         const player = await players.getByUserId(tx, { userId, gameId: game.id })
-        if (game.starts_at > new Date() || game.finished_at !== null) {
+        if (new Date(game.starts_at) > new Date() || game.finished_at !== null) {
           throw new ForbiddenError('Game is not active')
         }
+
+        const participants = await players.listByGameId(tx, { gameId: player.game_id })
+        const current = participants[game.turn_number % participants.length]
+        if (current?.id !== player.id) throw new ForbiddenError('Not your turn')
 
         const roll = await diceRolls.create(tx, { min: MIN_ROLL, max: MAX_ROLL })
         const event = await gameEvents.create(tx, { gameId: player.game_id })
@@ -100,14 +104,16 @@ export default {
           payload: { playerPrivate: toPlayerPrivate(player, movement) },
         })
 
-        const updatedGame = await games.completeTurn(tx, { gameId: player.game_id, finished })
-        if (finished) {
-          await realtime.sendGame(tx, {
-            gameId: player.game_id,
-            event: 'game.updated',
-            payload: { game: toGame(updatedGame) },
-          })
-        }
+        const updatedGame = await games.update(tx, {
+          ...game,
+          turn_number: game.turn_number + 1,
+          finished_at: finished ? new Date().toISOString() : null,
+        })
+        await realtime.sendGame(tx, {
+          gameId: player.game_id,
+          event: 'game.updated',
+          payload: { game: toGame(updatedGame) },
+        })
 
         return { value: roll.value, position: updated.position }
       })

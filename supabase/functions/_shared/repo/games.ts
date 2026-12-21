@@ -24,9 +24,16 @@ export async function get(db: QueryExecutor, { gameId }: GetInput): Promise<Game
   return rows[0]
 }
 
-export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameRow> {
-  const { rows } = await db.query<GameRow>(`
-    SELECT *
+// Keep the original timestamp precision when writing the whole game back.
+type GameForUpdateRow = Pick<GameRow, 'id' | 'board_id' | 'name' | 'turn_number'> & {
+  starts_at: string
+  finished_at: string | null
+}
+
+export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Promise<GameForUpdateRow> {
+  const { rows } = await db.query<GameForUpdateRow>(`
+    SELECT id, board_id, name, turn_number,
+           TO_JSON(starts_at) AS starts_at, TO_JSON(finished_at) AS finished_at
     FROM public.games
     WHERE id = $1
     FOR NO KEY UPDATE
@@ -35,18 +42,17 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
-type CompleteTurnInput = { gameId: string; finished: boolean }
+type UpdateInput = GameForUpdateRow
 
-export async function completeTurn(db: QueryExecutor, { gameId, finished }: CompleteTurnInput): Promise<GameRow> {
+export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
-    SET turn_number = turn_number + 1,
-        finished_at = CASE WHEN $2 THEN CLOCK_TIMESTAMP() ELSE finished_at END,
+    SET board_id = $2, name = $3, turn_number = $4, starts_at = $5, finished_at = $6,
         updated_at = CLOCK_TIMESTAMP()
     WHERE id = $1
     RETURNING *
-  `, [gameId, finished])
-  if (!rows[0]) throw new InternalServerError('Turn was not completed')
+  `, [game.id, game.board_id, game.name, game.turn_number, game.starts_at, game.finished_at])
+  if (!rows[0]) throw new InternalServerError('Game was not updated')
   return rows[0]
 }
 

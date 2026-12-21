@@ -9,7 +9,7 @@
    [get-board](games.md#get-board), [list-items](games.md#list-items),
    [list-players](games.md#list-players), [get-my-player](games.md#get-my-player),
    [list-my-inventory](games.md#list-my-inventory), [buy-item](games.md#buy-item)
-   and [daily-roll](games.md#daily-roll)
+   and [roll-dice](games.md#roll-dice)
    Edge Functions declared in [config.toml](../supabase/config.toml).
    GitHub Actions runs local tests.
 2. Enable the Email provider in Supabase Auth for password sign-in.
@@ -33,7 +33,7 @@ the mapping only if missing and leaves other grants and assignments intact.
 To revoke it, remove the row in **Table Editor → private → role_permissions**.
 Players keep their role. Unless another role grants the permission, the next
 `get-me` response omits it and `list-games`, `get-game`, `get-board`, `list-items`,
-`list-players`, `get-my-player`, `list-my-inventory`, `buy-item` and `daily-roll`
+`list-players`, `get-my-player`, `list-my-inventory`, `buy-item` and `roll-dice`
 return HTTP 403.
 
 ### Assign or revoke a role
@@ -172,8 +172,9 @@ The `list-my-inventory` test checks isolation between users and games, empty
 inventories, duplicate copies and ordering by acquisition time and ID.
 The `buy-item` tests cover access, concurrent purchases, free copies and
 the visibility of balance and inventory updates.
-The `daily-roll` tests check grants and revocation with the same token,
-ownership, rollback and turn counts for concurrent rolls and competing finishes.
+The `roll-dice` tests check grants and revocation with the same token,
+ownership, rollback, turn order, concurrent rolls and game updates on
+ordinary and winning turns.
 The RBAC test revokes `game.play` from the role inside a transaction and
 rolls the change back.
 

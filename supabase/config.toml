@@ -39,7 +39,7 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
-[functions.daily-roll]
+[functions.roll-dice]
 enabled = true
 verify_jwt = true
 
