@@ -8,7 +8,6 @@ var auth: SupabaseAuth
 @onready var _password: LineEdit = %Password
 @onready var _remember: CheckBox = %RememberMe
 @onready var _login: Button = %LoginButton
-@onready var _message: Label = %Message
 
 
 func _on_resized() -> void:
@@ -21,21 +20,21 @@ func _submit() -> void:
 	if _login.disabled:
 		return
 
-	_message.show()
 	if not auth:
-		_message.text = "AUTH_UNAVAILABLE"
+		UI.show_error("AUTH_UNAVAILABLE")
 		return
 	var email := _email.text.strip_edges()
 	if email.is_empty() or _password.text.is_empty():
-		_message.text = "AUTH_REQUIRED"
+		UI.show_error("AUTH_REQUIRED")
 		return
 
 	_login.disabled = true
 	_email.editable = false
 	_password.editable = false
 	_remember.disabled = true
-	_message.text = "AUTH_BUSY"
+	UI.show_loading()
 	var result := await auth.sign_in(email, _password.text, _remember.button_pressed)
+	UI.hide_loading()
 	_password.clear()
 	_login.disabled = false
 	_email.editable = true
@@ -44,6 +43,6 @@ func _submit() -> void:
 
 	match result:
 		SupabaseAuth.SignInResult.INVALID_CREDENTIALS:
-			_message.text = "AUTH_INVALID"
+			UI.show_error("AUTH_INVALID")
 		SupabaseAuth.SignInResult.FAILED:
-			_message.text = "AUTH_FAILED"
+			UI.show_error("AUTH_FAILED")

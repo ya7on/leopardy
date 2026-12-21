@@ -78,13 +78,25 @@ vertical_alignment = 1
 
 [node name="Message" type="Label" parent="Padding/Frame/Interior/List"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 vertical_alignment = 1
 theme_override_colors/font_color = Color(1, 0.914, 0.6, 1)
-text = "GAMES_LOADING"
+text = "GAMES_EMPTY"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Retry" type="Button" parent="Padding/Frame/Interior/List"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Gloss")
+custom_minimum_size = Vector2(246, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GoldButton"
+text = "GAMES_RETRY"
 
 [node name="Scroll" type="ScrollContainer" parent="Padding/Frame/Interior/List"]
 unique_name_in_owner = true
@@ -109,4 +121,5 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [connection signal="minimum_size_changed" from="Padding" to="." method="_fit_panel"]
+[connection signal="pressed" from="Padding/Frame/Interior/List/Retry" to="." method="load_games"]
 [connection signal="minimum_size_changed" from="Padding/Frame/Interior/List/Scroll/Inset" to="." method="_fit_panel"]

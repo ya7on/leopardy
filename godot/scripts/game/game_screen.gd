@@ -2,9 +2,6 @@ class_name GameScreen
 extends Node3D
 ## Loads the selected game and displays its board.
 
-## Emitted with the translation key for the current loading step.
-signal loading_message_changed(message: String)
-
 const SWAY_PERIOD := 18.0
 const TILE_COLORS := {
 	"bonus": Color("25cfa4"),
@@ -64,20 +61,27 @@ func _physics_process(_delta: float) -> void:
 		_tooltip.show_at(_titles[hit.collider], cursor)
 
 
-## Opens the game on success or returns a translation key for the failed request.
-func start_game(game_id: String) -> String:
-	loading_message_changed.emit("GAME_LOADING")
+## Returns true once the game is ready to replace the games list.
+func start_game(game_id: String) -> bool:
+	UI.show_loading()
+	var error := await _load_game(game_id)
+	UI.hide_loading()
+	if not error.is_empty():
+		UI.show_error(error)
+		return false
+	return true
+
+
+func _load_game(game_id: String) -> String:
 	var game_result := await functions.invoke("get-game", {"gameId": game_id})
 	if game_result.error != null:
 		return "GAME_FAILED"
 
 	var game := Game.new(game_result.data.game)
-	loading_message_changed.emit("BOARD_LOADING")
 	var board_result := await functions.invoke("get-board", {"boardId": game.board_id})
 	if board_result.error != null:
 		return "BOARD_FAILED"
 
-	loading_message_changed.emit("PLAYERS_LOADING")
 	var players_result := await functions.invoke("list-players", {"gameId": game.id})
 	if players_result.error != null:
 		return "PLAYERS_FAILED"

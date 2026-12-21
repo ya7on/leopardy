@@ -4,20 +4,16 @@ AUTH_PASSWORD,Пароль,Password
 AUTH_REMEMBER,Запомнить меня,Remember me
 AUTH_LOGIN,Войти,Sign in
 AUTH_REQUIRED,Введи почту и пароль.,Enter your email and password.
-AUTH_BUSY,Входим…,Signing in…
 AUTH_INVALID,Неверная почта или пароль.,Incorrect email or password.
 AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign-in failed. Try again.
 AUTH_UNAVAILABLE,Вход не настроен.,Sign-in is not configured.
 GAMES_TITLE,Мои игры,My games
-GAMES_LOADING,Загружаем игры…,Loading games…
+GAMES_RETRY,Повторить,Try again
 GAMES_EMPTY,Пока нет игр.,No games yet.
 GAMES_FAILED,Не удалось загрузить игры.,Could not load games.
 GAMES_UNNAMED,Без названия,Untitled
-GAME_LOADING,Загружаем игру…,Loading game…
 GAME_FAILED,Не удалось загрузить игру. Выбери её ещё раз.,Could not load the game. Select it again.
-BOARD_LOADING,Загружаем поле…,Loading board…
 BOARD_FAILED,Не удалось загрузить поле. Выбери игру ещё раз.,Could not load the board. Select the game again.
-PLAYERS_LOADING,Загружаем игроков…,Loading players…
 PLAYERS_FAILED,Не удалось загрузить игроков. Выбери игру ещё раз.,Could not load the players. Select the game again.
 BOARD_PLAYER,Игрок,Player
 BOARD_COINS,Монетки,Coins

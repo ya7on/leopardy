@@ -21,14 +21,12 @@ func _ready() -> void:
 
 func _on_signed_in(supabase: Supabase) -> void:
 	$AuthScreen.hide()
+	$GamesScreen.functions = supabase.functions
 	$GameScreen.functions = supabase.functions
 	$GamesScreen.show()
-	$GamesScreen.load_games(supabase.functions)
+	$GamesScreen.load_games()
 
 
 func _on_game_selected(game_id: String) -> void:
-	var error: String = await $GameScreen.start_game(game_id)
-	if not error.is_empty():
-		$GamesScreen.show_error(error)
-		return
-	$GamesScreen.hide()
+	if await $GameScreen.start_game(game_id):
+		$GamesScreen.hide()
