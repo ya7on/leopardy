@@ -7,14 +7,12 @@
 
 [node name="Main" type="Node"]
 script = ExtResource("2_main")
+game_screen_scene = ExtResource("4_game")
 
 [node name="AuthScreen" parent="." instance=ExtResource("1_auth")]
 visible = false
 
 [node name="GamesScreen" parent="." instance=ExtResource("3_games")]
-visible = false
-
-[node name="GameScreen" parent="." instance=ExtResource("4_game")]
 visible = false
 
 [connection signal="signed_in" from="AuthScreen" to="." method="_on_signed_in"]

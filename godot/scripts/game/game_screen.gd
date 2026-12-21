@@ -9,9 +9,6 @@ extends Node3D
 ## Loads the game before showing the field. A failed request stops the game.
 func open(game_id: String) -> void:
 	UI.show_loading()
-	for tile in %Tiles.get_children():
-		tile.queue_free()
-
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
 	if game.error != null:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
@@ -50,6 +47,6 @@ func open(game_id: String) -> void:
 	show()
 
 
-## Hides the field without unloading the scene.
+## Reserved for leaving the game.
 func close() -> void:
-	hide()
+	pass

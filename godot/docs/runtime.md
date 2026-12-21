@@ -69,7 +69,8 @@ the error and press **Try again** to reload the list.
 
 ## Opening a game
 
-Selecting a card closes the list. `GameScreen.open(game_id)` shows the spinner
+Selecting a card closes the list and creates a hidden `GameScreen` instance.
+`GameScreen.open(game_id)` shows the spinner
 and calls `get-game`, `get-my-player` and `list-players` in order. Each request
 sends the selected `gameId`. The screen then calls `get-board` with the
 `boardId` returned by `get-game`.
@@ -97,7 +98,7 @@ The white starting platform marks position 0. The last point of the road
 is reserved for the finish, one step past the highest tile position.
 There is no finish marker, pawn or gameplay control yet.
 
-Each opening clears the previous tiles. The screen divides the curve length
+The screen divides the curve length
 by `GameState.board.step_count` and places each tile at its position times
 the resulting step length. Missing positions leave gaps. An empty board has
 one step from start to finish and displays no tiles. Use positive positions
