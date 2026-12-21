@@ -16,10 +16,3 @@ func show_error(message: String) -> void:
 func _close() -> void:
 	closed.emit()
 	queue_free()
-
-
-func _on_resized() -> void:
-	var frame: Control = $Frame
-	frame.pivot_offset = frame.size / 2.0
-	var available := size / (frame.size + Vector2(32, 88))
-	frame.scale = Vector2.ONE * minf(1.0, minf(available.x, available.y))

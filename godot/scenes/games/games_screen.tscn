@@ -22,7 +22,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Padding" type="MarginContainer" parent="."]
-custom_maximum_size = Vector2(560, 300)
+custom_maximum_size = Vector2(560, 556)
 propagate_maximum_size = false
 layout_mode = 1
 anchors_preset = 15
@@ -58,9 +58,10 @@ autowrap_mode = 3
 [node name="Retry" type="Button" parent="Padding/Frame/List"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(246, 60)
+custom_minimum_size = Vector2(0, 60)
+custom_maximum_size = Vector2(246, -1)
+grow_horizontal = 2
 layout_mode = 2
-size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
 text = "GAMES_RETRY"
@@ -74,7 +75,6 @@ follow_focus = true
 horizontal_scroll_mode = 0
 
 [node name="Inset" type="MarginContainer" parent="Padding/Frame/List/Scroll"]
-unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"ListInset"
@@ -83,6 +83,4 @@ theme_type_variation = &"ListInset"
 unique_name_in_owner = true
 layout_mode = 2
 
-[connection signal="minimum_size_changed" from="Padding" to="." method="_fit_panel"]
-[connection signal="pressed" from="Padding/Frame/List/Retry" to="." method="load_games"]
-[connection signal="minimum_size_changed" from="Padding/Frame/List/Scroll/Inset" to="." method="_fit_panel"]
+[connection signal="pressed" from="Padding/Frame/List/Retry" to="." method="_load_games"]

@@ -24,16 +24,18 @@ func _ready() -> void:
 		add_child(supabase)
 		_auth = supabase.auth
 		_auth.signed_in.connect(func() -> void: signed_in.emit(supabase.functions))
-		if await _auth.restore_session():
-			return
 
+
+## Restores the saved session or shows the sign-in form.
+func open() -> void:
+	if _auth and await _auth.restore_session():
+		return
 	show()
 
 
-func _on_resized() -> void:
-	var margin := maxf(0.0, (size.x - 500.0) / 2.0)
-	$Scroll.offset_left = margin
-	$Scroll.offset_right = -margin
+## Hides the form and keeps the current session active.
+func close() -> void:
+	hide()
 
 
 func _submit() -> void:

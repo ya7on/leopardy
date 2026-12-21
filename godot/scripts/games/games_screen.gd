@@ -10,8 +10,22 @@ signal game_selected(game_id: String)
 var functions: SupabaseFunctions
 
 
-## Loads the game names for the current session.
-func load_games() -> void:
+## Clears old cards and requests the current user's games.
+func open() -> void:
+	%Message.hide()
+	%Scroll.hide()
+	for card in %Cards.get_children():
+		card.queue_free()
+	show()
+	_load_games()
+
+
+## Hides the list and keeps its cards until the next opening.
+func close() -> void:
+	hide()
+
+
+func _load_games() -> void:
 	%Retry.hide()
 	UI.show_loading()
 	var result := await functions.invoke("list-games")
@@ -33,11 +47,3 @@ func load_games() -> void:
 		card.pressed.connect(func() -> void: game_selected.emit(game.id))
 		%Cards.add_child(card)
 	%Scroll.show()
-
-
-func _fit_panel() -> void:
-	if not %Scroll.visible:
-		return
-	var height: float = $Padding.get_combined_minimum_size().y
-	height += %Inset.get_combined_minimum_size().y
-	$Padding.custom_maximum_size.y = clampf(height, 300.0, 556.0)
