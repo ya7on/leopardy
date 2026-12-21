@@ -46,8 +46,8 @@ Deno.test('list-players requires game.play and lists only players of a game the 
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         players: [
-          { id: playerId, position: 2, coins: 7 },
-          { id: otherPlayerId, position: 4, coins: 12 },
+          { id: playerId, userId: id, position: 2, coins: 7 },
+          { id: otherPlayerId, userId: otherId, position: 4, coins: 12 },
         ],
       })
     } finally {

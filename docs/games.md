@@ -190,42 +190,18 @@ const { data, error } = await client.functions.invoke('list-players', {
 })
 if (error) throw error
 const { players } = data
+const myPlayer = players.find(player => player.userId === session.user.id)
 ```
 
 The response has the shape `{ players: Player[] }`. It includes all players in
 the requested game, ordered by join time and then by player ID, both ascending.
-Each [`Player`](../supabase/functions/_shared/dto.ts) contains only `id`,
-`position` and `coins`. The ID identifies the player within that game.
+Each [`Player`](../supabase/functions/_shared/dto.ts) contains `id`, `userId`,
+`position` and `coins`. The `id` identifies a player within the game.
+The `userId` is the Supabase Auth UUID. Participants can use it to recognize
+the same account across games and match their own player to the signed-in session.
 
 A missing or invalid `gameId` returns HTTP 400. A missing game and a game
 the caller has not joined both return HTTP 404.
-
-## Get my player
-
-Call the [get-my-player Edge Function](../supabase/functions/get-my-player/index.ts)
-with a signed-in session, the [`game.play`](telegram-access.md#game-permissions)
-permission and the UUID of a game the caller has joined.
-
-```js
-const { data, error } = await client.functions.invoke('get-my-player', {
-  body: { gameId },
-})
-if (error) throw error
-playerPrivateStore.upsert(data)
-```
-
-The response is a [PlayerPrivate](../supabase/functions/_shared/dto.ts) with
-`gameId`, `playerId` and `lastRollAt`. Use `gameId` as the key in the local store.
-Match `playerId` to `players[].id` from [list-players](#list-players) to find
-the caller's position and coins. `lastRollAt` is `null` before the first roll
-in this game. Otherwise it is the latest `player_movements.created_at` as an
-ISO 8601 string in UTC.
-
-The handler first [gets the player](../supabase/functions/_shared/repo/players.ts)
-by game ID and verified user ID. It then uses the player's ID to
-[find the latest movement](../supabase/functions/_shared/repo/player-movements.ts).
-A missing or invalid `gameId` returns HTTP 400.
-A missing game and a game the caller has not joined both return HTTP 404.
 
 ## List my inventory
 
@@ -438,9 +414,7 @@ reads or updates.
    `inventory.added` to the caller's private user topic for the new copy.
 10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
     with the final player state.
-11. Send `player-private.updated` to the caller's private user topic with the
-    game ID and the timestamp from the movement recorded in step 5.
-12. Increment the turn number and set `finished_at` on a winning roll.
+11. Increment the turn number and set `finished_at` on a winning roll.
     [Save the game](../supabase/functions/_shared/repo/games.ts) with the
     original board, name and start time. The update refreshes `updated_at`.
     Send one `game.updated` broadcast with the saved game.
@@ -508,18 +482,11 @@ The `payload.player` field contains the updated `Player` from [list-players](#li
 Use `payload.player.id` to replace the player's `position` and `coins` in the local store.
 Realtime may add a separate message ID at `payload.id`.
 Only the HTTP response includes the die result (`value`).
-The broadcast omits the user's Auth ID and any gift details.
+The game broadcast includes the player's `userId` and omits gift details.
 
 The `game.updated` payload matches the [get-game](#get-game) response.
 Its `game` contains the updated `turnNumber`. On the winning roll the
 same event includes the finish time in `finishedAt`.
-
-Every successful roll sends `player-private.updated` to the caller's private
-user topic. The same user can play several games, so use `payload.playerPrivate.gameId`
-to update the right game. The [PlayerPrivate](../supabase/functions/_shared/dto.ts)
-in `payload.playerPrivate` matches the [get-my-player](#get-my-player) response.
-Its `lastRollAt` comes from the saved movement and keeps the latest roll
-time in sync across tabs and devices.
 
 When a gift adds an item to the inventory, `roll-dice` also sends
 `inventory.added` to the recipient's private user topic. A gift tile with
@@ -527,9 +494,6 @@ no eligible items produces no inventory broadcast.
 
 ```js
 const userChannel = client.channel(`user:${userId}`, { config: { private: true } })
-  .on('broadcast', { event: 'player-private.updated' }, ({ payload }) => {
-    playerPrivateStore.upsert(payload.playerPrivate)
-  })
   .on('broadcast', { event: 'inventory.added' }, ({ payload }) => {
     inventoryStore.upsert(payload.item)
   })
@@ -543,7 +507,7 @@ copies of the same catalog item remain distinct.
 
 `roll-dice` sends all broadcasts inside the movement transaction.
 A rollback discards all messages. Broadcast delivery is best effort, so
-refresh the players and call `get-game`, `get-my-player` and `list-my-inventory` after
+call `list-players`, `get-game` and `list-my-inventory` after
 subscribing or reconnecting.
 Remove the game channel
 with `await client.removeChannel(channel)` when leaving the game and the

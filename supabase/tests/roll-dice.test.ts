@@ -12,14 +12,6 @@ async function gameUpdate(gameId: string, token: string): Promise<BroadcastEvent
   return { event: 'game.updated', payload: response.body }
 }
 
-async function playerPrivateUpdate(gameId: string, token: string): Promise<BroadcastEvent> {
-  const response = await request('/functions/v1/get-my-player', { gameId }, token)
-  assert.equal(response.status, 200)
-  assert.equal(response.body.gameId, gameId)
-  assert.ok(response.body.lastRollAt)
-  return { event: 'player-private.updated', payload: { playerPrivate: response.body } }
-}
-
 Deno.test('roll-dice checks access and game activity and allows consecutive solo turns', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
@@ -87,9 +79,9 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       const events = await db.query('SELECT id FROM public.game_events WHERE game_id = $1', [gameId])
       assert.equal(events.rows.length, 1, 'Only the successful request creates an event')
       await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
-        event: 'player.updated', payload: { player: { id: playerId, position, coins: 12 } },
+        event: 'player.updated', payload: { player: { id: playerId, userId: id, position, coins: 12 } },
       })
-      await assertBroadcasts(db, `user:${id}`, await playerPrivateUpdate(gameId, token))
+      await assertBroadcasts(db, `user:${id}`)
       await assertBroadcasts(db, `user:${otherId}`)
 
       const saved = await db.query(`
@@ -154,7 +146,7 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         assert.deepEqual(attempts.map(r => r.status).sort(), [200, 403])
         const position = attempts.find(r => r.status === 200)!.body.position
         await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, second.token), {
-          event: 'player.updated', payload: { player: { id: a, position, coins: 0 } },
+          event: 'player.updated', payload: { player: { id: a, userId: first.id, position, coins: 0 } },
         })
         assert.equal((await roll(second.token)).status, 200)
         assert.equal((await roll(first.token)).status, 200)
@@ -227,9 +219,9 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         assert.equal(game.body.game.turnNumber, 1)
         await assertBroadcasts(db, `game:${gameId}`,
           { event: 'game.updated', payload: game.body },
-          { event: 'player.updated', payload: { player: { id: winner.playerId, position: 6, coins: 0 } } },
+          { event: 'player.updated', payload: { player: { id: winner.playerId, userId: winner.id, position: 6, coins: 0 } } },
         )
-        await assertBroadcasts(db, `user:${winner.id}`, await playerPrivateUpdate(gameId, winner.token))
+        await assertBroadcasts(db, `user:${winner.id}`)
         await assertBroadcasts(db, `user:${other.id}`)
       } finally {
         await removeGame(db, gameId, boardId, first.id)
@@ -275,9 +267,9 @@ Deno.test('roll-dice applies the landing tile and records the actual coin change
         const { position } = response.body
         assert.deepEqual(saved.rows, [{ coins: coins + amount, amount }], `${kind} with ${coins} coins`)
         await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
-          event: 'player.updated', payload: { player: { id: playerId, position, coins: coins + amount } },
+          event: 'player.updated', payload: { player: { id: playerId, userId: id, position, coins: coins + amount } },
         })
-        await assertBroadcasts(db, `user:${id}`, await playerPrivateUpdate(gameId, token))
+        await assertBroadcasts(db, `user:${id}`)
       } finally {
         await removeGame(db, gameId, boardId, id)
       }
@@ -324,7 +316,7 @@ Deno.test('roll-dice broadcasts inventory.added only to the recipient of an awar
           const eventId = movement.rows[0].event_id
           assert.deepEqual(movement.rows, [{ position: value, coins: 7, event_id: eventId, amount: null }])
           await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
-            event: 'player.updated', payload: { player: { id: playerId, position: value, coins: 7 } },
+            event: 'player.updated', payload: { player: { id: playerId, userId: id, position: value, coins: 7 } },
           })
           const inventory = await db.query(`
             SELECT id, item_id, created_at FROM public.inventory WHERE player_id = $1
@@ -338,7 +330,6 @@ Deno.test('roll-dice broadcasts inventory.added only to the recipient of an awar
               payload: { item: { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() } },
             })
           }
-          messages.push(await playerPrivateUpdate(gameId, token))
           await assertBroadcasts(db, `user:${id}`, ...messages)
           await assertBroadcasts(db, `user:${otherId}`)
           const events = await db.query(`

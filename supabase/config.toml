@@ -31,10 +31,6 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
-[functions.get-my-player]
-enabled = true
-verify_jwt = true
-
 [functions.list-my-inventory]
 enabled = true
 verify_jwt = true

@@ -2,7 +2,6 @@ import type { BoardRow } from './repo/boards.ts'
 import type { GameRow } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { ItemKind, ItemRow } from './repo/items.ts'
-import type { PlayerMovementRow } from './repo/player-movements.ts'
 import type { PlayerRow } from './repo/players.ts'
 import type { TileKind, TileRow } from './repo/tiles.ts'
 
@@ -54,6 +53,7 @@ export function toGame(game: GameRow): Game {
 
 export type Player = {
   id: string
+  userId: string
   position: number
   coins: number
 }
@@ -61,22 +61,9 @@ export type Player = {
 export function toPlayer(player: PlayerRow): Player {
   return {
     id: player.id,
+    userId: player.user_id,
     position: player.position,
     coins: player.coins,
-  }
-}
-
-export type PlayerPrivate = {
-  gameId: string
-  playerId: string
-  lastRollAt: string | null
-}
-
-export function toPlayerPrivate(player: PlayerRow, movement: PlayerMovementRow | null): PlayerPrivate {
-  return {
-    gameId: player.game_id,
-    playerId: player.id,
-    lastRollAt: movement?.created_at.toISOString() ?? null,
   }
 }
 
