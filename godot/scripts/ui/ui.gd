@@ -42,13 +42,13 @@ func _show_next() -> void:
 	if not _previous_focus:
 		_previous_focus = get_viewport().gui_get_focus_owner()
 	_popup = error_popup_scene.instantiate()
-	_popup.hidden.connect(_popup.queue_free)
-	_popup.tree_exited.connect(_on_popup_closed)
+	_popup.closed.connect(_on_popup_closed)
 	add_child(_popup)
 	_popup.show_error(_errors.pop_front())
 
 
 func _on_popup_closed() -> void:
+	remove_child(_popup)
+	_popup.queue_free()
 	_popup = null
-	if is_inside_tree():
-		_show_next()
+	_show_next()

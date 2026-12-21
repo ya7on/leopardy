@@ -129,4 +129,4 @@ text = "ERROR_OK"
 
 [connection signal="resized" from="." to="." method="_on_resized"]
 [connection signal="resized" from="Frame" to="." method="_on_resized"]
-[connection signal="pressed" from="Frame/Content/Confirm" to="." method="hide"]
+[connection signal="pressed" from="Frame/Content/Confirm" to="." method="_close"]
