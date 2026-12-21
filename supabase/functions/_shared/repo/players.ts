@@ -59,7 +59,7 @@ export async function getByUserIdForUpdate(db: QueryExecutor, { userId, gameId }
   return rows[0]
 }
 
-type UpdateInput = Pick<PlayerRow, 'id' | 'position' | 'coins'>
+type UpdateInput = { id: string; position: number; coins: number }
 
 export async function update(db: QueryExecutor, player: UpdateInput): Promise<PlayerRow> {
   const { rows } = await db.query<PlayerRow>(`
