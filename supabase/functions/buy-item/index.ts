@@ -45,7 +45,7 @@ export default {
         if (item.price === null) throw new ForbiddenError('Item is not for sale')
         if (player.coins < item.price) throw new ForbiddenError('Insufficient coins')
 
-        const updated = await players.adjustCoins(tx, { playerId: player.id, userId, amount: -item.price })
+        const updated = await players.update(tx, { ...player, coins: player.coins - item.price })
         const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
 
         const purchase = { player: toPlayer(updated), item: toInventoryItem(entry) }

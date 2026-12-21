@@ -233,10 +233,18 @@ reads the clock for each value, so timestamps can differ within one transaction.
 
 Set `updated_at` explicitly in each update. No trigger changes it automatically.
 
+Both `buy-item` and `roll-dice` lock the player with
+[`players.getByUserIdForUpdate`](../supabase/functions/_shared/repo/players.ts)
+using the verified user ID and game ID. In the same transaction,
+`players.update` saves the position and balance by the locked row's ID.
+Concurrent requests for the same player wait for the lock before calculating
+their changes.
+
 ```sql
 UPDATE public.players
-SET position = $1, coins = $2, updated_at = CLOCK_TIMESTAMP()
-WHERE game_id = $3 AND user_id = $4;
+SET position = $2, coins = $3, updated_at = CLOCK_TIMESTAMP()
+WHERE id = $1
+RETURNING *;
 ```
 
 ## Buy item
@@ -257,11 +265,9 @@ The response contains the updated [Player](#list-players) and one new
 [`InventoryItem`](../supabase/functions/_shared/dto.ts). Each successful
 request buys a separate copy, even when retrying after a lost response.
 
-Inside one transaction, [`players.getByUserIdForUpdate`](../supabase/functions/_shared/repo/players.ts)
-locks the caller's player row by game ID and verified user ID with
-`SELECT ... FOR UPDATE`. Concurrent purchases for this player wait for the
-lock before checking the balance. The handler checks that the game is active
-and reads the price from the catalog. A `NULL` price disables purchases.
+Inside one transaction, the handler locks the caller's player row with
+`SELECT ... FOR UPDATE`, checks that the game is active and reads the price
+from the catalog. A `NULL` price disables purchases.
 
 The handler deducts the price from the player's balance and adds one copy
 to `inventory`. A free item leaves the balance unchanged. The game receives
@@ -338,8 +344,8 @@ and runs the following steps in one transaction.
    `FOR NO KEY UPDATE`. Concurrent rolls in the same game wait for this
    transaction. Once a player finishes, the next roll sees `finished_at`
    and fails with HTTP 403 before rolling the die.
-2. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
-   by user ID and game ID. After confirming membership, the Edge Function
+2. [Lock the caller's player](../supabase/functions/_shared/repo/players.ts)
+   by verified user ID and game ID with `FOR UPDATE`. The Edge Function
    compares `starts_at` with its current time and checks `finished_at`.
    It loads players in ascending `created_at, id` order and checks the
    caller against the current player. A waiting request uses the turn
@@ -347,20 +353,18 @@ and runs the following steps in one transaction.
 3. Generate the die value in the Edge Function with
    `randomInt(MIN_ROLL, MAX_ROLL + 1)` from `node:crypto`.
 4. [Load the last tile](../supabase/functions/_shared/repo/tiles.ts)
-   and [move the player](../supabase/functions/_shared/repo/players.ts)
-   by the rolled value, stopping at the finish. The update checks both the
-   player ID and the verified user ID. If ownership has changed, the
-   transaction rolls back.
+   and calculate the new position, stopping at the finish.
 5. [Look up the tile](../supabase/functions/_shared/repo/tiles.ts) on the game's
    board at the player's new position unless the player finished.
-6. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts).
+6. For a bonus or penalty, calculate the new balance in the Edge Function.
 7. For a gift, [draw an item](../supabase/functions/_shared/repo/items.ts).
    PostgreSQL draws one integer from 1 through the total weight and selects
    the first cumulative weight that reaches it. `findRandomDrop` returns
    the full `ItemRow` or `null` if no items qualify. If an item is selected,
    [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
    and send `inventory.added` to the caller's private user topic.
-8. [Broadcast](../supabase/functions/_shared/repo/realtime.ts) the final
+8. Save the position and balance together with `players.update`.
+   [Broadcast](../supabase/functions/_shared/repo/realtime.ts) the final
    player state to the game channel as `player.updated`.
 9. Increment the turn number and set `finished_at` on a winning roll.
    [Save the game](../supabase/functions/_shared/repo/games.ts) with the
@@ -375,7 +379,7 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. The player state, inventory,
 turn counter, finish time and broadcasts all commit or roll back together.
 
-`games.getForUpdate`, `players.getByUserId` and `tiles.getLastByBoardId` throw
+`games.getForUpdate`, `players.getByUserIdForUpdate` and `tiles.getLastByBoardId` throw
 `NotFoundError` for a missing row. The handler throws `ForbiddenError` for an
 inactive game or a roll out of turn. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)

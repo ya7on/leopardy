@@ -253,6 +253,44 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
   })
 })
 
+Deno.test('roll-dice and buy-item preserve both changes when the same player acts concurrently', async () => {
+  await withUsers(async (db, { id, token }) => {
+    const boardId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const playerId = crypto.randomUUID()
+    const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
+    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
+    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Concurrent purchase')", [boardId])
+    try {
+      await db.query(`
+        INSERT INTO public.tiles (board_id, position, kind)
+        VALUES ($1, 1, 'bonus'), ($1, 2, 'bonus'), ($1, 3, 'bonus')
+      `, [boardId])
+      await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query(`
+        INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)
+      `, [playerId, gameId, id])
+
+      const [roll, purchase] = await Promise.all([
+        request(path, { gameId }, token),
+        request('/functions/v1/buy-item', { gameId, itemId: item.id }, token),
+      ])
+      assert.equal(roll.status, 200)
+      assert.equal(purchase.status, 200)
+      const { rows } = await db.query(`
+        SELECT p.position, p.coins, g.turn_number, i.item_id
+        FROM public.players AS p
+        JOIN public.games AS g ON g.id = p.game_id
+        LEFT JOIN public.inventory AS i ON i.player_id = p.id
+        WHERE p.id = $1
+      `, [playerId])
+      assert.deepEqual(rows, [{ position: roll.body.value, coins: 10, turn_number: 1, item_id: item.id }])
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
 Deno.test('roll-dice broadcasts inventory.added only to the recipient of an awarded gift', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])

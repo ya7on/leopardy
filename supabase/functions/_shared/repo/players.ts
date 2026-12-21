@@ -59,28 +59,15 @@ export async function getByUserIdForUpdate(db: QueryExecutor, { userId, gameId }
   return rows[0]
 }
 
-type MovePositionInput = { playerId: string; userId: string; steps: number }
+type UpdateInput = Pick<PlayerRow, 'id' | 'position' | 'coins'>
 
-export async function movePosition(db: QueryExecutor, { playerId, userId, steps }: MovePositionInput): Promise<PlayerRow> {
+export async function update(db: QueryExecutor, player: UpdateInput): Promise<PlayerRow> {
   const { rows } = await db.query<PlayerRow>(`
     UPDATE public.players
-    SET position = position + $3, updated_at = CLOCK_TIMESTAMP()
-    WHERE id = $1 AND user_id = $2
+    SET position = $2, coins = $3, updated_at = CLOCK_TIMESTAMP()
+    WHERE id = $1
     RETURNING *
-  `, [playerId, userId, steps])
-  if (!rows[0]) throw new InternalServerError('Player was not updated')
-  return rows[0]
-}
-
-type AdjustCoinsInput = { playerId: string; userId: string; amount: number }
-
-export async function adjustCoins(db: QueryExecutor, { playerId, userId, amount }: AdjustCoinsInput): Promise<PlayerRow> {
-  const { rows } = await db.query<PlayerRow>(`
-    UPDATE public.players
-    SET coins = coins + $3, updated_at = CLOCK_TIMESTAMP()
-    WHERE id = $1 AND user_id = $2
-    RETURNING *
-  `, [playerId, userId, amount])
+  `, [player.id, player.position, player.coins])
   if (!rows[0]) throw new InternalServerError('Player was not updated')
   return rows[0]
 }

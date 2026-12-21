@@ -41,7 +41,7 @@ export default {
 
       const result = await getDatabase().transaction<RollDiceResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
-        const player = await players.getByUserId(tx, { userId, gameId: game.id })
+        const player = await players.getByUserIdForUpdate(tx, { userId, gameId: game.id })
         if (game.starts_at > new Date() || game.finished_at !== null) {
           throw new ForbiddenError('Game is not active')
         }
@@ -53,26 +53,25 @@ export default {
         const value = randomInt(MIN_ROLL, MAX_ROLL + 1)
         const lastTile = await tiles.getLastByBoardId(tx, { boardId: game.board_id })
         const finish = lastTile.position + 1
-        const steps = Math.min(value, finish - player.position)
-        let updated = await players.movePosition(tx, { playerId: player.id, userId, steps })
-        const finished = updated.position === finish
-        const tile = finished ? null : await tiles.findByPosition(tx, { boardId: game.board_id, position: updated.position })
+        const position = Math.min(player.position + value, finish)
+        const finished = position === finish
+        const tile = finished ? null : await tiles.findByPosition(tx, { boardId: game.board_id, position })
+        let coins = player.coins
 
         switch (tile?.kind) {
           case 'bonus': {
-            updated = await players.adjustCoins(tx, { playerId: updated.id, userId, amount: BONUS_COINS })
+            coins += BONUS_COINS
             break
           }
           case 'penalty': {
-            const amount = -Math.min(PENALTY_COINS, updated.coins)
-            updated = await players.adjustCoins(tx, { playerId: updated.id, userId, amount })
+            coins = Math.max(0, coins - PENALTY_COINS)
             break
           }
           case 'gift': {
             const item = await items.findRandomDrop(tx)
             if (!item) break
 
-            const entry = await inventory.create(tx, { playerId: updated.id, itemId: item.id })
+            const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
             await realtime.sendUser(tx, {
               userId,
               event: 'inventory.added',
@@ -82,6 +81,7 @@ export default {
           }
         }
 
+        const updated = await players.update(tx, { ...player, position, coins })
         await realtime.sendGame(tx, {
           gameId: player.game_id,
           event: 'player.updated',

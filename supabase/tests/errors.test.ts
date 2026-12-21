@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { getDatabase } from '../functions/_shared/db.ts'
-import { InternalServerError, ServiceUnavailableError } from '../functions/_shared/error.ts'
+import { InternalServerError, NotFoundError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 import './local-supabase.ts'
@@ -50,7 +50,7 @@ Deno.test('unknown errors return a generic 500 response', async () => {
   assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
 })
 
-Deno.test('players.movePosition rejects another user’s player', async () => {
+Deno.test('players.getByUserIdForUpdate cannot select another user’s player', async () => {
   const owner = crypto.randomUUID()
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
@@ -60,7 +60,13 @@ Deno.test('players.movePosition rejects another user’s player', async () => {
     await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Test board')", [boardId])
     await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])
-    await players.movePosition(db, { playerId, userId: crypto.randomUUID(), steps: 1 })
-    assert.fail('Moved another user’s player')
+    await players.getByUserIdForUpdate(db, { userId: crypto.randomUUID(), gameId })
+    assert.fail('Selected another user’s player')
+  }), NotFoundError)
+})
+
+Deno.test('players.update fails when the player is missing', async () => {
+  await assert.rejects(players.update(getDatabase(), {
+    id: crypto.randomUUID(), position: 1, coins: 5,
   }), InternalServerError)
 })

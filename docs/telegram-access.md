@@ -153,8 +153,9 @@ They use Deno and the Supabase CLI via `npx`.
 pgTAP covers access controls, role assignments and the initial turn number.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
-access. The error tests check that another user cannot move a player and
-that unexpected errors return a generic HTTP 500 response.
+access. The error tests check that the locking query excludes other users'
+players, that updating a missing player fails and that unexpected errors
+return a generic HTTP 500 response.
 The `get-me` test assigns and revokes a role for a signed-in user and
 checks that submitting another user's ID cannot expose their grants.
 The `list-games` test checks that only the caller's games appear and that
@@ -174,6 +175,8 @@ the visibility of balance and inventory updates.
 The `roll-dice` tests check grants and revocation with the same token,
 ownership, rollback, turn order, consecutive solo turns, concurrent rolls,
 tile effects and game updates on ordinary and winning turns.
+They also verify that a concurrent purchase and roll preserve the player's
+position, balance, inventory and turn count.
 The RBAC test revokes `game.play` from the role inside a transaction and
 rolls the change back.
 
