@@ -42,11 +42,15 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
-Selecting a card calls `get-board` with the game's `boardId`. The cards
-give way to a loading message. If the request fails, the cards reappear
-with an error and focus returns to the selected card for retry.
-On success, `Main` displays the 3D board without pawns, a HUD or gameplay
-controls. The client does not connect to Realtime.
+Selecting a card calls `get-game` with the selected ID, then `get-board` with
+the `boardId` from the fresh game response. The cards give way to a loading
+message. If either request fails, the cards reappear with an error and focus
+returns to the selected card for retry. The game state stays unchanged.
+
+Once both requests succeed, `Main` stores the game in `GameScreen.state.game`.
+The state emits `game_updated(previous, current)` with a null previous game
+on first load. The screen then displays the 3D board without pawns, a HUD
+or gameplay controls. The client does not connect to Realtime.
 
 ## Game field
 
