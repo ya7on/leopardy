@@ -6,24 +6,23 @@ extends Node3D
 ## Loads the game before showing the field. A failed request stops the game.
 func open(game_id: String) -> void:
 	UI.show_loading()
-	var body := {"gameId": game_id}
-	var game := await Supabase.functions.invoke("get-game", body)
+	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
 	if game.error != null:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
-	var my_player := await Supabase.functions.invoke("get-my-player", body)
+	var my_player := await Supabase.functions.invoke("get-my-player", {"gameId": game_id})
 	if my_player.error != null:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
-	var players := await Supabase.functions.invoke("list-players", body)
+	var players := await Supabase.functions.invoke("list-players", {"gameId": game_id})
 	if players.error != null:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
 	GameState.clear()
-	GameState.player_private = PlayerPrivate.new(my_player.data)
+	GameState.update_player_private(PlayerPrivate.new(my_player.data))
 	GameState.update_game(Game.new(game.data.game))
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))

@@ -37,6 +37,8 @@
   It holds the active game, its players keyed by ID and `player_private`.
   `update_game()` emits `game_updated(previous, current)` after storing the game.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
+  `update_player_private()` emits `player_private_updated(previous, current)`
+  after storing the current player's private state.
 - `scripts/models/player.gd` stores each player's ID, position and coin balance.
 - `scripts/models/player_private.gd` maps the current player's game ID, player
   ID and last roll time from `get-my-player`.

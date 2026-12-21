@@ -5,6 +5,8 @@ extends Node
 signal game_updated(previous: Game, current: Game)
 ## Emitted after storing a player. The first update for each ID has no previous player.
 signal player_updated(previous: Player, current: Player)
+## Emitted after storing the current player's private state.
+signal player_private_updated(previous: PlayerPrivate, current: PlayerPrivate)
 
 var game: Game
 var players: Dictionary[String, Player] = {}
@@ -30,3 +32,10 @@ func upsert_player(player: Player) -> void:
 	var previous: Player = players.get(player.id)
 	players[player.id] = player
 	player_updated.emit(previous, player)
+
+
+## Stores the latest private state before notifying listeners.
+func update_player_private(current: PlayerPrivate) -> void:
+	var previous := player_private
+	player_private = current
+	player_private_updated.emit(previous, current)
