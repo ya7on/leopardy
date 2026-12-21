@@ -29,7 +29,8 @@ keeps the spinner visible when sign-in starts loading the games list.
 Screens call `UI.show_error()` with a translation key. The first error opens
 immediately and focuses the confirm button. When the user confirms, the
 popup emits `closed` and queues itself for deletion. The UI listens for
-`closed` to show the next error in arrival order.
+`closed` to show the next error in arrival order. Messages wrap on narrow
+screens, and the popup scrolls vertically if it exceeds the window height.
 
 ## Local sign-in
 
@@ -48,8 +49,9 @@ service role key there.
 Try an incorrect password, then retry with the local account's password.
 The form should show a credentials error and then give way to **My games**.
 The screen calls `list-games` once and lists game names in server order.
-The panel grows to fit short lists. Longer lists scroll under a fixed title,
-and keyboard focus keeps the selected card in view.
+The centered list panel adapts to the window up to 560 by 556 pixels including
+padding. Cards scroll under a fixed title, and keyboard focus keeps the
+selected card in view.
 The local account should see **Тестовая игра**. Games without a name appear
 as **Untitled**. An empty list shows a message. If the request fails, dismiss
 the error and press **Try again** to reload the list.

@@ -47,11 +47,3 @@ func _load_games() -> void:
 		card.pressed.connect(func() -> void: game_selected.emit(game.id))
 		%Cards.add_child(card)
 	%Scroll.show()
-
-
-func _fit_panel() -> void:
-	if not %Scroll.visible:
-		return
-	var height: float = $Padding.get_combined_minimum_size().y
-	height += %Inset.get_combined_minimum_size().y
-	$Padding.custom_maximum_size.y = clampf(height, 300.0, 556.0)

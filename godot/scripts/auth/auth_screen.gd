@@ -38,12 +38,6 @@ func close() -> void:
 	hide()
 
 
-func _on_resized() -> void:
-	var margin := maxf(0.0, (size.x - 500.0) / 2.0)
-	$Scroll.offset_left = margin
-	$Scroll.offset_right = -margin
-
-
 func _submit() -> void:
 	if _is_signing_in:
 		return

@@ -20,10 +20,12 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Scroll" type="ScrollContainer" parent="."]
+custom_maximum_size = Vector2(500, -1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 
@@ -76,7 +78,6 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
 text = "AUTH_LOGIN"
 
-[connection signal="resized" from="." to="." method="_on_resized"]
 [connection signal="text_submitted" from="Scroll/Padding/Frame/Form/Email" to="." method="_submit" unbinds=1]
 [connection signal="text_submitted" from="Scroll/Padding/Frame/Form/Password" to="." method="_submit" unbinds=1]
 [connection signal="pressed" from="Scroll/Padding/Frame/Form/LoginButton" to="." method="_submit"]
