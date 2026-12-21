@@ -21,10 +21,14 @@
   and all players into `GameState`. It places instances of
   `scenes/game/tile.tscn` under `Path3D/Tiles` before showing the field.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
-  `Path3D/Start` contains the white starting platform.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
-  child sweeps a rectangular profile along the curve, and `RouteEnd` positions
-  the round cap at the last point.
+  child sweeps a rectangular profile along the curve.
+- `scenes/game/platform.tscn` defines both `Path3D/Start` and
+  `Path3D/RouteEnd/Finish`. The start has a fixed position. `RouteEnd`
+  keeps the finish at the last point of the curve. The road and both
+  platforms use `scenes/game/road_material.tres`. In `game_screen.tscn`,
+  `Finish/Checks` overlays `assets/exports/finish_checks.svg` on the finish
+  using a plane with a standard material.
 - `shaders/game/cloud_shadows.gdshader` scrolls two samples of the same
   seamless noise texture over the board. The `CloudShadows` plane sits
   above the trees and is offset toward the camera to cover the meadow.

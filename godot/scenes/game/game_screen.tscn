@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
+[ext_resource type="PackedScene" path="res://scenes/game/platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://scenes/game/meadow.scn" id="4_meadow"]
 [ext_resource type="Shader" path="res://shaders/game/cloud_shadows.gdshader" id="5_clouds"]
+[ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
+[ext_resource type="Texture2D" path="res://assets/exports/finish_checks.svg" id="7_checks"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -48,14 +51,14 @@ _data = {
 }
 point_count = 10
 
-[sub_resource type="StandardMaterial3D" id="Material_road"]
-albedo_color = Color(1, 0.98, 0.92, 1)
+[sub_resource type="StandardMaterial3D" id="Material_checks"]
+transparency = 1
+albedo_texture = ExtResource("7_checks")
+texture_repeat = false
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_road_end"]
-material = SubResource("Material_road")
-top_radius = 0.2
-bottom_radius = 0.2
-height = 0.098
+[sub_resource type="PlaneMesh" id="PlaneMesh_checks"]
+material = SubResource("Material_checks")
+size = Vector2(2.8, 2.8)
 
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
@@ -103,23 +106,21 @@ polygon = PackedVector2Array(-0.2, -0.05, -0.2, 0.05, 0.2, 0.05, 0.2, -0.05)
 mode = 2
 path_node = NodePath("..")
 path_interval = 0.1
-material = SubResource("Material_road")
+material = ExtResource("6_road")
 
 [node name="RouteEnd" type="PathFollow3D" parent="Path3D"]
 rotation_mode = 0
 loop = false
 
-[node name="Cap" type="MeshInstance3D" parent="Path3D/RouteEnd"]
-mesh = SubResource("CylinderMesh_road_end")
+[node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("3_platform")]
 
-[node name="Start" type="Node3D" parent="Path3D"]
+[node name="Checks" type="MeshInstance3D" parent="Path3D/RouteEnd/Finish"]
+position = Vector3(0, 0.225, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_checks")
+
+[node name="Start" parent="Path3D" instance=ExtResource("3_platform")]
 position = Vector3(-7.4, 0, 5.78)
-
-[node name="Platform" type="CSGPolygon3D" parent="Path3D/Start"]
-rotation_degrees = Vector3(90, 0, 0)
-polygon = PackedVector2Array(1.7, 1.12, 1.6889, 1.2332, 1.6559, 1.342, 1.6023, 1.4422, 1.5301, 1.5301, 1.4422, 1.6023, 1.342, 1.6559, 1.2332, 1.6889, 1.12, 1.7, -1.12, 1.7, -1.2332, 1.6889, -1.342, 1.6559, -1.4422, 1.6023, -1.5301, 1.5301, -1.6023, 1.4422, -1.6559, 1.342, -1.6889, 1.2332, -1.7, 1.12, -1.7, -1.12, -1.6889, -1.2332, -1.6559, -1.342, -1.6023, -1.4422, -1.5301, -1.5301, -1.4422, -1.6023, -1.342, -1.6559, -1.2332, -1.6889, -1.12, -1.7, 1.12, -1.7, 1.2332, -1.6889, 1.342, -1.6559, 1.4422, -1.6023, 1.5301, -1.5301, 1.6023, -1.4422, 1.6559, -1.342, 1.6889, -1.2332, 1.7, -1.12)
-depth = 0.22
-material = SubResource("Material_road")
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
