@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="3_theme"]
-[ext_resource type="Shader" path="res://scenes/ui/backdrop.gdshader" id="4_backdrop"]
-[ext_resource type="Shader" path="res://scenes/ui/gloss.gdshader" id="5_gloss"]
+[ext_resource type="Shader" path="res://shaders/ui/backdrop.gdshader" id="4_backdrop"]
+[ext_resource type="Shader" path="res://shaders/ui/gloss.gdshader" id="5_gloss"]
 
 [sub_resource type="ShaderMaterial" id="Backdrop"]
 shader = ExtResource("4_backdrop")

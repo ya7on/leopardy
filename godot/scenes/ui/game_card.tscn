@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://scenes/ui/gloss.gdshader" id="1_gloss"]
+[ext_resource type="Shader" path="res://shaders/ui/gloss.gdshader" id="1_gloss"]
 
 [sub_resource type="ShaderMaterial" id="Gloss"]
 shader = ExtResource("1_gloss")

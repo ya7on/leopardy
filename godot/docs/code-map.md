@@ -13,7 +13,7 @@
   and `scripts/ui/loading_overlay.gd` handle input for their own overlays.
 - `scenes/ui/menu_theme.tres` styles the sign-in screen, games list,
   board tooltips, inventory, rewards and errors.
-  In the same directory, `backdrop.gdshader` animates the leopard print and
+- In `shaders/ui/`, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
@@ -23,14 +23,14 @@
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve, and `RouteEnd` positions
   the round cap at the last point.
-- `scripts/game/cloud_shadows.gdshader` scrolls two samples of the same
+- `shaders/game/cloud_shadows.gdshader` scrolls two samples of the same
   seamless noise texture over the board. The `CloudShadows` plane sits
   above the trees and is offset toward the camera to cover the meadow.
 - `scenes/game/meadow.scn` contains the terrain and scenery as a compressed
   Godot scene. Open it in Godot to move individual trees, rock groups and
   flower patches. The terrain follows the current road layout. Check the
   clearance around the tiles after editing `Path3D`.
-- `scripts/game/wind.gdshader` drives the shared `Wind` material on the
+- `shaders/game/wind.gdshader` drives the shared `Wind` material on the
   meadow's `Plants` surfaces. In the material inspector, adjust `strength`,
   `speed` and `direction_degrees` for the whole field. Each plant stores its
   local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
@@ -41,7 +41,7 @@
   the localized tile name and description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
-  along the curve, colors their faces by kind, applies `scripts/game/finish.gdshader`
+  along the curve, colors their faces by kind, applies `shaders/game/finish.gdshader`
   to a separate finish at the highest position plus one and rotates `CameraPivot`
   around the center of the board while the game screen is visible.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
@@ -78,7 +78,8 @@ running board scene.
 - `scenes/game/pawn.tscn` and `scripts/game/pawn.gd` provide the pawn
   shapes, colors and movement animations.
 - `scenes/ui/dice_roll_popup.tscn` displays the animated die with
-  `scripts/game/die_3d.gd` and the roll table shader.
+  `scripts/game/die_3d.gd`, `shaders/game/die.gdshader` and
+  `shaders/ui/roll_table.gdshader`.
 - `scenes/ui/reward_popup.tscn` displays the coin and item models.
   `scenes/game/item_studio.tscn` supplies their camera and lights.
 - `scenes/ui/inventory_popup.tscn` and `scenes/ui/inventory_slot.tscn`

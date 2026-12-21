@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_popup.gd" id="1_popup"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://scenes/ui/gloss.gdshader" id="3_gloss"]
+[ext_resource type="Shader" path="res://shaders/ui/gloss.gdshader" id="3_gloss"]
 [ext_resource type="PackedScene" path="res://scenes/game/banana.scn" id="5_banana"]
 [ext_resource type="PackedScene" path="res://scenes/game/magnet.scn" id="6_magnet"]
 [ext_resource type="PackedScene" path="res://scenes/game/item_studio.tscn" id="7_studio"]

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game/die_3d.gd" id="1_die"]
-[ext_resource type="Shader" path="res://scripts/game/die.gdshader" id="2_shader"]
+[ext_resource type="Shader" path="res://shaders/game/die.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="Ivory"]
 resource_local_to_scene = true
