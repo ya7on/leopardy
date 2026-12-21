@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/menu/error_popup.gd" id="1_popup"]
-[ext_resource type="Theme" path="res://scenes/menu/menu_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://scenes/menu/gloss.gdshader" id="3_gloss"]
+[ext_resource type="Script" path="res://scripts/ui/error_popup.gd" id="1_popup"]
+[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://scenes/ui/gloss.gdshader" id="3_gloss"]
 
 [sub_resource type="ShaderMaterial" id="Gloss"]
 shader = ExtResource("3_gloss")

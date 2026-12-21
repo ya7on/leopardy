@@ -7,16 +7,16 @@
   with the board returned by `get-board`.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
-- `scenes/menu/ui.tscn` and `scripts/menu/ui.gd` provide the `UI` autoload.
-  It creates one `scenes/menu/error_popup.tscn` instance per queued message
-  and counts pending requests for the spinner. `scripts/menu/error_popup.gd`
-  and `scripts/menu/loading_overlay.gd` handle input for their own overlays.
-- `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
+- `scenes/ui/ui.tscn` and `scripts/ui/ui.gd` provide the `UI` autoload.
+  It creates one `scenes/ui/error_popup.tscn` instance per queued message
+  and counts pending requests for the spinner. `scripts/ui/error_popup.gd`
+  and `scripts/ui/loading_overlay.gd` handle input for their own overlays.
+- `scenes/ui/menu_theme.tres` styles the sign-in screen, games list,
   board tooltips, inventory, rewards and errors.
   In the same directory, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
-  games with `list-games`, create a `scenes/games/game_card.tscn` button for
+  games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and load the selected board with `get-board`.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white platform and its matching hover polygon.
@@ -37,7 +37,7 @@
   controls how far each vertex bends, with zero anchoring the roots.
 - `scripts/game/game_screen.gd` casts a ray from the camera to pick the
   tile under the cursor.
-  `scripts/game/board_tooltip.gd` positions the shared tooltip and displays
+  `scripts/ui/board_tooltip.gd` positions the shared tooltip and displays
   the localized tile name and description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
@@ -77,11 +77,11 @@ running board scene.
 
 - `scenes/game/pawn.tscn` and `scripts/game/pawn.gd` provide the pawn
   shapes, colors and movement animations.
-- `scenes/game/dice_roll_popup.tscn` displays the animated die with
+- `scenes/ui/dice_roll_popup.tscn` displays the animated die with
   `scripts/game/die_3d.gd` and the roll table shader.
-- `scenes/game/reward_popup.tscn` displays the coin and item models.
+- `scenes/ui/reward_popup.tscn` displays the coin and item models.
   `scenes/game/item_studio.tscn` supplies their camera and lights.
-- `scenes/game/inventory_popup.tscn` and `scenes/game/inventory_slot.tscn`
+- `scenes/ui/inventory_popup.tscn` and `scenes/ui/inventory_slot.tscn`
   provide the inventory and confirmation layouts without data loading
   or item actions.
 
