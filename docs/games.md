@@ -2,8 +2,7 @@
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
 `public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
-`public.inventory`, `public.game_events`, `public.item_events`, `public.dice_rolls`,
-`public.player_movements` and `public.coin_transactions`.
+and `public.inventory`.
 All these tables have row level security enabled. The `anon` and `authenticated`
 roles have no direct access to them.
 
@@ -22,7 +21,7 @@ a new `Default board` with a generated UUID. Position 0 stays empty for the
 start. Positions 1 through 9 repeat `bonus`, `penalty`, and `gift` three times.
 Position 10 is a `bonus` tile.
 
-## Item catalog, inventory and item events
+## Item catalog and inventory
 
 Each row in `public.items` has a generated UUID and a unique, required `kind`.
 The `public.item_kind` enum accepts `banana` and `magnet`.
@@ -39,17 +38,11 @@ The local [item seed](../supabase/seeds/items.sql) sets the banana price to
 so each has a 50% chance on a gift tile with the seeded catalog.
 Rerunning the seed preserves existing catalog entries.
 
-Both `public.inventory` and `public.item_events` require a `player_id`
+Each row in `public.inventory` requires a `player_id`
 referencing `public.players(id)` and an `item_id` referencing `public.items(id)`.
 
 Each inventory row represents one copy of an item. Its generated UUID primary
 key (`id`) distinguishes copies of the same kind owned by the same player.
-
-Each `public.item_events` row has a generated UUID primary key (`id`).
-Multiple item events can reference the same game event through `event_id`.
-The required `kind` column records the operation using the
-`public.item_event_kind` enum, which currently accepts only `add`.
-Recording an event leaves the inventory unchanged.
 
 ## Games
 
@@ -235,8 +228,6 @@ the caller has not joined both return HTTP 404.
 All these tables default `created_at` to `CLOCK_TIMESTAMP()`. The same default
 applies to `updated_at` on `boards`, `tiles`, `items`, `games` and `players`. PostgreSQL
 reads the clock for each value, so timestamps can differ within one transaction.
-Game events can share a timestamp. Use `ORDER BY created_at, id` on `game_events`
-for a stable sort.
 `games.created_at` records when the game was created, independently of
 `starts_at`. `players.created_at` records when the user joined that game.
 
@@ -247,39 +238,6 @@ UPDATE public.players
 SET position = $1, coins = $2, updated_at = CLOCK_TIMESTAMP()
 WHERE game_id = $3 AND user_id = $4;
 ```
-
-## Game events, dice rolls and movements
-
-Each `public.game_events` row belongs to a game through `game_id`.
-
-Each row in `public.dice_rolls` stores the inclusive integer bounds `min` and
-`max` alongside the result `value`. The repository generates the result with
-PostgreSQL 17's `RANDOM(min, max)` during the insert. The table enforces
-`value BETWEEN min AND max` for all writes.
-
-Each `public.player_movements` row requires a `player_id`, a `dice_roll_id`
-and an `event_id` referencing `public.game_events`. All three tables generate
-UUIDs.
-
-Players can move repeatedly on the same day, following the
-[turn order](#roll-dice).
-
-```sql
-SELECT m.id, m.event_id, m.created_at, r.min, r.max, r.value
-FROM public.player_movements AS m
-JOIN public.dice_rolls AS r ON r.id = m.dice_roll_id
-WHERE m.player_id = $1
-ORDER BY m.created_at DESC;
-```
-
-## Coin transactions
-
-Each `public.coin_transactions` row links a player (`player_id`) to a game
-event (`event_id`). The required integer `amount` records a credit (positive),
-a debit (negative) or no change (zero). One event can have multiple transactions.
-
-Inserting a transaction leaves `players.coins` unchanged. When changing a
-balance, update the player and insert the transaction in one database transaction.
 
 ## Buy item
 
@@ -305,9 +263,8 @@ locks the caller's player row by game ID and verified user ID with
 lock before checking the balance. The handler checks that the game is active
 and reads the price from the catalog. A `NULL` price disables purchases.
 
-The handler deducts the price, adds a copy to `inventory` and records both
-the signed amount in `coin_transactions` and an `add` in `item_events` under
-one game event. A free item records a zero amount. The game receives
+The handler deducts the price from the player's balance and adds one copy
+to `inventory`. A free item leaves the balance unchanged. The game receives
 `player.updated` and only the buyer receives `inventory.added`.
 A rollback discards all changes and both [broadcasts](#private-broadcasts).
 
@@ -354,20 +311,20 @@ Each playable board needs at least one tile. The finish is one position past
 the highest tile position on the game's board.
 It has no tile effect. On the default board, landing on 10 still awards the
 bonus. From position 9, rolling either 2 or 3 ends the game at 11. The response
-and the saved roll keep the original die value.
+keeps the original die value. The server does not store roll history.
 
 Only the tile at the final position takes effect.
 
 - `bonus` adds 5 coins.
 - `penalty` deducts 5 coins or the remaining balance, whichever is smaller.
-  A player with zero coins still completes the move and records a zero amount.
+  A player with zero coins still completes the move.
 - `gift` awards one random item. Each eligible item's chance is its
   `drop_weight` divided by the sum of all eligible weights. Shop prices
   do not affect the draw. If no items are eligible, the move still completes
-  without an inventory entry or item event.
+  without an inventory entry.
 
-Gift tiles and positions without a tile leave the balance unchanged and create
-no coin transaction. The response contains only `value` and `position`.
+Gift tiles and positions without a tile leave the balance unchanged.
+The response contains only `value` and `position`.
 
 After authentication, [withMethod](../supabase/functions/_shared/middlewares/with-method.ts)
 requires POST. [withPermission](../supabase/functions/_shared/middlewares/with-permission.ts)
@@ -375,57 +332,48 @@ checks `game.play` in a single query before the handler reads the request body.
 It passes the verified `userId` to the handler. Both call
 [`getDatabase()`](telegram-access.md#access-the-database) directly and share the same pool.
 The handler checks `gameId` with [isUuid](../supabase/functions/_shared/utils/uuid.ts)
-and runs the following queries in one transaction. Each query lives with the model it
-reads or updates.
+and runs the following steps in one transaction.
 
 1. [Lock the game](../supabase/functions/_shared/repo/games.ts) by ID with
    `FOR NO KEY UPDATE`. Concurrent rolls in the same game wait for this
    transaction. Once a player finishes, the next roll sees `finished_at`
-   and fails with HTTP 403 before creating a roll or event.
+   and fails with HTTP 403 before rolling the die.
 2. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
    by user ID and game ID. After confirming membership, the Edge Function
    compares `starts_at` with its current time and checks `finished_at`.
    It loads players in ascending `created_at, id` order and checks the
    caller against the current player. A waiting request uses the turn
    number in effect when it acquires the lock.
-3. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
-   and save the bounds and result.
-4. [Create an event](../supabase/functions/_shared/repo/game-events.ts)
-   using the game ID from the caller's player row.
-5. [Record a movement](../supabase/functions/_shared/repo/player-movements.ts)
-   linking the player, roll and event.
-6. [Load the last tile](../supabase/functions/_shared/repo/tiles.ts)
+3. Generate the die value in the Edge Function with
+   `randomInt(MIN_ROLL, MAX_ROLL + 1)` from `node:crypto`.
+4. [Load the last tile](../supabase/functions/_shared/repo/tiles.ts)
    and [move the player](../supabase/functions/_shared/repo/players.ts)
    by the rolled value, stopping at the finish. The update checks both the
    player ID and the verified user ID. If ownership has changed, the
    transaction rolls back.
-7. [Look up the tile](../supabase/functions/_shared/repo/tiles.ts) on the game's
+5. [Look up the tile](../supabase/functions/_shared/repo/tiles.ts) on the game's
    board at the player's new position unless the player finished.
-8. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts)
-   and [record the signed amount](../supabase/functions/_shared/repo/coin-transactions.ts)
-   with the same player and event IDs as the movement.
-9. For a gift, [draw an item](../supabase/functions/_shared/repo/items.ts).
+6. For a bonus or penalty, [update the player's balance](../supabase/functions/_shared/repo/players.ts).
+7. For a gift, [draw an item](../supabase/functions/_shared/repo/items.ts).
    PostgreSQL draws one integer from 1 through the total weight and selects
    the first cumulative weight that reaches it. `findRandomDrop` returns
    the full `ItemRow` or `null` if no items qualify. If an item is selected,
    [add a copy to the player's inventory](../supabase/functions/_shared/repo/inventory.ts)
-   and [record an `add` event](../supabase/functions/_shared/repo/item-events.ts)
-   with the same player and game event IDs as the movement. Send
-   `inventory.added` to the caller's private user topic for the new copy.
-10. [Send a private broadcast](../supabase/functions/_shared/repo/realtime.ts)
-    with the final player state.
-11. Increment the turn number and set `finished_at` on a winning roll.
-    [Save the game](../supabase/functions/_shared/repo/games.ts) with the
-    original board, name and start time. The update refreshes `updated_at`.
-    Send one `game.updated` broadcast with the saved game.
+   and send `inventory.added` to the caller's private user topic.
+8. [Broadcast](../supabase/functions/_shared/repo/realtime.ts) the final
+   player state to the game channel as `player.updated`.
+9. Increment the turn number and set `finished_at` on a winning roll.
+   [Save the game](../supabase/functions/_shared/repo/games.ts) with the
+   original board, name and start time. The update refreshes `updated_at`.
+   Send one `game.updated` broadcast with the saved game.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
 `@types/pg` to check the driver API. The connection uses the server role,
 so every operation must stay scoped to the verified caller. When the callback returns,
 the helper commits and returns the value. If the callback throws, the helper
-rolls back and rethrows the original exception. The roll, movement, event
-and turn counter change together or all stay unchanged.
+rolls back and rethrows the original exception. The player state, inventory,
+turn counter, finish time and broadcasts all commit or roll back together.
 
 `games.getForUpdate`, `players.getByUserId` and `tiles.getLastByBoardId` throw
 `NotFoundError` for a missing row. The handler throws `ForbiddenError` for an

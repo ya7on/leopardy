@@ -150,8 +150,7 @@ They use Deno and the Supabase CLI via `npx`.
 - `make check` runs `make start`, type-checks the Edge Functions, lints the
   public schema and runs the pgTAP and Deno tests. CI runs the same command.
 
-pgTAP covers access controls, role assignments, the initial turn number
-and multiple movements by the same player on the same day.
+pgTAP covers access controls, role assignments and the initial turn number.
 
 Deno runs all `*.test.ts` files against local Supabase using `pg` for database
 access. The error tests check that another user cannot move a player and
@@ -173,8 +172,8 @@ inventories, duplicate copies and ordering by acquisition time and ID.
 The `buy-item` tests cover access, concurrent purchases, free copies and
 the visibility of balance and inventory updates.
 The `roll-dice` tests check grants and revocation with the same token,
-ownership, rollback, turn order, concurrent rolls and game updates on
-ordinary and winning turns.
+ownership, rollback, turn order, consecutive solo turns, concurrent rolls,
+tile effects and game updates on ordinary and winning turns.
 The RBAC test revokes `game.play` from the role inside a transaction and
 rolls the change back.
 

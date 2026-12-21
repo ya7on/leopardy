@@ -58,29 +58,10 @@ export async function assertBroadcasts(db: Database, topic: string, ...messages:
 export async function removeGame(db: Database, gameId: string, boardId: string, userId: string) {
   await db.query('DELETE FROM realtime.messages WHERE topic IN ($1, $2)', [`game:${gameId}`, `user:${userId}`])
   await db.query(`
-    DELETE FROM public.item_events WHERE event_id IN (
-      SELECT id FROM public.game_events WHERE game_id = $1
-    )
-  `, [gameId])
-  await db.query(`
     DELETE FROM public.inventory WHERE player_id IN (
       SELECT id FROM public.players WHERE game_id = $1
     )
   `, [gameId])
-  await db.query(`
-    DELETE FROM public.coin_transactions WHERE player_id IN (
-      SELECT id FROM public.players WHERE game_id = $1
-    )
-  `, [gameId])
-  await db.query(`
-    WITH removed AS (
-      DELETE FROM public.player_movements WHERE player_id IN (
-        SELECT id FROM public.players WHERE game_id = $1
-      ) RETURNING dice_roll_id
-    )
-    DELETE FROM public.dice_rolls WHERE id IN (SELECT dice_roll_id FROM removed)
-  `, [gameId])
-  await db.query('DELETE FROM public.game_events WHERE game_id = $1', [gameId])
   await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
   await db.query('DELETE FROM public.games WHERE id = $1', [gameId])
   await db.query('DELETE FROM public.tiles WHERE board_id = $1', [boardId])
