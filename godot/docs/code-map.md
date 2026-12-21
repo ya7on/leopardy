@@ -12,7 +12,7 @@
   and counts pending requests for the spinner. `scripts/ui/error_popup.gd`
   and `scripts/ui/loading_overlay.gd` handle input for their own overlays.
 - `scenes/ui/menu_theme.tres` styles the sign-in screen, games list,
-  board tooltips, inventory, rewards and errors.
+  board tooltips and errors.
 - In `shaders/ui/`, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
@@ -70,21 +70,10 @@
   project directory.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 
-## Standalone visuals
-
-These components are available in the project and are separate from the
-running board scene.
+## Standalone pawns
 
 - `scenes/game/pawn.tscn` and `scripts/game/pawn.gd` provide the pawn
-  shapes, colors and movement animations.
-- `scenes/ui/dice_roll_popup.tscn` displays the animated die with
-  `scripts/game/die_3d.gd`, `shaders/game/die.gdshader` and
-  `shaders/ui/roll_table.gdshader`.
-- `scenes/ui/reward_popup.tscn` displays the coin and item models.
-  `scenes/game/item_studio.tscn` supplies their camera and lights.
-- `scenes/ui/inventory_popup.tscn` and `scenes/ui/inventory_slot.tscn`
-  provide the inventory and confirmation layouts without data loading
-  or item actions.
+  shapes, colors and movement animations. The board does not instantiate them.
 
 ## Assets and export
 
