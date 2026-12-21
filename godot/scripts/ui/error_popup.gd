@@ -15,6 +15,7 @@ func show_error(message: String) -> void:
 
 func _close() -> void:
 	closed.emit()
+	queue_free()
 
 
 func _on_resized() -> void:

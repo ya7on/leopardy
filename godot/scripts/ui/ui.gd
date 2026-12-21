@@ -40,7 +40,5 @@ func _show_next() -> void:
 
 
 func _on_popup_closed() -> void:
-	remove_child(_popup)
-	_popup.queue_free()
 	_popup = null
 	_show_next()
