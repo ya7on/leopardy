@@ -70,22 +70,21 @@ the error and press **Try again** to reload the list.
 ## Opening a game
 
 Selecting a card closes the list and creates a hidden `GameScreen` instance.
-`GameScreen.open(game_id)` shows the spinner
-and calls `get-game`, `get-my-player` and `list-players` in order. Each request
-sends the selected `gameId`. The screen then calls `get-board` with the
-`boardId` returned by `get-game`.
+`GameScreen.open(game_id)` shows the spinner and calls `get-game` followed by
+`list-players` with the selected `gameId`. The screen then calls `get-board`
+with the `boardId` returned by `get-game`.
 
-After all four requests succeed, the screen clears the previous `GameState`,
-stores the current player's private state, game, board and players, then
-places the tiles and shows the field. The screen does not connect to Realtime.
+After all three requests succeed, the screen clears the previous `GameState`,
+stores the game, board and players, then places the tiles and shows the field.
+The screen does not connect to Realtime.
+
+`Game.turn_number` counts completed turns across all players. Both the games
+list and the game screen read it from `turnNumber`. Each entry in
+`GameState.players` is keyed by `Player.id` and stores the Supabase Auth
+user ID in `Player.user_id`.
 
 `GameState.board` holds the board ID, name and all tiles in ascending position
 order. The screen reads `GameState.board.tiles` to place the tiles.
-
-`GameState.player_private` holds `game_id`, `player_id` and `last_roll_at`.
-The last roll time is a UTC timestamp or an empty string before the first roll.
-Use `GameState.players[GameState.player_private.player_id]` to read the current
-player's position and coins.
 
 If any request fails, a localized system alert appears over the spinner.
 Dismissing it stops the game with exit code 1. On the Web, the browser tab
