@@ -48,7 +48,7 @@ export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUs
   return rows[0]
 }
 
-export async function getByUserIdForUpdate(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
+export async function getForUpdate(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
   const { rows } = await db.query<PlayerRow>(`
     SELECT *
     FROM public.players

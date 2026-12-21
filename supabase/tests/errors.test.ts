@@ -50,7 +50,7 @@ Deno.test('unknown errors return a generic 500 response', async () => {
   assert.deepEqual(await response.json(), { code: 'INTERNAL_ERROR', message: 'Internal server error' })
 })
 
-Deno.test('players.getByUserIdForUpdate cannot select another user’s player', async () => {
+Deno.test('players.getForUpdate cannot select another user’s player', async () => {
   const owner = crypto.randomUUID()
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
@@ -60,7 +60,7 @@ Deno.test('players.getByUserIdForUpdate cannot select another user’s player', 
     await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Test board')", [boardId])
     await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])
-    await players.getByUserIdForUpdate(db, { userId: crypto.randomUUID(), gameId })
+    await players.getForUpdate(db, { userId: crypto.randomUUID(), gameId })
     assert.fail('Selected another user’s player')
   }), NotFoundError)
 })
