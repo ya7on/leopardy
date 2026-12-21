@@ -43,6 +43,8 @@
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
+- `scripts/game/game_state.gd` holds one game and its players keyed by player ID.
+  `scripts/models/player.gd` stores each player's ID, position and coin balance.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
