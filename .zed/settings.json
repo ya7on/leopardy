@@ -3,7 +3,9 @@
     "**/*.uid",
     "**/*.import",
     "**/*.translation",
-    "**/.godot",
-    "..."
-  ]
+    "**/.godot"
+  ],
+  "project_panel": {
+    "hide_hidden": true
+  }
 }
