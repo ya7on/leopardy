@@ -6,27 +6,15 @@ extends CanvasLayer
 @export var error_popup_scene: PackedScene
 
 var _errors: Array[String] = []
+var _popup: ErrorPopup
+var _previous_focus: Control
 var _loading_count := 0
 
 
 ## Shows a localized error as soon as earlier errors have been dismissed.
 func show_error(message: String) -> void:
 	_errors.append(message)
-	if _errors.size() > 1:
-		return
-
-	var previous_focus := get_viewport().gui_get_focus_owner()
-	while not _errors.is_empty():
-		var popup: ErrorPopup = error_popup_scene.instantiate()
-		add_child(popup)
-		popup.show_error(_errors.front())
-		await popup.hidden
-		popup.queue_free()
-		await popup.tree_exited
-		_errors.pop_front()
-
-	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
-		previous_focus.grab_focus()
+	_show_next()
 
 
 ## Keeps the spinner visible until each caller finishes loading.
@@ -40,3 +28,27 @@ func hide_loading() -> void:
 	_loading_count = maxi(0, _loading_count - 1)
 	if _loading_count == 0:
 		loading.hide()
+
+
+func _show_next() -> void:
+	if _popup:
+		return
+	if _errors.is_empty():
+		if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():
+			_previous_focus.grab_focus()
+		_previous_focus = null
+		return
+
+	if not _previous_focus:
+		_previous_focus = get_viewport().gui_get_focus_owner()
+	_popup = error_popup_scene.instantiate()
+	_popup.hidden.connect(_popup.queue_free)
+	_popup.tree_exited.connect(_on_popup_closed)
+	add_child(_popup)
+	_popup.show_error(_errors.pop_front())
+
+
+func _on_popup_closed() -> void:
+	_popup = null
+	if is_inside_tree():
+		_show_next()
