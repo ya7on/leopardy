@@ -61,8 +61,8 @@
 - `scenes/game/tile.tscn` and `shaders/game/finish.gdshader` contain the round
   tile model and checkerboard finish shader.
 
-- `scenes/game/pawns/` contains five static pawn models.
-  The board does not instantiate them.
+- `scenes/game/pawns/classic.tscn` contains the default pawn model.
+  The board does not instantiate it.
 
 ## Assets and export
 
