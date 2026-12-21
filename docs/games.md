@@ -234,7 +234,7 @@ reads the clock for each value, so timestamps can differ within one transaction.
 Set `updated_at` explicitly in each update. No trigger changes it automatically.
 
 Both `buy-item` and `roll-dice` lock the player with
-[`players.getByUserIdForUpdate`](../supabase/functions/_shared/repo/players.ts)
+[`players.getForUpdate`](../supabase/functions/_shared/repo/players.ts)
 using the verified user ID and game ID. In the same transaction,
 `players.update` saves the position and balance by the locked row's ID.
 Concurrent requests for the same player wait for the lock before calculating
@@ -379,7 +379,7 @@ the helper commits and returns the value. If the callback throws, the helper
 rolls back and rethrows the original exception. The player state, inventory,
 turn counter, finish time and broadcasts all commit or roll back together.
 
-`games.getForUpdate`, `players.getByUserIdForUpdate` and `tiles.getLastByBoardId` throw
+`games.getForUpdate`, `players.getForUpdate` and `tiles.getLastByBoardId` throw
 `NotFoundError` for a missing row. The handler throws `ForbiddenError` for an
 inactive game or a roll out of turn. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
