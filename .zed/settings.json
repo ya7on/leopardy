@@ -1,11 +1,9 @@
 {
-  "hidden_files": [
+  "file_scan_exclusions": [
     "**/*.uid",
     "**/*.import",
     "**/*.translation",
-    "**/.godot"
-  ],
-  "project_panel": {
-    "hide_hidden": true
-  }
+    "**/.godot",
+    "..."
+  ]
 }
