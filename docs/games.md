@@ -1,4 +1,4 @@
-# Game data, purchases and daily rolls
+# Game data, purchases and dice rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
 `public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
@@ -69,8 +69,12 @@ WHERE starts_at <= NOW() AND finished_at IS NULL;
 ```
 
 Leave `finished_at` empty until the game ends. The first player to reach or
-cross the finish ends the game for everyone. `daily-roll` records the finish
+cross the finish ends the game for everyone. `roll-dice` records the finish
 time in `finished_at` and broadcasts `game.updated` to the game channel.
+
+`games.turn_number` starts at zero and counts completed turns across all
+players in the game. Each successful roll adds one, including the winning
+roll. The API exposes this counter as `turnNumber`.
 
 ## Players
 
@@ -103,7 +107,7 @@ The [query](../supabase/functions/_shared/repo/games.ts) filters by the verified
 user ID and orders games by `startsAt` descending, then by `id` ascending.
 
 The shared [`Game` DTO](../supabase/functions/_shared/dto.ts) contains
-`id`, `boardId`, `name`, `startsAt` and `finishedAt`.
+`id`, `boardId`, `name`, `turnNumber`, `startsAt` and `finishedAt`.
 Timestamps are ISO 8601 strings in UTC. An unnamed game has a `null` name,
 and `finishedAt` is `null` until the game ends.
 
@@ -215,8 +219,7 @@ The response is a [PlayerPrivate](../supabase/functions/_shared/dto.ts) with
 Match `playerId` to `players[].id` from [list-players](#list-players) to find
 the caller's position and coins. `lastRollAt` is `null` before the first roll
 in this game. Otherwise it is the latest `player_movements.created_at` as an
-ISO 8601 string in UTC. The daily limit uses this timestamp and resets at
-midnight UTC.
+ISO 8601 string in UTC.
 
 The handler first [gets the player](../supabase/functions/_shared/repo/players.ts)
 by game ID and verified user ID. It then uses the player's ID to
@@ -282,9 +285,8 @@ Each `public.player_movements` row requires a `player_id`, a `dice_roll_id`
 and an `event_id` referencing `public.game_events`. All three tables generate
 UUIDs.
 
-Each player can move once per UTC calendar day. The unique index uses the
-movement's `created_at` in UTC, independently of the roll time and session
-time zone. The same user can move in different games on the same day.
+Players can move repeatedly on the same day, following the
+[turn order](#roll-dice).
 
 ```sql
 SELECT m.id, m.event_id, m.created_at, r.min, r.max, r.value
@@ -340,13 +342,13 @@ A rollback discards all changes and both [broadcasts](#private-broadcasts).
 | 403 | The caller lacks `game.play`, the game is inactive, the item is unavailable or the balance is too low. |
 | 404 | The game, caller's player or catalog item does not exist. |
 
-## Daily roll
+## Roll dice
 
-Call the [daily-roll Edge Function](../supabase/functions/daily-roll/index.ts)
+Call the [roll-dice Edge Function](../supabase/functions/roll-dice/index.ts)
 with the game UUID and a signed-in session.
 
 ```js
-const { data, error } = await client.functions.invoke('daily-roll', {
+const { data, error } = await client.functions.invoke('roll-dice', {
   body: { gameId },
 })
 if (error) throw error
@@ -355,10 +357,20 @@ if (error) throw error
 ```
 
 The caller needs [`game.play`](telegram-access.md#game-permissions)
-and must already have a player in the requested game. Daily rolls
-are available once the start time has arrived and while `finished_at` is `NULL`.
+and must be the current player in an active game.
+Use the ordered array from [list-players](#list-players) and the game
+from [get-game](#get-game) to identify the current player.
+
+```js
+const currentPlayer = players[game.turnNumber % players.length]
+```
+
+For players A and B, turns 0, 1 and 2 belong to A, B and A respectively.
+A solo player can roll consecutively. Once `finishedAt` is set, there is
+no next turn.
+
 The server identifies the player from the verified
-user ID and the requested game UUID. The Edge Function fixes the daily
+user ID and the requested game UUID. The Edge Function fixes the
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
 or the result.
 
@@ -397,6 +409,9 @@ reads or updates.
 2. [Find the caller's player](../supabase/functions/_shared/repo/players.ts)
    by user ID and game ID. After confirming membership, the Edge Function
    compares `starts_at` with its current time and checks `finished_at`.
+   It loads players in ascending `created_at, id` order and checks the
+   caller against the current player. A waiting request uses the turn
+   number in effect when it acquires the lock.
 3. [Roll the die](../supabase/functions/_shared/repo/dice-rolls.ts)
    and save the bounds and result.
 4. [Create an event](../supabase/functions/_shared/repo/game-events.ts)
@@ -425,20 +440,22 @@ reads or updates.
     with the final player state.
 11. Send `player-private.updated` to the caller's private user topic with the
     game ID and the timestamp from the movement recorded in step 5.
-12. If the player finished, set `finished_at` and `updated_at` on the game
-    and send one `game.updated` broadcast to the game topic.
+12. Increment the turn number and set `finished_at` on a winning roll.
+    [Save the game](../supabase/functions/_shared/repo/games.ts) with the
+    original board, name and start time. The update refreshes `updated_at`.
+    Send one `game.updated` broadcast with the saved game.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
 `@types/pg` to check the driver API. The connection uses the server role,
 so every operation must stay scoped to the verified caller. When the callback returns,
 the helper commits and returns the value. If the callback throws, the helper
-rolls back and rethrows the original exception. A duplicate movement rolls
-back both the new roll and the event.
+rolls back and rethrows the original exception. The roll, movement, event
+and turn counter change together or all stay unchanged.
 
 `games.getForUpdate`, `players.getByUserId` and `tiles.getLastByBoardId` throw
 `NotFoundError` for a missing row. The handler throws `ForbiddenError` for an
-inactive game. After rollback,
+inactive game or a roll out of turn. After rollback,
 [withErrors](../supabase/functions/_shared/middlewares/with-errors.ts)
 maps these errors to the responses below.
 
@@ -452,9 +469,9 @@ receives a generic HTTP 500.
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | Use POST with a UUID in `gameId`. |
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
-| 403 | `FORBIDDEN` | The caller lacks `game.play`, or the game has not started or has already finished. |
+| 403 | `FORBIDDEN` | The caller lacks `game.play`, the game is inactive or it is another player's turn. |
 | 404 | `NOT_FOUND` | The game does not exist, the caller has no player in it, or the board has no tiles. |
-| 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
+| 500 | `INTERNAL_ERROR` | The operation failed. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
 
 ## Private broadcasts
@@ -472,8 +489,8 @@ Use the recipient's verified Auth user ID or one obtained from a scoped
 database query for `sendUser`. The [Realtime policies](../supabase/migrations/20261219000000_realtime.sql)
 allow clients to receive broadcasts only. Clients cannot publish on either private topic.
 
-`daily-roll` sends `player.updated` on every successful roll and
-`game.updated` on the finishing roll to the game topic. Subscribe with
+`roll-dice` sends `player.updated` and `game.updated` to the game topic
+on every successful roll. Subscribe with
 the signed-in client.
 
 ```js
@@ -494,16 +511,17 @@ Only the HTTP response includes the die result (`value`).
 The broadcast omits the user's Auth ID and any gift details.
 
 The `game.updated` payload matches the [get-game](#get-game) response.
-Its only application field is `game`, with `finishedAt` set to the finish time.
+Its `game` contains the updated `turnNumber`. On the winning roll the
+same event includes the finish time in `finishedAt`.
 
 Every successful roll sends `player-private.updated` to the caller's private
 user topic. The same user can play several games, so use `payload.playerPrivate.gameId`
 to update the right game. The [PlayerPrivate](../supabase/functions/_shared/dto.ts)
 in `payload.playerPrivate` matches the [get-my-player](#get-my-player) response.
-Its `lastRollAt` comes from the saved movement and lets other tabs and
-devices update the daily roll limit.
+Its `lastRollAt` comes from the saved movement and keeps the latest roll
+time in sync across tabs and devices.
 
-When a gift adds an item to the inventory, `daily-roll` also sends
+When a gift adds an item to the inventory, `roll-dice` also sends
 `inventory.added` to the recipient's private user topic. A gift tile with
 no eligible items produces no inventory broadcast.
 
@@ -523,7 +541,7 @@ including the copy's `createdAt` timestamp. Use `playerId` to match the
 event to the caller's player in a game. Key the store by `id` so separate
 copies of the same catalog item remain distinct.
 
-`daily-roll` sends all broadcasts inside the movement transaction.
+`roll-dice` sends all broadcasts inside the movement transaction.
 A rollback discards all messages. Broadcast delivery is best effort, so
 refresh the players and call `get-game`, `get-my-player` and `list-my-inventory` after
 subscribing or reconnecting.

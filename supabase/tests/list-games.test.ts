@@ -22,11 +22,11 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
     await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'List games')", [boardId])
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, name, starts_at, finished_at) VALUES
-          ($1, $5, 'Active', $6, NULL),
-          ($2, $5, NULL, $7, NULL),
-          ($3, $5, 'Finished', $8, $6),
-          ($4, $5, 'Other', $6, NULL)
+        INSERT INTO public.games (id, board_id, name, starts_at, finished_at, turn_number) VALUES
+          ($1, $5, 'Active', $6, NULL, 2),
+          ($2, $5, NULL, $7, NULL, DEFAULT),
+          ($3, $5, 'Finished', $8, $6, 6),
+          ($4, $5, 'Other', $6, NULL, DEFAULT)
       `, [active, upcoming, finished, other, boardId, yesterday, tomorrow, past])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
@@ -40,9 +40,9 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         games: [
-          { id: upcoming, boardId, name: null, startsAt: tomorrow, finishedAt: null },
-          { id: active, boardId, name: 'Active', startsAt: yesterday, finishedAt: null },
-          { id: finished, boardId, name: 'Finished', startsAt: past, finishedAt: yesterday },
+          { id: upcoming, boardId, name: null, turnNumber: 0, startsAt: tomorrow, finishedAt: null },
+          { id: active, boardId, name: 'Active', turnNumber: 2, startsAt: yesterday, finishedAt: null },
+          { id: finished, boardId, name: 'Finished', turnNumber: 6, startsAt: past, finishedAt: yesterday },
         ],
       })
 

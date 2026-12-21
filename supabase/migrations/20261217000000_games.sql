@@ -32,6 +32,7 @@ CREATE TABLE public.games (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id UUID NOT NULL REFERENCES public.boards (id),
   name TEXT,
+  turn_number INTEGER NOT NULL DEFAULT 0,
   starts_at TIMESTAMPTZ NOT NULL,
   finished_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP(),
@@ -88,9 +89,6 @@ CREATE TABLE public.player_movements (
   event_id UUID NOT NULL REFERENCES public.game_events (id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CLOCK_TIMESTAMP()
 );
-
-CREATE UNIQUE INDEX unique_daily_movement
-  ON public.player_movements (player_id, ((created_at AT TIME ZONE 'UTC')::DATE));
 
 CREATE TABLE public.coin_transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

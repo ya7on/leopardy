@@ -5,6 +5,7 @@ export type GameRow = {
   id: string
   board_id: string
   name: string | null
+  turn_number: number
   starts_at: Date
   finished_at: Date | null
   created_at: Date
@@ -34,16 +35,17 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
-type FinishInput = { gameId: string }
+type UpdateInput = Pick<GameRow, 'id' | 'board_id' | 'name' | 'turn_number' | 'starts_at' | 'finished_at'>
 
-export async function finish(db: QueryExecutor, { gameId }: FinishInput): Promise<GameRow> {
+export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
-    SET finished_at = CLOCK_TIMESTAMP(), updated_at = CLOCK_TIMESTAMP()
+    SET board_id = $2, name = $3, turn_number = $4, starts_at = $5, finished_at = $6,
+        updated_at = CLOCK_TIMESTAMP()
     WHERE id = $1
     RETURNING *
-  `, [gameId])
-  if (!rows[0]) throw new InternalServerError('Game was not finished')
+  `, [game.id, game.board_id, game.name, game.turn_number, game.starts_at, game.finished_at])
+  if (!rows[0]) throw new InternalServerError('Game was not updated')
   return rows[0]
 }
 
