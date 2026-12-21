@@ -100,12 +100,12 @@ export default {
           payload: { playerPrivate: toPlayerPrivate(player, movement) },
         })
 
+        const updatedGame = await games.completeTurn(tx, { gameId: player.game_id, finished })
         if (finished) {
-          const finishedGame = await games.finish(tx, { gameId: player.game_id })
           await realtime.sendGame(tx, {
             gameId: player.game_id,
             event: 'game.updated',
-            payload: { game: toGame(finishedGame) },
+            payload: { game: toGame(updatedGame) },
           })
         }
 

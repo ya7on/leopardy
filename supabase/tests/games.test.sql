@@ -1,6 +1,5 @@
 BEGIN;
 SELECT plan(50);
-SET LOCAL TIME ZONE 'Asia/Tbilisi';
 
 SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
   '23502', NULL, 'A board requires a name');
@@ -65,6 +64,10 @@ INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000001');
 INSERT INTO public.games (id, board_id, starts_at) VALUES
   ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-000000000001', NOW()),
   ('10000000-0000-4000-a000-000000000002', '40000000-0000-4000-a000-000000000001', NOW() - INTERVAL '1 hour');
+SELECT is(
+  (SELECT turn_number FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
+  0, 'A new game starts with zero completed turns'
+);
 SELECT throws_ok($$DELETE FROM public.boards WHERE id = '40000000-0000-4000-a000-000000000001'$$,
   '23503', NULL, 'A board in use cannot be deleted');
 
@@ -128,20 +131,15 @@ INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_
 VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000001',
   '50000000-0000-4000-a000-000000000001', '2026-12-17 23:59:59+00');
 
-SELECT throws_ok($$
-  INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
-  VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002',
-    '50000000-0000-4000-a000-000000000002', '2026-12-17 00:00:00+00')
-$$, '23505', NULL, 'Different local dates within one UTC day still conflict');
 SELECT lives_ok($$
   INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
   VALUES ('20000000-0000-4000-a000-000000000001', '30000000-0000-4000-a000-000000000002',
-    '50000000-0000-4000-a000-000000000002', '2026-12-18 00:00:00+00')
-$$, 'The same player can move again at UTC midnight on the same local date');
+    '50000000-0000-4000-a000-000000000002', '2026-12-17 23:59:59.5+00')
+$$, 'The same player can move twice in the same UTC day');
 SELECT lives_ok($$
   INSERT INTO public.player_movements (player_id, dice_roll_id, event_id, created_at)
   VALUES ('20000000-0000-4000-a000-000000000002', '30000000-0000-4000-a000-000000000003',
-    '50000000-0000-4000-a000-000000000003', '2026-12-18 00:00:00+00')
+    '50000000-0000-4000-a000-000000000003', '2026-12-17 23:59:59+00')
 $$, 'The same user can move in another game on the same UTC day');
 
 SELECT throws_ok($$

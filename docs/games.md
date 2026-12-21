@@ -1,4 +1,4 @@
-# Game data, purchases and daily rolls
+# Game data, purchases and dice rolls
 
 The [games migration](../supabase/migrations/20261217000000_games.sql) creates
 `public.boards`, `public.tiles`, `public.items`, `public.games`, `public.players`,
@@ -71,6 +71,10 @@ WHERE starts_at <= NOW() AND finished_at IS NULL;
 Leave `finished_at` empty until the game ends. The first player to reach or
 cross the finish ends the game for everyone. `daily-roll` records the finish
 time in `finished_at` and broadcasts `game.updated` to the game channel.
+
+`games.turn_number` starts at zero and counts completed turns across all
+players in the game. Each successful roll adds one, including the winning
+roll. The counter is internal to the server.
 
 ## Players
 
@@ -215,8 +219,7 @@ The response is a [PlayerPrivate](../supabase/functions/_shared/dto.ts) with
 Match `playerId` to `players[].id` from [list-players](#list-players) to find
 the caller's position and coins. `lastRollAt` is `null` before the first roll
 in this game. Otherwise it is the latest `player_movements.created_at` as an
-ISO 8601 string in UTC. The daily limit uses this timestamp and resets at
-midnight UTC.
+ISO 8601 string in UTC.
 
 The handler first [gets the player](../supabase/functions/_shared/repo/players.ts)
 by game ID and verified user ID. It then uses the player's ID to
@@ -282,9 +285,8 @@ Each `public.player_movements` row requires a `player_id`, a `dice_roll_id`
 and an `event_id` referencing `public.game_events`. All three tables generate
 UUIDs.
 
-Each player can move once per UTC calendar day. The unique index uses the
-movement's `created_at` in UTC, independently of the roll time and session
-time zone. The same user can move in different games on the same day.
+Players can move repeatedly on the same day. The same player can take
+consecutive turns while the game is active.
 
 ```sql
 SELECT m.id, m.event_id, m.created_at, r.min, r.max, r.value
@@ -355,10 +357,10 @@ if (error) throw error
 ```
 
 The caller needs [`game.play`](telegram-access.md#game-permissions)
-and must already have a player in the requested game. Daily rolls
+and must already have a player in the requested game. Rolls
 are available once the start time has arrived and while `finished_at` is `NULL`.
 The server identifies the player from the verified
-user ID and the requested game UUID. The Edge Function fixes the daily
+user ID and the requested game UUID. The Edge Function fixes the
 movement range at 1 through 3 inclusive. Clients cannot override the bounds
 or the result.
 
@@ -425,16 +427,17 @@ reads or updates.
     with the final player state.
 11. Send `player-private.updated` to the caller's private user topic with the
     game ID and the timestamp from the movement recorded in step 5.
-12. If the player finished, set `finished_at` and `updated_at` on the game
-    and send one `game.updated` broadcast to the game topic.
+12. [Increment the game's turn number](../supabase/functions/_shared/repo/games.ts)
+    and refresh `updated_at`. On the winning roll, the same update sets
+    `finished_at` and the handler sends one `game.updated` broadcast to the game topic.
 
 [`getDatabase().transaction`](../supabase/functions/_shared/db.ts) checks out one
 `pg.PoolClient` from a shared `pg.Pool` using `SUPABASE_DB_URL` for all queries. Deno uses
 `@types/pg` to check the driver API. The connection uses the server role,
 so every operation must stay scoped to the verified caller. When the callback returns,
 the helper commits and returns the value. If the callback throws, the helper
-rolls back and rethrows the original exception. A duplicate movement rolls
-back both the new roll and the event.
+rolls back and rethrows the original exception. The roll, movement, event
+and turn counter change together or all stay unchanged.
 
 `games.getForUpdate`, `players.getByUserId` and `tiles.getLastByBoardId` throw
 `NotFoundError` for a missing row. The handler throws `ForbiddenError` for an
@@ -454,7 +457,7 @@ receives a generic HTTP 500.
 | 401 | `UNAUTHORIZED` or an Auth error | Sign in first. |
 | 403 | `FORBIDDEN` | The caller lacks `game.play`, or the game has not started or has already finished. |
 | 404 | `NOT_FOUND` | The game does not exist, the caller has no player in it, or the board has no tiles. |
-| 500 | `INTERNAL_ERROR` | The operation failed. This includes a second move on the same UTC date. |
+| 500 | `INTERNAL_ERROR` | The operation failed. |
 | 503 | `SERVICE_UNAVAILABLE` | The database connection pool is unavailable. |
 
 ## Private broadcasts
@@ -500,8 +503,8 @@ Every successful roll sends `player-private.updated` to the caller's private
 user topic. The same user can play several games, so use `payload.playerPrivate.gameId`
 to update the right game. The [PlayerPrivate](../supabase/functions/_shared/dto.ts)
 in `payload.playerPrivate` matches the [get-my-player](#get-my-player) response.
-Its `lastRollAt` comes from the saved movement and lets other tabs and
-devices update the daily roll limit.
+Its `lastRollAt` comes from the saved movement and keeps the latest roll
+time in sync across tabs and devices.
 
 When a gift adds an item to the inventory, `daily-roll` also sends
 `inventory.added` to the recipient's private user topic. A gift tile with
