@@ -13,24 +13,5 @@ GAMES_EMPTY,Пока нет игр.,No games yet.
 GAMES_FAILED,Не удалось загрузить игры.,Could not load games.
 GAMES_UNNAMED,Без названия,Untitled
 BOARD_FAILED,Не удалось загрузить поле. Выбери игру ещё раз.,Could not load the board. Select the game again.
-BOARD_PLAYER,Игрок,Player
-BOARD_COINS,Монетки,Coins
-BOARD_ROLL,Бросить кубик,Roll the die
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it
-ROLL_FAILED,Не удалось получить результат броска.,Could not get the roll result.
-COINS_TITLE,Монеты,Coins
-REWARD_OK,Отлично!,Great!
-COINS_SPENT,Понятно,Got it
-ITEM_TITLE,Новый предмет,New item
-ITEM_BANANA,Банан,Banana
-ITEM_MAGNET,Магнит,Magnet
-INVENTORY_TITLE,Инвентарь,Inventory
-INVENTORY_LOADING,Загружаем предметы…,Loading items…
-INVENTORY_EMPTY,Инвентарь пуст,Your inventory is empty
-INVENTORY_FAILED,Не удалось загрузить предметы.,Could not load items.
-INVENTORY_RETRY,Повторить,Try again
-INVENTORY_CLOSE,Закрыть,Close
-INVENTORY_USE,Использовать предмет?,Use item?
-INVENTORY_YES,Да,Yes
-INVENTORY_NO,Нет,No
