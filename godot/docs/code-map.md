@@ -63,8 +63,8 @@
 
 ## Standalone pawns
 
-- `scenes/game/pawn.tscn` and `scripts/game/pawn.gd` provide the pawn
-  shapes, colors and movement animations. The board does not instantiate them.
+- `scenes/game/pawns/` contains five static pawn models.
+  The board does not instantiate them.
 
 ## Assets and export
 

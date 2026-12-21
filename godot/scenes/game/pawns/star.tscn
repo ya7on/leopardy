@@ -1,17 +1,6 @@
 [gd_scene format=3]
 
-[sub_resource type="CylinderShape3D" id="Foot"]
-radius = 0.41
-height = 0.18
-
-[sub_resource type="ConvexPolygonShape3D" id="Stem"]
-points = PackedVector3Array(0.32, 0.18, 0, 0.27713, 0.18, 0.16, 0.16, 0.18, 0.27713, 0, 0.18, 0.32, -0.16, 0.18, 0.27713, -0.27713, 0.18, 0.16, -0.32, 0.18, 0, -0.27713, 0.18, -0.16, -0.16, 0.18, -0.27713, 0, 0.18, -0.32, 0.16, 0.18, -0.27713, 0.27713, 0.18, -0.16, 0.16, 0.81, 0, 0.13856, 0.81, 0.08, 0.08, 0.81, 0.13856, 0, 0.81, 0.16, -0.08, 0.81, 0.13856, -0.13856, 0.81, 0.08, -0.16, 0.81, 0, -0.13856, 0.81, -0.08, -0.08, 0.81, -0.13856, 0, 0.81, -0.16, 0.08, 0.81, -0.13856, 0.13856, 0.81, -0.08)
-
-[sub_resource type="ConvexPolygonShape3D" id="Points"]
-points = PackedVector3Array(0, 0.432, -0.088, 0, 0.432, 0.088, 0.41086, 0.1335, -0.088, 0.41086, 0.1335, 0.088, 0.25392, -0.3495, -0.088, 0.25392, -0.3495, 0.088, -0.25392, -0.3495, -0.088, -0.25392, -0.3495, 0.088, -0.41086, 0.1335, -0.088, -0.41086, 0.1335, 0.088)
-
-[node name="Star" type="Area3D"]
-monitoring = false
+[node name="Star" type="Node3D"]
 
 [node name="Pedestal" type="CSGPolygon3D" parent="."]
 polygon = PackedVector2Array(0, 0, 0.36, 0, 0.382, 0.004, 0.399, 0.015, 0.408, 0.032, 0.41, 0.052, 0.41, 0.126, 0.405, 0.148, 0.392, 0.167, 0.37, 0.18, 0.335, 0.183, 0.318, 0.193, 0.305, 0.21, 0.276, 0.29, 0.19, 0.64, 0.17, 0.755, 0.17, 0.94, 0, 0.94)
@@ -24,15 +13,3 @@ position = Vector3(0, 1.11063, 0.07463)
 rotation_degrees = Vector3(-32, 0, 0)
 polygon = PackedVector2Array(0, 0.432, 0.12755, 0.17556, 0.41086, 0.1335, 0.20638, -0.06706, 0.25392, -0.3495, 0, -0.217, -0.25392, -0.3495, -0.20638, -0.06706, -0.41086, 0.1335, -0.12755, 0.17556)
 depth = 0.176
-
-[node name="Foot" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.09, 0)
-shape = SubResource("Foot")
-
-[node name="Stem" type="CollisionShape3D" parent="."]
-shape = SubResource("Stem")
-
-[node name="Points" type="CollisionShape3D" parent="."]
-position = Vector3(0, 1.064, 0)
-rotation_degrees = Vector3(-32, 0, 0)
-shape = SubResource("Points")
