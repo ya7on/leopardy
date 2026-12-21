@@ -94,9 +94,9 @@ stays open.
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
-The white starting platform marks position 0. The last point of the road
-is reserved for the finish, one step past the highest tile position.
-There is no finish marker, pawn or gameplay control yet.
+White platforms with rounded corners mark both ends of the road.
+The start is at position 0 and the finish is one step past the highest
+tile position. Both platforms remain visible even on an empty board.
 
 The screen divides the curve length
 by `GameState.board.step_count` and places each tile at its position times
