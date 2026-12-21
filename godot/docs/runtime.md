@@ -30,16 +30,17 @@ An unsupported scheme triggers a localized system alert before sign-in.
 Dismissing it stops the game with exit code 1. On the Web, the browser tab
 stays open. There is no startup health request.
 
-The sign-in form and games list share the `UI` autoload.
+All three screens share the `UI` autoload.
 Each call to `UI.show_loading()` starts a loading operation. A spinner covers
 the current screen until every caller has called `UI.hide_loading()`. This
 keeps the spinner visible when sign-in starts loading the games list.
 
-Screens call `UI.show_error()` with a translation key. The first error opens
-immediately and focuses the confirm button. When the user confirms, the
-popup emits `closed` and queues itself for deletion. The UI listens for
-`closed` to show the next error in arrival order. Messages wrap on narrow
-screens, and the popup scrolls vertically if it exceeds the window height.
+For recoverable errors, screens call `UI.show_error()` with a translation key.
+The first error opens immediately and focuses the confirm button. When the
+user confirms, the popup emits `closed` and queues itself for deletion.
+The UI listens for `closed` to show the next error in arrival order.
+Messages wrap on narrow screens, and the popup scrolls vertically if it
+exceeds the window height.
 
 ## Local sign-in
 
@@ -66,8 +67,25 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. An empty list shows a message. If the request fails, dismiss
 the error and press **Try again** to reload the list.
 
-Selecting a card opens the field immediately. It makes no additional API
-requests, leaves `GameState` unchanged and does not connect to Realtime.
+## Opening a game
+
+Selecting a card closes the list. `GameScreen.open(game_id)` shows the spinner
+and calls `get-game`, `get-my-player` and `list-players` in order. Each request
+sends the selected `gameId`. This refreshes the game even if the list has
+been open for a while.
+
+After all three requests succeed, the screen clears the previous `GameState`,
+stores the current player's private state, the game and all players, then shows
+the field. The screen does not connect to Realtime.
+
+`GameState.player_private` holds `game_id`, `player_id` and `last_roll_at`.
+The last roll time is a UTC timestamp or an empty string before the first roll.
+Use `GameState.players[GameState.player_private.player_id]` to read the current
+player's position and coins.
+
+If any request fails, a localized system alert appears over the spinner.
+Dismissing it stops the game with exit code 1. On the Web, the browser tab
+stays open.
 
 ## Game field
 

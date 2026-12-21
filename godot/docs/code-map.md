@@ -17,6 +17,8 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
+- `scripts/game/game_screen.gd` loads the game, the caller's private state and
+  all players into `GameState` before showing the field.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white starting platform.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -32,10 +34,14 @@
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
 - `project.godot` registers `scripts/game/game_state.gd` as the `GameState` autoload.
-  It holds the active game and its players keyed by player ID.
+  It holds the active game, its players keyed by ID and `player_private`.
   `update_game()` emits `game_updated(previous, current)` after storing the game.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
+  `update_player_private()` emits `player_private_updated(previous, current)`
+  after storing the current player's private state.
 - `scripts/models/player.gd` stores each player's ID, position and coin balance.
+- `scripts/models/player_private.gd` maps the current player's game ID, player
+  ID and last roll time from `get-my-player`.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` is the `Supabase` autoload. It configures
@@ -46,6 +52,8 @@
   and `functions.gd` invokes Edge Functions.
 - `scripts/supabase/realtime.gd` implements the `Supabase.realtime` WebSocket
   client. It stays idle until `start()` is called.
+- `scripts/utils/process_helpers.gd` provides `ProcessHelpers.fatal()` for
+  localized system alerts that stop the game with exit code 1.
 - `translations/translations.csv` supplies Russian and English UI strings.
   Edit the CSV and let Godot reimport it. Commit the generated `.translation`
   files with the CSV so the first launch can load them.
