@@ -35,11 +35,12 @@ Each call to `UI.show_loading()` starts a loading operation. A spinner covers
 the current screen until every caller has called `UI.hide_loading()`. This
 keeps the spinner visible when sign-in starts loading the games list.
 
-Screens call `UI.show_error()` with a translation key. The first error opens
-immediately and focuses the confirm button. When the user confirms, the
-popup emits `closed` and queues itself for deletion. The UI listens for
-`closed` to show the next error in arrival order. Messages wrap on narrow
-screens, and the popup scrolls vertically if it exceeds the window height.
+For recoverable errors, screens call `UI.show_error()` with a translation key.
+The first error opens immediately and focuses the confirm button. When the
+user confirms, the popup emits `closed` and queues itself for deletion.
+The UI listens for `closed` to show the next error in arrival order.
+Messages wrap on narrow screens, and the popup scrolls vertically if it
+exceeds the window height.
 
 ## Local sign-in
 
@@ -68,18 +69,23 @@ the error and press **Try again** to reload the list.
 
 ## Opening a game
 
-Selecting a card keeps the list under the spinner while `GameScreen.open(game_id)`
-calls `get-game`, `get-my-player` and `list-players` in order. Each request
+Selecting a card closes the list. `GameScreen.open(game_id)` shows the spinner
+and calls `get-game`, `get-my-player` and `list-players` in order. Each request
 sends the selected `gameId`. This refreshes the game even if the list has
 been open for a while.
 
 After all three requests succeed, the screen clears the previous `GameState`,
-sets `my_player_id`, stores the game and adds each player before showing the
-field. Use `GameState.players[GameState.my_player_id]` to read the current
-player's position and coins. The screen does not connect to Realtime.
+stores the current player's private state, the game and all players, then shows
+the field. The screen does not connect to Realtime.
 
-If any request fails, loading stops and the previous state remains unchanged.
-Dismiss the error and select a card to try again.
+`GameState.player_private` holds `game_id`, `player_id` and `last_roll_at`.
+The last roll time is a UTC timestamp or an empty string before the first roll.
+Use `GameState.players[GameState.player_private.player_id]` to read the current
+player's position and coins.
+
+If any request fails, the screen hides the spinner and shows a localized
+system alert. Dismissing it stops the game with exit code 1. On the Web,
+the browser tab stays open.
 
 ## Game field
 

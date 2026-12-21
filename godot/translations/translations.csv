@@ -12,6 +12,6 @@ GAMES_RETRY,Повторить,Try again
 GAMES_EMPTY,Пока нет игр.,No games yet.
 GAMES_FAILED,Не удалось загрузить игры.,Could not load games.
 GAMES_UNNAMED,Без названия,Untitled
-GAME_LOAD_FAILED,Не удалось загрузить игру. Попробуй ещё раз.,Could not load the game. Try again.
+GAME_LOAD_FAILED,Не удалось загрузить игру.,Could not load the game.
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it

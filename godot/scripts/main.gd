@@ -13,5 +13,5 @@ func _on_signed_in() -> void:
 
 
 func _on_game_selected(game_id: String) -> void:
-	if await $GameScreen.open(game_id):
-		$GamesScreen.close()
+	$GamesScreen.close()
+	$GameScreen.open(game_id)

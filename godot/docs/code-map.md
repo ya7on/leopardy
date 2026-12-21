@@ -4,8 +4,7 @@
   and local debug overrides.
 - `scenes/main.tscn` connects both screen signals to `scripts/main.gd`.
   `Main` calls `open()` and `close()` to switch screens and passes the
-  selected ID to `GameScreen.open(game_id)`. It closes the list only when
-  the field opens successfully.
+  selected ID to `GameScreen.open(game_id)`.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` use
   `Supabase.auth` to restore the session and handle password sign-in.
   Both successful paths emit `signed_in`.
@@ -18,7 +17,7 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
-- `scripts/game/game_screen.gd` loads the game, the caller's player ID and
+- `scripts/game/game_screen.gd` loads the game, the caller's private state and
   all players into `GameState` before showing the field.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white starting platform.
@@ -35,10 +34,12 @@
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
 - `project.godot` registers `scripts/game/game_state.gd` as the `GameState` autoload.
-  It holds the active game, its players keyed by ID and `my_player_id`.
+  It holds the active game, its players keyed by ID and `player_private`.
   `update_game()` emits `game_updated(previous, current)` after storing the game.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
 - `scripts/models/player.gd` stores each player's ID, position and coin balance.
+- `scripts/models/player_private.gd` maps the current player's game ID, player
+  ID and last roll time from `get-my-player`.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` is the `Supabase` autoload. It configures
