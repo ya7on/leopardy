@@ -28,12 +28,6 @@
 - `scenes/game/meadow.scn` contains the terrain and scenery as a compressed
   Godot scene. Open it in Godot to move individual trees, rock groups and
   flower patches. The terrain follows the current road layout.
-- `shaders/game/wind.gdshader` drives the shared `Wind` material on the
-  meadow's `Plants` surfaces. In the material inspector, adjust `strength`,
-  `speed` and `direction_degrees` for the whole field. Each plant stores its
-  local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
-  controls how far each vertex bends, with zero anchoring the roots.
-- `scripts/game/game_screen.gd` gently rotates the camera around the field.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
@@ -58,8 +52,7 @@
 
 ## Standalone visuals
 
-- `scenes/game/tile.tscn` and `shaders/game/finish.gdshader` contain the round
-  tile model and checkerboard finish shader.
+- `scenes/game/tile.tscn` contains the round tile model.
 
 - `scenes/game/pawns/classic.tscn` contains the default pawn model.
   The board does not instantiate it.
