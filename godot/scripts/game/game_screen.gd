@@ -18,9 +18,11 @@ func _process(delta: float) -> void:
 	_camera_pivot.rotation_degrees = Vector3(0.35 * sin(2.0 * phase), 0.6 * sin(phase), 0.0)
 
 
+## Shows the field. The selected game ID is currently unused.
 func open(_game_id: String) -> void:
 	show()
 
 
+## Hides the field without unloading the scene.
 func close() -> void:
 	hide()

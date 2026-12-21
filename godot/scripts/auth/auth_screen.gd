@@ -26,12 +26,14 @@ func _ready() -> void:
 		_auth.signed_in.connect(func() -> void: signed_in.emit(supabase.functions))
 
 
+## Restores the saved session or shows the sign-in form.
 func open() -> void:
 	if _auth and await _auth.restore_session():
 		return
 	show()
 
 
+## Hides the form and keeps the current session active.
 func close() -> void:
 	hide()
 

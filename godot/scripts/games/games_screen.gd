@@ -10,6 +10,7 @@ signal game_selected(game_id: String)
 var functions: SupabaseFunctions
 
 
+## Clears old cards and requests the current user's games.
 func open() -> void:
 	%Message.hide()
 	%Scroll.hide()
@@ -19,6 +20,7 @@ func open() -> void:
 	_load_games()
 
 
+## Hides the list and keeps its cards until the next opening.
 func close() -> void:
 	hide()
 
