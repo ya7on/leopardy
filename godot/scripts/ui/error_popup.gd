@@ -14,7 +14,6 @@ func show_error(message: String) -> void:
 
 
 func _close() -> void:
-	hide()
 	closed.emit()
 
 
