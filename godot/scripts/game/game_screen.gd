@@ -9,17 +9,17 @@ func open(game_id: String) -> void:
 	var body := {"gameId": game_id}
 	var game := await Supabase.functions.invoke("get-game", body)
 	if game.error != null:
-		_load_failed()
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
 	var my_player := await Supabase.functions.invoke("get-my-player", body)
 	if my_player.error != null:
-		_load_failed()
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
 	var players := await Supabase.functions.invoke("list-players", body)
 	if players.error != null:
-		_load_failed()
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
 	GameState.clear()
@@ -35,9 +35,3 @@ func open(game_id: String) -> void:
 ## Hides the field without unloading the scene.
 func close() -> void:
 	hide()
-
-
-func _load_failed() -> void:
-	UI.hide_loading()
-	OS.alert(tr("GAME_LOAD_FAILED"), tr("ERROR_TITLE"))
-	get_tree().quit(1)

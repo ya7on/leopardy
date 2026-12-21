@@ -50,6 +50,8 @@
   and `functions.gd` invokes Edge Functions.
 - `scripts/supabase/realtime.gd` implements the `Supabase.realtime` WebSocket
   client. It stays idle until `start()` is called.
+- `scripts/utils/process_helpers.gd` provides `ProcessHelpers.fatal()` for
+  localized system alerts that stop the game with exit code 1.
 - `translations/translations.csv` supplies Russian and English UI strings.
   Edit the CSV and let Godot reimport it. Commit the generated `.translation`
   files with the CSV so the first launch can load them.

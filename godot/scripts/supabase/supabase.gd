@@ -14,8 +14,7 @@ func _ready() -> void:
 	var url := str(ProjectSettings.get_setting_with_override("supabase/url"))
 	var allow_http: bool = ProjectSettings.get_setting_with_override("supabase/allow_http")
 	if not url.begins_with("https://") and not (allow_http and url.begins_with("http://")):
-		OS.alert(tr("SUPABASE_INVALID_URL"), tr("ERROR_TITLE"))
-		get_tree().quit(1)
+		ProcessHelpers.fatal("SUPABASE_INVALID_URL")
 		return
 
 	_url = url.trim_suffix("/")

@@ -83,9 +83,9 @@ The last roll time is a UTC timestamp or an empty string before the first roll.
 Use `GameState.players[GameState.player_private.player_id]` to read the current
 player's position and coins.
 
-If any request fails, the screen hides the spinner and shows a localized
-system alert. Dismissing it stops the game with exit code 1. On the Web,
-the browser tab stays open.
+If any request fails, a localized system alert appears over the spinner.
+Dismissing it stops the game with exit code 1. On the Web, the browser tab
+stays open.
 
 ## Game field
 
