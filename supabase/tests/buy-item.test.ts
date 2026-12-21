@@ -75,7 +75,7 @@ Deno.test('buy-item serializes competing purchases and records one debit and one
       assert.deepEqual(responses.map(r => r.status), [200, 403])
       assert.equal(responses[1].body.code, 'FORBIDDEN')
 
-      const player = { id: playerId, position: 7, coins: 0 }
+      const player = { id: playerId, userId: id, position: 7, coins: 0 }
       const saved = await db.query(`
         SELECT p.id, p.coins, i.id AS copy, i.item_id, i.created_at
         FROM public.players AS p
