@@ -1,0 +1,124 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="FontVariation" id="Bold"]
+variation_embolden = 1.0
+
+[sub_resource type="StyleBoxFlat" id="Backdrop"]
+bg_color = Color(0.085, 0.25, 0.68, 1)
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 31
+content_margin_top = 28
+content_margin_right = 31
+content_margin_bottom = 28
+bg_color = Color(0.063, 0.145, 0.525, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="Field"]
+content_margin_left = 18
+content_margin_right = 18
+bg_color = Color(0.945, 0.984, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="CardHover"]
+content_margin_left = 18
+content_margin_right = 18
+bg_color = Color(0.82, 0.93, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Action"]
+bg_color = Color(1, 0.741, 0.027, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(1, 0.816, 0.129, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.961, 0.659, 0.035, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+bg_color = Color(0.553, 0.667, 0.792, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.18, 0.78, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[resource]
+default_font_size = 18
+Panel/styles/panel = SubResource("Backdrop")
+PanelContainer/styles/panel = SubResource("Panel")
+MenuPadding/base_type = &"MarginContainer"
+MenuPadding/constants/margin_left = 14
+MenuPadding/constants/margin_top = 24
+MenuPadding/constants/margin_right = 14
+MenuPadding/constants/margin_bottom = 24
+ListInset/base_type = &"MarginContainer"
+ListInset/constants/margin_right = 8
+VBoxContainer/constants/separation = 18
+CheckBox/constants/h_separation = 8
+CheckBox/colors/checkbox_unchecked_color = Color(10, 10, 10, 1)
+MenuTitle/base_type = &"Label"
+MenuTitle/fonts/font = SubResource("Bold")
+MenuTitle/font_sizes/font_size = 36
+LineEdit/colors/font_color = Color(0.063, 0.153, 0.412, 1)
+LineEdit/colors/font_uneditable_color = Color(0.32, 0.41, 0.56, 1)
+LineEdit/colors/font_placeholder_color = Color(0.322, 0.424, 0.596, 1)
+LineEdit/colors/caret_color = Color(0.071, 0.349, 0.835, 1)
+LineEdit/colors/selection_color = Color(0.537, 0.816, 0.996, 1)
+LineEdit/styles/normal = SubResource("Field")
+LineEdit/styles/read_only = SubResource("Field")
+LineEdit/styles/focus = SubResource("Focus")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/colors/font_color = Color(0.337, 0.145, 0.024, 1)
+PrimaryButton/colors/font_hover_color = Color(0.337, 0.145, 0.024, 1)
+PrimaryButton/colors/font_focus_color = Color(0.337, 0.145, 0.024, 1)
+PrimaryButton/colors/font_pressed_color = Color(0.337, 0.145, 0.024, 1)
+PrimaryButton/colors/font_disabled_color = Color(0.184, 0.255, 0.376, 1)
+PrimaryButton/font_sizes/font_size = 24
+PrimaryButton/fonts/font = SubResource("Bold")
+PrimaryButton/styles/normal = SubResource("Action")
+PrimaryButton/styles/hover = SubResource("Hover")
+PrimaryButton/styles/pressed = SubResource("Pressed")
+PrimaryButton/styles/disabled = SubResource("Disabled")
+PrimaryButton/styles/focus = SubResource("Focus")
+GameCard/base_type = &"Button"
+GameCard/colors/font_color = Color(0.06, 0.17, 0.48, 1)
+GameCard/colors/font_hover_color = Color(0.03, 0.25, 0.64, 1)
+GameCard/colors/font_focus_color = Color(0.03, 0.25, 0.64, 1)
+GameCard/colors/font_pressed_color = Color(0.06, 0.17, 0.48, 1)
+GameCard/styles/normal = SubResource("Field")
+GameCard/styles/hover = SubResource("CardHover")
+GameCard/styles/pressed = SubResource("CardHover")
+GameCard/styles/focus = SubResource("Focus")

@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 GameState="*res://scripts/game/game_state.gd"
+UI="*res://scenes/ui/ui.tscn"
 
 [internationalization]
 

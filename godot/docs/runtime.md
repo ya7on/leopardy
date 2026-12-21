@@ -1,14 +1,14 @@
 # Runtime
 
-Open `godot/project.godot` in Godot 4.8 and press F5. The main scene keeps
+Open `godot/project.godot` in Godot 4.8 and press F5. `AuthScreen` keeps
 the sign-in form hidden while restoring a saved session. A successful restore
 opens the games screen directly. If there is no saved token or restoration
-fails, the form appears over a slowly drifting blue leopard print.
+fails, the form appears on a solid blue background.
 Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen. On short screens the form scrolls
-vertically and follows keyboard focus. Status messages appear below the button.
+vertically and follows keyboard focus.
 
 **Remember me** is off by default. Checking it saves only the refresh token
 in plain text in `user://auth.token`. On startup or browser reload the client
@@ -18,6 +18,18 @@ session stays in memory. There is no background refresh or sign-out button.
 A rejected token is removed.
 A network failure leaves it available for the next launch. Signing in
 successfully with the box unchecked removes any previously saved token.
+
+## Loading and errors
+
+The sign-in form and games list share the `UI` autoload.
+Each call to `UI.show_loading()` starts a loading operation. A spinner covers
+the current screen until every caller has called `UI.hide_loading()`. This
+keeps the spinner visible when sign-in starts loading the games list.
+
+Screens call `UI.show_error()` with a translation key. The first error opens
+immediately and focuses the confirm button. When the user confirms, the
+popup emits `closed` and queues itself for deletion. The UI listens for
+`closed` to show the next error in arrival order.
 
 ## Local sign-in
 
@@ -39,38 +51,20 @@ The screen calls `list-games` once and lists game names in server order.
 The panel grows to fit short lists. Longer lists scroll under a fixed title,
 and keyboard focus keeps the selected card in view.
 The local account should see **Тестовая игра**. Games without a name appear
-as **Untitled**. The screen shows a message while loading, when the list
-is empty or when the request fails.
+as **Untitled**. An empty list shows a message. If the request fails, dismiss
+the error and press **Try again** to reload the list.
 
-Selecting a card calls `get-board` with the game's `boardId`. The cards
-give way to a loading message. If the request fails, the cards reappear
-with an error and focus returns to the selected card for retry.
-On success, `Main` displays the 3D board without pawns, a HUD or gameplay
-controls. The client does not connect to Realtime.
+Selecting a card opens the field immediately. It makes no additional API
+requests, leaves `GameState` unchanged and does not connect to Realtime.
 
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
 Gusts move across the meadow. Grass and flower stems bend faster than the
-treetops. The road and tiles stay still in the wind.
-The start at position zero is a white square platform with rounded
-corners. It is 1.7 times as wide as a round tile and shares the road's color.
-If the board defines a tile at zero, its tooltip still describes that tile.
-The other tiles are round with white rims.
-Bonus tiles are teal, penalties are coral and gifts are yellow. The finish
-has a 4×4 graphite and ivory checkerboard and its own tooltip. It sits one
-position beyond the highest tile returned by `get-board`. The last regular
-tile keeps its color and tooltip.
-
-Hover over the start, a tile or the finish to see its name and description.
-The tooltip follows the pointer and disappears over the scenery or outside
-the window. The game checks the object under the pointer even when only the
-camera moves.
-
-Tiles follow ascending position order. Their centers are equally spaced
-along the full length of the curve, even when position numbers have gaps.
-The local board has ten tiles plus the start and finish. The orthographic camera
-looks down at about 45 degrees and sways gently over an 18-second cycle,
+treetops.
+The field shows a white starting platform with rounded corners. It has
+no generated tiles, finish marker, pawns or gameplay controls.
+The orthographic camera looks down at about 45 degrees and sways gently over an 18-second cycle,
 keeping the center of the board in place. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
 Depth fog softens the far edge. The 3D view uses 4× MSAA

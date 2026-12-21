@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="GameCard" type="Button"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 60)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"GameCard"
+alignment = 0
+autowrap_mode = 3
