@@ -14,13 +14,12 @@ theme = ExtResource("3_theme")
 script = ExtResource("1_games")
 game_card_scene = ExtResource("2_card")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.085, 0.25, 0.68, 1)
 
 [node name="Padding" type="MarginContainer" parent="."]
 custom_maximum_size = Vector2(560, 300)
@@ -31,64 +30,42 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 60
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 28
+theme_type_variation = &"MenuPadding"
 
 [node name="Frame" type="PanelContainer" parent="Padding"]
 layout_mode = 2
-theme_type_variation = &"MenuFrame"
 
-[node name="Interior" type="PanelContainer" parent="Padding/Frame"]
+[node name="List" type="VBoxContainer" parent="Padding/Frame"]
 layout_mode = 2
-theme_type_variation = &"MenuInterior"
 
-[node name="List" type="VBoxContainer" parent="Padding/Frame/Interior"]
+[node name="Title" type="Label" parent="Padding/Frame/List"]
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Header" type="Control" parent="Padding/Frame/Interior/List"]
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Title" type="Label" parent="Padding/Frame/Interior/List/Header"]
-custom_minimum_size = Vector2(234, 0)
-layout_mode = 1
-anchor_left = 0.075
-anchor_right = 0.925
-grow_horizontal = 2
-offset_top = -52.0
-offset_bottom = 26.0
 theme_type_variation = &"MenuTitle"
-theme_override_font_sizes/font_size = 36
 text = "GAMES_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Message" type="Label" parent="Padding/Frame/Interior/List"]
+[node name="Message" type="Label" parent="Padding/Frame/List"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.914, 0.6, 1)
 text = "GAMES_EMPTY"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Retry" type="Button" parent="Padding/Frame/Interior/List"]
+[node name="Retry" type="Button" parent="Padding/Frame/List"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(246, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
-theme_type_variation = &"GoldButton"
+theme_type_variation = &"PrimaryButton"
 text = "GAMES_RETRY"
 
-[node name="Scroll" type="ScrollContainer" parent="Padding/Frame/Interior/List"]
+[node name="Scroll" type="ScrollContainer" parent="Padding/Frame/List"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -96,20 +73,16 @@ size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Inset" type="MarginContainer" parent="Padding/Frame/Interior/List/Scroll"]
+[node name="Inset" type="MarginContainer" parent="Padding/Frame/List/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 3
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_type_variation = &"ListInset"
 
-[node name="Cards" type="VBoxContainer" parent="Padding/Frame/Interior/List/Scroll/Inset"]
+[node name="Cards" type="VBoxContainer" parent="Padding/Frame/List/Scroll/Inset"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 16
 
 [connection signal="minimum_size_changed" from="Padding" to="." method="_fit_panel"]
-[connection signal="pressed" from="Padding/Frame/Interior/List/Retry" to="." method="load_games"]
-[connection signal="minimum_size_changed" from="Padding/Frame/Interior/List/Scroll/Inset" to="." method="_fit_panel"]
+[connection signal="pressed" from="Padding/Frame/List/Retry" to="." method="load_games"]
+[connection signal="minimum_size_changed" from="Padding/Frame/List/Scroll/Inset" to="." method="_fit_panel"]
