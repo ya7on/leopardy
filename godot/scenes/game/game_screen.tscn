@@ -59,9 +59,7 @@ height = 0.098
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
 
-[node name="CameraPivot" type="Node3D" parent="."]
-
-[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+[node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 22, 22)
 rotation_degrees = Vector3(-45, 0, 0)
 keep_aspect = 0
