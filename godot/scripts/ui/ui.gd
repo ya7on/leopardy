@@ -7,7 +7,6 @@ extends CanvasLayer
 
 var _errors: Array[String] = []
 var _popup: ErrorPopup
-var _previous_focus: Control
 var _loading_count := 0
 
 
@@ -31,16 +30,9 @@ func hide_loading() -> void:
 
 
 func _show_next() -> void:
-	if _popup:
-		return
-	if _errors.is_empty():
-		if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():
-			_previous_focus.grab_focus()
-		_previous_focus = null
+	if _popup or _errors.is_empty():
 		return
 
-	if not _previous_focus:
-		_previous_focus = get_viewport().gui_get_focus_owner()
 	_popup = error_popup_scene.instantiate()
 	_popup.closed.connect(_on_popup_closed)
 	add_child(_popup)

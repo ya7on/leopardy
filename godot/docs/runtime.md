@@ -29,8 +29,7 @@ keeps the spinner visible when sign-in starts loading the games list.
 Screens call `UI.show_error()` with a translation key. The first error opens
 immediately. Each popup blocks input to the screen behind it. Clicking the
 confirm button or pressing Enter makes the popup emit `closed`. The UI removes
-it before creating the next one in arrival order. After the last error closes,
-focus returns to the previous control if it is still visible.
+it before creating the next one in arrival order.
 
 ## Local sign-in
 
