@@ -7,25 +7,31 @@ signal game_selected(game: Game, board: GetBoardResponse)
 
 @export var game_card_scene: PackedScene
 
+var functions: SupabaseFunctions
+
 
 ## Loads the game names for the current session.
-func load_games(functions: SupabaseFunctions) -> void:
+func load_games() -> void:
+	%Retry.hide()
+	UI.show_loading()
 	var result := await functions.invoke("list-games")
+	UI.hide_loading()
 	if result.error != null:
-		%Message.text = "GAMES_FAILED"
+		%Retry.show()
+		%Retry.grab_focus()
+		UI.show_error("GAMES_FAILED")
 		return
 
 	var response := ListGamesResponse.new(result.data)
 	if response.games.is_empty():
-		%Message.text = "GAMES_EMPTY"
+		%Message.show()
 		return
 
 	for game: Game in response.games:
 		var card: Button = game_card_scene.instantiate()
 		card.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
-		card.pressed.connect(_on_card_pressed.bind(card, game, functions))
+		card.pressed.connect(func() -> void: _load_board(game))
 		%Cards.add_child(card)
-	%Message.hide()
 	%Scroll.show()
 
 
@@ -37,18 +43,12 @@ func _fit_panel() -> void:
 	$Padding.custom_maximum_size.y = clampf(height, 300.0, 556.0)
 
 
-func _on_card_pressed(card: Button, game: Game, functions: SupabaseFunctions) -> void:
-	%Scroll.hide()
-	%Message.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	%Message.text = "BOARD_LOADING"
-	%Message.show()
+func _load_board(game: Game) -> void:
+	UI.show_loading()
 	var result := await functions.invoke("get-board", {"boardId": game.board_id})
+	UI.hide_loading()
 	if result.error != null:
-		%Message.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		%Message.text = "BOARD_FAILED"
-		%Scroll.show()
-		card.grab_focus.call_deferred()
+		UI.show_error("BOARD_FAILED")
 		return
 
-	%Message.hide()
 	game_selected.emit(game, GetBoardResponse.new(result.data))

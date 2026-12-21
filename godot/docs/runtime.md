@@ -8,7 +8,7 @@ Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
 Successful sign-in opens the games screen. On short screens the form scrolls
-vertically and follows keyboard focus. Status messages appear below the button.
+vertically and follows keyboard focus.
 
 **Remember me** is off by default. Checking it saves only the refresh token
 in plain text in `user://auth.token`. On startup or browser reload the client
@@ -18,6 +18,17 @@ session stays in memory. There is no background refresh or sign-out button.
 A rejected token is removed.
 A network failure leaves it available for the next launch. Signing in
 successfully with the box unchecked removes any previously saved token.
+
+## Loading and errors
+
+The sign-in form and games list share the `UI` autoload.
+Each call to `UI.show_loading()` starts a loading operation. A spinner covers
+the current screen until every caller has called `UI.hide_loading()`. This
+keeps the spinner visible when sign-in starts loading the games list.
+
+Screens call `UI.show_error()` with a translation key. The first error opens
+immediately. Dismissing it shows the next error in arrival order. After the last
+error closes, focus returns to the previous control if it is still visible.
 
 ## Local sign-in
 
@@ -39,12 +50,11 @@ The screen calls `list-games` once and lists game names in server order.
 The panel grows to fit short lists. Longer lists scroll under a fixed title,
 and keyboard focus keeps the selected card in view.
 The local account should see **Тестовая игра**. Games without a name appear
-as **Untitled**. The screen shows a message while loading, when the list
-is empty or when the request fails.
+as **Untitled**. An empty list shows a message. If the request fails, dismiss
+the error and press **Try again** to reload the list.
 
 Selecting a card calls `get-board` with the game's `boardId`. The cards
-give way to a loading message. If the request fails, the cards reappear
-with an error and focus returns to the selected card for retry.
+stay behind the spinner. If the request fails, dismiss the error to retry.
 On success, `Main` displays the 3D board without pawns, a HUD or gameplay
 controls. The client does not connect to Realtime.
 

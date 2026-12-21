@@ -21,8 +21,9 @@ func _ready() -> void:
 
 func _on_signed_in(supabase: Supabase) -> void:
 	$AuthScreen.hide()
+	$GamesScreen.functions = supabase.functions
 	$GamesScreen.show()
-	$GamesScreen.load_games(supabase.functions)
+	$GamesScreen.load_games()
 
 
 func _on_game_selected(_game: Game, board: GetBoardResponse) -> void:

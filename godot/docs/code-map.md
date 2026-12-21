@@ -7,6 +7,9 @@
   with the board returned by `get-board`.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
+- `scenes/menu/ui.tscn` and `scripts/menu/ui.gd` provide the `UI` autoload.
+  It queues messages for `scenes/menu/error_popup.tscn` and counts pending
+  requests for the spinner drawn by `scripts/menu/loading_overlay.gd`.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
   board tooltips, inventory, rewards and errors.
   In the same directory, `backdrop.gdshader` animates the leopard print and
@@ -80,7 +83,6 @@ running board scene.
 - `scenes/game/inventory_popup.tscn` and `scenes/game/inventory_slot.tscn`
   provide the inventory and confirmation layouts without data loading
   or item actions.
-- `scenes/menu/error_popup.tscn` displays a localized error message.
 
 ## Assets and export
 

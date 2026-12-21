@@ -132,15 +132,6 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"GoldButton"
 text = "AUTH_LOGIN"
 
-[node name="Message" type="Label" parent="Scroll/Padding/Frame/Interior/Form"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.914, 0.6, 1)
-theme_override_font_sizes/font_size = 17
-horizontal_alignment = 1
-autowrap_mode = 3
-
 [connection signal="resized" from="." to="." method="_on_resized"]
 [connection signal="text_submitted" from="Scroll/Padding/Frame/Interior/Form/Email" to="." method="_submit" unbinds=1]
 [connection signal="text_submitted" from="Scroll/Padding/Frame/Interior/Form/Password" to="." method="_submit" unbinds=1]
