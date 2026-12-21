@@ -27,9 +27,9 @@ the current screen until every caller has called `UI.hide_loading()`. This
 keeps the spinner visible when sign-in starts loading the games list.
 
 Screens call `UI.show_error()` with a translation key. The first error opens
-immediately. Each popup blocks input to the screen behind it. Clicking the
-confirm button or pressing Enter makes the popup emit `closed`. The UI removes
-it before creating the next one in arrival order.
+immediately and focuses the confirm button. Activating the button makes
+the popup emit `closed`. The UI removes it before creating the next one
+in arrival order.
 
 ## Local sign-in
 

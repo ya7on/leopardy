@@ -10,7 +10,8 @@
 - `scenes/ui/ui.tscn` and `scripts/ui/ui.gd` provide the `UI` autoload.
   It creates one `scenes/ui/error_popup.tscn` instance per queued message
   and counts pending requests for the spinner. `scripts/ui/error_popup.gd`
-  and `scripts/ui/loading_overlay.gd` handle input for their own overlays.
+  focuses the confirm button. `scripts/ui/loading_overlay.gd` handles input
+  while loading.
 - `scenes/ui/menu_theme.tres` styles the sign-in screen, games list and errors.
 - In `shaders/ui/`, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.

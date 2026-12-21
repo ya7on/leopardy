@@ -6,15 +6,6 @@ extends ColorRect
 signal closed
 
 
-func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
-		return
-	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
-		get_viewport().set_input_as_handled()
-		if event.is_action_pressed("ui_accept"):
-			_close()
-
-
 ## Display a localized error over the current screen.
 func show_error(message: String) -> void:
 	%Message.text = message
