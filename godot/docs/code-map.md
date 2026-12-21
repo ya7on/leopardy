@@ -13,8 +13,6 @@
   focuses the confirm button. `scripts/ui/loading_overlay.gd` handles input
   while loading.
 - `scenes/ui/menu_theme.tres` styles the sign-in screen, games list and errors.
-- In `shaders/ui/`, `backdrop.gdshader` animates the leopard print and
-  `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and load the selected board with `get-board`.

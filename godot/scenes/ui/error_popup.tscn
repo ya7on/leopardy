@@ -2,10 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/ui/error_popup.gd" id="1_popup"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://shaders/ui/gloss.gdshader" id="3_gloss"]
-
-[sub_resource type="ShaderMaterial" id="Gloss"]
-shader = ExtResource("3_gloss")
 
 [sub_resource type="StyleBoxFlat" id="RedFrame"]
 content_margin_left = 12
@@ -93,7 +89,6 @@ custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Frame/Content/Header"]
-material = SubResource("Gloss")
 layout_mode = 1
 anchor_left = 0.16
 anchor_right = 0.84
@@ -119,7 +114,6 @@ autowrap_mode = 3
 
 [node name="Confirm" type="Button" parent="Frame/Content"]
 unique_name_in_owner = true
-material = SubResource("Gloss")
 custom_minimum_size = Vector2(246, 60)
 layout_mode = 2
 size_flags_horizontal = 4

@@ -1,15 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
-[ext_resource type="Shader" path="res://shaders/ui/backdrop.gdshader" id="2_backdrop"]
-[ext_resource type="Shader" path="res://shaders/ui/gloss.gdshader" id="3_gloss"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="4_theme"]
-
-[sub_resource type="ShaderMaterial" id="Backdrop"]
-shader = ExtResource("2_backdrop")
-
-[sub_resource type="ShaderMaterial" id="Gloss"]
-shader = ExtResource("3_gloss")
 
 [sub_resource type="StyleBoxFlat" id="CheckboxFrame"]
 bg_color = Color(0.31, 0.68, 1, 1)
@@ -33,12 +25,12 @@ theme = ExtResource("4_theme")
 script = ExtResource("1_auth")
 
 [node name="Backdrop" type="ColorRect" parent="."]
-material = SubResource("Backdrop")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+color = Color(0.085, 0.25, 0.68, 1)
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 layout_mode = 1
@@ -75,7 +67,6 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Scroll/Padding/Frame/Interior/Form/Header"]
-material = SubResource("Gloss")
 custom_minimum_size = Vector2(234, 0)
 layout_mode = 1
 anchor_left = 0.075
@@ -125,7 +116,6 @@ theme_override_styles/panel = SubResource("CheckboxFrame")
 
 [node name="LoginButton" type="Button" parent="Scroll/Padding/Frame/Interior/Form"]
 unique_name_in_owner = true
-material = SubResource("Gloss")
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 mouse_default_cursor_shape = 2

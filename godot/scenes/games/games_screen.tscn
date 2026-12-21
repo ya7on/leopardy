@@ -3,14 +3,6 @@
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 [ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="3_theme"]
-[ext_resource type="Shader" path="res://shaders/ui/backdrop.gdshader" id="4_backdrop"]
-[ext_resource type="Shader" path="res://shaders/ui/gloss.gdshader" id="5_gloss"]
-
-[sub_resource type="ShaderMaterial" id="Backdrop"]
-shader = ExtResource("4_backdrop")
-
-[sub_resource type="ShaderMaterial" id="Gloss"]
-shader = ExtResource("5_gloss")
 
 [node name="GamesScreen" type="Control"]
 anchors_preset = 15
@@ -23,12 +15,12 @@ script = ExtResource("1_games")
 game_card_scene = ExtResource("2_card")
 
 [node name="Backdrop" type="ColorRect" parent="."]
-material = SubResource("Backdrop")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+color = Color(0.085, 0.25, 0.68, 1)
 
 [node name="Padding" type="MarginContainer" parent="."]
 custom_maximum_size = Vector2(560, 300)
@@ -62,7 +54,6 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Padding/Frame/Interior/List/Header"]
-material = SubResource("Gloss")
 custom_minimum_size = Vector2(234, 0)
 layout_mode = 1
 anchor_left = 0.075
@@ -90,7 +81,6 @@ autowrap_mode = 3
 [node name="Retry" type="Button" parent="Padding/Frame/Interior/List"]
 unique_name_in_owner = true
 visible = false
-material = SubResource("Gloss")
 custom_minimum_size = Vector2(246, 60)
 layout_mode = 2
 size_flags_horizontal = 4
