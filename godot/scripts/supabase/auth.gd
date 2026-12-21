@@ -10,17 +10,11 @@ enum SignInResult { SUCCESS, INVALID_CREDENTIALS, FAILED }
 
 var session: Dictionary = {}
 
-var _supabase: Supabase
-
-
-func _init(supabase: Supabase) -> void:
-	_supabase = supabase
-
 
 ## Exchanges an email and password for a session without persisting credentials.
 func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	var body := {"email": email, "password": password}
-	var result := await _supabase.post("/auth/v1/token?grant_type=password", body)
+	var result := await Supabase.post("/auth/v1/token?grant_type=password", body)
 	if result.status == 400 and result.error.get("error_code") == "invalid_credentials":
 		return SignInResult.INVALID_CREDENTIALS
 	if result.status != 200 or result.error != null:
@@ -35,7 +29,7 @@ func restore_session() -> bool:
 		return false
 
 	var body := {"refresh_token": token}
-	var result := await _supabase.post("/auth/v1/token?grant_type=refresh_token", body)
+	var result := await Supabase.post("/auth/v1/token?grant_type=refresh_token", body)
 	if result.status == 200 and result.error == null:
 		return _set_session(result.data, true) == SignInResult.SUCCESS
 	if result.status in [400, 401, 403]:

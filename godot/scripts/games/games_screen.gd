@@ -7,8 +7,6 @@ signal game_selected(game_id: String)
 
 @export var game_card_scene: PackedScene
 
-var functions: SupabaseFunctions
-
 
 ## Clears old cards and requests the current user's games.
 func open() -> void:
@@ -28,7 +26,7 @@ func close() -> void:
 func _load_games() -> void:
 	%Retry.hide()
 	UI.show_loading()
-	var result := await functions.invoke("list-games")
+	var result := await Supabase.functions.invoke("list-games")
 	UI.hide_loading()
 	if result.error != null:
 		%Retry.show()

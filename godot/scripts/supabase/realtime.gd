@@ -11,7 +11,6 @@ const HEARTBEAT_MS := 25000
 const RETRY_MS := 5000
 
 var _url: String
-var _auth: SupabaseAuth
 var _topics: Array[String]
 var _socket: WebSocketPeer
 var _connecting := false
@@ -20,11 +19,10 @@ var _retry_at := 0
 var _heartbeat_at := 0
 
 
-func _init(url: String, publishable_key: String, auth: SupabaseAuth) -> void:
+func _init(url: String, publishable_key: String) -> void:
 	_url = url.replace("https://", "wss://").replace("http://", "ws://")
 	_url += "/realtime/v1/websocket"
 	_url += "?apikey=" + publishable_key.uri_encode() + "&vsn=1.0.0"
-	_auth = auth
 
 
 func _ready() -> void:
@@ -36,7 +34,7 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Time.get_unix_time_from_system() >= _auth.session.expires_at:
+	if Time.get_unix_time_from_system() >= Supabase.auth.session.expires_at:
 		push_warning("[Realtime] Session expired")
 		stop()
 		return
@@ -100,7 +98,7 @@ func _retry(reason: String) -> void:
 func _join_topics() -> void:
 	print("[Realtime] Connected")
 	_heartbeat_at = Time.get_ticks_msec() + HEARTBEAT_MS
-	var payload := {"config": {"private": true}, "access_token": _auth.session.access_token}
+	var payload := {"config": {"private": true}, "access_token": Supabase.auth.session.access_token}
 	for topic in _topics:
 		if not _send("realtime:" + topic, "phx_join", payload):
 			return

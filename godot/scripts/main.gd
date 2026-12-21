@@ -7,9 +7,8 @@ func _ready() -> void:
 	$AuthScreen.open()
 
 
-func _on_signed_in(functions: SupabaseFunctions) -> void:
+func _on_signed_in() -> void:
 	$AuthScreen.close()
-	$GamesScreen.functions = functions
 	$GamesScreen.open()
 
 

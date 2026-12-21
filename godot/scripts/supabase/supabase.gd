@@ -1,21 +1,31 @@
-class_name Supabase
 extends Node
-## Owns the Supabase client for one project.
+## Shares the project's Supabase clients across scenes.
 
 var auth: SupabaseAuth
 var functions: SupabaseFunctions
+var realtime: SupabaseRealtime
 
-var _http := Http.new()
+var _http: Http
 var _url: String
 var _publishable_key: String
 
 
-func _init(url: String, publishable_key: String) -> void:
+func _ready() -> void:
+	var url := str(ProjectSettings.get_setting_with_override("supabase/url"))
+	var allow_http: bool = ProjectSettings.get_setting_with_override("supabase/allow_http")
+	if not url.begins_with("https://") and not (allow_http and url.begins_with("http://")):
+		OS.alert(tr("SUPABASE_INVALID_URL"), tr("STARTUP_ERROR_TITLE"))
+		get_tree().quit(1)
+		return
+
 	_url = url.trim_suffix("/")
-	_publishable_key = publishable_key
+	_publishable_key = ProjectSettings.get_setting_with_override("supabase/publishable_key")
+	_http = Http.new()
 	add_child(_http)
-	auth = SupabaseAuth.new(self)
-	functions = SupabaseFunctions.new(self)
+	auth = SupabaseAuth.new()
+	functions = SupabaseFunctions.new()
+	realtime = SupabaseRealtime.new(_url, _publishable_key)
+	add_child(realtime)
 
 
 ## Posts JSON with the current access token when signed in.

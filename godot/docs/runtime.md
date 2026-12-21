@@ -1,9 +1,12 @@
 # Runtime
 
-Open `godot/project.godot` in Godot 4.8 and press F5. `AuthScreen` keeps
-the sign-in form hidden while restoring a saved session. A successful restore
-opens the games screen directly. If there is no saved token or restoration
-fails, the form appears on a solid blue background.
+Open `godot/project.godot` in Godot 4.8 and press F5. The `Supabase` autoload
+initializes `Supabase.auth`, `Supabase.functions` and `Supabase.realtime`
+before the main scene loads. They share one session across screens.
+
+`AuthScreen` keeps the sign-in form hidden while restoring a saved session.
+A successful restore opens the games screen directly. If there is no saved
+token or restoration fails, the form appears on a solid blue background.
 Click the sign-in button or press Enter in either
 field to submit the credentials to Supabase Auth. The form ignores repeated
 submissions while waiting and clears the password after each attempt.
@@ -20,6 +23,12 @@ A network failure leaves it available for the next launch. Signing in
 successfully with the box unchecked removes any previously saved token.
 
 ## Loading and errors
+
+Before restoring a session, `Supabase` checks only the URL scheme.
+It accepts `https://` and allows `http://` when `supabase/allow_http` is enabled.
+An unsupported scheme triggers a localized system alert before sign-in.
+Dismissing it stops the game with exit code 1. On the Web, the browser tab
+stays open. There is no startup health request.
 
 The sign-in form and games list share the `UI` autoload.
 Each call to `UI.show_loading()` starts a loading operation. A spinner covers
@@ -48,7 +57,8 @@ service role key there.
 
 Try an incorrect password, then retry with the local account's password.
 The form should show a credentials error and then give way to **My games**.
-The screen calls `list-games` once and lists game names in server order.
+The screen calls `Supabase.functions.invoke("list-games")` once and lists
+game names in server order.
 The centered list panel adapts to the window up to 560 by 556 pixels including
 padding. Cards scroll under a fixed title, and keyboard focus keeps the
 selected card in view.
