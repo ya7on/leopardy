@@ -18,7 +18,8 @@
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
 - `scripts/game/game_screen.gd` loads the game, the caller's private state and
-  all players into `GameState` before showing the field.
+  all players into `GameState`. It fetches the board and places instances of
+  `scenes/game/tile.tscn` under `Path3D/Tiles` before showing the field.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white starting platform.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -60,8 +61,6 @@
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 
 ## Standalone visuals
-
-- `scenes/game/tile.tscn` contains the round tile model.
 
 - `scenes/game/pawns/classic.tscn` contains the default pawn model.
   The board does not instantiate it.

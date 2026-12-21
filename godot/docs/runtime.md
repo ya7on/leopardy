@@ -71,12 +71,12 @@ the error and press **Try again** to reload the list.
 
 Selecting a card closes the list. `GameScreen.open(game_id)` shows the spinner
 and calls `get-game`, `get-my-player` and `list-players` in order. Each request
-sends the selected `gameId`. This refreshes the game even if the list has
-been open for a while.
+sends the selected `gameId`. The screen then calls `get-board` with the
+`boardId` returned by `get-game`.
 
-After all three requests succeed, the screen clears the previous `GameState`,
-stores the current player's private state, the game and all players, then shows
-the field. The screen does not connect to Realtime.
+After all four requests succeed, the screen clears the previous `GameState`,
+stores the current player's private state, the game and all players, then
+places the tiles and shows the field. The screen does not connect to Realtime.
 
 `GameState.player_private` holds `game_id`, `player_id` and `last_roll_at`.
 The last roll time is a UTC timestamp or an empty string before the first roll.
@@ -90,8 +90,15 @@ stays open.
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
-The field shows a white starting platform with rounded corners. It has
-no generated tiles, finish marker, pawns or gameplay controls.
+The white starting platform marks position 0. The last point of the road
+is reserved for the finish, one step past the highest tile position.
+There is no finish marker, pawn or gameplay control yet.
+
+Each opening clears the previous tiles. For each positive position, the
+screen places a round tile at that many steps along the curve. Steps are
+equal in length, so missing positions leave gaps. An empty board shows
+only the road and starting platform against the scenery.
+
 The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
 Depth fog softens the far edge. The 3D view uses 4× MSAA
