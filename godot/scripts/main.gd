@@ -28,7 +28,7 @@ func _on_signed_in(supabase: Supabase) -> void:
 func _on_game_selected(game: Game, board: GetBoardResponse, players: Array[Player]) -> void:
 	$GamesScreen.hide()
 	var state: GameState = $GameScreen.state
-	state.game = game
+	state.update_game(game)
 	for player in players:
 		state.upsert_player(player)
 	$GameScreen.show_board(board)

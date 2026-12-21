@@ -2,18 +2,20 @@ class_name GameState
 extends RefCounted
 ## Holds one game and its players keyed by player ID.
 
-## Emitted after assigning the game. The first assignment has no previous game.
+## Emitted after storing the game. The first update has no previous game.
 signal game_updated(previous: Game, current: Game)
 ## Emitted after storing a player. The first update for each ID has no previous player.
 signal player_updated(previous: Player, current: Player)
 
-var game: Game:
-	set(value):
-		var previous := game
-		game = value
-		game_updated.emit(previous, game)
-
+var game: Game
 var players: Dictionary[String, Player] = {}
+
+
+## Stores the latest game before notifying listeners.
+func update_game(current: Game) -> void:
+	var previous := game
+	game = current
+	game_updated.emit(previous, current)
 
 
 ## Stores the latest player before notifying listeners.

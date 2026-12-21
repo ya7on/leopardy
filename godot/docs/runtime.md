@@ -48,9 +48,9 @@ The cards give way to a loading message. If any request fails, the cards
 reappear with an error and focus returns to the selected card for retry.
 The game state stays unchanged.
 
-Once all requests succeed, `Main` stores the game in `GameScreen.state.game`,
-which emits `game_updated(previous, current)`. It then stores each player in
-`GameScreen.state.players` by player ID, in server order. Each write emits
+Once all requests succeed, `Main` calls `GameScreen.state.update_game()` to
+store the game and emit `game_updated(previous, current)`. It then calls
+`upsert_player()` for each player in server order. Each call emits
 `player_updated(previous, current)` with the player already available by ID.
 On first load, both signals pass `null` as the previous value. The screen then
 displays the 3D board without pawns, a HUD or gameplay controls. The client

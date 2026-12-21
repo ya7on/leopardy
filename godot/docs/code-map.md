@@ -44,7 +44,7 @@
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
 - `scripts/game/game_state.gd` holds one game and its players keyed by player ID.
-  Assigning `game` emits `game_updated(previous, current)` after the change.
+  `update_game()` emits `game_updated(previous, current)` after storing the game.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
 - `scripts/models/list_players_response.gd` maps each entry in server order
   to a `Player` with an ID, position and coin balance in `scripts/models/player.gd`.
