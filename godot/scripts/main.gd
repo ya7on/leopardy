@@ -25,7 +25,10 @@ func _on_signed_in(supabase: Supabase) -> void:
 	$GamesScreen.load_games(supabase.functions)
 
 
-func _on_game_selected(game: Game, board: GetBoardResponse) -> void:
+func _on_game_selected(game: Game, board: GetBoardResponse, players: Array[Player]) -> void:
 	$GamesScreen.hide()
-	$GameScreen.state.game = game
+	var state: GameState = $GameScreen.state
+	state.game = game
+	for player in players:
+		state.upsert_player(player)
 	$GameScreen.show_board(board)

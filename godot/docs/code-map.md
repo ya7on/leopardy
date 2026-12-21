@@ -3,8 +3,8 @@
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
 - `scenes/main.tscn` and `scripts/main.gd` use the result of `restore_session()`
-  to choose the initial screen. Once the game and board load, `Main` assigns
-  the game to `GameScreen.state.game` and opens the board.
+  to choose the initial screen. Once loading succeeds, `Main` stores the game
+  and players in `GameScreen.state` and opens the board.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
@@ -13,7 +13,7 @@
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/games/game_card.tscn` button for
-  each game and call `get-game` followed by `get-board` on selection.
+  each game and call `get-game`, `get-board` and `list-players` on selection.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white platform and its matching hover polygon.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -45,7 +45,9 @@
   maps each game to snake_case fields and keeps UTC timestamps as strings.
 - `scripts/game/game_state.gd` holds one game and its players keyed by player ID.
   Assigning `game` emits `game_updated(previous, current)` after the change.
-  `scripts/models/player.gd` stores each player's ID, position and coin balance.
+  `upsert_player()` emits `player_updated(previous, current)` after each write.
+- `scripts/models/list_players_response.gd` maps each entry in server order
+  to a `Player` with an ID, position and coin balance in `scripts/models/player.gd`.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` builds project URLs and headers, adds the

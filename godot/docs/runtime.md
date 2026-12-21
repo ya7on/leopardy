@@ -43,14 +43,18 @@ as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
 Selecting a card calls `get-game` with the selected ID, then `get-board` with
-the `boardId` from the fresh game response. The cards give way to a loading
-message. If either request fails, the cards reappear with an error and focus
-returns to the selected card for retry. The game state stays unchanged.
+the `boardId` from the fresh game response, then `list-players` with the game ID.
+The cards give way to a loading message. If any request fails, the cards
+reappear with an error and focus returns to the selected card for retry.
+The game state stays unchanged.
 
-Once both requests succeed, `Main` stores the game in `GameScreen.state.game`.
-The state emits `game_updated(previous, current)` with a null previous game
-on first load. The screen then displays the 3D board without pawns, a HUD
-or gameplay controls. The client does not connect to Realtime.
+Once all requests succeed, `Main` stores the game in `GameScreen.state.game`,
+which emits `game_updated(previous, current)`. It then stores each player in
+`GameScreen.state.players` by player ID, in server order. Each write emits
+`player_updated(previous, current)` with the player already available by ID.
+On first load, both signals pass `null` as the previous value. The screen then
+displays the 3D board without pawns, a HUD or gameplay controls. The client
+does not connect to Realtime.
 
 ## Game field
 

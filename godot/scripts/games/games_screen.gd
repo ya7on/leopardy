@@ -2,8 +2,8 @@ class_name GamesScreen
 extends Control
 ## Displays the signed-in user's games in server order.
 
-## Emitted when the selected game and its board are ready.
-signal game_selected(game: Game, board: GetBoardResponse)
+## Emitted when the selected game, board and players are ready.
+signal game_selected(game: Game, board: GetBoardResponse, players: Array[Player])
 
 @export var game_card_scene: PackedScene
 
@@ -54,8 +54,15 @@ func _on_card_pressed(card: Button, game_id: String, functions: SupabaseFunction
 		_show_load_error(card, "BOARD_FAILED")
 		return
 
+	%Message.text = "PLAYERS_LOADING"
+	var players_result := await functions.invoke("list-players", {"gameId": game.id})
+	if players_result.error != null:
+		_show_load_error(card, "PLAYERS_FAILED")
+		return
+
+	var response := ListPlayersResponse.new(players_result.data)
 	%Message.hide()
-	game_selected.emit(game, GetBoardResponse.new(board_result.data))
+	game_selected.emit(game, GetBoardResponse.new(board_result.data), response.players)
 
 
 func _show_load_error(card: Button, message: String) -> void:
