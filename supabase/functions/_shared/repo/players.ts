@@ -64,7 +64,7 @@ type UpdateInput = { id: string; position: number; coins: number }
 export async function update(db: QueryExecutor, player: UpdateInput): Promise<PlayerRow> {
   const { rows } = await db.query<PlayerRow>(`
     UPDATE public.players
-    SET position = $2, coins = $3, updated_at = CLOCK_TIMESTAMP()
+    SET position = $2, coins = $3, updated_at = NOW()
     WHERE id = $1
     RETURNING *
   `, [player.id, player.position, player.coins])

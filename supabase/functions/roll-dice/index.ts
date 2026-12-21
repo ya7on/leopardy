@@ -42,9 +42,7 @@ export default {
       const result = await getDatabase().transaction<RollDiceResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
         const player = await players.getForUpdate(tx, { userId, gameId: game.id })
-        if (game.starts_at > new Date() || game.finished_at !== null) {
-          throw new ForbiddenError('Game is not active')
-        }
+        if (!game.is_active) throw new ForbiddenError('Game is not active')
 
         const participants = await players.listByGameId(tx, { gameId: player.game_id })
         const current = participants[game.turn_number % participants.length]
@@ -89,9 +87,9 @@ export default {
         })
 
         const updatedGame = await games.update(tx, {
-          ...game,
+          id: game.id,
           turn_number: game.turn_number + 1,
-          finished_at: finished ? new Date() : null,
+          finished,
         })
         await realtime.sendGame(tx, {
           gameId: player.game_id,

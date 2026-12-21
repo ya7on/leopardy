@@ -183,8 +183,14 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         assert.equal(roll.status, 200)
         assert.equal(denied.status, 403)
         assert.equal((await request(path, { gameId }, other.token)).status, 403, 'The game has ended')
-        const turns = await db.query('SELECT turn_number FROM public.games WHERE id = $1', [gameId])
+        const turns = await db.query(`
+          SELECT g.turn_number, g.finished_at = g.updated_at AND g.updated_at = p.updated_at AS same_time
+          FROM public.games AS g
+          JOIN public.players AS p ON p.game_id = g.id
+          WHERE p.id = $1
+        `, [winner.playerId])
         assert.equal(turns.rows[0].turn_number, 1, 'Only the winning roll counts')
+        assert.equal(turns.rows[0].same_time, true, 'The finish and both updates share one timestamp')
         assert.equal(roll.body.position, 6)
         assert.ok(roll.body.value >= 1 && roll.body.value <= 3)
         const saved = await db.query(`
