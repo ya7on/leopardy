@@ -17,8 +17,8 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
-- `scripts/game/game_screen.gd` loads the game, board, caller's private state
-  and all players into `GameState`. It places instances of
+- `scripts/game/game_screen.gd` loads the game, players and board into
+  `GameState`. It places instances of
   `scenes/game/tile.tscn` under `Path3D/Tiles` before showing the field.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -37,20 +37,17 @@
   flower patches. The terrain follows the current road layout.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
-  maps each game to snake_case fields and keeps UTC timestamps as strings.
+  maps `turnNumber` to `turn_number` and keeps UTC timestamps as strings.
 - `project.godot` registers `scripts/game/game_state.gd` as the `GameState` autoload.
-  It holds the active game, board, players keyed by ID and `player_private`.
+  It holds the active game, board and players keyed by player ID.
   `update_game()` emits `game_updated(previous, current)` after storing the game.
   `update_board()` emits `board_updated(previous, current)` after storing the board.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
-  `update_player_private()` emits `player_private_updated(previous, current)`
-  after storing the current player's private state.
 - `scripts/models/board.gd` maps the `get-board` response to an ordered array
   of tiles and computes the step count from start to finish.
   `scripts/models/tile.gd` stores the ID, position and kind.
-- `scripts/models/player.gd` stores each player's ID, position and coin balance.
-- `scripts/models/player_private.gd` maps the current player's game ID, player
-  ID and last roll time from `get-my-player`.
+- `scripts/models/player.gd` stores each player's ID, Auth user ID, position
+  and coin balance.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
 - `scripts/supabase/supabase.gd` is the `Supabase` autoload. It configures
