@@ -2,6 +2,9 @@ class_name GameScreen
 extends Node3D
 ## Loads the selected game and displays its field.
 
+@export_category("Board")
+@export var tile_scene: PackedScene
+
 
 ## Loads the game before showing the field. A failed request stops the game.
 func open(game_id: String) -> void:
@@ -21,16 +24,29 @@ func open(game_id: String) -> void:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
+	var board := await Supabase.functions.invoke("get-board", {"boardId": game.data.game.boardId})
+	if board.error != null:
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		return
+
 	GameState.clear()
 	GameState.update_player_private(PlayerPrivate.new(my_player.data))
 	GameState.update_game(Game.new(game.data.game))
+	GameState.update_board(Board.new(board.data))
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
+
+	var curve: Curve3D = $Path3D.curve
+	var step := curve.get_baked_length() / GameState.board.step_count
+	for entry in GameState.board.tiles:
+		var tile: Node3D = tile_scene.instantiate()
+		tile.position = curve.sample_baked(step * entry.position)
+		%Tiles.add_child(tile)
 
 	UI.hide_loading()
 	show()
 
 
-## Hides the field without unloading the scene.
+## Reserved for leaving the game.
 func close() -> void:
-	hide()
+	pass

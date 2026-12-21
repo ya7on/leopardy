@@ -69,14 +69,18 @@ the error and press **Try again** to reload the list.
 
 ## Opening a game
 
-Selecting a card closes the list. `GameScreen.open(game_id)` shows the spinner
+Selecting a card closes the list and creates a hidden `GameScreen` instance.
+`GameScreen.open(game_id)` shows the spinner
 and calls `get-game`, `get-my-player` and `list-players` in order. Each request
-sends the selected `gameId`. This refreshes the game even if the list has
-been open for a while.
+sends the selected `gameId`. The screen then calls `get-board` with the
+`boardId` returned by `get-game`.
 
-After all three requests succeed, the screen clears the previous `GameState`,
-stores the current player's private state, the game and all players, then shows
-the field. The screen does not connect to Realtime.
+After all four requests succeed, the screen clears the previous `GameState`,
+stores the current player's private state, game, board and players, then
+places the tiles and shows the field. The screen does not connect to Realtime.
+
+`GameState.board` holds the board ID, name and all tiles in ascending position
+order. The screen reads `GameState.board.tiles` to place the tiles.
 
 `GameState.player_private` holds `game_id`, `player_id` and `last_roll_at`.
 The last roll time is a UTC timestamp or an empty string before the first roll.
@@ -90,8 +94,16 @@ stays open.
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
-The field shows a white starting platform with rounded corners. It has
-no generated tiles, finish marker, pawns or gameplay controls.
+The white starting platform marks position 0. The last point of the road
+is reserved for the finish, one step past the highest tile position.
+There is no finish marker, pawn or gameplay control yet.
+
+The screen divides the curve length
+by `GameState.board.step_count` and places each tile at its position times
+the resulting step length. Missing positions leave gaps. An empty board has
+one step from start to finish and displays no tiles. Use positive positions
+to keep the start clear. Godot places zero and negative offsets at the start.
+
 The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
 Depth fog softens the far edge. The 3D view uses 4× MSAA
