@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/meadow.scn" id="4_meadow"]
 [ext_resource type="Shader" path="res://shaders/game/cloud_shadows.gdshader" id="5_clouds"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
+[ext_resource type="Texture2D" path="res://assets/exports/finish_checks.svg" id="7_checks"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -49,6 +50,15 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 10
+
+[sub_resource type="StandardMaterial3D" id="Material_checks"]
+transparency = 1
+albedo_texture = ExtResource("7_checks")
+texture_repeat = false
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_checks"]
+material = SubResource("Material_checks")
+size = Vector2(2.8, 2.8)
 
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
@@ -103,6 +113,11 @@ rotation_mode = 0
 loop = false
 
 [node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("3_platform")]
+
+[node name="Checks" type="MeshInstance3D" parent="Path3D/RouteEnd/Finish"]
+position = Vector3(0, 0.225, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_checks")
 
 [node name="Start" parent="Path3D" instance=ExtResource("3_platform")]
 position = Vector3(-7.4, 0, 5.78)

@@ -94,9 +94,9 @@ stays open.
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
-White platforms with rounded corners mark both ends of the road.
-The start is at position 0 and the finish is one step past the highest
-tile position. Both platforms remain visible even on an empty board.
+The plain white platform marks the start at position 0. The finish platform
+has an 8×8 checkerboard with a white border and sits one step past the
+highest tile position. Both platforms remain visible even on an empty board.
 
 The screen divides the curve length
 by `GameState.board.step_count` and places each tile at its position times
