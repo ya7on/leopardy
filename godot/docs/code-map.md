@@ -3,12 +3,11 @@
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
 - `scenes/main.tscn` connects both screen signals to `scripts/main.gd`.
-  `Main` calls `open()` and `close()` to switch screens. It passes the
-  authenticated functions client to the games list and the selected ID to
-  `GameScreen.open(game_id)`.
-- `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` initialize
-  Supabase, restore the session and handle password sign-in. Both successful
-  paths emit `signed_in`.
+  `Main` calls `open()` and `close()` to switch screens and passes the
+  selected ID to `GameScreen.open(game_id)`.
+- `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` use
+  `Supabase.auth` to restore the session and handle password sign-in.
+  Both successful paths emit `signed_in`.
 - `scenes/ui/ui.tscn` and `scripts/ui/ui.gd` provide the `UI` autoload.
   It creates one `scenes/ui/error_popup.tscn` instance per queued message
   and counts pending requests for the spinner. `scripts/ui/error_popup.gd`
@@ -39,13 +38,14 @@
 - `scripts/models/player.gd` stores each player's ID, position and coin balance.
 - `scripts/supabase/http.gd` sends HTTP requests and returns the status,
   raw response bytes and transport errors.
-- `scripts/supabase/supabase.gd` builds project URLs and headers, adds the
-  access token when signed in and handles JSON requests and responses.
+- `scripts/supabase/supabase.gd` is the `Supabase` autoload. It configures
+  the shared clients, adds the access token when signed in and handles
+  JSON requests and responses.
   In the same directory, `auth.gd` manages sign-in and session restoration,
   `token_storage.gd` provides static methods to manage the token in `user://`,
   and `functions.gd` invokes Edge Functions.
-- `scripts/supabase/realtime.gd` contains the WebSocket client. The app
-  does not instantiate it or subscribe to any channels.
+- `scripts/supabase/realtime.gd` implements the `Supabase.realtime` WebSocket
+  client. It stays idle until `start()` is called.
 - `translations/translations.csv` supplies Russian and English UI strings.
   Edit the CSV and let Godot reimport it. Commit the generated `.translation`
   files with the CSV so the first launch can load them.
