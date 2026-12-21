@@ -42,16 +42,17 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. The screen shows a message while loading, when the list
 is empty or when the request fails.
 
-Selecting a card calls `get-game` with the selected ID, then `get-board` with
-the `boardId` from the fresh game response, then `list-players` with the game ID.
+Selecting a card emits `game_selected(game_id)`. `Main` passes the ID to
+`GameScreen.start_game()`. The game screen calls `get-game` with the selected ID,
+then `get-board` with the fresh `boardId`, then `list-players` with the game ID.
 The cards give way to a loading message. If any request fails, the cards
 reappear with an error and focus returns to the selected card for retry.
 The game state stays unchanged.
 
 The `GameState` autoload starts with a null game and an empty player dictionary.
-Once all requests succeed, `Main` calls `GameState.clear()` to discard any
+Once all requests succeed, `GameScreen` calls `GameState.clear()` to discard any
 previous game and players without emitting signals. `GameState.update_game()`
-then stores the game and emits `game_updated(previous, current)`. `Main` calls
+then stores the game and emits `game_updated(previous, current)`. `GameScreen` calls
 `GameState.upsert_player()` for each player in server order. Each call emits
 `player_updated(previous, current)` with the player already available by ID.
 On first load, both signals pass `null` as the previous value. The screen then

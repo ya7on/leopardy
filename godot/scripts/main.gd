@@ -21,14 +21,14 @@ func _ready() -> void:
 
 func _on_signed_in(supabase: Supabase) -> void:
 	$AuthScreen.hide()
+	$GameScreen.functions = supabase.functions
 	$GamesScreen.show()
 	$GamesScreen.load_games(supabase.functions)
 
 
-func _on_game_selected(game: Game, board: GetBoardResponse, players: Array[Player]) -> void:
+func _on_game_selected(game_id: String) -> void:
+	var error: String = await $GameScreen.start_game(game_id)
+	if not error.is_empty():
+		$GamesScreen.show_error(error)
+		return
 	$GamesScreen.hide()
-	GameState.clear()
-	GameState.update_game(game)
-	for player in players:
-		GameState.upsert_player(player)
-	$GameScreen.show_board(board)

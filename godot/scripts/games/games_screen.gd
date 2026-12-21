@@ -2,10 +2,12 @@ class_name GamesScreen
 extends Control
 ## Displays the signed-in user's games in server order.
 
-## Emitted when the selected game, board and players are ready.
-signal game_selected(game: Game, board: GetBoardResponse, players: Array[Player])
+## Emitted when the user selects a game card.
+signal game_selected(game_id: String)
 
 @export var game_card_scene: PackedScene
+
+var _selected_card: Button
 
 
 ## Loads the game names for the current session.
@@ -23,10 +25,29 @@ func load_games(functions: SupabaseFunctions) -> void:
 	for game: Game in response.games:
 		var card: Button = game_card_scene.instantiate()
 		card.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
-		card.pressed.connect(_on_card_pressed.bind(card, game.id, functions))
+		card.pressed.connect(func() -> void:
+			_selected_card = card
+			game_selected.emit(game.id)
+		)
 		%Cards.add_child(card)
 	%Message.hide()
 	%Scroll.show()
+
+
+## Replaces the list with a progress message while the selection opens.
+func show_loading(message: String) -> void:
+	%Scroll.hide()
+	%Message.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	%Message.text = message
+	%Message.show()
+
+
+## Restores the list and keyboard focus for another selection.
+func show_error(message: String) -> void:
+	%Message.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	%Message.text = message
+	%Scroll.show()
+	_selected_card.grab_focus.call_deferred()
 
 
 func _fit_panel() -> void:
@@ -35,38 +56,3 @@ func _fit_panel() -> void:
 	var height: float = $Padding.get_combined_minimum_size().y
 	height += %Inset.get_combined_minimum_size().y
 	$Padding.custom_maximum_size.y = clampf(height, 300.0, 556.0)
-
-
-func _on_card_pressed(card: Button, game_id: String, functions: SupabaseFunctions) -> void:
-	%Scroll.hide()
-	%Message.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	%Message.text = "GAME_LOADING"
-	%Message.show()
-	var game_result := await functions.invoke("get-game", {"gameId": game_id})
-	if game_result.error != null:
-		_show_load_error(card, "GAME_FAILED")
-		return
-
-	var game := Game.new(game_result.data.game)
-	%Message.text = "BOARD_LOADING"
-	var board_result := await functions.invoke("get-board", {"boardId": game.board_id})
-	if board_result.error != null:
-		_show_load_error(card, "BOARD_FAILED")
-		return
-
-	%Message.text = "PLAYERS_LOADING"
-	var players_result := await functions.invoke("list-players", {"gameId": game.id})
-	if players_result.error != null:
-		_show_load_error(card, "PLAYERS_FAILED")
-		return
-
-	var response := ListPlayersResponse.new(players_result.data)
-	%Message.hide()
-	game_selected.emit(game, GetBoardResponse.new(board_result.data), response.players)
-
-
-func _show_load_error(card: Button, message: String) -> void:
-	%Message.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	%Message.text = message
-	%Scroll.show()
-	card.grab_focus.call_deferred()

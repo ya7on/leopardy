@@ -3,8 +3,8 @@
 - `project.godot` sets the main scene, renderer, production Supabase settings
   and local debug overrides.
 - `scenes/main.tscn` and `scripts/main.gd` use the result of `restore_session()`
-  to choose the initial screen. Once loading succeeds, `Main` stores the game
-  and players in `GameState` and opens the board.
+  to choose the initial screen. `Main` passes the selected game ID to
+  `GameScreen.start_game()` and hides the list on success.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
@@ -13,7 +13,7 @@
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/games/game_card.tscn` button for
-  each game and call `get-game`, `get-board` and `list-players` on selection.
+  each game and emit `game_selected(game_id)` when a card is pressed.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white platform and its matching hover polygon.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -31,8 +31,9 @@
   `speed` and `direction_degrees` for the whole field. Each plant stores its
   local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
   controls how far each vertex bends, with zero anchoring the roots.
-- `scripts/game/game_screen.gd` casts a ray from the camera to pick the
-  tile under the cursor.
+- `scripts/game/game_screen.gd` calls `get-game`, `get-board` and `list-players`,
+  fills `GameState` and displays the board. It casts a ray from the camera
+  to pick the tile under the cursor.
   `scripts/game/board_tooltip.gd` positions the shared tooltip and displays
   the localized tile name and description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.

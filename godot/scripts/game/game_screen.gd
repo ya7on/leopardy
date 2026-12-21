@@ -1,6 +1,9 @@
 class_name GameScreen
 extends Node3D
-## Places board tiles and shows their descriptions under the cursor.
+## Loads the selected game and displays its board.
+
+## Emitted with the translation key for the current loading step.
+signal loading_message_changed(message: String)
 
 const SWAY_PERIOD := 18.0
 const TILE_COLORS := {
@@ -12,6 +15,8 @@ const TILE_COLORS := {
 @export_category("Board")
 @export var tile_scene: PackedScene
 @export var finish_material: ShaderMaterial
+
+var functions: SupabaseFunctions
 
 var _sway_time := 0.0
 var _mouse_inside := true
@@ -57,6 +62,34 @@ func _physics_process(_delta: float) -> void:
 		_tooltip.hide()
 	else:
 		_tooltip.show_at(_titles[hit.collider], cursor)
+
+
+## Opens the game on success or returns a translation key for the failed request.
+func start_game(game_id: String) -> String:
+	loading_message_changed.emit("GAME_LOADING")
+	var game_result := await functions.invoke("get-game", {"gameId": game_id})
+	if game_result.error != null:
+		return "GAME_FAILED"
+
+	var game := Game.new(game_result.data.game)
+	loading_message_changed.emit("BOARD_LOADING")
+	var board_result := await functions.invoke("get-board", {"boardId": game.board_id})
+	if board_result.error != null:
+		return "BOARD_FAILED"
+
+	loading_message_changed.emit("PLAYERS_LOADING")
+	var players_result := await functions.invoke("list-players", {"gameId": game.id})
+	if players_result.error != null:
+		return "PLAYERS_FAILED"
+
+	var board := GetBoardResponse.new(board_result.data)
+	var response := ListPlayersResponse.new(players_result.data)
+	GameState.clear()
+	GameState.update_game(game)
+	for player in response.players:
+		GameState.upsert_player(player)
+	show_board(board)
+	return ""
 
 
 ## Spaces tiles evenly along the curve, including the start at position zero.

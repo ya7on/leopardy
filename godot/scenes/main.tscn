@@ -18,3 +18,4 @@ visible = false
 visible = false
 
 [connection signal="game_selected" from="GamesScreen" to="." method="_on_game_selected"]
+[connection signal="loading_message_changed" from="GameScreen" to="GamesScreen" method="show_loading"]

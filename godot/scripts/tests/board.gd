@@ -7,7 +7,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var screen: GameScreen = load("res://scenes/game/game_screen.tscn").instantiate()
+	# Load GameScreen after the script runner has registered the GameState autoload.
+	var screen: Node3D = load("res://scenes/game/game_screen.tscn").instantiate()
 	root.add_child(screen)
 	screen.show_board(GetBoardResponse.new({"tiles": [{"position": 10, "kind": "bonus"}]}))
 
