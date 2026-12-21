@@ -6,7 +6,6 @@ AUTH_LOGIN,Войти,Sign in
 AUTH_REQUIRED,Введи почту и пароль.,Enter your email and password.
 AUTH_INVALID,Неверная почта или пароль.,Incorrect email or password.
 AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign-in failed. Try again.
-STARTUP_ERROR_TITLE,Ошибка запуска Leopardy,Leopardy startup error
 SUPABASE_INVALID_URL,Игра не запустится. Проверьте протокол в адресе сервера Supabase.,The game cannot start. Check the protocol in the Supabase server URL.
 GAMES_TITLE,Мои игры,My games
 GAMES_RETRY,Повторить,Try again
