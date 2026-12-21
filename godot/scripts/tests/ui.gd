@@ -8,8 +8,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var ui := root.get_node("UI")
-	var loading: Control = ui.get_node("Loading")
-	var popup: Control = ui.get_node("ErrorPopup")
+	var loading: ColorRect = ui.loading
+	var popup: ErrorPopup = ui.error_popup
 	var message: Label = popup.get_node("%Message")
 	var confirm: Button = popup.get_node("%Confirm")
 	var opener := Button.new()
