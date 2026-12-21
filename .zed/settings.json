@@ -1,0 +1,11 @@
+{
+  "hidden_files": [
+    "**/*.uid",
+    "**/*.import",
+    "**/*.translation",
+    "**/.godot"
+  ],
+  "project_panel": {
+    "hide_hidden": true
+  }
+}
