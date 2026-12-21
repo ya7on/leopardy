@@ -1,6 +1,6 @@
 class_name GameScreen
 extends Node3D
-## Places board tiles and shows their descriptions under the cursor.
+## Places board tiles and gently sways the camera.
 
 const SWAY_PERIOD := 18.0
 const TILE_COLORS := {
@@ -14,21 +14,8 @@ const TILE_COLORS := {
 @export var finish_material: ShaderMaterial
 
 var _sway_time := 0.0
-var _mouse_inside := true
 
 @onready var _camera_pivot: Node3D = $CameraPivot
-@onready var _camera: Camera3D = $CameraPivot/Camera3D
-@onready var _tooltip: BoardTooltip = $Tooltip
-@onready var _titles: Dictionary[Area3D, String] = {
-	$Path3D/Start: "BOARD_START",
-}
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_MOUSE_EXIT:
-		_mouse_inside = false
-	elif what == NOTIFICATION_WM_MOUSE_ENTER:
-		_mouse_inside = true
 
 
 func _process(delta: float) -> void:
@@ -38,25 +25,6 @@ func _process(delta: float) -> void:
 	_sway_time = fmod(_sway_time + delta, SWAY_PERIOD)
 	var phase := TAU * _sway_time / SWAY_PERIOD
 	_camera_pivot.rotation_degrees = Vector3(0.35 * sin(2.0 * phase), 0.6 * sin(phase), 0.0)
-
-
-func _physics_process(_delta: float) -> void:
-	if not is_visible_in_tree() or not _mouse_inside:
-		_tooltip.hide()
-		return
-
-	var cursor := get_viewport().get_mouse_position()
-	# The camera sways even when the mouse is still.
-	var origin := _camera.project_ray_origin(cursor)
-	var end := origin + _camera.project_ray_normal(cursor) * _camera.far
-	var query := PhysicsRayQueryParameters3D.create(origin, end)
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		_tooltip.hide()
-	else:
-		_tooltip.show_at(_titles[hit.collider], cursor)
 
 
 ## Spaces tiles evenly along the curve, including the start at position zero.
@@ -74,18 +42,14 @@ func show_board(board: GetBoardResponse) -> void:
 	var step := curve.get_baked_length() / maxi(1, positions.size() - 1)
 	for index in positions.size():
 		var cell: int = positions[index]
-		var tile: Area3D = $Path3D/Start
+		var tile: Node3D = $Path3D/Start
 		if cell != 0:
 			tile = tile_scene.instantiate()
 			$Path3D/Tiles.add_child(tile)
 		tile.position = curve.sample_baked(index * step)
 		if cell == finish:
-			_titles[tile] = "BOARD_FINISH"
 			tile.get_node("Face").material_override = finish_material
-		elif board.tile_kinds.has(cell):
-			var kind := board.tile_kinds[cell]
-			_titles[tile] = "BOARD_" + kind.to_upper()
-			if cell != 0:
-				var face: MeshInstance3D = tile.get_node("Face")
-				face.material_override.albedo_color = TILE_COLORS[kind]
+		elif cell != 0:
+			var face: MeshInstance3D = tile.get_node("Face")
+			face.material_override.albedo_color = TILE_COLORS[board.tile_kinds[cell]]
 	show()

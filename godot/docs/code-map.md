@@ -11,15 +11,14 @@
   It creates one `scenes/ui/error_popup.tscn` instance per queued message
   and counts pending requests for the spinner. `scripts/ui/error_popup.gd`
   and `scripts/ui/loading_overlay.gd` handle input for their own overlays.
-- `scenes/ui/menu_theme.tres` styles the sign-in screen, games list,
-  board tooltips and errors.
+- `scenes/ui/menu_theme.tres` styles the sign-in screen, games list and errors.
 - In `shaders/ui/`, `backdrop.gdshader` animates the leopard print and
   `gloss.gdshader` adds highlights to titles, the sign-in button and play icons.
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and load the selected board with `get-board`.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
-  `Path3D/Start` contains the white platform and its matching hover polygon.
+  `Path3D/Start` contains the white starting platform.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve, and `RouteEnd` positions
   the round cap at the last point.
@@ -35,10 +34,6 @@
   `speed` and `direction_degrees` for the whole field. Each plant stores its
   local pivot in `CUSTOM0.xyz` and flexibility in `CUSTOM0.w`. Vertex alpha
   controls how far each vertex bends, with zero anchoring the roots.
-- `scripts/game/game_screen.gd` casts a ray from the camera to pick the
-  tile under the cursor.
-  `scripts/ui/board_tooltip.gd` positions the shared tooltip and displays
-  the localized tile name and description.
 - `scripts/models/get_board_response.gd` maps board positions to tile kinds.
   `scripts/game/game_screen.gd` places instances of `scenes/game/tile.tscn`
   along the curve, colors their faces by kind, applies `shaders/game/finish.gdshader`

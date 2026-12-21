@@ -67,17 +67,10 @@ Gusts move across the meadow. Grass and flower stems bend faster than the
 treetops. The road and tiles stay still in the wind.
 The start at position zero is a white square platform with rounded
 corners. It is 1.7 times as wide as a round tile and shares the road's color.
-If the board defines a tile at zero, its tooltip still describes that tile.
 The other tiles are round with white rims.
 Bonus tiles are teal, penalties are coral and gifts are yellow. The finish
-has a 4×4 graphite and ivory checkerboard and its own tooltip. It sits one
-position beyond the highest tile returned by `get-board`. The last regular
-tile keeps its color and tooltip.
-
-Hover over the start, a tile or the finish to see its name and description.
-The tooltip follows the pointer and disappears over the scenery or outside
-the window. The game checks the object under the pointer even when only the
-camera moves.
+has a 4×4 graphite and ivory checkerboard. It sits one position beyond
+the highest tile returned by `get-board`. The last regular tile keeps its color.
 
 Tiles follow ascending position order. Their centers are equally spaced
 along the full length of the curve, even when position numbers have gaps.
