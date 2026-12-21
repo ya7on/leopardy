@@ -4,7 +4,8 @@
   and local debug overrides.
 - `scenes/main.tscn` connects both screen signals to `scripts/main.gd`.
   `Main` calls `open()` and `close()` to switch screens and passes the
-  selected ID to `GameScreen.open(game_id)`.
+  selected ID to `GameScreen.open(game_id)`. It closes the list only when
+  the field opens successfully.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` use
   `Supabase.auth` to restore the session and handle password sign-in.
   Both successful paths emit `signed_in`.
@@ -17,6 +18,8 @@
 - `scenes/games/games_screen.tscn` and `scripts/games/games_screen.gd` list
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
+- `scripts/game/game_screen.gd` loads the game, the caller's player ID and
+  all players into `GameState` before showing the field.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   `Path3D/Start` contains the white starting platform.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
@@ -32,7 +35,7 @@
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
 - `project.godot` registers `scripts/game/game_state.gd` as the `GameState` autoload.
-  It holds the active game and its players keyed by player ID.
+  It holds the active game, its players keyed by ID and `my_player_id`.
   `update_game()` emits `game_updated(previous, current)` after storing the game.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
 - `scripts/models/player.gd` stores each player's ID, position and coin balance.

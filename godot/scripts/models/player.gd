@@ -5,3 +5,9 @@ extends RefCounted
 var id: String
 var position: int
 var coins: int
+
+
+func _init(data: Dictionary) -> void:
+	id = data.id
+	position = data.position
+	coins = data.coins

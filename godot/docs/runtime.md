@@ -30,7 +30,7 @@ An unsupported scheme triggers a localized system alert before sign-in.
 Dismissing it stops the game with exit code 1. On the Web, the browser tab
 stays open. There is no startup health request.
 
-The sign-in form and games list share the `UI` autoload.
+All three screens share the `UI` autoload.
 Each call to `UI.show_loading()` starts a loading operation. A spinner covers
 the current screen until every caller has called `UI.hide_loading()`. This
 keeps the spinner visible when sign-in starts loading the games list.
@@ -66,8 +66,20 @@ The local account should see **Тестовая игра**. Games without a name
 as **Untitled**. An empty list shows a message. If the request fails, dismiss
 the error and press **Try again** to reload the list.
 
-Selecting a card opens the field immediately. It makes no additional API
-requests, leaves `GameState` unchanged and does not connect to Realtime.
+## Opening a game
+
+Selecting a card keeps the list under the spinner while `GameScreen.open(game_id)`
+calls `get-game`, `get-my-player` and `list-players` in order. Each request
+sends the selected `gameId`. This refreshes the game even if the list has
+been open for a while.
+
+After all three requests succeed, the screen clears the previous `GameState`,
+sets `my_player_id`, stores the game and adds each player before showing the
+field. Use `GameState.players[GameState.my_player_id]` to read the current
+player's position and coins. The screen does not connect to Realtime.
+
+If any request fails, loading stops and the previous state remains unchanged.
+Dismiss the error and select a card to try again.
 
 ## Game field
 

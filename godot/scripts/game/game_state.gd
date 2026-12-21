@@ -8,12 +8,14 @@ signal player_updated(previous: Player, current: Player)
 
 var game: Game
 var players: Dictionary[String, Player] = {}
+var my_player_id: String
 
 
 ## Discards the previous game and its players without emitting updates.
 func clear() -> void:
 	game = null
 	players.clear()
+	my_player_id = ""
 
 
 ## Stores the latest game before notifying listeners.
