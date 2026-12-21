@@ -4,7 +4,7 @@
   and local debug overrides.
 - `scenes/main.tscn` and `scripts/main.gd` use the result of `restore_session()`
   to choose the initial screen. Once loading succeeds, `Main` stores the game
-  and players in `GameScreen.state` and opens the board.
+  and players in `GameState` and opens the board.
 - `scenes/auth/auth_screen.tscn` and `scripts/auth/auth_screen.gd` handle
   email and password input, the Remember me checkbox and sign-in errors.
 - `scenes/menu/menu_theme.tres` styles the sign-in screen, games list,
@@ -43,7 +43,8 @@
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps each game to snake_case fields and keeps UTC timestamps as strings.
-- `scripts/game/game_state.gd` holds one game and its players keyed by player ID.
+- `project.godot` registers `scripts/game/game_state.gd` as the `GameState` autoload.
+  It holds the active game and its players keyed by player ID.
   `update_game()` emits `game_updated(previous, current)` after storing the game.
   `upsert_player()` emits `player_updated(previous, current)` after each write.
 - `scripts/models/list_players_response.gd` maps each entry in server order

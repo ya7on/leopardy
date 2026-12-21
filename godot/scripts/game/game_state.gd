@@ -1,6 +1,5 @@
-class_name GameState
-extends RefCounted
-## Holds one game and its players keyed by player ID.
+extends Node
+## Holds the active game and its players keyed by player ID.
 
 ## Emitted after storing the game. The first update has no previous game.
 signal game_updated(previous: Game, current: Game)
@@ -9,6 +8,12 @@ signal player_updated(previous: Player, current: Player)
 
 var game: Game
 var players: Dictionary[String, Player] = {}
+
+
+## Discards the previous game and its players without emitting updates.
+func clear() -> void:
+	game = null
+	players.clear()
 
 
 ## Stores the latest game before notifying listeners.

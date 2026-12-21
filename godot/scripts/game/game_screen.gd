@@ -13,8 +13,6 @@ const TILE_COLORS := {
 @export var tile_scene: PackedScene
 @export var finish_material: ShaderMaterial
 
-var state := GameState.new()
-
 var _sway_time := 0.0
 var _mouse_inside := true
 
