@@ -62,12 +62,9 @@ requests, leaves `GameState` unchanged and does not connect to Realtime.
 ## Game field
 
 The white road winds through grassy hills, trees, rocks and wildflowers.
-Gusts move across the meadow. Grass and flower stems bend faster than the
-treetops.
 The field shows a white starting platform with rounded corners. It has
 no generated tiles, finish marker, pawns or gameplay controls.
-The orthographic camera looks down at about 45 degrees and sways gently over an 18-second cycle,
-keeping the center of the board in place. Warm light and subtle glow
+The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
 Depth fog softens the far edge. The 3D view uses 4× MSAA
 to smooth the tile rims and road edges.
