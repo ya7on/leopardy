@@ -1,0 +1,4 @@
+/godot/**/*.uid
+/godot/**/*.import
+/godot/**/*.translation
+/godot/.godot/
