@@ -35,16 +35,15 @@ func open(game_id: String) -> void:
 	GameState.clear()
 	GameState.update_player_private(PlayerPrivate.new(my_player.data))
 	GameState.update_game(Game.new(game.data.game))
+	GameState.update_board(Board.new(board.data))
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
-	var tiles: Array = board.data.tiles
-	if not tiles.is_empty() and tiles.back().position > 0:
+	var tiles := GameState.board.tiles
+	if not tiles.is_empty() and tiles[-1].position > 0:
 		var curve: Curve3D = $Path3D.curve
-		var step: float = curve.get_baked_length() / (tiles.back().position + 1)
+		var step := curve.get_baked_length() / (tiles[-1].position + 1)
 		for entry in tiles:
-			if entry.position <= 0:
-				continue
 			var tile: Node3D = tile_scene.instantiate()
 			tile.position = curve.sample_baked(step * entry.position)
 			%Tiles.add_child(tile)
