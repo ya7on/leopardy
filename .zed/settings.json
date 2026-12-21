@@ -1,5 +1,5 @@
 {
-  "file_scan_exclusions": [
+  "hidden_files": [
     "**/*.uid",
     "**/*.import",
     "**/*.translation",
