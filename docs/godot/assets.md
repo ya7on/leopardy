@@ -9,6 +9,17 @@ Edit models in Blockbench and export binary glTF with the same base name at
 16 model units per meter. Keep the origin at the bottom center. For example,
 export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 
+## Wooden table
+
+Open [wooden_table.ptex](../../godot/assets/sources/textures/wooden_table/wooden_table.ptex)
+in Material Maker. Adjust the boards, grain bend and knots in **Table grain**,
+the block size in **Pixelize** and the palette in **Colorize**.
+
+Export with **Godot / Godot 4 Standard** into a temporary directory. Save
+`wooden_table_albedo.png` as [wooden_table.png](../../godot/assets/exports/textures/wooden_table/wooden_table.png)
+at 1024 × 1024. If the exporter produces 2048 × 2048, use nearest-neighbor
+resampling to preserve the stepped edges. Check both seams in a 2 × 2 repeat.
+
 ## Tiles and pawns
 
 Keep the meshes white. The inherited scenes override their materials by
