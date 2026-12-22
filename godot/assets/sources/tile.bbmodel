@@ -1,0 +1,232 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "free",
+		"box_uv": false
+	},
+	"name": "Tile",
+	"model_identifier": "tile",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 128,
+		"height": 64
+	},
+	"elements": [
+		{
+			"uuid": "d105275a-b3cd-5184-a619-354e63f9a3bb",
+			"name": "Rim",
+			"origin": [
+				0,
+				1.6,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"color": 3,
+			"type": "mesh",
+			"vertices": {
+				"bctr": [0,-1.6,0],
+				"b0": [0,-1.6,16],
+				"b4": [11.3137085,-1.6,11.3137085],
+				"b8": [16,-1.6,0],
+				"b12": [11.3137085,-1.6,-11.3137085],
+				"b16": [0,-1.6,-16],
+				"b20": [-11.3137085,-1.6,-11.3137085],
+				"b24": [-16,-1.6,0],
+				"b28": [-11.3137085,-1.6,11.3137085],
+				"tctr": [0,1.6,0],
+				"t0": [0,1.6,16],
+				"t4": [11.3137085,1.6,11.3137085],
+				"t8": [16,1.6,0],
+				"t12": [11.3137085,1.6,-11.3137085],
+				"t16": [0,1.6,-16],
+				"t20": [-11.3137085,1.6,-11.3137085],
+				"t24": [-16,1.6,0],
+				"t28": [-11.3137085,1.6,11.3137085]
+			},
+			"faces": {
+				"side0": {"vertices":["b0","b4","t4","t0"],"uv":{"b0":[1,61],"b4":[16.5,61],"t4":[16.5,52.04],"t0":[1,52.04]},"texture":0},
+				"top0": {"vertices":["tctr","t0","t4"],"uv":{"tctr":[32,28],"t0":[32,54],"t4":[50.38478,46.38478]},"texture":0},
+				"base0": {"vertices":["bctr","b4","b0"],"uv":{"bctr":[96,28],"b4":[114.38478,9.61522],"b0":[96,2]},"texture":0},
+				"side4": {"vertices":["b4","b8","t8","t4"],"uv":{"b4":[16.5,61],"b8":[32,61],"t8":[32,52.04],"t4":[16.5,52.04]},"texture":0},
+				"top4": {"vertices":["tctr","t4","t8"],"uv":{"tctr":[32,28],"t4":[50.38478,46.38478],"t8":[58,28]},"texture":0},
+				"base4": {"vertices":["bctr","b8","b4"],"uv":{"bctr":[96,28],"b8":[122,28],"b4":[114.38478,9.61522]},"texture":0},
+				"side8": {"vertices":["b8","b12","t12","t8"],"uv":{"b8":[32,61],"b12":[47.5,61],"t12":[47.5,52.04],"t8":[32,52.04]},"texture":0},
+				"top8": {"vertices":["tctr","t8","t12"],"uv":{"tctr":[32,28],"t8":[58,28],"t12":[50.38478,9.61522]},"texture":0},
+				"base8": {"vertices":["bctr","b12","b8"],"uv":{"bctr":[96,28],"b12":[114.38478,46.38478],"b8":[122,28]},"texture":0},
+				"side12": {"vertices":["b12","b16","t16","t12"],"uv":{"b12":[47.5,61],"b16":[63,61],"t16":[63,52.04],"t12":[47.5,52.04]},"texture":0},
+				"top12": {"vertices":["tctr","t12","t16"],"uv":{"tctr":[32,28],"t12":[50.38478,9.61522],"t16":[32,2]},"texture":0},
+				"base12": {"vertices":["bctr","b16","b12"],"uv":{"bctr":[96,28],"b16":[96,54],"b12":[114.38478,46.38478]},"texture":0},
+				"side16": {"vertices":["b16","b20","t20","t16"],"uv":{"b16":[63,61],"b20":[78.5,61],"t20":[78.5,52.04],"t16":[63,52.04]},"texture":0},
+				"top16": {"vertices":["tctr","t16","t20"],"uv":{"tctr":[32,28],"t16":[32,2],"t20":[13.61522,9.61522]},"texture":0},
+				"base16": {"vertices":["bctr","b20","b16"],"uv":{"bctr":[96,28],"b20":[77.61522,46.38478],"b16":[96,54]},"texture":0},
+				"side20": {"vertices":["b20","b24","t24","t20"],"uv":{"b20":[78.5,61],"b24":[94,61],"t24":[94,52.04],"t20":[78.5,52.04]},"texture":0},
+				"top20": {"vertices":["tctr","t20","t24"],"uv":{"tctr":[32,28],"t20":[13.61522,9.61522],"t24":[6,28]},"texture":0},
+				"base20": {"vertices":["bctr","b24","b20"],"uv":{"bctr":[96,28],"b24":[70,28],"b20":[77.61522,46.38478]},"texture":0},
+				"side24": {"vertices":["b24","b28","t28","t24"],"uv":{"b24":[94,61],"b28":[109.5,61],"t28":[109.5,52.04],"t24":[94,52.04]},"texture":0},
+				"top24": {"vertices":["tctr","t24","t28"],"uv":{"tctr":[32,28],"t24":[6,28],"t28":[13.61522,46.38478]},"texture":0},
+				"base24": {"vertices":["bctr","b28","b24"],"uv":{"bctr":[96,28],"b28":[77.61522,9.61522],"b24":[70,28]},"texture":0},
+				"side28": {"vertices":["b28","b0","t0","t28"],"uv":{"b28":[109.5,61],"b0":[125,61],"t0":[125,52.04],"t28":[109.5,52.04]},"texture":0},
+				"top28": {"vertices":["tctr","t28","t0"],"uv":{"tctr":[32,28],"t28":[13.61522,46.38478],"t0":[32,54]},"texture":0},
+				"base28": {"vertices":["bctr","b0","b28"],"uv":{"bctr":[96,28],"b0":[96,2],"b28":[77.61522,9.61522]},"texture":0}
+			}
+		},
+		{
+			"uuid": "51bd8af4-6c90-5893-92b7-1658a74421cc",
+			"name": "Face",
+			"origin": [
+				0,
+				3.36,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"color": 7,
+			"type": "mesh",
+			"vertices": {
+				"bctr": [0,-0.16,0],
+				"b0": [0,-0.16,14.4],
+				"b4": [10.1823376,-0.16,10.1823376],
+				"b8": [14.4,-0.16,0],
+				"b12": [10.1823376,-0.16,-10.1823376],
+				"b16": [0,-0.16,-14.4],
+				"b20": [-10.1823376,-0.16,-10.1823376],
+				"b24": [-14.4,-0.16,0],
+				"b28": [-10.1823376,-0.16,10.1823376],
+				"tctr": [0,0.16,0],
+				"t0": [0,0.16,14.4],
+				"t4": [10.1823376,0.16,10.1823376],
+				"t8": [14.4,0.16,0],
+				"t12": [10.1823376,0.16,-10.1823376],
+				"t16": [0,0.16,-14.4],
+				"t20": [-10.1823376,0.16,-10.1823376],
+				"t24": [-14.4,0.16,0],
+				"t28": [-10.1823376,0.16,10.1823376]
+			},
+			"faces": {
+				"side0": {"vertices":["b0","b4","t4","t0"],"uv":{"b0":[1,61],"b4":[16.5,61],"t4":[16.5,60.104],"t0":[1,60.104]},"texture":1},
+				"top0": {"vertices":["tctr","t0","t4"],"uv":{"tctr":[32,28],"t0":[32,54],"t4":[50.38478,46.38478]},"texture":1},
+				"base0": {"vertices":["bctr","b4","b0"],"uv":{"bctr":[96,28],"b4":[114.38478,9.61522],"b0":[96,2]},"texture":1},
+				"side4": {"vertices":["b4","b8","t8","t4"],"uv":{"b4":[16.5,61],"b8":[32,61],"t8":[32,60.104],"t4":[16.5,60.104]},"texture":1},
+				"top4": {"vertices":["tctr","t4","t8"],"uv":{"tctr":[32,28],"t4":[50.38478,46.38478],"t8":[58,28]},"texture":1},
+				"base4": {"vertices":["bctr","b8","b4"],"uv":{"bctr":[96,28],"b8":[122,28],"b4":[114.38478,9.61522]},"texture":1},
+				"side8": {"vertices":["b8","b12","t12","t8"],"uv":{"b8":[32,61],"b12":[47.5,61],"t12":[47.5,60.104],"t8":[32,60.104]},"texture":1},
+				"top8": {"vertices":["tctr","t8","t12"],"uv":{"tctr":[32,28],"t8":[58,28],"t12":[50.38478,9.61522]},"texture":1},
+				"base8": {"vertices":["bctr","b12","b8"],"uv":{"bctr":[96,28],"b12":[114.38478,46.38478],"b8":[122,28]},"texture":1},
+				"side12": {"vertices":["b12","b16","t16","t12"],"uv":{"b12":[47.5,61],"b16":[63,61],"t16":[63,60.104],"t12":[47.5,60.104]},"texture":1},
+				"top12": {"vertices":["tctr","t12","t16"],"uv":{"tctr":[32,28],"t12":[50.38478,9.61522],"t16":[32,2]},"texture":1},
+				"base12": {"vertices":["bctr","b16","b12"],"uv":{"bctr":[96,28],"b16":[96,54],"b12":[114.38478,46.38478]},"texture":1},
+				"side16": {"vertices":["b16","b20","t20","t16"],"uv":{"b16":[63,61],"b20":[78.5,61],"t20":[78.5,60.104],"t16":[63,60.104]},"texture":1},
+				"top16": {"vertices":["tctr","t16","t20"],"uv":{"tctr":[32,28],"t16":[32,2],"t20":[13.61522,9.61522]},"texture":1},
+				"base16": {"vertices":["bctr","b20","b16"],"uv":{"bctr":[96,28],"b20":[77.61522,46.38478],"b16":[96,54]},"texture":1},
+				"side20": {"vertices":["b20","b24","t24","t20"],"uv":{"b20":[78.5,61],"b24":[94,61],"t24":[94,60.104],"t20":[78.5,60.104]},"texture":1},
+				"top20": {"vertices":["tctr","t20","t24"],"uv":{"tctr":[32,28],"t20":[13.61522,9.61522],"t24":[6,28]},"texture":1},
+				"base20": {"vertices":["bctr","b24","b20"],"uv":{"bctr":[96,28],"b24":[70,28],"b20":[77.61522,46.38478]},"texture":1},
+				"side24": {"vertices":["b24","b28","t28","t24"],"uv":{"b24":[94,61],"b28":[109.5,61],"t28":[109.5,60.104],"t24":[94,60.104]},"texture":1},
+				"top24": {"vertices":["tctr","t24","t28"],"uv":{"tctr":[32,28],"t24":[6,28],"t28":[13.61522,46.38478]},"texture":1},
+				"base24": {"vertices":["bctr","b28","b24"],"uv":{"bctr":[96,28],"b28":[77.61522,9.61522],"b24":[70,28]},"texture":1},
+				"side28": {"vertices":["b28","b0","t0","t28"],"uv":{"b28":[109.5,61],"b0":[125,61],"t0":[125,60.104],"t28":[109.5,60.104]},"texture":1},
+				"top28": {"vertices":["tctr","t28","t0"],"uv":{"tctr":[32,28],"t28":[13.61522,46.38478],"t0":[32,54]},"texture":1},
+				"base28": {"vertices":["bctr","b0","b28"],"uv":{"bctr":[96,28],"b0":[96,2],"b28":[77.61522,9.61522]},"texture":1}
+			}
+		}
+	],
+	"groups": [
+		{
+			"uuid": "5a2ce84a-276b-501c-91b7-2701b5bc24d8",
+			"name": "Parts",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"isOpen": true
+		}
+	],
+	"outliner": [
+		{
+			"uuid": "5a2ce84a-276b-501c-91b7-2701b5bc24d8",
+			"children": [
+				"d105275a-b3cd-5184-a619-354e63f9a3bb",
+				"51bd8af4-6c90-5893-92b7-1658a74421cc"
+			]
+		}
+	],
+	"textures": [
+		{
+			"uuid": "021ae163-e18f-44ac-aa0e-20b2d4d908c0",
+			"name": "rim.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAIAAABdtOgoAAAAoklEQVR4nO3RMQ0AAAjAMPybBhk9WBUs2Wyo0QHfNQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgBxVepZKUlHPnAAAAAElFTkSuQmCC",
+			"path": "",
+			"width": 128,
+			"height": 64,
+			"uv_width": 128,
+			"uv_height": 64,
+			"folder": "",
+			"namespace": "",
+			"id": "0",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": false,
+			"relative_path": ""
+		},
+		{
+			"path": "",
+			"name": "face.png",
+			"folder": "",
+			"namespace": "",
+			"id": "1",
+			"width": 128,
+			"height": 64,
+			"uv_width": 128,
+			"uv_height": 64,
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": false,
+			"uuid": "08340643-4bed-4b28-8b40-3ef3d71f0364",
+			"relative_path": "",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAIAAABdtOgoAAAAoklEQVR4nO3RMQ0AAAjAMPybBhk9WBUs2Wyo0QHfNQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgBxVepZKUlHPnAAAAAElFTkSuQmCC"
+		}
+	],
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "codex-mcp-client"
+}

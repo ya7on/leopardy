@@ -34,7 +34,8 @@ func open(game_id: String) -> void:
 	var curve: Curve3D = $Path3D.curve
 	var step := curve.get_baked_length() / GameState.board.step_count
 	for entry in GameState.board.tiles:
-		var tile: Node3D = tile_scene.instantiate()
+		var tile: TileView = tile_scene.instantiate()
+		tile.kind = entry.kind
 		tile.position = curve.sample_baked(step * entry.position)
 		%Tiles.add_child(tile)
 

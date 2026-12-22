@@ -1,30 +1,19 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="Material_rim"]
-albedo_color = Color(1, 0.98, 0.92, 1)
+[ext_resource type="PackedScene" path="res://assets/exports/tile.glb" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/game/tile_view.gd" id="2_view"]
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_rim"]
-material = SubResource("Material_rim")
-top_radius = 1.0
-bottom_radius = 1.0
-height = 0.2
+[sub_resource type="StandardMaterial3D" id="Material_rim"]
 
 [sub_resource type="StandardMaterial3D" id="Material_face"]
 resource_local_to_scene = true
-albedo_color = Color(0.1, 0.65, 0.98, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_face"]
-top_radius = 0.9
-bottom_radius = 0.9
-height = 0.02
+[node name="Tile" instance=ExtResource("1_tile")]
+script = ExtResource("2_view")
+face_material = SubResource("Material_face")
 
-[node name="Tile" type="Node3D"]
+[node name="Rim" parent="Parts" index="0"]
+material_override = SubResource("Material_rim")
 
-[node name="Rim" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.1, 0)
-mesh = SubResource("CylinderMesh_rim")
-
-[node name="Face" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.21, 0)
+[node name="Face" parent="Parts" index="1"]
 material_override = SubResource("Material_face")
-mesh = SubResource("CylinderMesh_face")
