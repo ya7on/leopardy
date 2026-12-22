@@ -24,7 +24,7 @@ Keep secret and service role keys out of the client. Exported settings are reada
 
 Choose the checks that cover the change. [CI](../.github/workflows/ci.yml)
 runs `godot` and `supabase` in parallel on pull requests, pushes to `main`
-and manual runs. A new push to a pull request cancels its previous run.
+and manual runs.
 
 ### Supabase
 

@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   godot:
     runs-on: ubuntu-latest
@@ -42,7 +38,7 @@ jobs:
       - run: godot --headless --quit
       - run: mkdir -p build/web && godot --headless --export-release HTML5
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: godot/build/web
@@ -60,7 +56,7 @@ jobs:
       - run: make check
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     needs: [godot, supabase]
     runs-on: ubuntu-latest
     timeout-minutes: 15
