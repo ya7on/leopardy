@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/exports/classic.glb" id="1_classic"]
+[ext_resource type="Script" path="res://scripts/game/pawn_shape.gd" id="2_shape"]
+
+[sub_resource type="StandardMaterial3D" id="Material_pawn"]
+resource_local_to_scene = true
+
+[node name="Classic" instance=ExtResource("1_classic")]
+script = ExtResource("2_shape")
+material = SubResource("Material_pawn")
+
+[node name="Base" parent="Parts" index="0"]
+material_override = SubResource("Material_pawn")
+
+[node name="Body" parent="Parts" index="1"]
+material_override = SubResource("Material_pawn")
+
+[node name="Head" parent="Parts" index="2"]
+material_override = SubResource("Material_pawn")

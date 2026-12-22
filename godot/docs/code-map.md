@@ -18,8 +18,13 @@
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
 - `scripts/game/game_screen.gd` loads the game, players and board into
-  `GameState`. It places instances of
-  `scenes/game/tile.tscn` under `Path3D/Tiles` before showing the field.
+  `GameState`. Before showing the field, it places `scenes/game/tile.tscn`
+  instances under `Path3D/Tiles` and one `scenes/game/pawn.tscn` instance
+  per player under `Path3D/Pawns`.
+- `scripts/game/pawn.gd` selects a shape and color using the player ID.
+  Edit the shape list and palette in `scenes/game/pawn.tscn`.
+- `scenes/game/shapes/classic.tscn` inherits `assets/exports/classic.glb`.
+  Its root uses `scripts/game/pawn_shape.gd` to color the base, body and head.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve.
@@ -65,12 +70,10 @@
   files with the CSV so the first launch can load them.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
 
-## Standalone visuals
-
-- `scenes/game/pawns/classic.tscn` contains the default pawn model.
-  The board does not instantiate it.
-
 ## Assets and export
 
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
+- To rebuild the classic pawn, run `puppet check assets/sources/classic.puppet`
+  and `puppet bake assets/sources/classic.puppet` from `godot/`. Keep the
+  node names under `Parts` stable so the inherited scene retains its overrides.
 - `export_presets.cfg` defines the HTML5 export.

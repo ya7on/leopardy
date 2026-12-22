@@ -4,6 +4,7 @@ extends Node3D
 
 @export_category("Board")
 @export var tile_scene: PackedScene
+@export var pawn_scene: PackedScene
 
 
 ## Loads the game before showing the field. A failed request stops the game.
@@ -36,6 +37,12 @@ func open(game_id: String) -> void:
 		var tile: Node3D = tile_scene.instantiate()
 		tile.position = curve.sample_baked(step * entry.position)
 		%Tiles.add_child(tile)
+
+	for player in GameState.players.values():
+		var pawn: Pawn = pawn_scene.instantiate()
+		pawn.player_id = player.id
+		pawn.position = curve.sample_baked(step * player.position)
+		%Pawns.add_child(pawn)
 
 	UI.hide_loading()
 	show()

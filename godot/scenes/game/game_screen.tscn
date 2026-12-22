@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://shaders/game/cloud_shadows.gdshader" id="5_clouds"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
 [ext_resource type="Texture2D" path="res://assets/exports/finish_checks.svg" id="7_checks"]
+[ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="8_pawn"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -63,6 +64,7 @@ size = Vector2(2.8, 2.8)
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
 tile_scene = ExtResource("2_tile")
+pawn_scene = ExtResource("8_pawn")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 22, 22)
@@ -99,6 +101,9 @@ mesh = SubResource("PlaneMesh_clouds")
 curve = SubResource("Curve3D_route")
 
 [node name="Tiles" type="Node3D" parent="Path3D"]
+unique_name_in_owner = true
+
+[node name="Pawns" type="Node3D" parent="Path3D"]
 unique_name_in_owner = true
 
 [node name="Road" type="CSGPolygon3D" parent="Path3D"]
