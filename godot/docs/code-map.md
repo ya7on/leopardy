@@ -21,6 +21,8 @@
   `GameState`. Before showing the field, it places `scenes/game/tile.tscn`
   instances under `Path3D/Tiles` and one `scenes/game/pawn.tscn` instance
   per player under `Path3D/Pawns`.
+- `scenes/game/tile.tscn` inherits `assets/exports/tile.glb` and assigns
+  a shared rim material and a separate face material for each tile.
 - `scripts/game/pawn.gd` selects a shape and color using the player ID.
   Edit the shape list and palette in `scenes/game/pawn.tscn`.
 - `scenes/game/shapes/classic.tscn` inherits `assets/exports/classic.glb`.
@@ -68,7 +70,8 @@
 ## Assets and export
 
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
-- To rebuild the classic pawn, run `puppet check assets/sources/classic.puppet`
-  and `puppet bake assets/sources/classic.puppet` from `godot/`. Keep the
-  node names under `Parts` stable so the inherited scene retains its overrides.
+- To rebuild the tile or classic pawn, run `puppet check assets/sources/tile.puppet`
+  and `puppet bake assets/sources/tile.puppet` from `godot/`. For the pawn, use
+  `classic.puppet` in both commands. Keep the node names under `Parts` stable
+  so the inherited scenes retain their material overrides.
 - `export_presets.cfg` defines the HTML5 export.
