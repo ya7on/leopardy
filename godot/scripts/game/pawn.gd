@@ -11,11 +11,11 @@ var player_id: String
 
 func _ready() -> void:
 	var id_hash := player_id.hash()
-	@warning_ignore("integer_division")
-	var shape_index := (id_hash / colors.size()) % shapes.size()
+	var color_index := (id_hash & 0xFFFF) % colors.size()
+	var shape_index := (id_hash >> 16) % shapes.size()
 	add_child(shapes[shape_index].instantiate())
 
 	var material := StandardMaterial3D.new()
-	material.albedo_color = colors[id_hash % colors.size()]
+	material.albedo_color = colors[color_index]
 	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		part.material_override = material
