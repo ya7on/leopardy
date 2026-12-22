@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
-[ext_resource type="PackedScene" path="res://assets/exports/start.glb" id="3_start"]
-[ext_resource type="PackedScene" path="res://assets/exports/finish.glb" id="4_finish"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/start/start.glb" id="3_start"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/finish/finish.glb" id="4_finish"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="8_pawn"]
 

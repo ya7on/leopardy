@@ -21,21 +21,21 @@
   `GameState`. Before showing the field, it places `scenes/game/tile.tscn`
   instances under `Path3D/Tiles` and one `scenes/game/pawn.tscn` instance
   per player under `Path3D/Pawns`.
-- `scenes/game/tile.tscn` inherits `assets/exports/tile.glb` and assigns
-  a shared rim material and a separate face material for each tile.
+- `scenes/game/tile.tscn` inherits `assets/exports/models/tile/tile.glb`.
+  Tiles share a rim material and each has its own face material.
   `scripts/game/tile_view.gd` colors the face by tile kind. Edit the three
   colors under Appearance in the tile root's Inspector.
 - `scripts/game/pawn.gd` selects a shape and color using the player ID.
   Edit the shape list and palette in `scenes/game/pawn.tscn`.
-- `scenes/game/shapes/classic.tscn` inherits `assets/exports/classic.glb`.
+- `scenes/game/shapes/classic.tscn` inherits `assets/exports/models/pawn/pawn.glb`.
   Its root uses `scripts/game/pawn_shape.gd` to color the base, body and head.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   The `Ground` plane receives shadows beneath the board.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve and uses
   `scenes/game/road_material.tres`.
-- `Path3D/Start` instances `assets/exports/start.glb` at a fixed position.
-  `Path3D/RouteEnd/Finish` instances `assets/exports/finish.glb`.
+- `Path3D/Start` instances `assets/exports/models/start/start.glb` at a fixed position.
+  `Path3D/RouteEnd/Finish` instances `assets/exports/models/finish/finish.glb`.
   `RouteEnd` keeps the finish at the last point of the curve.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
@@ -69,9 +69,11 @@
 
 ## Assets and export
 
-- `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
-- Edit the `.bbmodel` files in Blockbench. Export each as binary glTF with
-  the same base name in `assets/exports/` at 16 model units per meter.
+- Mirror `<type>/<name>/` under `assets/sources/` for originals and
+  `assets/exports/` for game assets. Group standalone files by type
+  (`models/`, `textures/`, `materials/`, `sounds/`), even for a single model.
+- Edit `assets/sources/models/<name>/<name>.bbmodel` in Blockbench. Export to
+  `assets/exports/models/<name>/<name>.glb` at 16 model units per meter.
   Keep the origin at the bottom center.
 - Keep the tile and classic pawn white. Preserve mesh names and order under
   `Parts` for Godot's material overrides. The tile uses `Rim` and `Face`.
