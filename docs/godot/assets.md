@@ -19,6 +19,14 @@ node name and index. Preserve the order under `Parts`.
 | `tile.glb` | `Rim`, `Face` | [Tile](../../godot/scenes/game/tile.tscn) shares the white rim and gives each face its own material. |
 | `pawn.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) shares one material across all parts of a single pawn. |
 
+Paint the classic pawn's monochrome texture in
+[pawn.bbmodel](../../godot/assets/sources/models/pawn/pawn.bbmodel).
+Save the embedded texture and export the same 128×64 image as
+[pawn.png](../../godot/assets/exports/textures/pawn/pawn.png).
+Texture-only edits do not require a new GLB. Classic uses nearest filtering
+and multiplies the texture by the player's color. White preserves that color
+on worn edges, while gray darkens the surrounding surface.
+
 Set tile colors by kind in the tile root's **Appearance** settings.
 [Pawn](../../godot/scripts/game/pawn.gd) selects a shape and color from
 the player ID. Reordering the [shape list or palette](../../godot/scenes/game/pawn.tscn)
