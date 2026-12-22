@@ -1,15 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/exports/tile.glb" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/game/tile_view.gd" id="2_view"]
 
 [sub_resource type="StandardMaterial3D" id="Material_rim"]
-albedo_color = Color(1, 0.98, 0.92, 1)
 
 [sub_resource type="StandardMaterial3D" id="Material_face"]
 resource_local_to_scene = true
-albedo_color = Color(0.1, 0.65, 0.98, 1)
 
 [node name="Tile" instance=ExtResource("1_tile")]
+script = ExtResource("2_view")
+face_material = SubResource("Material_face")
 
 [node name="Rim" parent="Parts" index="0"]
 material_override = SubResource("Material_rim")

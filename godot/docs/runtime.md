@@ -104,6 +104,10 @@ the resulting step length. Missing positions leave gaps. An empty board has
 one step from start to finish and displays no tiles. Use positive positions
 to keep the start clear. Godot places zero and negative offsets at the start.
 
+`GameScreen` assigns each tile's `kind` to `TileView` before adding it to the
+field. In `_ready()`, each tile colors its own face green for `bonus`, red
+for `penalty` or gold for `gift`. All rims stay white.
+
 The screen places each pawn directly on the curve at `Player.position`
 times the step length. Pawns at the same position overlap.
 The screen places pawns only when the game opens. Later player updates

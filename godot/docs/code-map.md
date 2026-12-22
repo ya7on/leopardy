@@ -23,6 +23,8 @@
   per player under `Path3D/Pawns`.
 - `scenes/game/tile.tscn` inherits `assets/exports/tile.glb` and assigns
   a shared rim material and a separate face material for each tile.
+  `scripts/game/tile_view.gd` colors the face by tile kind. Edit the three
+  colors under Appearance in the tile root's Inspector.
 - `scripts/game/pawn.gd` selects a shape and color using the player ID.
   Edit the shape list and palette in `scenes/game/pawn.tscn`.
 - `scenes/game/shapes/classic.tscn` inherits `assets/exports/classic.glb`.
@@ -72,8 +74,8 @@
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
 - Edit `assets/sources/tile.bbmodel` in Blockbench and export a binary glTF
   to `assets/exports/tile.glb` at 16 model units per meter. Preserve the
-  `Parts/Rim` and `Parts/Face` mesh paths. The embedded colors are for the
-  editor preview. Godot sets both materials in `scenes/game/tile.tscn`.
+  `Parts/Rim` and `Parts/Face` mesh paths. Both meshes are white in Blockbench.
+  Godot sets both materials in `scenes/game/tile.tscn`.
 - To rebuild the classic pawn, run `puppet check assets/sources/classic.puppet`
   and `puppet bake assets/sources/classic.puppet` from `godot/`. Keep the
   node names under `Parts` stable so the inherited scene retains its overrides.
