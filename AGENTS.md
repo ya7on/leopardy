@@ -33,9 +33,12 @@ Before editing, read the relevant sections of every guide that matches the task.
   Test observable behavior and add regression tests for bug fixes.
 - Run only relevant [checks](docs/development.md#checks). For Supabase, run `make check`
   from the repository root. For docs alone, verify content and links.
-- In any checkout, use one branch and PR per task. After checks pass, make focused
-  Conventional Commits, push and open a ready-for-review PR summarizing changes and checks.
-  Push follow-ups to the same branch.
+- Keep one active branch and PR per conversation. Push all subsequent changes to
+  the same branch and update the PR title and description as needed. Start a new
+  branch and PR only when the previous PR is merged or closed, or the user
+  explicitly requests it.
+- After checks pass, make focused Conventional Commits and push. Open each PR
+  as ready for review with a summary of changes and checks.
 - Return the PR link immediately. Do not wait for CI, poll, set reminders or
   schedule another task. Resume automatically only if a CI failure event arrives.
 - Merge or enable auto-merge only on explicit request. Require passing CI before merging.
