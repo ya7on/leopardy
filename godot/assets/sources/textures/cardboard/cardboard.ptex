@@ -3,36 +3,6 @@
 		{
 			"from": "noise_white",
 			"from_port": 0,
-			"to": "speckle_mask",
-			"to_port": 0
-		},
-		{
-			"from": "speckle_mask",
-			"from_port": 0,
-			"to": "repeat",
-			"to_port": 0
-		},
-		{
-			"from": "repeat",
-			"from_port": 0,
-			"to": "morphology",
-			"to_port": 0
-		},
-		{
-			"from": "noise_white",
-			"from_port": 0,
-			"to": "grain_with_speckles",
-			"to_port": 0
-		},
-		{
-			"from": "morphology",
-			"from_port": 0,
-			"to": "grain_with_speckles",
-			"to_port": 1
-		},
-		{
-			"from": "grain_with_speckles",
-			"from_port": 0,
 			"to": "colorize",
 			"to_port": 0
 		},
@@ -54,61 +24,12 @@
 			"name": "noise_white",
 			"type": "noise_white",
 			"node_position": {
-				"x": -1800,
+				"x": -580,
 				"y": 0
 			},
 			"seed": 125,
 			"parameters": {
 				"size": 7
-			}
-		},
-		{
-			"name": "speckle_mask",
-			"type": "math",
-			"node_position": {
-				"x": -1480,
-				"y": 250
-			},
-			"parameters": {
-				"clamp": false,
-				"default_in1": 0,
-				"default_in2": 0.001,
-				"op": 15
-			}
-		},
-		{
-			"name": "repeat",
-			"type": "repeat",
-			"node_position": {
-				"x": -1180,
-				"y": 250
-			},
-			"parameters": {}
-		},
-		{
-			"name": "morphology",
-			"type": "morphology",
-			"node_position": {
-				"x": -880,
-				"y": 250
-			},
-			"parameters": {
-				"s": 8,
-				"d": 0.004
-			}
-		},
-		{
-			"name": "grain_with_speckles",
-			"type": "math",
-			"node_position": {
-				"x": -580,
-				"y": 0
-			},
-			"parameters": {
-				"clamp": true,
-				"default_in1": 0,
-				"default_in2": 0,
-				"op": 1
 			}
 		},
 		{
