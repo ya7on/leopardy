@@ -67,8 +67,8 @@
 
 ## Standalone visuals
 
-- `scenes/game/pawn.tscn` contains the pawn model.
-  The board does not instantiate it.
+- `scenes/game/pawn.tscn` contains the pawn model. Its root uses
+  `scripts/game/pawn.gd`. The board does not instantiate it.
 
 ## Assets and export
 
