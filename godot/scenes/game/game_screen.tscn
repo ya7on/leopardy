@@ -60,7 +60,7 @@ shadow_blur = 5.0
 directional_shadow_mode = 0
 
 [node name="Table" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.255, 0)
+position = Vector3(0, -0.455, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_table")
 
@@ -68,7 +68,7 @@ mesh = SubResource("PlaneMesh_table")
 position = Vector3(0, -0.055, -0.48)
 rotation_degrees = Vector3(-90, 0, 0)
 polygon = PackedVector2Array(-9.9, -8, 9.9, -8, 10.5, -7.4, 10.5, 7.4, 9.9, 8, -9.9, 8, -10.5, 7.4, -10.5, -7.4)
-depth = 0.2
+depth = 0.4
 material = SubResource("Material_cardboard")
 
 [node name="Path3D" type="Path3D" parent="."]
