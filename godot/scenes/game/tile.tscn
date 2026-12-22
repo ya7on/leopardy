@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/exports/tile.glb" id="1_tile"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/tile/tile.glb" id="1_tile"]
 [ext_resource type="Script" path="res://scripts/game/tile_view.gd" id="2_view"]
 
 [sub_resource type="StandardMaterial3D" id="Material_rim"]
