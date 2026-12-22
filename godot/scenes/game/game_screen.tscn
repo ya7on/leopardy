@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
-[ext_resource type="PackedScene" path="res://scenes/game/platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://assets/exports/start.glb" id="3_start"]
+[ext_resource type="PackedScene" path="res://assets/exports/finish.glb" id="4_finish"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
-[ext_resource type="Texture2D" path="res://assets/exports/finish_checks.svg" id="7_checks"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="8_pawn"]
 
 [sub_resource type="Environment" id="Environment_board"]
@@ -26,15 +26,6 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 10
-
-[sub_resource type="StandardMaterial3D" id="Material_checks"]
-transparency = 1
-albedo_texture = ExtResource("7_checks")
-texture_repeat = false
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_checks"]
-material = SubResource("Material_checks")
-size = Vector2(2.8, 2.8)
 
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
@@ -83,14 +74,9 @@ material = ExtResource("6_road")
 rotation_mode = 0
 loop = false
 
-[node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("3_platform")]
+[node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("4_finish")]
 
-[node name="Checks" type="MeshInstance3D" parent="Path3D/RouteEnd/Finish"]
-position = Vector3(0, 0.225, 0)
-cast_shadow = 0
-mesh = SubResource("PlaneMesh_checks")
-
-[node name="Start" parent="Path3D" instance=ExtResource("3_platform")]
+[node name="Start" parent="Path3D" instance=ExtResource("3_start")]
 position = Vector3(-7.4, 0, 5.78)
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]

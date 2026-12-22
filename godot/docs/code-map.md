@@ -32,13 +32,11 @@
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   The `Ground` plane receives shadows beneath the board.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
-  child sweeps a rectangular profile along the curve.
-- `scenes/game/platform.tscn` defines both `Path3D/Start` and
-  `Path3D/RouteEnd/Finish`. The start has a fixed position. `RouteEnd`
-  keeps the finish at the last point of the curve. The road and both
-  platforms use `scenes/game/road_material.tres`. In `game_screen.tscn`,
-  `Finish/Checks` overlays `assets/exports/finish_checks.svg` on the finish
-  using a plane with a standard material.
+  child sweeps a rectangular profile along the curve and uses
+  `scenes/game/road_material.tres`.
+- `Path3D/Start` instances `assets/exports/start.glb` at a fixed position.
+  `Path3D/RouteEnd/Finish` instances `assets/exports/finish.glb`.
+  `RouteEnd` keeps the finish at the last point of the curve.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps `turnNumber` to `turn_number` and keeps UTC timestamps as strings.
@@ -72,10 +70,13 @@
 ## Assets and export
 
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
-- Edit `tile.bbmodel` and `classic.bbmodel` in Blockbench. Export each model
-  as a binary glTF with the same base name in `assets/exports/` at 16 model
-  units per meter. Keep the meshes white and the origin at the bottom center.
-- Preserve the mesh names and order under `Parts` so the inherited Godot
-  scenes retain their material overrides. The tile uses `Rim` and `Face`.
+- Edit the `.bbmodel` files in Blockbench. Export each as binary glTF with
+  the same base name in `assets/exports/` at 16 model units per meter.
+  Keep the origin at the bottom center.
+- Keep the tile and classic pawn white. Preserve mesh names and order under
+  `Parts` for Godot's material overrides. The tile uses `Rim` and `Face`.
   The classic pawn uses `Base`, `Body` and `Head`.
+- Export `start.bbmodel` and `finish.bbmodel` with their textures embedded.
+  Both platforms use the same outline with clipped corners. The finish
+  texture maps the checkerboard to the top and the white border to the sides.
 - `export_presets.cfg` defines the HTML5 export.
