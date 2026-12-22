@@ -93,7 +93,7 @@ stays open.
 
 ## Game field
 
-The white road winds through grassy hills, trees, rocks and wildflowers.
+The white road winds across a solid graphite surface (`#353C4A`).
 The plain white platform marks the start at position 0. The finish platform
 has an 8×8 checkerboard with a white border and sits one step past the
 highest tile position. Both platforms remain visible even on an empty board.
@@ -123,10 +123,10 @@ The current set contains one classic shape and 64 colors. Players can
 share an appearance. The same ID keeps its appearance across visits
 as long as the lists and their order stay the same.
 
-The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
-highlight the board. Soft cloud shadows drift across the meadow and road.
-Depth fog softens the far edge. The 3D view uses 4× MSAA
-to smooth the tile rims and road edges.
+The orthographic camera looks down at 45 degrees. Neutral ambient light
+and a white directional light illuminate the board. The platforms, tiles
+and road cast shadows on the ground. The 3D view uses 4× MSAA to smooth
+the tile rims and road edges.
 
 ## Localization
 
