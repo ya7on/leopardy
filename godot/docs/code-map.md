@@ -70,8 +70,11 @@
 ## Assets and export
 
 - `assets/sources/` holds editable originals and `assets/exports/` holds game assets.
-- To rebuild the tile or classic pawn, run `puppet check assets/sources/tile.puppet`
-  and `puppet bake assets/sources/tile.puppet` from `godot/`. For the pawn, use
-  `classic.puppet` in both commands. Keep the node names under `Parts` stable
-  so the inherited scenes retain their material overrides.
+- Edit `assets/sources/tile.bbmodel` in Blockbench and export a binary glTF
+  to `assets/exports/tile.glb` at 16 model units per meter. Preserve the
+  `Parts/Rim` and `Parts/Face` mesh paths. The embedded colors are for the
+  editor preview. Godot sets both materials in `scenes/game/tile.tscn`.
+- To rebuild the classic pawn, run `puppet check assets/sources/classic.puppet`
+  and `puppet bake assets/sources/classic.puppet` from `godot/`. Keep the
+  node names under `Parts` stable so the inherited scene retains its overrides.
 - `export_presets.cfg` defines the HTML5 export.
