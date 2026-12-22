@@ -26,6 +26,7 @@
 - `scenes/game/shapes/classic.tscn` inherits `assets/exports/classic.glb`.
   Its root uses `scripts/game/pawn_shape.gd` to color the base, body and head.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
+  The `Ground` plane receives shadows beneath the board.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve.
 - `scenes/game/platform.tscn` defines both `Path3D/Start` and
@@ -34,12 +35,6 @@
   platforms use `scenes/game/road_material.tres`. In `game_screen.tscn`,
   `Finish/Checks` overlays `assets/exports/finish_checks.svg` on the finish
   using a plane with a standard material.
-- `shaders/game/cloud_shadows.gdshader` scrolls two samples of the same
-  seamless noise texture over the board. The `CloudShadows` plane sits
-  above the trees and is offset toward the camera to cover the meadow.
-- `scenes/game/meadow.scn` contains the terrain and scenery as a compressed
-  Godot scene. Open it in Godot to move individual trees, rock groups and
-  flower patches. The terrain follows the current road layout.
 - `scripts/models/get_me_response.gd` and `scripts/models/list_games_response.gd`
   convert Edge Function payloads into typed responses. `scripts/models/game.gd`
   maps `turnNumber` to `turn_number` and keeps UTC timestamps as strings.
