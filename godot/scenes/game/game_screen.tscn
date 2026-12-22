@@ -65,13 +65,11 @@ directional_shadow_mode = 0
 
 [node name="Table" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.06, 0)
-rotation_degrees = Vector3(0, -5, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_table")
 
 [node name="Cardboard" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.055, -0.48)
-rotation_degrees = Vector3(0, 3, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_cardboard")
 
