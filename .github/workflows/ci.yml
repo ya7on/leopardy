@@ -9,10 +9,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   godot:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
     defaults:
       run:
         working-directory: godot
@@ -21,6 +29,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
       - run: uvx --from gdtoolkit==4.5.0 gdformat --check scripts
       - run: uvx --from gdtoolkit==4.5.0 gdlint scripts
       - uses: chickensoft-games/setup-godot@v2
@@ -31,6 +41,11 @@ jobs:
       - run: godot --headless --import
       - run: godot --headless --quit
       - run: mkdir -p build/web && godot --headless --export-release HTML5
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          path: godot/build/web
 
   supabase:
     runs-on: ubuntu-latest
@@ -43,3 +58,33 @@ jobs:
         with:
           node-version: 24
       - run: make check
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [godot, supabase]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: pages
+      queue: max
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: game
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get current main commit
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        if: steps.main.outputs.sha == github.sha
+        with:
+          artifact_name: ${{ needs.godot.outputs.artifact_name }}

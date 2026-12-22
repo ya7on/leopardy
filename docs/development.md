@@ -23,7 +23,8 @@ Keep secret and service role keys out of the client. Exported settings are reada
 ## Checks
 
 Choose the checks that cover the change. [CI](../.github/workflows/ci.yml)
-runs the Godot and Supabase jobs in parallel on pull requests and pushes to `main`.
+runs `godot` and `supabase` in parallel on pull requests, pushes to `main`
+and manual runs. A new push to a pull request cancels its previous run.
 
 ### Supabase
 
@@ -72,9 +73,13 @@ settings. Use separate origins for debug and release builds to keep saved sessio
 
 ## Deployment
 
-On pushes to `main`, the [Pages workflow](../.github/workflows/pages.yml) builds
-the HTML5 release and publishes it to [GitHub Pages](https://ya7on.github.io/leopardy/)
-through the `game` environment. It runs independently of CI.
+Only pushes to `main` publish to [GitHub Pages](https://ya7on.github.io/leopardy/).
+The `godot` job uploads its HTML5 release. Once both checks pass, `deploy`
+publishes that build through the `game` environment. Deployments run one at a time
+and skip commits that are no longer at the tip of `main`.
+
+Re-run `deploy` to reuse the uploaded build. If the artifact has expired,
+re-run the entire workflow for the latest push to `main`.
 
 Configure Supabase deployment separately in the
 [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration).
