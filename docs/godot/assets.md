@@ -9,17 +9,15 @@ Edit models in Blockbench and export binary glTF with the same base name at
 16 model units per meter. Keep the origin at the bottom center. For example,
 export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 
-## Wooden table
+## Textures
 
-Open [wooden_table.ptex](../../godot/assets/sources/textures/wooden_table/wooden_table.ptex)
-in Material Maker. In **Anisotropic Noise**, adjust **Scale X** for grain length
-and **Scale Y** for the number of rows. **Colorize** maps the noise to a stepped
-palette and feeds the albedo input of **Material**.
+Edit standalone textures in Material Maker and save the graph as
+`sources/textures/<name>/<name>.ptex`. Export to a temporary directory with
+the **Godot / Godot 4 Standard** preset. For a standalone color texture, copy
+`<name>_albedo.png` to `exports/textures/<name>/<name>.png`.
 
-Export with **Godot / Godot 4 Standard** into a temporary directory. Save
-`wooden_table_albedo.png` as [wooden_table.png](../../godot/assets/exports/textures/wooden_table/wooden_table.png)
-at 1024 × 1024. If the exporter produces 2048 × 2048, use nearest-neighbor
-resampling to preserve the stepped edges. Check both seams in a 2 × 2 repeat.
+Verify the exported dimensions. For tileable textures, check both horizontal
+and vertical seams in a 2 × 2 repeat.
 
 ## Tiles and pawns
 
