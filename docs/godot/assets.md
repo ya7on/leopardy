@@ -11,13 +11,9 @@ export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 
 ## Textures
 
-Edit standalone textures in Material Maker and save the graph as
-`sources/textures/<name>/<name>.ptex`. Export to a temporary directory with
-the **Godot / Godot 4 Standard** preset. For a standalone color texture, copy
-`<name>_albedo.png` to `exports/textures/<name>/<name>.png`.
-
-Verify the exported dimensions. For tileable textures, check both horizontal
-and vertical seams in a 2 × 2 repeat.
+Edit textures in Material Maker and export PNG files with the same base name.
+For example, export `sources/textures/wood/wood.ptex`
+to `exports/textures/wood/wood.png`.
 
 ## Tiles and pawns
 
