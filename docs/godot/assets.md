@@ -25,14 +25,6 @@ node name and index. Preserve the order under `Parts`.
 | `tile.glb` | `Rim`, `Face` | [Tile](../../godot/scenes/game/tile.tscn) shares the white rim and gives each face its own material. |
 | `pawn.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) shares one material across all parts of a single pawn. |
 
-The [Blockbench pawn](../../godot/assets/sources/models/pawn/pawn.bbmodel)
-previews an embedded copy of [noise.png](../../godot/assets/exports/textures/noise/noise.png).
-Keep the 16×16 UV grid at one noise cell per model unit. The UVs overlap
-intentionally. Each side of the tapered body is a trapezoid, and the head
-unfolds into eight wedges. Export the UVs with the mesh and leave the GLB
-untextured. Classic applies the same PNG with nearest filtering and tints
-it with the player's color.
-
 Set tile colors by kind in the tile root's **Appearance** settings.
 [Pawn](../../godot/scripts/game/pawn.gd) selects a shape and color from
 the player ID. Reordering the [shape list or palette](../../godot/scenes/game/pawn.tscn)
