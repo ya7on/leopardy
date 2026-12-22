@@ -18,8 +18,9 @@
   games with `list-games`, create a `scenes/ui/game_card.tscn` button for
   each game and emit `game_selected` with the selected game ID.
 - `scripts/game/game_screen.gd` loads the game, players and board into
-  `GameState`. It places instances of
-  `scenes/game/tile.tscn` under `Path3D/Tiles` before showing the field.
+  `GameState`. Before showing the field, it places `scenes/game/tile.tscn`
+  instances under `Path3D/Tiles` and one `scenes/game/pawn.tscn` instance
+  per player under `Path3D/Pawns`. The pawn root uses `scripts/game/pawn.gd`.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve.
@@ -64,11 +65,6 @@
   Edit the CSV and let Godot reimport it. Commit the generated `.translation`
   files with the CSV so the first launch can load them.
 - `scripts/` holds GDScript files. See [code style](code-style.md).
-
-## Standalone visuals
-
-- `scenes/game/pawn.tscn` contains the pawn model. Its root uses
-  `scripts/game/pawn.gd`. The board does not instantiate it.
 
 ## Assets and export
 

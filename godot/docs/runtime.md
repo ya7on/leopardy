@@ -75,7 +75,8 @@ Selecting a card closes the list and creates a hidden `GameScreen` instance.
 with the `boardId` returned by `get-game`.
 
 After all three requests succeed, the screen clears the previous `GameState`,
-stores the game, board and players, then places the tiles and shows the field.
+stores the game, board and players, then places the tiles and pawns before
+showing the field.
 The screen does not connect to Realtime.
 
 `Game.turn_number` counts completed turns across all players. Both the games
@@ -102,6 +103,12 @@ by `GameState.board.step_count` and places each tile at its position times
 the resulting step length. Missing positions leave gaps. An empty board has
 one step from start to finish and displays no tiles. Use positive positions
 to keep the start clear. Godot places zero and negative offsets at the start.
+
+Each player's pawn uses the same step length along the path. It stands on
+the start at position 0, the finish at `board.step_count`, or the road
+where a tile is missing. Pawns at the same position overlap at the center.
+The screen places pawns only when the game opens. Later player updates
+do not move them.
 
 The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
