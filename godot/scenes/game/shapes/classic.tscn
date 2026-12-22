@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/exports/classic.glb" id="1_classic"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/pawn/pawn.glb" id="1_classic"]
 [ext_resource type="Script" path="res://scripts/game/pawn_shape.gd" id="2_shape"]
 
 [sub_resource type="StandardMaterial3D" id="Material_pawn"]

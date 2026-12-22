@@ -22,7 +22,7 @@ Before editing, read the relevant sections of every guide that matches the task.
 | --- | --- |
 | Any Godot change | [Client architecture](docs/godot/architecture.md) |
 | GDScript or scene signals | [GDScript conventions](docs/godot/code-style.md) |
-| Godot models and imports | [Assets](docs/godot/assets.md) |
+| Godot assets | [Assets](docs/godot/assets.md) |
 | Supabase functions, SQL, migrations or tests | [Access and transactions](docs/supabase/architecture.md) and [TypeScript and SQL conventions](docs/supabase/code-style.md) |
 | Game mechanics, requests or events | [Game rules](docs/game/rules.md) and [API](docs/game/api.md) |
 | Local setup, checks or deployment | [Development](docs/development.md) |

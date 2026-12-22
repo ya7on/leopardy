@@ -1,10 +1,13 @@
-# Board assets
+# Godot assets
 
-Edit the `.bbmodel` originals in [assets/sources](../../godot/assets/sources/)
-with Blockbench. Keep `.gdignore` there so Godot skips the originals.
-Export binary glTF files to [assets/exports](../../godot/assets/exports/)
-with the same base names, 16 model units per meter and the origin at the
-bottom center.
+Under `godot/assets/`, give each asset its own `<type>/<name>/` directory in
+both [sources](../../godot/assets/sources/) and [exports](../../godot/assets/exports/).
+Group standalone assets by type (`models/`, `textures/`, `materials/`, `audio/`).
+Keep `sources/.gdignore` so Godot skips the editable originals.
+
+Edit models in Blockbench and export binary glTF with the same base name at
+16 model units per meter. Keep the origin at the bottom center. For example,
+export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 
 ## Tiles and pawns
 
@@ -14,7 +17,7 @@ node name and index. Preserve the order under `Parts`.
 | Model | Meshes in order | Material overrides |
 | --- | --- | --- |
 | `tile.glb` | `Rim`, `Face` | [Tile](../../godot/scenes/game/tile.tscn) shares the white rim and gives each face its own material. |
-| `classic.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) shares one material across all parts of a single pawn. |
+| `pawn.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) shares one material across all parts of a single pawn. |
 
 Set tile colors by kind in the tile root's **Appearance** settings.
 [Pawn](../../godot/scripts/game/pawn.gd) selects a shape and color from

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://4idephjcfwde"
-path="res://.godot/imported/start.glb-d9d571a0a0da6d7d6504c0031dc18e2c.scn"
+uid="uid://dji7m0678pohm"
+path="res://.godot/imported/tile.glb-8b97511b017ada762763f986b1d4475f.scn"
 
 [deps]
 
-source_file="res://assets/exports/start.glb"
-dest_files=["res://.godot/imported/start.glb-d9d571a0a0da6d7d6504c0031dc18e2c.scn"]
+source_file="res://assets/exports/models/tile/tile.glb"
+dest_files=["res://.godot/imported/tile.glb-8b97511b017ada762763f986b1d4475f.scn"]
 
 [params]
 
@@ -42,5 +42,5 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
-gltf/embedded_image_handling=3
+gltf/embedded_image_handling=1
 gltf/texture_map_mode=1
