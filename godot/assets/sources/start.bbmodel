@@ -1,0 +1,130 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "free",
+		"box_uv": false
+	},
+	"name": "Start",
+	"model_identifier": "start",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 136,
+		"height": 136
+	},
+	"elements": [
+		{
+			"uuid": "d2fb81fe-d4e1-4b46-b68f-dd9fc9e6d00a",
+			"name": "Surface",
+			"origin": [
+				0,
+				1.76,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"color": 0,
+			"type": "mesh",
+			"vertices": {
+				"b0": [-22.4,-1.76,27.2],
+				"t0": [-22.4,1.76,27.2],
+				"b1": [22.4,-1.76,27.2],
+				"t1": [22.4,1.76,27.2],
+				"b2": [27.2,-1.76,22.4],
+				"t2": [27.2,1.76,22.4],
+				"b3": [27.2,-1.76,-22.4],
+				"t3": [27.2,1.76,-22.4],
+				"b4": [22.4,-1.76,-27.2],
+				"t4": [22.4,1.76,-27.2],
+				"b5": [-22.4,-1.76,-27.2],
+				"t5": [-22.4,1.76,-27.2],
+				"b6": [-27.2,-1.76,-22.4],
+				"t6": [-27.2,1.76,-22.4],
+				"b7": [-27.2,-1.76,22.4],
+				"t7": [-27.2,1.76,22.4]
+			},
+			"faces": {
+				"edge0": {"uv":{"b0":[4,10],"b1":[116,10],"t1":[116,2],"t0":[4,2]},"texture":0,"vertices":["b0","b1","t1","t0"]},
+				"edge1": {"uv":{"b1":[4,10],"b2":[14,10],"t2":[14,2],"t1":[4,2]},"texture":0,"vertices":["b1","b2","t2","t1"]},
+				"edge2": {"uv":{"b2":[4,10],"b3":[116,10],"t3":[116,2],"t2":[4,2]},"texture":0,"vertices":["b2","b3","t3","t2"]},
+				"edge3": {"uv":{"b3":[4,10],"b4":[14,10],"t4":[14,2],"t3":[4,2]},"texture":0,"vertices":["b3","b4","t4","t3"]},
+				"edge4": {"uv":{"b4":[4,10],"b5":[116,10],"t5":[116,2],"t4":[4,2]},"texture":0,"vertices":["b4","b5","t5","t4"]},
+				"edge5": {"uv":{"b5":[4,10],"b6":[14,10],"t6":[14,2],"t5":[4,2]},"texture":0,"vertices":["b5","b6","t6","t5"]},
+				"edge6": {"uv":{"b6":[4,10],"b7":[116,10],"t7":[116,2],"t6":[4,2]},"texture":0,"vertices":["b6","b7","t7","t6"]},
+				"edge7": {"uv":{"b7":[4,10],"b0":[14,10],"t0":[14,2],"t7":[4,2]},"texture":0,"vertices":["b7","b0","t0","t7"]},
+				"top0": {"uv":{"t0":[12,136],"t1":[124,136],"t2":[136,124],"t7":[0,124]},"texture":0,"vertices":["t0","t1","t2","t7"]},
+				"base0": {"uv":{"b7":[3,10.294117647058822],"b2":[11,10.294117647058822],"b1":[10.294117647058822,11],"b0":[3.7058823529411766,11]},"texture":0,"vertices":["b7","b2","b1","b0"]},
+				"top1": {"uv":{"t2":[136,124],"t3":[136,12],"t6":[0,12],"t7":[0,124]},"texture":0,"vertices":["t2","t3","t6","t7"]},
+				"base1": {"uv":{"b7":[3,10.294117647058822],"b6":[3,3.7058823529411766],"b3":[11,3.7058823529411766],"b2":[11,10.294117647058822]},"texture":0,"vertices":["b7","b6","b3","b2"]},
+				"top2": {"uv":{"t3":[136,12],"t4":[124,0],"t5":[12,0],"t6":[0,12]},"texture":0,"vertices":["t3","t4","t5","t6"]},
+				"base2": {"uv":{"b6":[3,3.7058823529411766],"b5":[3.7058823529411766,3],"b4":[10.294117647058822,3],"b3":[11,3.7058823529411766]},"texture":0,"vertices":["b6","b5","b4","b3"]}
+			}
+		}
+	],
+	"groups": [
+		{
+			"uuid": "bf1fced0-b1de-4f1e-b384-33f6989fc2f7",
+			"name": "Parts",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"isOpen": true
+		}
+	],
+	"outliner": [
+		{
+			"uuid": "bf1fced0-b1de-4f1e-b384-33f6989fc2f7",
+			"children": [
+				"d2fb81fe-d4e1-4b46-b68f-dd9fc9e6d00a"
+			]
+		}
+	],
+	"textures": [
+		{
+			"path": "",
+			"name": "start.png",
+			"folder": "",
+			"namespace": "",
+			"id": "0",
+			"width": 136,
+			"height": 136,
+			"uv_width": 136,
+			"uv_height": 136,
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": false,
+			"uuid": "8daec0a7-1064-4ad7-ae21-8ec0f60f3f56",
+			"relative_path": "",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACICAIAAACz2DQFAAABTklEQVR4nO3RMQ0AMAzAsPIn3RLYvxw2gkiZJWl+B/BmTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUcZEGRNlTJQxUQes6vPaJ07iiAAAAABJRU5ErkJggg=="
+		}
+	],
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "codex-mcp-client"
+}
