@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/exports/models/finish/finish.glb" id="4_finish"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/wood/wood.png" id="5_wood"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="8_pawn"]
 
 [sub_resource type="Environment" id="Environment_board"]
@@ -22,6 +23,16 @@ texture_filter = 0
 [sub_resource type="PlaneMesh" id="PlaneMesh_table"]
 material = SubResource("Material_table")
 size = Vector2(32, 80)
+
+[sub_resource type="StandardMaterial3D" id="Material_cardboard"]
+albedo_texture = ExtResource("7_cardboard")
+metallic_specular = 0.0
+uv1_scale = Vector3(2.625, 2, 1)
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_cardboard"]
+material = SubResource("Material_cardboard")
+size = Vector2(21, 16)
 
 [sub_resource type="Curve3D" id="Curve3D_route"]
 _data = {
@@ -56,6 +67,11 @@ directional_shadow_mode = 0
 position = Vector3(0, -0.06, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_table")
+
+[node name="Cardboard" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.055, -0.48)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_cardboard")
 
 [node name="Path3D" type="Path3D" parent="."]
 curve = SubResource("Curve3D_route")
