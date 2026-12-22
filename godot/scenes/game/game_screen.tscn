@@ -27,7 +27,7 @@ size = Vector2(32, 80)
 [sub_resource type="StandardMaterial3D" id="Material_cardboard"]
 albedo_texture = ExtResource("7_cardboard")
 metallic_specular = 0.0
-uv1_scale = Vector3(2.625, 2, 1)
+uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
 [sub_resource type="Curve3D" id="Curve3D_route"]
