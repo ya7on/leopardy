@@ -12,8 +12,9 @@ export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 ## Wooden table
 
 Open [wooden_table.ptex](../../godot/assets/sources/textures/wooden_table/wooden_table.ptex)
-in Material Maker. Adjust the boards, grain bend and knots in **Table grain**,
-the block size in **Pixelize** and the palette in **Colorize**.
+in Material Maker. In **Anisotropic Noise**, adjust **Scale X** for grain length
+and **Scale Y** for the number of rows. **Colorize** maps the noise to a stepped
+palette and feeds the albedo input of **Material**.
 
 Export with **Godot / Godot 4 Standard** into a temporary directory. Save
 `wooden_table_albedo.png` as [wooden_table.png](../../godot/assets/exports/textures/wooden_table/wooden_table.png)
