@@ -67,7 +67,7 @@
 
 ## Standalone visuals
 
-- `scenes/game/pawns/classic.tscn` contains the default pawn model.
+- `scenes/game/pawn.tscn` contains the pawn model.
   The board does not instantiate it.
 
 ## Assets and export
