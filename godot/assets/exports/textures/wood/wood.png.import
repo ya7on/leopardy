@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crqowebqibsab"
-path="res://.godot/imported/wooden_table.png-e42f4134b9971a24aa7b1c46c521eca7.ctex"
+path="res://.godot/imported/wood.png-7bee0ced9ccd785d2750545d2e662d6d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/exports/textures/wooden_table/wooden_table.png"
-dest_files=["res://.godot/imported/wooden_table.png-e42f4134b9971a24aa7b1c46c521eca7.ctex"]
+source_file="res://assets/exports/textures/wood/wood.png"
+dest_files=["res://.godot/imported/wood.png-7bee0ced9ccd785d2750545d2e662d6d.ctex"]
 
 [params]
 
