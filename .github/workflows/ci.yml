@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -60,27 +64,14 @@ jobs:
     needs: [godot, supabase]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency:
-      group: pages
-      queue: max
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: game
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Get current main commit
-        id: main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          test -n "$sha"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/deploy-pages@v5
         id: deployment
-        if: steps.main.outputs.sha == github.sha
         with:
           artifact_name: ${{ needs.godot.outputs.artifact_name }}
