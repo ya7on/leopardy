@@ -9,6 +9,12 @@ Edit models in Blockbench and export binary glTF with the same base name at
 16 model units per meter. Keep the origin at the bottom center. For example,
 export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 
+## Textures
+
+Edit textures in Material Maker and export PNG files with the same base name.
+For example, export `sources/textures/wood/wood.ptex`
+to `exports/textures/wood/wood.png`.
+
 ## Tiles and pawns
 
 Keep the meshes white. The inherited scenes override their materials by

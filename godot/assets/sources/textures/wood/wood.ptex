@@ -1,0 +1,139 @@
+{
+	"connections": [
+		{
+			"from": "noise_anisotropic",
+			"from_port": 0,
+			"to": "colorize",
+			"to_port": 0
+		},
+		{
+			"from": "colorize",
+			"from_port": 0,
+			"to": "Material",
+			"to_port": 0
+		}
+	],
+	"label": "Graph",
+	"name": "wood",
+	"node_position": {
+		"x": 0,
+		"y": 0
+	},
+	"nodes": [
+		{
+			"name": "noise_anisotropic",
+			"type": "noise_anisotropic",
+			"node_position": {
+				"x": -580,
+				"y": 0
+			},
+			"seed": 125,
+			"parameters": {
+				"scale_x": 8,
+				"scale_y": 64,
+				"smoothness": 0.64,
+				"interpolation": 1
+			}
+		},
+		{
+			"name": "colorize",
+			"node_position": {
+				"x": -280,
+				"y": 0
+			},
+			"parameters": {
+				"gradient": {
+					"type": "Gradient",
+					"interpolation": 0,
+					"points": [
+						{
+							"pos": 0,
+							"r": 0.22353,
+							"g": 0.07843,
+							"b": 0.08627,
+							"a": 1
+						},
+						{
+							"pos": 0.16,
+							"r": 0.30196,
+							"g": 0.09804,
+							"b": 0.08235,
+							"a": 1
+						},
+						{
+							"pos": 0.32,
+							"r": 0.38431,
+							"g": 0.12941,
+							"b": 0.09804,
+							"a": 1
+						},
+						{
+							"pos": 0.46,
+							"r": 0.46667,
+							"g": 0.15294,
+							"b": 0.10196,
+							"a": 1
+						},
+						{
+							"pos": 0.62,
+							"r": 0.55294,
+							"g": 0.18824,
+							"b": 0.10588,
+							"a": 1
+						},
+						{
+							"pos": 0.78,
+							"r": 0.62353,
+							"g": 0.21961,
+							"b": 0.10588,
+							"a": 1
+						},
+						{
+							"pos": 0.91,
+							"r": 0.68235,
+							"g": 0.26667,
+							"b": 0.12941,
+							"a": 1
+						},
+						{
+							"pos": 1,
+							"r": 0.72549,
+							"g": 0.28627,
+							"b": 0.13725,
+							"a": 1
+						}
+					]
+				}
+			},
+			"type": "colorize"
+		},
+		{
+			"name": "Material",
+			"node_position": {
+				"x": 0,
+				"y": 0
+			},
+			"parameters": {
+				"size": 10,
+				"albedo_color": {
+					"a": 1,
+					"b": 1,
+					"g": 1,
+					"r": 1,
+					"type": "Color"
+				},
+				"ao": 1,
+				"depth_scale": 0.1,
+				"emission_energy": 1,
+				"flags_transparent": false,
+				"metallic": 0,
+				"normal": 1,
+				"roughness": 1,
+				"sss": 0
+			},
+			"type": "material"
+		}
+	],
+	"parameters": {},
+	"type": "graph"
+}
