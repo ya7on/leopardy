@@ -2,9 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://assets/exports/models/pawn/pawn.glb" id="1_classic"]
 [ext_resource type="Script" path="res://scripts/game/pawn_shape.gd" id="2_shape"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/noise/noise.png" id="3_noise"]
 
 [sub_resource type="StandardMaterial3D" id="Material_pawn"]
 resource_local_to_scene = true
+albedo_texture = ExtResource("3_noise")
+texture_filter = 0
 
 [node name="Classic" instance=ExtResource("1_classic")]
 script = ExtResource("2_shape")
