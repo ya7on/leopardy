@@ -40,6 +40,7 @@ func open(game_id: String) -> void:
 
 	for player in GameState.players.values():
 		var pawn: Pawn = pawn_scene.instantiate()
+		pawn.player_id = player.id
 		pawn.position = curve.sample_baked(step * player.position)
 		%Pawns.add_child(pawn)
 

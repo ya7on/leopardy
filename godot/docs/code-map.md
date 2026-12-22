@@ -20,7 +20,10 @@
 - `scripts/game/game_screen.gd` loads the game, players and board into
   `GameState`. Before showing the field, it places `scenes/game/tile.tscn`
   instances under `Path3D/Tiles` and one `scenes/game/pawn.tscn` instance
-  per player under `Path3D/Pawns`. The pawn root uses `scripts/game/pawn.gd`.
+  per player under `Path3D/Pawns`.
+- `scripts/game/pawn.gd` selects a shape and color using the player ID.
+  Edit the shape list and palette in `scenes/game/pawn.tscn`. The classic
+  model lives in `scenes/game/shapes/classic.tscn`.
 - `scenes/game/game_screen.tscn` defines the field, light and camera.
   Edit the `Path3D` curve to reshape the narrow white road. Its `Road`
   child sweeps a rectangular profile along the curve.

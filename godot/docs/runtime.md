@@ -109,6 +109,16 @@ times the step length. Pawns at the same position overlap.
 The screen places pawns only when the game opens. Later player updates
 do not move them.
 
+`GameScreen` sets `Pawn.player_id` before adding the pawn to the field.
+In `_ready()`, the pawn hashes this ID and selects a color by taking the
+remainder after division by the palette size. The integer quotient modulo
+the shape count selects the shape. The pawn instantiates only that shape
+and applies its own material to all the model's geometry.
+
+The current set contains one classic shape and 64 colors. Players can
+share an appearance. The same ID keeps its appearance across visits
+as long as the lists and their order stay the same.
+
 The orthographic camera looks down at about 45 degrees. Warm light and subtle glow
 highlight the board. Soft cloud shadows drift across the meadow and road.
 Depth fog softens the far edge. The 3D view uses 4× MSAA
