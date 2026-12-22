@@ -104,9 +104,8 @@ the resulting step length. Missing positions leave gaps. An empty board has
 one step from start to finish and displays no tiles. Use positive positions
 to keep the start clear. Godot places zero and negative offsets at the start.
 
-Each player's pawn uses the same step length along the path. It stands on
-the start at position 0, the finish at `board.step_count`, or the road
-where a tile is missing. Pawns at the same position overlap at the center.
+The screen places each pawn directly on the curve at `Player.position`
+times the step length. Pawns at the same position overlap.
 The screen places pawns only when the game opens. Later player updates
 do not move them.
 
