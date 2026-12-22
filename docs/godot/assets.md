@@ -33,6 +33,6 @@ can change the appearance of existing players.
 ## Start and finish
 
 The [field scene](../../godot/scenes/game/game_screen.tscn) uses
-`start.glb` and `finish.glb` directly. Keep the same clipped corners on both
-platforms and embed their textures in the exports. Map the finish checkerboard
-to the top and its white border to the sides.
+`start.glb` and `finish.glb` directly. Both platforms are square cuboids with
+embedded textures. Use noise on all faces except the top of the finish
+platform, where the checkerboard extends to the edges.
