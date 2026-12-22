@@ -13,9 +13,7 @@ func _ready() -> void:
 	var id_hash := player_id.hash()
 	var color_index := (id_hash & 0xFFFF) % colors.size()
 	var shape_index := (id_hash >> 16) % shapes.size()
-	add_child(shapes[shape_index].instantiate())
 
-	var material := StandardMaterial3D.new()
-	material.albedo_color = colors[color_index]
-	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-		part.material_override = material
+	var shape: PawnShape = shapes[shape_index].instantiate()
+	shape.set_color(colors[color_index])
+	add_child(shape)

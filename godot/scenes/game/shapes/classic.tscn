@@ -1,7 +1,20 @@
 [gd_scene format=3]
 
-[node name="Classic" type="CSGPolygon3D"]
-polygon = PackedVector2Array(0, 0, 0.36, 0, 0.382, 0.004, 0.399, 0.015, 0.408, 0.032, 0.41, 0.052, 0.407, 0.17, 0.398, 0.31, 0.383, 0.45, 0.36, 0.59, 0.33, 0.72, 0.295, 0.84, 0.251, 0.95, 0.208, 1.036, 0.176, 1.09, 0.17, 1.105, 0.17, 1.12, 0.1768, 1.1343, 0.2051, 1.1618, 0.2292, 1.1931, 0.2486, 1.2275, 0.2629, 1.2643, 0.2717, 1.3028, 0.275, 1.3422, 0.2726, 1.3816, 0.2645, 1.4203, 0.251, 1.4574, 0.2323, 1.4922, 0.2088, 1.5239, 0.1811, 1.552, 0.1495, 1.5758, 0.1149, 1.5948, 0.078, 1.6087, 0.0394, 1.6172, 0, 1.62)
-mode = 1
-spin_sides = 64
-smooth_faces = true
+[ext_resource type="PackedScene" path="res://assets/exports/classic.glb" id="1_classic"]
+[ext_resource type="Script" path="res://scripts/game/pawn_shape.gd" id="2_shape"]
+
+[sub_resource type="StandardMaterial3D" id="Material_pawn"]
+resource_local_to_scene = true
+
+[node name="Classic" instance=ExtResource("1_classic")]
+script = ExtResource("2_shape")
+material = SubResource("Material_pawn")
+
+[node name="Base" parent="Parts" index="0"]
+material_override = SubResource("Material_pawn")
+
+[node name="Body" parent="Parts" index="1"]
+material_override = SubResource("Material_pawn")
+
+[node name="Head" parent="Parts" index="2"]
+material_override = SubResource("Material_pawn")
