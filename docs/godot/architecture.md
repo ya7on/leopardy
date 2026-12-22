@@ -43,11 +43,6 @@ step count to the highest tile position plus one, with a minimum of one.
 Tiles and pawns sit at their position times the curve length divided by the
 step count. Missing positions leave gaps.
 
-[Cardboard](../../godot/scripts/game/cardboard.gd) builds the top and sides
-of the board at runtime. Changing its dimensions rebuilds both meshes while
-keeping the texture scale constant. The top stays at the same height and
-the table moves to meet the underside.
-
 `GameState.players` uses the in-game player ID as its key. Each
 [player](../../godot/scripts/models/player.gd) also carries the Auth user ID.
 Pawns at the same position overlap. Later changes to `GameState` do not move
