@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cream_paper/cream_paper.png" id="2_paper"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik/Rubik-Regular.ttf" id="3_rubik"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="4_rubik_dirt"]
+[ext_resource type="FontFile" path="res://assets/exports/fonts/black_ops_one/BlackOpsOne-Regular.ttf" id="5_black_ops_one"]
 
 [sub_resource type="StyleBoxTexture" id="Cardboard"]
 texture = ExtResource("1_cardboard")
@@ -43,6 +44,10 @@ Control/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
 Title/base_type = &"Label"
 Title/fonts/font = ExtResource("4_rubik_dirt")
 Title/font_sizes/font_size = 28
+Logo/base_type = &"Label"
+Logo/fonts/font = ExtResource("5_black_ops_one")
+Logo/font_sizes/font_size = 128
+Logo/colors/font_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
 Cardboard/base_type = &"Panel"
 Cardboard/styles/panel = SubResource("Cardboard")
 Shadow/base_type = &"PanelContainer"
