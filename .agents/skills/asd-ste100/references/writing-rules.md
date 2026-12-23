@@ -1,7 +1,7 @@
 # ASD-STE100 Issue 9 writing rules
 
 Use this summary with the [dictionary](../dictionary.json) and the [project glossary](glossary.md).
-The rule numbers refer to Part 1 of [Issue 9](../README.md).
+The rule numbers refer to Part 1 of [Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf#page=45).
 The general recommendations after rule 9.4 are optional.
 
 ## 1. Words
@@ -22,7 +22,7 @@ The general recommendations after rule 9.4 are optional.
 - **1.9** If you must select a name, select a short name that is clear to the reader.
 - **1.10** Do not use slang, regional expressions or jargon for technical names.
 - **1.11** Use the same name for the same concept.
-  In Leopardy, a user and a player have different IDs.
+  In Leopardy, the user ID identifies the account. The player ID identifies a player in one game.
 - **1.12** If an approved verb gives the same information accurately, use it.
   Use a technical verb only when necessary. Find an applicable [verb category](#technical-verb-categories).
   Use the verb for the specified operation only. Obey section 3.
@@ -52,7 +52,7 @@ The general recommendations after rule 9.4 are optional.
 | 14 | Medicine |
 | 15 | Official documents, parts of documents, standards and guidelines |
 | 16 | Environmental and operational conditions |
-| 17 | Colors |
+| 17 | Colors. In STE, color adjectives are technical nouns. Do not use their comparative or superlative forms. |
 | 18 | Damage |
 | 19 | Computer science, software, information and communication technology |
 | 20 | Civil and military operations |
@@ -74,6 +74,8 @@ The general recommendations after rule 9.4 are optional.
   For example, write “the ID of the current player”.
 - **2.2** For a longer technical name, give the full name first.
   Then you can use a short form or hyphens to make the name clear.
+  Do not use hyphens to connect more than three words in a group.
+  Keep the hyphens in approved technical names.
 
 ## 3. Verbs
 
@@ -92,16 +94,21 @@ The general recommendations after rule 9.4 are optional.
 
 ## 4. Sentences
 
-- **4.1** Keep each sentence short and clear.
+- **4.1** Keep each sentence short and clear. Give only one topic in each descriptive sentence.
 - **4.2** Keep necessary words. Use full forms, for example “do not”.
 - **4.3** Use a vertical list for complex information. Put a colon after the introduction.
   Use a number, letter or symbol for each item. Start each item with an uppercase letter.
   Make sure that each item agrees with the introduction.
 
+  Keep all items at the same level. Use different lists for instructions and descriptions.
+  In safety instructions, put “Do not” in each applicable item.
+
   Put a period after each full sentence and after the last item.
-  Do not put a period after other fragments. Do not end an item with a comma or semicolon.
+  Do not put a period after other fragments. Do not put a comma or a semicolon at the end of an item.
 - **4.4** Connect related sentences with words that show the relation, for example `because` or `then`.
-- **4.5** Where applicable, put an article or a demonstrative before a noun or noun group.
+- **4.5** Where applicable, put an article or a demonstrative adjective (`this` or `these`) before a noun or noun group.
+  If a noun has an alphanumeric ID after it, do not put `the` before the noun.
+  For example, write “Examine file A12.”
 
 ## 5. Procedures
 
@@ -118,10 +125,10 @@ The general recommendations after rule 9.4 are optional.
 
 ## 6. Descriptions
 
-- **6.1** Give the necessary information gradually.
+- **6.1** Give the necessary information gradually. Do not use the imperative in descriptions.
 - **6.2** Use the same key words and phrases to connect ideas.
 - **6.3** Use a maximum of 25 words in each descriptive sentence.
-- **6.4** Keep related information in the same paragraph.
+- **6.4** Keep related information in the same paragraph. Start each paragraph with a sentence that gives its topic.
 - **6.5** Start a new paragraph for a different topic.
 - **6.6** Use a maximum of six sentences in each paragraph.
 
@@ -140,13 +147,16 @@ The general recommendations after rule 9.4 are optional.
 - **8.2** Use a hyphen between words that you use as one unit.
 - **8.3** Use parentheses for references, identifiers, step numbers, abbreviations, explanations or alternatives.
   You can also show the singular and plural forms of a noun together.
-- **8.4** A colon before a vertical list ends the introductory sentence.
+- **8.4** For the word count, a colon before a vertical list has the same effect as a period.
   Start a new count for each item.
 - **8.5** Count the text in parentheses as one word in the outer sentence.
-  Also count the words in that text as a different sentence.
+  Also count the words in this text as a different sentence.
 - **8.6** Count a number with or without its unit as one word.
+  Do not count the numbers that identify paragraphs or work steps.
+  In a reference to a step, count the step number. Count a formula as one word.
+
   Count each abbreviation, alphanumeric ID or quotation as one word.
-  Do the same for a title, heading or the text on a placard or label.
+  Count each title, heading or text on a placard or label as one word.
   Count the name of a person, group, organization or geopolitical entity as one word.
 - **8.7** Count a hyphenated expression as one word.
 

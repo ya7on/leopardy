@@ -24,18 +24,26 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
 1. Find the part of speech and the meaning in the sentence.
 2. Examine the full expression first. For example, look for `make sure` before `make`.
    For `provided that`, examine `provided (that)`. For comparisons, examine the pattern `as ... as`.
-3. Use the lowercase headword as the JSON key. For other forms, also search the `forms` arrays.
+   For “prevent the door from opening”, examine `prevent (from)` before `prevent`.
+3. Use the lowercase headword as the JSON key. For other forms, also examine the `forms` arrays.
    For a plural noun, examine the singular entry. Countable nouns can have a plural unless the entry gives a restriction.
    For a comparison with `more` or `most`, examine the base adjective or adverb.
-4. If an approved word gives the necessary meaning accurately, use that word in its approved role.
-5. For a technical meaning, examine rules 1.5 thru 1.13.
+4. For each entry, examine the meaning and all restrictions in `usage`.
+   Examine `otherSenses` and `contexts` for other meanings.
+   An entry without approval can include permitted expressions in `usage`.
+5. If an approved word gives the necessary meaning accurately, use it in its approved role.
+6. For a technical meaning, examine rules 1.5 thru 1.13.
    Do this also for a missing entry, a different meaning or `approved: false`.
    Identify the applicable category and the function of the term.
    For a technical verb, first make sure that an approved verb cannot give the same information accurately.
-6. If there is no applicable category or approved meaning, examine `usage`, `alternatives` and `rewrite` together.
-   Use an applicable alternative or obey the instruction in `rewrite`.
    Do not add a general word to the glossary to get approval.
-7. Examine the new sentence again. A different part of speech can make a different sentence construction necessary.
+7. If there is no entry and no applicable technical category, write the sentence again with approved words.
+8. If the word has no approval for this use, examine the applicable alternatives and instructions.
+   For an entry, examine `usage`, `alternatives` and `rewrite` together.
+   If applicable, obey the instruction in `rewrite`. Use an alternative only if it gives the necessary meaning.
+   If no alternative gives the same meaning, write the sentence again.
+   Make sure that the new sentence keeps each requirement and prohibition.
+9. Examine the new sentence again. Compare the meanings of the two sentences.
 
 ## Dictionary fields
 
@@ -72,13 +80,19 @@ It has 1,993 headwords. The entries give summaries. They do not include all the 
 | “Follow the instruction.” / “The signal follows the update.” | Write “Obey the instruction.” Keep `follows` for the sequence. |
 | `faint` / `bright` | Do not replace `faint` with `bright`. The reference does not give the same meaning. |
 | `select` / `set` | For a selection, use `select`. For an adjustment, use `set`. |
-| `periodically` / `short` | Give the interval for `periodically`. For `short`, give the length or time if possible. |
+| `periodically` / `short` | Give the interval for `periodically`. For `short`, if it is possible, give the length or time. |
 | `progress` | The noun has a reference to `in progress`. The verb gives `continue`. |
 | `get` / `got` / `gotten` | Use `get` for acquisition. Use `got` for the simple past. Do not use `gotten`. |
 | `read` / `put` | The entry for `read` includes a past participle. The entry for `put` does not. |
 | `checks` / `more accurate` / `provided that` | Examine `check` as a noun, `accurate` as an adjective and `provided (that)` as a conjunction. |
 | `common` / `cross` | The alternatives `same` and `across` have adverb labels here. Their entries do not give adverbs. Change the sentence. |
 | `activate` / `activates` | The example on page 154 and the list of forms do not agree. Give the page number and the problem. |
+| “The result is uncertain.” | There is no entry for `uncertain`. If the result is unknown, write “The result is unknown.” |
+| “The quantity of players is three.” | Read `usage` for `quantity`. Write “The number of players is three.” |
+| “Prevent the door from opening.” | Keep the prohibition. Write “Do not let the door open.” |
+| `as necessary` / `as shown` | Keep these expressions. Examine `usage` for `as` as a conjunction. |
+| `game-board-tile-position` | Do not connect four words with hyphens. Write “the position of the tile on the board”. |
+| `1. Examine file A12.` | Count three words. Do not count the step number. |
 | 26 words in parentheses in a description | Count one word in the outer sentence. The sentence in parentheses is too long. |
 
 ## Requirements for changes
@@ -86,14 +100,15 @@ It has 1,993 headwords. The entries give summaries. They do not include all the 
 - Keep each recommendation, requirement and prohibition at the same level.
 - Use different paragraphs for procedures and descriptions. Give the prerequisites before the applicable step.
 - Do not change code, commands, paths, identifiers, quoted strings or UI labels.
-- Keep Markdown links and anchors. If a heading changes, examine the links to that heading.
+- Keep Markdown links and anchors. If a heading changes, examine the links to this heading.
 - Keep comment markers, indentation, documentation tags and tool directives, for example `// @ts-types`.
 - In a code comment, give the function or effect. For a signal, give the event that causes it.
 
 ## Inspection results
 
 For each problem, give the file, line, effect and proposed correction.
-For a language problem, give the rule number and the applicable dictionary entry.
+For a language problem, give the rule number.
+For a word problem, give the dictionary entry. If there is no entry, tell the user.
 For a technical problem, refer to the code or test.
 If you are not sure about a meaning or rule, tell the user.
 Do not edit files without an instruction from the user to make the changes.

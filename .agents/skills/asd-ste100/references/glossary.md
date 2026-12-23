@@ -9,7 +9,7 @@ Do not change identifiers, API messages or UI text.
 | --- | --- |
 | User | Person with a Supabase Auth account. The Auth user ID identifies the account. |
 | Caller | User that sends a request with a verified session. |
-| Player | User in one game. A player ID identifies the user in that game only. |
+| Player | User in one game. A player ID identifies the user only in this game. |
 | Role | Set of permissions for a user. The role `player` does not give membership in a game. |
 | Permission | Access to an operation. The permission for game requests is `game.play`. |
 | Active game | Game at or after its start time with no finish time. |
@@ -32,7 +32,7 @@ Use the terms in the [API](../../../../docs/game/api.md) and the
 - The access token identifies the session. For game requests, the server also examines the permissions of the user.
   A refresh token lets the client get a new session.
 - A handler receives a request. A repository sends SQL to the database. The operations in a transaction use one connection.
-- A broadcast sends an event to a topic. A subscription lets a client receive events for that topic.
+- A broadcast sends an event to a topic. A subscription lets a client receive events for this topic.
 - A scene contains nodes. A node emits a signal. All scenes can use the same autoload.
 
 ## Technical terms in context
@@ -45,8 +45,8 @@ Examine each use of a word independently.
 | --- | --- |
 | Account | Users sign in. The client can restore a session. |
 | Files and input | Users press a key. Scripts load scenes and save data. |
-| API | Functions return data. Clients subscribe to topics. A database can lock a row. |
-| Game data | The field `kind` gives the type of tile or item. The noun `turn` identifies a game turn here. In the general dictionary, it means a revolution. |
+| API | Functions return data. Clients can subscribe to topics. A database can lock a row. |
+| Game data | The field `kind` gives the type of tile or item. The noun `turn` identifies a game turn here. The dictionary gives “one revolution” for the noun `turn`. |
 | Game requests | `roll-dice` gives a die value and moves the player. `buy-item` adds a copy to the inventory for the catalog price. |
 | Sort keys | `ASC` puts smaller values first. `DESC` puts larger values first. For equal values, use the next key. |
 
