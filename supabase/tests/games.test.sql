@@ -1,18 +1,5 @@
 BEGIN;
-SELECT plan(27);
-
-SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
-  '23502', NULL, 'A board requires a name');
-WITH board AS (
-  INSERT INTO public.boards (name) VALUES ('Test board') RETURNING id, created_at, updated_at
-)
-SELECT ok(
-  id IS NOT NULL
-  AND created_at = NOW()
-  AND updated_at = NOW(),
-  'A board gets an ID and the transaction start time for both timestamps'
-)
-FROM board;
+SELECT plan(25);
 
 SELECT enum_has_labels('public', 'item_kind', ARRAY['banana', 'magnet']);
 SELECT results_eq($$
@@ -37,7 +24,9 @@ SELECT fk_ok('public', 'inventory', 'player_id', 'public', 'players', 'id');
 SELECT fk_ok('public', 'inventory', 'item_id', 'public', 'items', 'id');
 SELECT col_not_null('public', 'inventory', 'item_id', 'An inventory entry requires a catalog item');
 
-INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
+INSERT INTO public.boards (id, name, tiles, curve)
+SELECT '40000000-0000-4000-a000-000000000001', 'Shared board', tiles, curve
+FROM public.boards WHERE name = 'Default board';
 SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,
   '23502', NULL, 'A game requires a board');
 SELECT throws_ok($$

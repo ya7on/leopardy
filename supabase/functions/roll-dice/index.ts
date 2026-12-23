@@ -7,12 +7,12 @@ import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/er
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
-import * as tiles from '../_shared/repo/tiles.ts'
 import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
 
@@ -51,11 +51,11 @@ export default {
         if (current?.id !== player.id) throw new ForbiddenError('Not your turn')
 
         const value = randomInt(MIN_ROLL, MAX_ROLL + 1)
-        const lastTile = await tiles.getLastByBoardId(tx, { boardId: game.board_id })
-        const finish = lastTile.position + 1
+        const board = await boards.get(tx, { boardId: game.board_id })
+        const finish = board.tiles.length + 1
         const position = Math.min(player.position + value, finish)
         const finished = position === finish
-        const tile = finished ? null : await tiles.findByPosition(tx, { boardId: game.board_id, position })
+        const tile = finished ? null : board.tiles[position - 1]
         let coins = player.coins
 
         switch (tile?.kind) {

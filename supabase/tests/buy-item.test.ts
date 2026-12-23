@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { assertBroadcasts, removeGame, request, withUsers } from './local-supabase.ts'
+import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/buy-item'
 
@@ -22,7 +22,7 @@ Deno.test('buy-item requires game.play, an active game, membership and an item f
     assert.equal((await request(path, { gameId, itemId: 'bad' }, token)).status, 400)
     assert.equal((await buy()).status, 404)
 
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Shop')", [boardId])
+    await createBoard(db, boardId)
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
@@ -60,7 +60,7 @@ Deno.test('buy-item serializes competing purchases and charges once for one priv
     const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
     const itemId = banana.id
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Shop')", [boardId])
+    await createBoard(db, boardId)
     try {
       await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
       await db.query(`
@@ -104,7 +104,7 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     const playerId = crypto.randomUUID()
     const { rows: [item] } = await db.query("SELECT id, price FROM public.items WHERE kind = 'banana'")
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Shop')", [boardId])
+    await createBoard(db, boardId)
     try {
       await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])

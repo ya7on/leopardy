@@ -1,9 +1,25 @@
 import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
+export type TileKind = 'bonus' | 'penalty' | 'gift'
+
+export type Tile = {
+  kind: TileKind
+}
+
+export type Vector3 = [number, number, number]
+
+export type CurvePoint = {
+  position: Vector3
+  in: Vector3
+  out: Vector3
+}
+
 export type BoardRow = {
   id: string
   name: string
+  tiles: Tile[]
+  curve: CurvePoint[]
   created_at: Date
   updated_at: Date
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { request, withUsers } from './local-supabase.ts'
+import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-players'
 
@@ -22,7 +22,7 @@ Deno.test('list-players requires game.play and lists only players of a game the 
     const otherGameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
     const otherPlayerId = crypto.randomUUID()
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'List players')", [boardId])
+    await createBoard(db, boardId)
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $3, NOW()), ($2, $3, NOW())

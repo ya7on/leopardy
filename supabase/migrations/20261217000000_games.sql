@@ -1,21 +1,55 @@
+CREATE EXTENSION IF NOT EXISTS pg_jsonschema WITH SCHEMA extensions;
+
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
 CREATE TYPE public.item_kind AS ENUM ('banana', 'magnet');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
+  tiles JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
+    json_build_object(
+      'type', 'array',
+      'minItems', 1,
+      'maxItems', 100,
+      'items', json_build_object(
+        'type', 'object',
+        'properties', json_build_object(
+          'kind', json_build_object('enum', enum_range(NULL::public.tile_kind))
+        ),
+        'required', ARRAY['kind'],
+        'additionalProperties', FALSE
+      )
+    ),
+    tiles
+  )),
+  curve JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
+    '{
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "position": { "$ref": "#/$defs/vector3" },
+          "in": { "$ref": "#/$defs/vector3" },
+          "out": { "$ref": "#/$defs/vector3" }
+        },
+        "required": ["position", "in", "out"],
+        "additionalProperties": false
+      },
+      "$defs": {
+        "vector3": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        }
+      }
+    }',
+    curve
+  )),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE public.tiles (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  board_id UUID NOT NULL REFERENCES public.boards (id),
-  position INTEGER NOT NULL,
-  kind public.tile_kind NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (board_id, position)
 );
 
 CREATE TABLE public.items (
@@ -58,10 +92,9 @@ CREATE TABLE public.inventory (
 );
 
 ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.tiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inventory ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.boards, public.tiles, public.items, public.games, public.players,
-  public.inventory FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.boards, public.items, public.games, public.players, public.inventory
+  FROM PUBLIC, anon, authenticated;

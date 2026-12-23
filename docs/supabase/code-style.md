@@ -19,7 +19,7 @@ Import each repository as a namespace. For example, [get-me](../../supabase/func
   Return the value directly. For an example, refer to [isParticipant](../../supabase/functions/_shared/repo/players.ts).
 
 For queries that return rows, select the prefix from the table.
-The [tile queries](../../supabase/functions/_shared/repo/tiles.ts) show all three results.
+The [item queries](../../supabase/functions/_shared/repo/items.ts) show all three results.
 
 | Prefix | Return type | Result if the query returns no rows |
 | --- | --- | --- |

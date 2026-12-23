@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { request, withUsers } from './local-supabase.ts'
+import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-game'
 
@@ -23,7 +23,7 @@ Deno.test('get-game requires game.play and returns only the requested game for i
     const startsAt = '2020-01-01T00:00:00.000Z'
     const finishedAt = '2020-01-02T00:00:00.000Z'
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString()
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Get game')", [boardId])
+    await createBoard(db, boardId)
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, name, starts_at, finished_at, turn_number) VALUES

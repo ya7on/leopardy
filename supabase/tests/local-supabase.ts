@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import type { BroadcastEvent } from '../functions/_shared/events.ts'
-import { closePool, type Database, getDatabase } from '../functions/_shared/db.ts'
+import { closePool, type Database, getDatabase, type QueryExecutor } from '../functions/_shared/db.ts'
+import type { Board } from '../functions/_shared/dto.ts'
+import type { TileKind } from '../functions/_shared/repo/boards.ts'
 
 const status = Deno.env.get('SUPABASE_STATUS')
 assert.ok(status, 'Run make check to supply local Supabase settings')
@@ -55,6 +57,22 @@ export async function assertBroadcasts(db: Database, topic: string, ...messages:
   assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
 }
 
+export async function createBoard(db: QueryExecutor, id: string, kinds: TileKind[] = ['bonus']): Promise<Board> {
+  const board: Board = {
+    id,
+    name: 'Test board',
+    tiles: kinds.map(kind => ({ kind })),
+    curve: [
+      { position: [-2, 0, 1], in: [0, 0, 0], out: [1.5, 0, 0] },
+      { position: [3, 0, -1], in: [-1, 0, 0], out: [0, 0, 0] },
+    ],
+  }
+  await db.query(`
+    INSERT INTO public.boards (id, name, tiles, curve) VALUES ($1, $2, $3, $4)
+  `, [id, board.name, JSON.stringify(board.tiles), JSON.stringify(board.curve)])
+  return board
+}
+
 export async function removeGame(db: Database, gameId: string, boardId: string, userId: string) {
   await db.query('DELETE FROM realtime.messages WHERE topic IN ($1, $2)', [`game:${gameId}`, `user:${userId}`])
   await db.query(`
@@ -64,6 +82,5 @@ export async function removeGame(db: Database, gameId: string, boardId: string, 
   `, [gameId])
   await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
   await db.query('DELETE FROM public.games WHERE id = $1', [gameId])
-  await db.query('DELETE FROM public.tiles WHERE board_id = $1', [boardId])
   await db.query('DELETE FROM public.boards WHERE id = $1', [boardId])
 }
