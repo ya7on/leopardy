@@ -75,7 +75,6 @@ func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
 
 func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
 	var follower := PathFollow3D.new()
-	follower.rotation_mode = PathFollow3D.ROTATION_NONE
 	follower.loop = false
 	_path.add_child(follower)
 	follower.progress_ratio = float(board_position) / GameState.board.step_count
