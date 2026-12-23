@@ -3,7 +3,10 @@
 [ext_resource type="Script" path="res://scripts/game/pawn.gd" id="1_pawn"]
 [ext_resource type="PackedScene" path="res://scenes/game/shapes/classic.tscn" id="2_classic"]
 
-[node name="Pawn" type="Node3D"]
+[node name="Pawn" type="PathFollow3D"]
+rotation_mode = 0
+cubic_interp = false
+loop = false
 script = ExtResource("1_pawn")
 shapes = Array[PackedScene]([ExtResource("2_classic")])
 colors = Array[Color]([

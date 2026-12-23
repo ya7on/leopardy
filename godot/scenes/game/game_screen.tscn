@@ -77,9 +77,6 @@ curve = SubResource("Curve3D_route")
 [node name="Tiles" type="Node3D" parent="Path3D"]
 unique_name_in_owner = true
 
-[node name="Pawns" type="Node3D" parent="Path3D"]
-unique_name_in_owner = true
-
 [node name="Road" type="CSGPolygon3D" parent="Path3D"]
 polygon = PackedVector2Array(-0.2, -0.05, -0.2, 0.05, 0.2, 0.05, 0.2, -0.05)
 mode = 2

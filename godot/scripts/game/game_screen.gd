@@ -10,9 +10,9 @@ extends Node3D
 @export var seconds_per_step := 0.3
 
 var _pawns: Dictionary[String, Pawn] = {}
-var _step: float
+var _step_length: float
 
-@onready var _curve: Curve3D = $Path3D.curve
+@onready var _path: Path3D = $Path3D
 
 
 ## Loads the game before showing the field. A failed request stops the game.
@@ -37,11 +37,11 @@ func open(game_id: String) -> void:
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data))
 
-	_step = _curve.get_baked_length() / GameState.board.step_count
+	_step_length = _path.curve.get_baked_length() / GameState.board.step_count
 	for entry in GameState.board.tiles:
 		var tile: TileView = tile_scene.instantiate()
 		tile.kind = entry.kind
-		tile.position = _curve.sample_baked(_step * entry.position)
+		tile.position = _path.curve.sample_baked(_step_length * entry.position)
 		%Tiles.add_child(tile)
 
 	GameState.player_updated.connect(_on_player_updated)
@@ -67,13 +67,11 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 func _create_pawn(player: Player) -> void:
 	var pawn: Pawn = pawn_scene.instantiate()
 	pawn.player_id = player.id
-	pawn.position = _curve.sample_baked(_step * player.position)
 	_pawns[player.id] = pawn
-	%Pawns.add_child(pawn)
+	_path.add_child(pawn)
+	pawn.progress = _step_length * player.position
 
 
 func _move_pawn(pawn: Pawn, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
-	var update_position := func(distance: float) -> void:
-		pawn.position = _curve.sample_baked(distance)
-	create_tween().tween_method(update_position, _step * start, _step * target, duration)
+	create_tween().tween_property(pawn, "progress", _step_length * target, duration)

@@ -46,10 +46,11 @@ step count. Missing positions leave gaps.
 `GameState.players` uses the in-game player ID as its key. Each
 [player](../../godot/scripts/models/player.gd) also carries the Auth user ID.
 `GameScreen` subscribes to `GameState.player_updated` before loading players
-into the state. The first update for each ID places a [pawn](../../godot/scripts/game/pawn.gd)
-at the player's current position. When the position changes, `GameScreen` uses
-a `Tween` to move the pawn along the curve at a constant speed. The default
-is 0.3 seconds per step.
+into the state. The first update for each ID places a
+[pawn](../../godot/scripts/game/pawn.gd) at the player's current position.
+Each pawn is a `PathFollow3D` directly under the shared `Path3D`. When a
+player moves, `GameScreen` tweens that pawn's `progress` along the curve
+at a constant speed, by default 0.3 seconds per step.
 Balance changes alone leave the pawn in place. Pawns at the same position
 overlap. See [board assets](assets.md) for models and colors.
 
