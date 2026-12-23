@@ -78,6 +78,9 @@ The [asset guide](assets.md) gives the models and colors.
 
 ## Project files
 
+Godot uses [default.tres](../../godot/themes/default.tres) as the project theme.
+The background panels in `AuthScreen` and `GamesScreen` use the `Cardboard` variation.
+
 Godot uses the system locale to select Russian or English. The fallback language is English.
 
 1. Edit [translations.csv](../../godot/translations/translations.csv).
