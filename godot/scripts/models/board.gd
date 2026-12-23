@@ -1,6 +1,6 @@
 class_name Board
 extends RefCounted
-## The board contains tiles in order of position.
+## The board keeps the tile sequence from the server. The lowest position comes first.
 
 var id: String
 var name: String

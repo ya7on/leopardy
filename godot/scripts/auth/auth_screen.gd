@@ -18,7 +18,7 @@ func _ready() -> void:
 		Supabase.auth.signed_in.connect(signed_in.emit)
 
 
-## The screen tries to restore the session first. If this fails, it shows the form.
+## If the screen cannot restore the session, it shows the sign-in form.
 func open() -> void:
 	if not Supabase.auth:
 		return

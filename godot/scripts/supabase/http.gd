@@ -1,6 +1,6 @@
 class_name Http
 extends Node
-## Each request has its own HTTPRequest node. The client returns the raw response bytes.
+## The client uses one HTTPRequest node for each request. It returns the raw response bytes.
 
 
 ## HTTP errors keep the status and body. A transport error gives a status of zero.

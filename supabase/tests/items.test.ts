@@ -11,7 +11,7 @@ Deno.test('items.findRandomDrop gives each item its share of the weight range', 
     `)
     const { rows: catalog } = await tx.query<items.ItemRow>('SELECT * FROM public.items ORDER BY kind')
 
-    // Use the same draws to test the weight limits without statistical tolerances.
+    // Use the same random numbers for the test of the weight limits.
     await tx.query('SELECT SETSEED(0.5)')
     const { rows: draws } = await tx.query(`
       SELECT RANDOM(1::BIGINT, 4::BIGINT)::INTEGER AS draw FROM generate_series(1, 32)

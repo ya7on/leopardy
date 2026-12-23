@@ -16,13 +16,13 @@ func show_error(message: String) -> void:
 	_show_next()
 
 
-## The spinner stays visible until all callers complete their load operations.
+## The UI shows the spinner while the load count is more than 0.
 func show_loading() -> void:
 	_loading_count += 1
 	loading.show()
 
 
-## This method completes one load operation.
+## The method decreases the load count to a minimum of 0. At 0, it hides the spinner.
 func hide_loading() -> void:
 	_loading_count = maxi(0, _loading_count - 1)
 	if _loading_count == 0:

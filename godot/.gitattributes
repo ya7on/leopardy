@@ -1,2 +1,2 @@
-# Normalize EOL for all files that Git considers text files.
+# Git uses LF line endings for text files in the working tree.
 * text=auto eol=lf

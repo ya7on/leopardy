@@ -7,7 +7,7 @@ extends Node3D
 @export var pawn_scene: PackedScene
 
 
-## The screen loads the game first. If a request fails, the game stops.
+## If a load request returns an error, the client shows an alert and exits with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
@@ -49,6 +49,6 @@ func open(game_id: String) -> void:
 	show()
 
 
-## This method has no effect when the player leaves the game.
+## This method has no effect.
 func close() -> void:
 	pass

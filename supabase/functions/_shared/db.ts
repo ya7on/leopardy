@@ -11,7 +11,7 @@ export interface QueryExecutor {
 
 let database: Database | undefined
 
-// The connection uses the server role. Limit queries to the verified user.
+// RLS does not always prevent server access. Use the verified user ID to filter user-owned rows.
 export function getDatabase(): Database {
   return database ??= new Database()
 }

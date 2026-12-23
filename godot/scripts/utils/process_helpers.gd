@@ -1,6 +1,6 @@
 class_name ProcessHelpers
 extends RefCounted
-## These functions process fatal errors independently of the UI autoload.
+## This class processes fatal errors independently of the UI autoload.
 
 
 ## The function shows a localized system alert. Then the process stops with status 1.

@@ -1,6 +1,6 @@
 class_name TileView
 extends Node3D
-## When the tile enters the board, the tile kind sets the face color.
+## When the tile enters the board, the field [code]kind[/code] sets the face color.
 
 @export_category("Appearance")
 @export var face_material: StandardMaterial3D
