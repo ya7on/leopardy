@@ -18,7 +18,7 @@ Import each repository as a namespace. For example, [get-me](../../supabase/func
 - For a scalar result, put the row type directly in `db.query()`.
   Return the value directly. For an example, refer to [isParticipant](../../supabase/functions/_shared/repo/players.ts).
 
-For a read, select the prefix that agrees with the necessary result.
+For queries that return rows, select the prefix from the table.
 The [tile queries](../../supabase/functions/_shared/repo/tiles.ts) show all three results.
 
 | Prefix | Return type | Result if the query returns no rows |

@@ -33,7 +33,7 @@ The API can return an empty board. Players cannot roll the die on an empty board
 For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/boards.sql).
 With a roll of 1, the player gets the bonus at position 10.
 With a roll of 2 or 3, the player stops at position 11 and wins.
-For a roll of 3, the response gives 3, although the player moves only 2 positions. The game keeps no history of rolls.
+For a roll of 3, the response gives 3, although the player moves only 2 positions.
 
 ## Purchases and gifts
 
@@ -55,5 +55,5 @@ Each purchase or gift adds one copy to the inventory of the player in the same g
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
 The API has no operation to use an item.
 
-A second request can cause one more purchase or use one more turn.
+The game keeps no history of rolls. A second request can cause one more purchase or use one more turn.
 If you do not receive a response, examine the current state before you send the request again.

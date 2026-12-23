@@ -6,6 +6,8 @@ Use Godot 4.8, Docker, Node.js 24 and Make.
 The [Makefile](../Makefile) gives the versions of the Supabase CLI and Deno.
 It runs the two tools with `npx`.
 
+For this procedure, use a client without a saved refresh token or with a session for `admin@example.test`.
+
 1. Start Docker.
 2. From the repository root, run `make start`.
    This command starts local Supabase and applies pending migrations and seeds.
@@ -25,7 +27,8 @@ Users can read the exported settings. Keep secret keys and service role keys out
 
 ## Checks
 
-Run commands from the repository root with Docker in operation.
+Run commands from the repository root.
+For Supabase checks and the manual sign-in test, start Docker.
 Select the checks for the change.
 
 [CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `main` and manual runs.
@@ -39,6 +42,10 @@ These runs do not cancel each other.
 Run `make check`. CI uses the same target.
 It runs `make start`, does a type check of the Edge Functions and lints the public schema.
 Then it runs the [pgTAP and Deno tests](../supabase/tests/) with local services.
+
+The Deno tests change prices and gift weights in the local catalog. The tests then restore the initial values.
+
+During these tests, do not buy items or roll the die in the same local project.
 
 ### Godot
 
@@ -91,12 +98,14 @@ Use different origins for debug and release builds. Then the two builds do not s
 
 ## Deployment
 
+Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
+
 Only pushes to `main` publish the game to [GitHub Pages](https://ya7on.github.io/leopardy/).
 The `godot` job uploads the HTML5 release.
 After the two checks give satisfactory results, the `deploy` job uses the `game` environment to publish this build.
 
 If you run the workflow again for a previous push to `main`, it can cancel a subsequent run.
-It can also publish the build from the same push.
+It can also publish the build from the previous push to `main`.
 To try the deployment again, start the `deploy` job again for the last push to `main`.
 If the artifact is expired, run the full workflow again.
 
@@ -112,5 +121,10 @@ If the artifact is expired, run the full workflow again.
 The [role seed](../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission.
 It does not give a user a role or add a user to a game.
 
-For game access, give the user the `player` role in `private.user_roles`.
-For each applicable game, add the user to `public.players`.
+### Give a user access to a game
+
+1. Give the user the `player` role in `private.user_roles`.
+2. Select a board with one or more tiles at positive positions.
+3. If necessary, create a game in `public.games` with the selected `board_id` and a start time in `starts_at`.
+4. Select the game on this board.
+5. In `public.players`, add a row with the game ID in `game_id` and the Auth UUID in `user_id`.

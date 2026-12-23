@@ -17,7 +17,7 @@ All IDs are UUIDs. The server identifies the caller from the session.
 For all [functions](../../supabase/functions/) other than `get-me`, the caller must have the
 [`game.play` permission](../supabase/architecture.md#roles-and-permissions).
 
-For a request with `gameId`, the caller must also be a player in the specified game.
+If a function needs `gameId`, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
 [Rolls and purchases](rules.md) are possible only in active games.
 
@@ -49,7 +49,7 @@ The `get-me` handler has no HTTP method check. The other eight handlers accept o
 
 | HTTP | Code | Cause |
 | --- | --- | --- |
-| 400 | `BAD_REQUEST` | Incorrect request fields or an HTTP method that the handler rejects |
+| 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
 | 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or a roll on an empty board |
@@ -64,15 +64,17 @@ To subscribe to `game:<gameId>`, the caller must have `game.play` and be a playe
 A user with a session can subscribe to `user:<userId>` without `game.play`.
 For this topic, `<userId>` must be the Auth user ID of the caller.
 
+For topic names, use the UUID strings from the API responses. Keep the lowercase letters.
+
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
 | `user:<userId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
 
-Players see player IDs, Auth user IDs, positions and balances.
+The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the user who gets the copy receives the inventory data.
 Only the HTTP response includes the die value.
 
-After you connect again, get the game, players and inventory from the API.
+After the server accepts the subscriptions again, get the game, players and inventory from the API.
 Each response gives the current data for one request. The API does not give a history of missed events.

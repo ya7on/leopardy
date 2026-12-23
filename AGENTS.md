@@ -18,7 +18,7 @@
 - For documentation and code comments, use the [ASD-STE100 Issue 9 skill](.agents/skills/asd-ste100/SKILL.md).
   Use it for new text, changes and inspections.
 - Use only local services for tests. Use mocks for external providers. Do not use production credentials.
-- Do not make, change, move or delete files in `godot/assets/` without a clear instruction from the user.
+- Without a clear instruction from the user, do not make, change, move or delete files in `godot/assets/`.
 
 ## What to read and update
 
@@ -45,7 +45,7 @@ Change only the applicable sections. Keep the scope and the level of detail of t
   If only the documentation changes, examine the content and the links.
 - Keep one active branch and one pull request (PR) for each conversation.
   Push subsequent changes to this branch. Update the PR title and description as necessary.
-  If the last PR is open, do not start a new branch or PR without a clear user instruction.
+  If the last PR is open, get a clear user instruction before you start a new branch or PR.
 - After the checks give satisfactory results, make commits with Conventional Commits.
   Keep only related changes in each commit. Push the commits.
   Open the PR with the “Ready for review” status. Include a summary of the changes and checks.

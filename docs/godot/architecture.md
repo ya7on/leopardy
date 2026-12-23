@@ -22,7 +22,7 @@ The file [main.tscn](../../godot/scenes/main.tscn) gives the signal connections.
    It calls `get-board` with the board ID from `get-game`.
    After the client gets all three responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the new data into the autoload and makes the field.
-   If a request returns an error, the client shows a localized alert. Then the client exits with status 1.
+   If a request returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
 It shows the spinner until the client completes all load operations.
@@ -31,7 +31,7 @@ It shows the spinner until the client completes all load operations.
 
 The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.
 With **Remember me**, the client saves only the refresh token as plain text in `user://auth.token`.
-When the client restores the session, it replaces the saved token.
+When the client restores the session, it tries to replace the saved token.
 
 If the refresh request gives HTTP 400, 401 or 403, the client tries to remove the saved token.
 If there is a network error, the client keeps the token for the next start.

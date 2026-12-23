@@ -11,7 +11,8 @@ Do the [script checks](../development.md#godot).
 
 ## Types and comments
 
-- We recommend static types for parameters, return values and collections.
+We recommend static types for parameters, return values and collections.
+
 - If the initializer makes the type clear, use `:=`.
 - Give each reusable type a `class_name`. For an example, refer to [Board](../../godot/scripts/models/board.gd).
 - Use short `##` comments to give the function of classes, enums, signals and public methods.
@@ -19,8 +20,9 @@ Do the [script checks](../development.md#godot).
 
 ## Scenes and signals
 
-- We recommend `@export` for scene dependencies and `@onready` for child nodes.
-  Group related exports with `@export_category`. For an example, refer to [Pawn](../../godot/scripts/game/pawn.gd).
+We recommend `@export` for scene dependencies and `@onready` for child nodes.
+
+- Use `@export_category` to put related exports in one group. For an example, refer to [Pawn](../../godot/scripts/game/pawn.gd).
 - Connect permanent signals in the [scene file](../../godot/scenes/main.tscn).
 - Connect temporary listeners and dynamic nodes in code.
   For an example, refer to [game cards](../../godot/scripts/games/games_screen.gd).

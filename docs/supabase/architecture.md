@@ -68,7 +68,8 @@ A query with `getDatabase()` uses a different connection. It is not part of the 
 Do a missing-row check only for a necessary write that can change zero rows without an error.
 An `UPDATE` can give this result.
 
-For an expected failure, throw a subclass of [AppError](../../supabase/functions/_shared/error.ts).
+For an expected failure, throw an instance of an [AppError](../../supabase/functions/_shared/error.ts) subclass.
+For example, use `throw new ForbiddenError()`.
 Let exceptions propagate. The transaction rolls back before `withErrors()` maps the exceptions to public errors.
 Make HTTP responses in the handlers or middleware.
 Keep credentials, SQL and request data out of error messages.
