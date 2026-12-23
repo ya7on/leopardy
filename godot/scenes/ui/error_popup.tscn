@@ -1,16 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/error_popup.gd" id="1_popup"]
-[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="2_theme"]
 
-[node name="ErrorPopup" type="ColorRect"]
+[node name="ErrorPopup" type="Panel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("2_theme")
-color = Color(0.024, 0.059, 0.204, 0.78)
 script = ExtResource("1_popup")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
@@ -27,7 +24,6 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 6
-theme_type_variation = &"MenuPadding"
 
 [node name="Frame" type="PanelContainer" parent="Scroll/Padding"]
 layout_mode = 2
@@ -37,7 +33,6 @@ layout_mode = 2
 
 [node name="Title" type="Label" parent="Scroll/Padding/Frame/Content"]
 layout_mode = 2
-theme_type_variation = &"MenuTitle"
 text = "ERROR_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -51,12 +46,7 @@ autowrap_mode = 3
 
 [node name="Confirm" type="Button" parent="Scroll/Padding/Frame/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 60)
-custom_maximum_size = Vector2(246, -1)
-grow_horizontal = 2
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-mouse_default_cursor_shape = 2
 text = "ERROR_OK"
 
 [connection signal="pressed" from="Scroll/Padding/Frame/Content/Confirm" to="." method="_close"]

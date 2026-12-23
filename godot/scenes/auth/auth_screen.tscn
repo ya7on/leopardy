@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
-[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="4_theme"]
 
 [node name="AuthScreen" type="Control"]
 anchors_preset = 15
@@ -9,7 +8,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("4_theme")
 script = ExtResource("1_auth")
 
 [node name="Backdrop" type="Panel" parent="."]
@@ -33,7 +31,6 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 6
-theme_type_variation = &"MenuPadding"
 
 [node name="Frame" type="PanelContainer" parent="Scroll/Padding"]
 layout_mode = 2
@@ -43,21 +40,18 @@ layout_mode = 2
 
 [node name="Title" type="Label" parent="Scroll/Padding/Frame/Form"]
 layout_mode = 2
-theme_type_variation = &"MenuTitle"
 text = "Leopardy"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Email" type="LineEdit" parent="Scroll/Padding/Frame/Form"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 placeholder_text = "AUTH_EMAIL"
 virtual_keyboard_type = 5
 
 [node name="Password" type="LineEdit" parent="Scroll/Padding/Frame/Form"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 placeholder_text = "AUTH_PASSWORD"
 secret = true
@@ -67,15 +61,11 @@ virtual_keyboard_type = 6
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-mouse_default_cursor_shape = 2
 text = "AUTH_REMEMBER"
 
 [node name="LoginButton" type="Button" parent="Scroll/Padding/Frame/Form"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_type_variation = &"PrimaryButton"
 text = "AUTH_LOGIN"
 
 [connection signal="text_submitted" from="Scroll/Padding/Frame/Form/Email" to="." method="_submit" unbinds=1]

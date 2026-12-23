@@ -1,5 +1,5 @@
-extends ColorRect
-## The overlay shows a gold arc that turns above a dark screen.
+extends Panel
+## The overlay shows a spinner during load operations.
 
 var _angle := 0.0
 
@@ -19,5 +19,5 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var center := size / 2.0
-	draw_arc(center, 24.0, 0.0, TAU, 64, Color(1, 1, 1, 0.25), 6.0, true)
-	draw_arc(center, 24.0, _angle, _angle + TAU * 0.35, 32, Color("ffca19"), 6.0, true)
+	var color := get_theme_color("font_color", "Label")
+	draw_arc(center, 24.0, _angle, _angle + TAU * 0.35, 32, color, 6.0, true)
