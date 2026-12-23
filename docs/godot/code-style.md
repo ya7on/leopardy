@@ -32,4 +32,4 @@ We recommend `@export` for scene dependencies and `@onready` for child nodes.
 
 Validate external input where the client receives it.
 For an example, refer to the [Realtime message parser](../../godot/scripts/supabase/realtime.gd).
-In the client, use the established types and invariants.
+In the client, use the types and invariants of the project.

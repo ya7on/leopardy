@@ -1,6 +1,7 @@
 # Godot assets
 
 For each asset, make a `<type>/<name>/` directory in `godot/assets/sources/` and in `godot/assets/exports/`.
+
 The [sources](../../godot/assets/sources/) directory contains the files that you edit.
 The [exports](../../godot/assets/exports/) directory contains the files that Godot uses.
 
@@ -22,6 +23,7 @@ For example, export `sources/textures/wood/wood.ptex` to `exports/textures/wood/
 ## Tiles and pawns
 
 Keep the meshes white. Keep the sequence of nodes in `Parts`.
+
 The inherited scenes use the node name and index for material overrides.
 
 | Model | Mesh sequence | Material overrides |
@@ -30,6 +32,7 @@ The inherited scenes use the node name and index for material overrides.
 | `pawn.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) uses one material for all parts of one pawn. |
 
 In the **Appearance** settings of the tile root, set the color for each tile type.
+
 [Pawn](../../godot/scripts/game/pawn.gd) selects a shape and color from the player ID.
 A change in the sequence of [shapes or colors](../../godot/scenes/game/pawn.tscn) can change the appearance of a pawn.
 

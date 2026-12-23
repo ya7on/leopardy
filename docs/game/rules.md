@@ -56,4 +56,5 @@ Each copy has a different `id`. All copies of the same catalog item have the sam
 The API has no operation to use an item.
 
 The game keeps no history of rolls. A second request can cause one more purchase or use one more turn.
+
 If you do not receive a response, examine the current state before you send the request again.

@@ -3,6 +3,7 @@
 ## Run locally
 
 Use Godot 4.8, Docker, Node.js 24 and Make.
+
 The [Makefile](../Makefile) gives the versions of the Supabase CLI and Deno.
 It runs the two tools with `npx`.
 
@@ -23,7 +24,9 @@ A completed game does not start again.
 
 F5 and debug exports use the `.debug` settings for local Supabase at `http://127.0.0.1:54321`.
 Release exports use the hosted project with HTTPS.
-Users can read the exported settings. Keep secret keys and service role keys out of the client.
+Users can read the exported settings.
+
+Keep secret keys and service role keys out of the client.
 
 ## Checks
 
@@ -39,7 +42,9 @@ These runs do not cancel each other.
 
 ### Supabase
 
-Run `make check`. CI uses the same target.
+Run `make check`.
+
+CI uses the same target.
 It runs `make start`, does a type check of the Edge Functions and lints the public schema.
 Then it runs the [pgTAP and Deno tests](../supabase/tests/) with local services.
 
@@ -106,6 +111,7 @@ After the two checks give satisfactory results, the `deploy` job uses the `game`
 
 If you run the workflow again for a previous push to `main`, it can cancel a subsequent run.
 It can also publish the build from the previous push to `main`.
+
 To try the deployment again, start the `deploy` job again for the last push to `main`.
 If the artifact is expired, run the full workflow again.
 
@@ -117,6 +123,8 @@ If the artifact is expired, run the full workflow again.
 4. Enable email sign-in.
 5. Create accounts with confirmed email addresses.
 6. Examine the [role and permission assignments](supabase/architecture.md#roles-and-permissions).
+7. If the `player` role must give access, examine `private.role_permissions` for the pair `(player, game.play)`.
+   If this pair is missing, run `supabase/seeds/rbac.sql` in the target database.
 
 The [role seed](../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission.
 It does not give a user a role or add a user to a game.
@@ -125,6 +133,7 @@ It does not give a user a role or add a user to a game.
 
 1. Give the user the `player` role in `private.user_roles`.
 2. Select a board with one or more tiles at positive positions.
-3. If necessary, create a game in `public.games` with the selected `board_id` and a start time in `starts_at`.
+3. If a new game is necessary, create a row in `public.games`.
+   Use the selected `board_id` and a start time in `starts_at` for this row.
 4. Select the game on this board.
 5. In `public.players`, add a row with the game ID in `game_id` and the Auth UUID in `user_id`.

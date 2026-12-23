@@ -1,6 +1,7 @@
 # Godot client
 
-After sign-in, the player selects a game. The client shows the data from three requests.
+After sign-in, the client requests the list of games for the user.
+When the user selects a game, the client shows the data from three requests.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
 The client has no controls for these operations.
@@ -11,13 +12,18 @@ It does not start a [Realtime](../../godot/scripts/supabase/realtime.gd) subscri
 [Main](../../godot/scripts/main.gd) changes screens in response to signals.
 The file [main.tscn](../../godot/scenes/main.tscn) gives the signal connections.
 
-1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) first tries to restore a session.
-   If the screen cannot restore the session, it shows the form for the email address and password.
+If the URL scheme is not permitted, the Supabase autoload does not create `Supabase.auth`.
+The client shows the alert for `SUPABASE_INVALID_URL`. Then the process stops with status 1.
+Without `Supabase.auth`, `AuthScreen.open()` has no effect.
+
+1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) calls `restore_session()` if `Supabase.auth` is available.
+   If `restore_session()` returns `false`, the screen shows the form for the email address and password.
    The screen emits `signed_in` when it restores a session or the user signs in.
 2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`.
    It makes one card for each game in the sequence from the server.
-   If there is a request error, the player can try again.
-   When the player selects a card, the screen emits `game_selected` with the game ID.
+   If the list is empty, the screen shows a message.
+   If there is a request error, the user can try again.
+   When the user selects a card, the screen emits `game_selected` with the game ID.
 3. [GameScreen](../../godot/scripts/game/game_screen.gd) calls `get-game`, then `list-players`, with the game ID.
    It calls `get-board` with the board ID from `get-game`.
    After the client gets all three responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.

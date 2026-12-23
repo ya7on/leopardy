@@ -53,6 +53,7 @@ Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
 
 The [schema](../../supabase/migrations/20261217000000_games.sql) sets only the initial timestamp.
+
 If a row has an `updated_at` field, set its value in each `UPDATE` statement.
 
 ## Database and errors
@@ -60,19 +61,27 @@ If a row has an `updated_at` field, set its value in each `UPDATE` statement.
 Use the shared [pg pool](../../supabase/functions/_shared/db.ts) for all SQL in Edge Functions.
 For a query without a transaction, use `getDatabase()` as the first argument of the repository function.
 Bind the values with `db.query()`.
+
 The pool wrapper gets and releases a connection for each query.
 
 For atomic changes, use the same `tx` from the `getDatabase().transaction()` callback for each query and broadcast.
+
 A query with `getDatabase()` uses a different connection. It is not part of the transaction.
 
 Do a missing-row check only for a necessary write that can change zero rows without an error.
+
 An `UPDATE` can give this result.
 
 For an expected failure, throw an instance of an [AppError](../../supabase/functions/_shared/error.ts) subclass.
 For example, use `throw new ForbiddenError()`.
-Let exceptions propagate. The transaction rolls back before `withErrors()` maps the exceptions to public errors.
+Let exceptions propagate.
 Make HTTP responses in the handlers or middleware.
 Keep credentials, SQL and request data out of error messages.
+
+If `BEGIN`, the callback or `COMMIT` throws an exception, the transaction wrapper tries to execute `ROLLBACK`.
+If `ROLLBACK` throws an exception, the wrapper discards the connection.
+The wrapper throws the initial exception again.
+Then `withErrors()` maps the exception to a public error.
 
 ## Schema and tests
 

@@ -17,7 +17,7 @@ All IDs are UUIDs. The server identifies the caller from the session.
 For all [functions](../../supabase/functions/) other than `get-me`, the caller must have the
 [`game.play` permission](../supabase/architecture.md#roles-and-permissions).
 
-If a function needs `gameId`, the caller must also be a player in the specified game.
+If `gameId` is necessary for a function, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
 [Rolls and purchases](rules.md) are possible only in active games.
 

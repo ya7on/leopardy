@@ -2,12 +2,13 @@
 
 ## Before editing
 
-- Give the user your questions and recommendations. Examine the response.
+- Tell the user which information is necessary. Give the user your recommendations. Examine the response.
   Without a clear instruction from the user, do not change the code.
 - First, find an example in the code for the same type of task. Use the same method.
 - If there is no example, stop before you write code.
   If a different method is necessary, stop before you write code.
-  If the specified method is not possible or has important limits, stop before you write code.
+  If you cannot use the specified method, stop before you write code.
+  If you cannot complete an important part of the task with this method, stop before you write code.
 
   When you stop, give the cause of the problem. Compare the alternatives. Recommend one alternative.
   Wait for the decision of the user. Obey this rule for small changes also.
@@ -20,7 +21,7 @@
 - Use only local services for tests. Use mocks for external providers. Do not use production credentials.
 - Without a clear instruction from the user, do not make, change, move or delete files in `godot/assets/`.
 
-## What to read and update
+## Guides for each task
 
 Before you edit files, read the applicable sections of each guide for the task.
 Update a guide only for changes in the last column or on a clear instruction from the user.
@@ -56,4 +57,4 @@ Change only the applicable sections. Keep the scope and the level of detail of t
   Before the merge, make sure that all CI checks have satisfactory results.
   If the user tells you to merge during CI, make sure that auto-merge waits for the necessary checks.
   If it does, use GitHub auto-merge.
-  Only when necessary, update the branch from `main`.
+  Update the branch from `main` only when it is necessary.
