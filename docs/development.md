@@ -99,7 +99,7 @@ python3 -m http.server 5173 --bind 127.0.0.1 --directory godot/build/web
 
 Open the [local preview](http://127.0.0.1:5173/).
 After a change to project settings, make a new build.
-Use different origins for debug and release builds. Then the two builds do not share saved sessions.
+Use different origins for debug and release builds. Then the two builds use different storage for saved sessions.
 
 ## Deployment
 
@@ -131,9 +131,10 @@ It does not give a user a role or add a user to a game.
 
 ### Give a user access to a game
 
-1. Give the user the `player` role in `private.user_roles`.
+1. If the user does not have the `player` role, give the user this role in `private.user_roles`.
 2. Select a board with one or more tiles at positive positions.
 3. If a new game is necessary, create a row in `public.games`.
    Use the selected `board_id` and a start time in `starts_at` for this row.
 4. Select the game on this board.
-5. In `public.players`, add a row with the game ID in `game_id` and the Auth UUID in `user_id`.
+5. If the user is not a player in this game, add a row to `public.players`.
+   For this row, use the game ID in `game_id` and the Auth UUID in `user_id`.

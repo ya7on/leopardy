@@ -14,7 +14,7 @@ Do the [script checks](../development.md#godot).
 We recommend static types for parameters, return values and collections.
 
 - If the initializer makes the type clear, use `:=`.
-- Give each reusable type a `class_name`. For an example, refer to [Board](../../godot/scripts/models/board.gd).
+- Give each type that you can use again a `class_name`. For an example, refer to [Board](../../godot/scripts/models/board.gd).
 - Use short `##` comments to give the function of classes, enums, signals and public methods.
   For examples, refer to [SupabaseAuth](../../godot/scripts/supabase/auth.gd).
 

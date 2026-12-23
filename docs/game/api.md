@@ -37,14 +37,20 @@ For equal values, the next key gives the sequence.
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
-A game without a name has `name: null`. An empty list is `[]`.
+An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
+
+The API returns the value of `Game.name` from the database.
+It keeps `null` and the empty string (`""`) as different values.
+The games screen shows the same label for these two values.
 
 ## Errors
 
 For [application errors](../../supabase/functions/_shared/error.ts), the response contains `code` and `message` in JSON.
+
 If the gateway rejects the request before the function receives it, use the HTTP status.
+
 The `get-me` handler has no HTTP method check. The other eight handlers accept only `POST`.
 
 | HTTP | Code | Cause |
@@ -76,5 +82,16 @@ The `player.updated` event contains the player ID, Auth user ID, position and ba
 Only the user who gets the copy receives the inventory data.
 Only the HTTP response includes the die value.
 
-After the server accepts the subscriptions again, get the game, players and inventory from the API.
-Each response gives the current data for one request. The API does not give a history of missed events.
+The `item` in an `inventory.added` event includes `playerId` but no `gameId`.
+A subscription to `user:<userId>` does not give access to game data.
+
+To get the current game data, the caller must have `game.play` and be a player in the specified game.
+
+After the server accepts the subscription to `game:<gameId>` again, use the `gameId` from this topic for these requests.
+
+1. Get the game with `get-game`.
+2. Get the players with `list-players`.
+3. Get the inventory of the caller with `list-my-inventory`.
+
+Each response gives the current data for one request.
+The API does not give a history of events that the client did not receive.

@@ -46,7 +46,7 @@ Change only the applicable sections. Keep the scope and the level of detail of t
   If only the documentation changes, examine the content and the links.
 - Keep one active branch and one pull request (PR) for each conversation.
   Push subsequent changes to this branch. Update the PR title and description as necessary.
-  If the last PR is open, get a clear user instruction before you start a new branch or PR.
+  If the last PR has the `Open` status, do not start a new branch or PR without clear user instructions.
 - After the checks give satisfactory results, make commits with Conventional Commits.
   Keep only related changes in each commit. Push the commits.
   Open the PR with the “Ready for review” status. Include a summary of the changes and checks.
@@ -57,4 +57,4 @@ Change only the applicable sections. Keep the scope and the level of detail of t
   Before the merge, make sure that all CI checks have satisfactory results.
   If the user tells you to merge during CI, make sure that auto-merge waits for the necessary checks.
   If it does, use GitHub auto-merge.
-  Update the branch from `main` only when it is necessary.
+  Only when an update from `main` is necessary, update the branch.

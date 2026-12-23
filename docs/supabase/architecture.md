@@ -16,14 +16,14 @@ The function `get-me` returns the current roles and permissions of the caller.
 For each game request, [withPermission](../../supabase/functions/_shared/middlewares/with-permission.ts)
 does a database check for `game.play`. The next request uses the new permissions. The user can keep the same token.
 
-Users share the boards and the item catalog.
+All users with `game.play` use the same boards and item catalog.
 For access to a game and its players, the caller must also be a player in the specified game.
 [Private broadcasts](../game/api.md#private-broadcasts) have different rules for game events and user events.
 
 ### Give or remove the player role
 
-To give a user the `player` role, add a row to `private.user_roles`.
-Use the Auth UUID in `user_id` and `player` in `role`.
+If the user does not have the `player` role, add a row to `private.user_roles`.
+For this row, use the Auth UUID in `user_id` and `player` in `role`.
 
 To remove the role from this user, delete the row for this user and role.
 
