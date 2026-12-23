@@ -38,6 +38,7 @@ axis_stretch_vertical = 1
 
 [resource]
 default_font = ExtResource("3_rubik")
+Control/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
 Cardboard/base_type = &"Panel"
 Cardboard/styles/panel = SubResource("Cardboard")
 Shadow/base_type = &"PanelContainer"
