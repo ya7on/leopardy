@@ -8,10 +8,20 @@ INSERT INTO auth.users (id) VALUES
 INSERT INTO private.user_roles VALUES
   ('00000000-0000-4000-a000-000000000001', 'player'),
   ('00000000-0000-4000-a000-000000000002', 'player');
+INSERT INTO private.role_permissions (role, permission)
+VALUES ('player', 'game.play')
+ON CONFLICT (role, permission) DO NOTHING;
 
+WITH board AS (
+  INSERT INTO public.boards (name, tiles, curve)
+  VALUES ('Broadcast', '[{"kind":"bonus"}]', '[
+    {"position":[0,0,0],"in":[0,0,0],"out":[1,0,0]},
+    {"position":[3,0,0],"in":[-1,0,0],"out":[0,0,0]}
+  ]')
+  RETURNING id
+)
 INSERT INTO public.games (id, board_id, starts_at)
-SELECT '00000000-0000-4000-a000-000000000010', id, NOW()
-FROM public.boards WHERE name = 'Default board';
+SELECT '00000000-0000-4000-a000-000000000010', id, NOW() FROM board;
 INSERT INTO public.players (game_id, user_id) VALUES
   ('00000000-0000-4000-a000-000000000010', '00000000-0000-4000-a000-000000000001'),
   ('00000000-0000-4000-a000-000000000010', '00000000-0000-4000-a000-000000000003');
