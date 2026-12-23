@@ -62,8 +62,8 @@ Each platform, tile and [pawn](../../godot/scripts/game/pawn.gd) has a different
 When `Path3D` emits `curve_changed`, `RouteEnd` puts the finish platform at the last point.
 
 The position of each tile is its index in `board.tiles` plus one.
-`Board` adds one to the number of tiles to get the number of steps to the finish.
-For each tile and pawn, `GameScreen` divides the board position by the number of steps.
+The finish position is the number of tiles plus one.
+For each tile and pawn, `GameScreen` divides the board position by the finish position.
 It sets `progress_ratio` on the parent node to the result.
 
 The key in `GameState.players` is the player ID in the selected game.
