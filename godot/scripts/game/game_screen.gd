@@ -1,13 +1,23 @@
 class_name GameScreen
 extends Node3D
 ## This screen loads the selected game and shows the field.
+## When the position of a player changes, the screen moves the pawn along the road.
 
 @export_category("Board")
 @export var tile_scene: PackedScene
 @export var pawn_scene: PackedScene
 
+@export_category("Movement")
+## This value gives the time in seconds for one step.
+@export var seconds_per_step := 0.3
+
+var _pawn_followers: Dictionary[String, PathFollow3D] = {}
+
+@onready var _path: Path3D = $Path3D
+
 
 ## This method loads the game, the players and the board.
+## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
 ## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
@@ -29,22 +39,15 @@ func open(game_id: String) -> void:
 	GameState.clear()
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data))
-	for entry in players.data.players:
-		GameState.upsert_player(Player.new(entry))
 
-	var curve: Curve3D = $Path3D.curve
-	var step := curve.get_baked_length() / GameState.board.step_count
 	for entry in GameState.board.tiles:
 		var tile: TileView = tile_scene.instantiate()
 		tile.kind = entry.kind
-		tile.position = curve.sample_baked(step * entry.position)
-		%Tiles.add_child(tile)
+		_place_on_path(tile, entry.position)
 
-	for player in GameState.players.values():
-		var pawn: Pawn = pawn_scene.instantiate()
-		pawn.player_id = player.id
-		pawn.position = curve.sample_baked(step * player.position)
-		%Pawns.add_child(pawn)
+	GameState.player_updated.connect(_on_player_updated)
+	for entry in players.data.players:
+		GameState.upsert_player(Player.new(entry))
 
 	UI.hide_loading()
 	show()
@@ -53,3 +56,31 @@ func open(game_id: String) -> void:
 ## This method has no effect.
 func close() -> void:
 	pass
+
+
+func _on_player_updated(previous: Player, current: Player) -> void:
+	if previous == null:
+		_create_pawn(current)
+	elif previous.position != current.position:
+		_move_pawn(_pawn_followers[current.id], previous.position, current.position)
+
+
+func _create_pawn(player: Player) -> void:
+	var pawn: Pawn = pawn_scene.instantiate()
+	pawn.player_id = player.id
+	_pawn_followers[player.id] = _place_on_path(pawn, player.position)
+
+
+func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
+	var duration := absi(target - start) * seconds_per_step
+	var ratio := float(target) / GameState.board.step_count
+	create_tween().tween_property(follower, "progress_ratio", ratio, duration)
+
+
+func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
+	var follower := PathFollow3D.new()
+	follower.loop = false
+	_path.add_child(follower)
+	follower.progress_ratio = float(board_position) / GameState.board.step_count
+	follower.add_child(model)
+	return follower

@@ -74,12 +74,6 @@ material = SubResource("Material_cardboard")
 [node name="Path3D" type="Path3D" parent="."]
 curve = SubResource("Curve3D_route")
 
-[node name="Tiles" type="Node3D" parent="Path3D"]
-unique_name_in_owner = true
-
-[node name="Pawns" type="Node3D" parent="Path3D"]
-unique_name_in_owner = true
-
 [node name="Road" type="CSGPolygon3D" parent="Path3D"]
 polygon = PackedVector2Array(-0.2, -0.05, -0.2, 0.05, 0.2, 0.05, 0.2, -0.05)
 mode = 2
@@ -87,14 +81,15 @@ path_node = NodePath("..")
 path_interval = 0.1
 material = ExtResource("6_road")
 
+[node name="RouteStart" type="PathFollow3D" parent="Path3D"]
+loop = false
+
+[node name="Start" parent="Path3D/RouteStart" instance=ExtResource("3_start")]
+
 [node name="RouteEnd" type="PathFollow3D" parent="Path3D"]
-rotation_mode = 0
 loop = false
 
 [node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("4_finish")]
-
-[node name="Start" parent="Path3D" instance=ExtResource("3_start")]
-position = Vector3(-7.4, 0, 5.78)
 
 [connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]

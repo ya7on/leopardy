@@ -48,17 +48,23 @@ The client has no background refresh and no sign-out control.
 ## Board layout
 
 The [field scene](../../godot/scenes/game/game_screen.tscn) uses a `Path3D` curve for the road, tiles and pawns.
-The start stays in a fixed position. The finish moves with the end of the curve.
+Each platform, tile and [pawn](../../godot/scripts/game/pawn.gd) has a different `PathFollow3D` parent on the same path.
+`RouteStart` and `RouteEnd` keep the start and finish platforms at the ends of the curve.
 
 [Board](../../godot/scripts/models/board.gd) adds one to the highest tile position to get the number of steps.
-The minimum is one step. The step length is the curve length divided by the number of steps.
-For each tile or pawn, the client multiplies its position by the step length.
-It uses the result as the offset for `Curve3D.sample_baked()`.
-A position without a tile is a gap.
+The minimum is one step. A position without a tile is a gap.
+For each tile and pawn, `GameScreen` divides the board position by the number of steps.
+It sets `progress_ratio` on the parent node to the result.
 
 The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
-Pawns at the same position have the same location on the board. Subsequent changes to `GameState` do not move the pawns.
+Before `GameScreen` loads the players into `GameState`, it connects `_on_player_updated()` to `GameState.player_updated`.
+For each new player ID, `GameScreen` puts a pawn at the position of the player.
+Pawns at the same position have the same location on the board.
+
+If the position changes, `GameScreen` uses a `Tween` to move the pawn along the curve.
+The default value of `seconds_per_step` is 0.3 seconds for each step.
+If only the balance changes, the pawn does not move.
 The [asset guide](assets.md) gives the models and colors.
 
 ## Project files
