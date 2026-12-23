@@ -9,3 +9,9 @@
 | Ultramarine | `#1E2D7B` |
 | Vermilion | `#F55031` |
 | Dark Chocolate | `#33271C` |
+
+## Fonts
+
+- Rubik
+- Rubik Dirt
+- Black Ops One
