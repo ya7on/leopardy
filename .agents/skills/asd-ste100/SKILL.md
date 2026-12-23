@@ -26,6 +26,9 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
    For `provided that`, examine `provided (that)`. For comparisons, examine the pattern `as ... as`.
    For “prevent the door from opening”, examine `prevent (from)` before `prevent`.
 3. Use the lowercase headword as the JSON key. For other forms, also examine the `forms` arrays.
+   If you cannot find a verb form, examine the full expression with the base form of the verb.
+   For example, for `carried out`, examine `carry out`. A dictionary key does not give approval for all forms.
+
    For a plural noun, examine the singular entry. Countable nouns can have a plural unless the entry gives a restriction.
    For a comparison with `more` or `most`, examine the base adjective or adverb.
 4. For each entry, examine the meaning and all restrictions in `usage`.
@@ -34,11 +37,11 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
 5. If an approved word gives the necessary meaning accurately, use it in its approved role.
 6. For a technical meaning, examine rules 1.5 thru 1.13.
    Do this also for a missing entry, a different meaning or `approved: false`.
-   Identify the applicable category and the function of the term.
+   Find the applicable category and the function of the term.
    For a technical verb, first make sure that an approved verb cannot give the same information accurately.
    Do not add a general word to the glossary to get approval.
 7. If there is no entry and no applicable technical category, write the sentence again with approved words.
-8. If the word has no approval for this use, examine the applicable alternatives and instructions.
+8. If you cannot use the word in this context, examine the applicable alternatives and instructions.
    For an entry, examine `usage`, `alternatives` and `rewrite` together.
    If applicable, obey the instruction in `rewrite`. Use an alternative only if it gives the necessary meaning.
    If no alternative gives the same meaning, write the sentence again.
@@ -56,7 +59,7 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
 | `approved`, `sense` | Approval for this part of speech and a short description of the approved meaning |
 | `forms` | Other spellings for lookup |
 | `verbForms` | Forms in their grammatical roles. A missing role does not give approval for a new form. |
-| `usage` | Restrictions, permitted uses or other information |
+| `usage` | Restrictions, permitted expressions or other information |
 | `otherSenses`, `contexts` | Alternatives for different meanings and the context for each alternative |
 | `alternatives`, `rewrite` | Possible changes to a word or sentence. The marks `tn` and `tv` identify technical nouns and technical verbs. |
 | `seeAlso` | Examine the related entry. A reference does not give approval for a replacement. |
@@ -68,8 +71,8 @@ Use `forms` only to find entries.
 
 The tables on pages 149–433 have 879 approved entries and 1,319 entries without approval.
 Page 131 gives different totals for words.
-The dictionary has one entry for the two uses of `get` as a verb on page 262.
-It has 1,993 headwords. The entries give summaries. They do not include all the examples and notes in Part 2.
+Page 262 gives two entries for the verb `get`. The JSON file has one.
+The JSON file has 1,993 headwords. The entries give summaries. They do not include all the examples and notes in Part 2.
 
 ## Examples for an inspection
 
@@ -87,9 +90,11 @@ It has 1,993 headwords. The entries give summaries. They do not include all the 
 | `checks` / `more accurate` / `provided that` | Examine `check` as a noun, `accurate` as an adjective and `provided (that)` as a conjunction. |
 | `common` / `cross` | The alternatives `same` and `across` have adverb labels here. Their entries do not give adverbs. Change the sentence. |
 | `activate` / `activates` | The example on page 154 and the list of forms do not agree. Give the page number and the problem. |
-| “The result is uncertain.” | There is no entry for `uncertain`. If the result is unknown, write “The result is unknown.” |
+| “The result is uncertain.” | There is no entry for `uncertain`. If the result is not known, use `unknown`. If the meaning is not clear, tell the user. |
 | “The quantity of players is three.” | Read `usage` for `quantity`. Write “The number of players is three.” |
 | “Prevent the door from opening.” | Keep the prohibition. Write “Do not let the door open.” |
+| “Do not prevent the door from opening.” | Keep the permission. Write “Let the door open.” |
+| `has to` / `performs` | Examine `have to` before `have`. Examine `perform` for `performs`. |
 | `as necessary` / `as shown` | Keep these expressions. Examine `usage` for `as` as a conjunction. |
 | `game-board-tile-position` | Do not connect four words with hyphens. Write “the position of the tile on the board”. |
 | `1. Examine file A12.` | Count three words. Do not count the step number. |
@@ -106,7 +111,7 @@ It has 1,993 headwords. The entries give summaries. They do not include all the 
 
 ## Inspection results
 
-For each problem, give the file, line, effect and proposed correction.
+For each problem, give the file, line, effect and recommended correction.
 For a language problem, give the rule number.
 For a word problem, give the dictionary entry. If there is no entry, tell the user.
 For a technical problem, refer to the code or test.

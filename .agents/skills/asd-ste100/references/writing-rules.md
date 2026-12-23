@@ -119,8 +119,11 @@ The general recommendations after rule 9.4 are optional.
 - **5.3** Use the imperative for commands.
 - **5.4** If the reader must know a condition first, put it before the command.
   Put a comma after the condition. For example, “If the server returns an error, read the error message.”
-- **5.5** Use notes only for information. Keep instructions, requirements, limits, tolerances and results in the steps.
+- **5.5** Use notes only for information. Keep instructions and requirements in the steps.
+  In the same step, give limits, tolerances and results immediately after the related action.
   Make sure that the reader can do the procedure without the notes.
+
+  If the information is necessary to prevent injury or damage, give a safety instruction. Refer to section 7.
   In descriptions, use notes only when necessary for illustrations or tables.
 
 ## 6. Descriptions

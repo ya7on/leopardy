@@ -39,7 +39,7 @@ Use the terms in the [API](../../../../docs/game/api.md) and the
 
 For software components and operations, examine rules 1.5 (category 19) and 1.12 (category 2).
 If an approved general verb gives the same information accurately, use it.
-Examine each use of a word independently.
+Examine the word independently in each sentence.
 
 | Context | Project term and function |
 | --- | --- |
