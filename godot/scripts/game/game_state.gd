@@ -20,7 +20,7 @@ func clear() -> void:
 	players.clear()
 
 
-## The method stores the new game data before it emits the signal.
+## The method stores [code]current[/code] before it emits the signal.
 func update_game(current: Game) -> void:
 	var previous := game
 	game = current
@@ -34,7 +34,7 @@ func update_board(current: Board) -> void:
 	board_updated.emit(previous, current)
 
 
-## The method stores the new player data before it emits the signal.
+## The method stores [code]player[/code] before it emits the signal.
 func upsert_player(player: Player) -> void:
 	var previous: Player = players.get(player.id)
 	players[player.id] = player
