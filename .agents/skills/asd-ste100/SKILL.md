@@ -23,14 +23,17 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
 
 1. Find the part of speech and the meaning in the sentence.
 2. Examine the full expression first. For example, look for `make sure` before `make`.
-   For `provided that`, examine `provided (that)`. For comparisons, examine the pattern `as ... as`.
+   For `provided that`, examine `provided (that)`.
+   Examine `as long as` before the pattern `as ... as`.
+   If the full expression has the applicable meaning, use its entry.
+   If you compare lengths, use the pattern.
    For “prevent the door from opening”, examine `prevent (from)` before `prevent`.
 3. Use the lowercase headword as the JSON key. For other forms, also examine the `forms` arrays.
    If you cannot find a verb form, examine the full expression with the base form of the verb.
    For example, for `carried out`, examine `carry out`. A dictionary key does not give approval for all forms.
 
    For a plural noun, examine the singular entry. Countable nouns can have a plural unless the entry gives a restriction.
-   For a comparison with `more` or `most`, examine the base adjective or adverb.
+   To compare with `more` or `most`, examine the base adjective or adverb.
 4. For each entry, examine the meaning and all restrictions in `usage`.
    Examine `otherSenses` and `contexts` for other meanings.
    An entry without approval can include permitted expressions in `usage`.
@@ -42,8 +45,8 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
    Do not add a general word to the glossary to get approval.
 7. If there is no entry and no applicable technical category, write the sentence again with approved words.
 8. If you cannot use the word in this context, examine the applicable alternatives and instructions.
-   For an entry, examine `usage`, `alternatives` and `rewrite` together.
-   If applicable, obey the instruction in `rewrite`. Use an alternative only if it gives the necessary meaning.
+   For an entry, examine `usage`, `alternatives` and `rewrite`.
+   If the instruction in `rewrite` is applicable, obey it. Use an alternative only if it gives the necessary meaning.
    If no alternative gives the same meaning, write the sentence again.
    Make sure that the new sentence keeps each requirement and prohibition.
 9. Examine the new sentence again. Compare the meanings of the two sentences.
@@ -95,6 +98,10 @@ The JSON file has 1,993 headwords. The entries give summaries. They do not inclu
 | “Prevent the door from opening.” | Keep the prohibition. Write “Do not let the door open.” |
 | “Do not prevent the door from opening.” | Keep the permission. Write “Let the door open.” |
 | `has to` / `performs` | Examine `have to` before `have`. Examine `perform` for `performs`. |
+| “As long as the game is active, …” / “The rod is as long as the tube.” | For the time interval, use `while`. Keep “The rod is as long as the tube.” |
+| `drink` / `eat` / `swallow` | Examine `usage`. For safety instructions, use `swallow`. Use `swallow` only in safety instructions. |
+| “The cover is easily damaged.” | Keep `damaged`. Damage is possible. The cover can be in good condition. |
+| “The results point to an error.” | The verb `point` does not give a position or direction here. Write “The results show that an error is possible.” |
 | `as necessary` / `as shown` | Keep these expressions. Examine `usage` for `as` as a conjunction. |
 | `game-board-tile-position` | Do not connect four words with hyphens. Write “the position of the tile on the board”. |
 | `1. Examine file A12.` | Count three words. Do not count the step number. |

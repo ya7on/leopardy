@@ -11,7 +11,7 @@ The general recommendations after rule 9.4 are optional.
   For example, use `check` as a noun in “Do a check”.
 - **1.3** Use the approved meaning. Use `about` for a topic and `approximately` for an estimate.
 - **1.4** Compare verb forms and adjective forms with the dictionary entry.
-  Use only approved forms. For comparisons with `more` or `most`, examine the base adjective.
+  Use only approved forms. To compare with `more` or `most`, examine the base adjective.
   The dictionary does not give these phrases as forms.
 - **1.5** For each technical noun, find an applicable [noun category](#technical-noun-categories).
 - **1.6** A word without approval can be a technical noun or part of one.
@@ -88,7 +88,10 @@ The general recommendations after rule 9.4 are optional.
   For example, do not use `have` with a past participle for a perfect tense.
   Write “The client saved the token” for a completed operation.
 - **3.5** Use a verb in the `-ing` form only as a technical noun or a modifier in a technical noun.
-  Approved words in other parts of speech, for example `during`, are also possible.
+  The modifier must give the function of the system, component, part, tool, material or equipment.
+  For example, `grinding` gives the function of a grinding wheel.
+  For the movement of a pawn, write “the pawn that moves”.
+  Approved words in other parts of speech, for example `during` and `missing`, are also possible.
 - **3.6** Use active voice. In descriptions, passive voice is possible only if the person or component that does the operation is unknown.
 - **3.7** Use an approved verb for the operation. For example, write “Select a game”.
 
@@ -117,10 +120,13 @@ The general recommendations after rule 9.4 are optional.
 - **5.2** Give one instruction in each sentence.
   You can give more than one instruction if the operations occur at the same time.
 - **5.3** Use the imperative for commands.
+  Do not put `must` before the command unless the instruction is very important for safety.
+  You can also use `must` for an important condition.
+  In a description, `must` can give a requirement.
 - **5.4** If the reader must know a condition first, put it before the command.
   Put a comma after the condition. For example, “If the server returns an error, read the error message.”
 - **5.5** Use notes only for information. Keep instructions and requirements in the steps.
-  In the same step, give limits, tolerances and results immediately after the related action.
+  In the same step, give limits, tolerances and results immediately after the related instruction.
   Make sure that the reader can do the procedure without the notes.
 
   If the information is necessary to prevent injury or damage, give a safety instruction. Refer to section 7.
@@ -139,7 +145,7 @@ The general recommendations after rule 9.4 are optional.
 
 - **7.1** Identify the risk level before the step.
   Use a warning for possible injury or death. Use a caution for possible damage to equipment.
-  If the two risks occur together, use a warning.
+  If there is a risk of injury or death and a risk of damage, use a warning.
   Industry specifications can give other terms or symbols. Use the applicable publication format.
 - **7.2** Give a clear and accurate command or condition first.
 - **7.3** Give the risk or possible result. Obey the 20-word limit in rule 5.1.
