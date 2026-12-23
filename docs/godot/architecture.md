@@ -1,11 +1,11 @@
 # Godot client
 
 After sign-in, the client requests the list of games for the user.
-When the user selects a game, the client shows the data from three requests.
+When the user selects a game, the client subscribes to [Realtime](../../godot/scripts/supabase/realtime.gd).
+Then the client shows the data from three requests.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
 The client has no controls for these operations.
-It does not start a [Realtime](../../godot/scripts/supabase/realtime.gd) subscription.
 
 ## Screen flow
 
@@ -24,10 +24,14 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    If the list is empty, the screen shows a message.
    If there is a request error, the user can try again.
    When the user selects a card, the screen emits `game_selected` with the game ID.
-3. [GameScreen](../../godot/scripts/game/game_screen.gd) calls `get-game`, then `list-players`, with the game ID.
+3. [GameScreen](../../godot/scripts/game/game_screen.gd) starts a subscription to `game:<gameId>` and waits for `subscribed`.
+   If the server rejects the subscription, the spinner stays on the screen.
+   After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.
    It calls `get-board` with the board ID from `get-game`.
    After the client gets all three responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the new data into the autoload and makes the field.
+   Then it connects to `broadcast_received`. The screen ignores earlier events.
+   After a network failure, the client does not get the players again.
    If a request returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
@@ -62,6 +66,9 @@ Before `GameScreen` loads the players into `GameState`, it connects `_on_player_
 For each new player ID, `GameScreen` puts a pawn at the position of the player.
 Pawns at the same position have the same location on the board.
 
+When `GameScreen` receives `player.updated` for the selected game, it examines the player data.
+If the data is correct, the screen calls `GameState.upsert_player()`.
+This method keeps the new player data and emits `player_updated`.
 If the position changes, `GameScreen` uses a `Tween` to move the pawn along the curve.
 The default value of `seconds_per_step` is 0.3 seconds for each step.
 If only the balance changes, the pawn does not move.
