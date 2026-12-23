@@ -45,6 +45,7 @@ layout_mode = 2
 
 [node name="Title" type="Label" parent="Shadow/Mask/Frame/List"]
 layout_mode = 2
+theme_type_variation = &"Title"
 text = "GAMES_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1

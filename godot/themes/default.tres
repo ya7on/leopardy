@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="1_cardboard"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cream_paper/cream_paper.png" id="2_paper"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik/Rubik-Regular.ttf" id="3_rubik"]
+[ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="4_rubik_dirt"]
 
 [sub_resource type="StyleBoxTexture" id="Cardboard"]
 texture = ExtResource("1_cardboard")
@@ -39,6 +40,8 @@ axis_stretch_vertical = 1
 [resource]
 default_font = ExtResource("3_rubik")
 Control/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
+Title/base_type = &"Label"
+Title/fonts/font = ExtResource("4_rubik_dirt")
 Cardboard/base_type = &"Panel"
 Cardboard/styles/panel = SubResource("Cardboard")
 Shadow/base_type = &"PanelContainer"
