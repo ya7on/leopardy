@@ -18,7 +18,8 @@ func _ready() -> void:
 		Supabase.auth.signed_in.connect(signed_in.emit)
 
 
-## If the screen cannot restore the session, it shows the sign-in form.
+## If [code]Supabase.auth[/code] is not available, this method has no effect.
+## If [code]restore_session()[/code] returns [code]false[/code], the screen shows the sign-in form.
 func open() -> void:
 	if not Supabase.auth:
 		return

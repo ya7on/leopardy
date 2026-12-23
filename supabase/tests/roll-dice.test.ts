@@ -73,7 +73,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       await assertBroadcasts(db, `game:${gameId}`)
 
       await db.query("INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 17, 'bonus')", [boardId])
-      // The turn counter overflows after the call to realtime.sendGame. The transaction rolls back.
+      // The turn counter overflows after the call to realtime.sendGame for player.updated. The transaction rolls back.
       const maxTurn = 2_147_483_647
       await db.query('UPDATE public.games SET turn_number = $2 WHERE id = $1', [gameId, maxTurn])
       assert.equal((await roll()).status, 500)

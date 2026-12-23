@@ -63,8 +63,11 @@ func _process(_delta: float) -> void:
 			_retry("Connection closed")
 
 
+## This method needs a session with [code]expires_at[/code] and [code]access_token[/code].
+## Each topic must occur only one time in the list.
 ## If a socket is open, the client closes it. It tries to join each topic with the current session.
 ## The client emits [signal subscribed] for each topic after the server accepts the join.
+## At the end of the session, the client stops.
 func start(topics: Array[String]) -> void:
 	stop()
 	_topics = topics
@@ -115,7 +118,7 @@ func _heartbeat() -> void:
 
 
 func _send(topic: String, event: String, payload: Dictionary) -> bool:
-	# Use each topic only one time in the list. The topic is the request ID.
+	# The client uses the topic as the request ID.
 	var message := {"topic": topic, "event": event, "payload": payload, "ref": topic}
 	if _socket.send_text(JSON.stringify(message)) != OK:
 		_retry("Failed to send " + event)

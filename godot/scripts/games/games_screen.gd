@@ -8,7 +8,8 @@ signal game_selected(game_id: String)
 @export var game_card_scene: PackedScene
 
 
-## The screen schedules the cards for deletion. Then it requests the games of the current user.
+## The screen schedules the cards for deletion.
+## Then it sends a [code]list-games[/code] request for the current user.
 func open() -> void:
 	%Message.hide()
 	%Scroll.hide()

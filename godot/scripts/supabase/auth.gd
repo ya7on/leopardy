@@ -11,7 +11,9 @@ enum SignInResult { SUCCESS, INVALID_CREDENTIALS, FAILED }
 var session: Dictionary = {}
 
 
-## The client gets a session with an email and password. It does not save them to disk.
+## The client uses an email address and a password for sign-in. It does not save them to disk.
+## After sign-in, the client tries to save the refresh token if [code]remember[/code] is true.
+## If [code]remember[/code] is false, the client tries to remove the saved token after sign-in.
 func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	var body := {"email": email, "password": password}
 	var result := await Supabase.post("/auth/v1/token?grant_type=password", body)

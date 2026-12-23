@@ -22,7 +22,8 @@ func show_loading() -> void:
 	loading.show()
 
 
-## The method decreases the load count to a minimum of 0. At 0, it hides the spinner.
+## If the load count is more than 0, this method subtracts 1 from it.
+## If the result is 0, the method hides the spinner.
 func hide_loading() -> void:
 	_loading_count = maxi(0, _loading_count - 1)
 	if _loading_count == 0:
