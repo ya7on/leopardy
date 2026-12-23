@@ -24,11 +24,11 @@ Only the position at the end of the move has an effect.
 | `bonus` | The player gets 5 coins. |
 | `penalty` | The server subtracts 5 coins. If the result is less than 0, the server sets the balance to 0. |
 | `gift` | If one or more items are available as gifts, the player gets one random item. The balance stays the same. |
-| Position before the finish with no tile | The player completes the turn without a tile effect. |
 | Finish | The player stops at the finish. The server sets `finishedAt`. The game stops for all players. |
 
-The finish is one step after the highest tile position.
-The API can return an empty board. Players cannot roll the die on an empty board.
+Each position between the start and the finish has one tile.
+The tile at position `n` is at index `n - 1` in `board.tiles`.
+The finish position is the number of tiles plus one. The number of points on the curve has no effect on this position.
 
 For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/boards.sql).
 With a roll of 1, the player gets the bonus at position 10.

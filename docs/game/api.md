@@ -2,7 +2,8 @@
 
 Godot calls `list-games` on the [games screen](../../godot/scripts/games/games_screen.gd).
 When a player opens a [game](../../godot/scripts/game/game_screen.gd), Godot calls `get-game`, then `list-players`, then `get-board`.
-The client shows the data from these responses. It does not subscribe to Realtime.
+The current [Godot board model](../../godot/scripts/models/board.gd) reads `tiles` at the top level of the response.
+It cannot read the new `board.tiles` field.
 Only the API gives access to rolls, purchases and inventory.
 
 ## Edge Functions
@@ -30,7 +31,7 @@ For equal values, the next key gives the sequence.
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are `startsAt DESC`, then `id ASC` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
-| `get-board` | `boardId` | `{ board: Board, tiles: Tile[] }` | One board from the shared set. The tile sort key is `position ASC` |
+| `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
 | `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
 | `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
@@ -45,6 +46,15 @@ The API returns the value of `Game.name` from the database.
 It keeps `null` and the empty string (`""`) as different values.
 The games screen shows the same label for these two values.
 
+`Board` contains `id`, `name`, `tiles` and `curve`.
+The `tiles` array contains 1 to 100 tiles. Each tile contains only `kind` (`bonus`, `penalty` or `gift`).
+The tile at index 0 is at [position 1](rules.md#turns-and-movement).
+
+The `curve` array contains 2 to 100 points on the Bézier curve from start to finish.
+Each point contains three vectors, each with coordinates `[x, y, z]`.
+The `position` vector gives the location of the point.
+The `in` and `out` vectors give the offsets from this point to the two control points.
+
 ## Errors
 
 For [application errors](../../supabase/functions/_shared/error.ts), the response contains `code` and `message` in JSON.
@@ -58,7 +68,7 @@ The `get-me` handler has no HTTP method check. The other eight handlers accept o
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
 | 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance less than the price |
-| 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or a roll on an empty board |
+| 404 | `NOT_FOUND` | Unknown game, board or item, or missing game membership |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
 

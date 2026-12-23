@@ -4,7 +4,7 @@ import { getDatabase } from '../functions/_shared/db.ts'
 import { InternalServerError, NotFoundError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
-import './local-supabase.ts'
+import { createBoard } from './local-supabase.ts'
 
 Deno.test('getDatabase reuses the database until the pool closes and retries failed initialization', async () => {
   const url = Deno.env.get('SUPABASE_DB_URL')!
@@ -57,7 +57,7 @@ Deno.test('players.getForUpdate cannot select another user’s player', async ()
   const playerId = crypto.randomUUID()
   await assert.rejects(getDatabase().transaction(async db => {
     await db.query('INSERT INTO auth.users (id) VALUES ($1)', [owner])
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'Test board')", [boardId])
+    await createBoard(db, boardId)
     await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])
     await players.getForUpdate(db, { userId: crypto.randomUUID(), gameId })

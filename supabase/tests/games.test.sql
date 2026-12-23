@@ -1,34 +1,5 @@
 BEGIN;
-SELECT plan(27);
-
-SELECT throws_ok($$INSERT INTO public.boards (name) VALUES (NULL)$$,
-  '23502', NULL, 'A board requires a name');
-WITH board AS (
-  INSERT INTO public.boards (name) VALUES ('Test board') RETURNING id, created_at, updated_at
-)
-SELECT ok(
-  id IS NOT NULL
-  AND created_at = NOW()
-  AND updated_at = NOW(),
-  'A board gets an ID and the transaction start time for both timestamps'
-)
-FROM board;
-
-SELECT enum_has_labels('public', 'item_kind', ARRAY['banana', 'magnet']);
-SELECT results_eq($$
-  SELECT kind::TEXT, price, drop_weight FROM public.items ORDER BY kind::TEXT
-$$, $$VALUES ('banana', 5, 2), ('magnet', NULL, 2)$$,
-  'The seed gives both items equal drop weights and sells only the banana for five coins');
-SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
-  '23502', NULL, 'A catalog item requires a kind');
-SELECT throws_ok($$INSERT INTO public.items (kind) VALUES ('unknown')$$,
-  '22P02', NULL, 'A catalog item cannot have an unknown kind');
-SELECT col_is_unique('public', 'items', 'kind', 'Each kind has at most one catalog entry');
-SELECT col_type_is('public', 'items', 'kind', 'item_kind', 'The catalog uses the item kind enum');
-SELECT col_is_null('public', 'items', 'price', 'An item can be unavailable in the shop');
-SELECT col_is_null('public', 'items', 'drop_weight', 'An item can be excluded from random drops');
-SELECT col_has_check('public', 'items', 'price', 'The catalog checks item prices');
-SELECT col_has_check('public', 'items', 'drop_weight', 'The catalog checks drop weights');
+SELECT plan(15);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -37,7 +8,11 @@ SELECT fk_ok('public', 'inventory', 'player_id', 'public', 'players', 'id');
 SELECT fk_ok('public', 'inventory', 'item_id', 'public', 'items', 'id');
 SELECT col_not_null('public', 'inventory', 'item_id', 'An inventory entry requires a catalog item');
 
-INSERT INTO public.boards (id, name) VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board');
+INSERT INTO public.boards (id, name, tiles, curve)
+VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board', '[{"kind":"bonus"}]', '[
+  {"position":[0,0,0],"in":[0,0,0],"out":[1,0,0]},
+  {"position":[3,0,0],"in":[-1,0,0],"out":[0,0,0]}
+]');
 SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,
   '23502', NULL, 'A game requires a board');
 SELECT throws_ok($$

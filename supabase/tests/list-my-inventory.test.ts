@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { request, withUsers } from './local-supabase.ts'
+import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-my-inventory'
 
@@ -23,7 +23,7 @@ Deno.test('list-my-inventory returns only the caller’s copies in the requested
     const otherPlayerId = crypto.randomUUID()
     const secondGamePlayerId = crypto.randomUUID()
     const spoofed = () => request(path, { gameId, userId: otherId, playerId: otherPlayerId }, token)
-    await db.query("INSERT INTO public.boards (id, name) VALUES ($1, 'List my inventory')", [boardId])
+    await createBoard(db, boardId)
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, starts_at, finished_at) VALUES
