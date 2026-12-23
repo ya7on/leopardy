@@ -82,13 +82,11 @@ path_interval = 0.1
 material = ExtResource("6_road")
 
 [node name="RouteStart" type="PathFollow3D" parent="Path3D"]
-rotation_mode = 0
 loop = false
 
 [node name="Start" parent="Path3D/RouteStart" instance=ExtResource("3_start")]
 
 [node name="RouteEnd" type="PathFollow3D" parent="Path3D"]
-rotation_mode = 0
 loop = false
 
 [node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("4_finish")]
