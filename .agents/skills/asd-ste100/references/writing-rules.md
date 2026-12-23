@@ -1,85 +1,160 @@
 # ASD-STE100 Issue 9 writing rules
 
-Use these checks with the [dictionary](../dictionary.json) and the [project glossary](glossary.md).
-The numbers refer to Part 1 of [Issue 9](../README.md).
+Use this summary with the [dictionary](../dictionary.json) and the [project glossary](glossary.md).
+The rule numbers refer to Part 1 of [Issue 9](../README.md).
+The general recommendations after rule 9.4 are optional.
 
 ## 1. Words
 
-- **1.1** Use approved vocabulary and applicable technical nouns and technical verbs.
-- **1.2** Examine the grammatical role. For example, `check` is a noun. Write “Do a check” or “Make sure that…”.
-- **1.3** Use the approved meaning. For example, use `about` for a topic and `approximately` for an estimate.
-- **1.4** Examine verb forms and comparative and superlative adjectives against the entry.
-- **1.5** Identify the category of each technical noun. Category 19 includes computer systems and software.
-- **1.6** Use an unapproved general word as a technical noun only if its meaning in context qualifies.
-- **1.7** Do not use a technical noun as a verb.
-- **1.8** Use the technical name that the project, industry or subject field specifies.
-- **1.9** If you must select a name, select a short name that the reader can understand.
-- **1.10** Do not use slang, local expressions and jargon.
-- **1.11** Keep one name for each concept. A user and a player have different identities in Leopardy.
-- **1.12** Examine the category of each technical verb. Category 2 includes computer input, output, applications and system operations.
-- **1.13** Do not use a technical verb as a noun.
-- **1.14** Use American spelling unless an official requirement specifies a different spelling.
+- **1.1** Use approved words, technical nouns and technical verbs.
+- **1.2** Use each approved word only for its approved part of speech.
+  For example, use `check` as a noun in “Do a check”.
+- **1.3** Use the approved meaning. Use `about` for a topic and `approximately` for an estimate.
+- **1.4** Compare verb forms and adjective forms with the dictionary entry.
+  Use only approved forms. For comparisons with `more` or `most`, examine the base adjective.
+  The dictionary does not give these phrases as forms.
+- **1.5** For each technical noun, find an applicable [noun category](#technical-noun-categories).
+- **1.6** A word without approval can be a technical noun or part of one.
+  Examine the full term in its context.
+- **1.7** A technical noun does not give approval for a verb.
+  For the same word as a verb, examine rule 1.12 independently.
+- **1.8** Use the approved technical name for the project, industry or subject field.
+- **1.9** If you must select a name, select a short name that is clear to the reader.
+- **1.10** Do not use slang, regional expressions or jargon for technical names.
+- **1.11** Use the same name for the same concept.
+  In Leopardy, a user and a player have different IDs.
+- **1.12** If an approved verb gives the same information accurately, use it.
+  Use a technical verb only when necessary. Find an applicable [verb category](#technical-verb-categories).
+  Use the verb for the specified operation only. Obey section 3.
+- **1.13** A technical verb does not give approval for a noun.
+  For the same word as a noun, examine rule 1.5 independently.
+  You can use the past participle of a technical verb as an adjective.
+- **1.14** Use American spelling unless an official instruction gives a different spelling.
+  Keep the spelling in quotations.
+
+### Technical noun categories
+
+| Category | Subject or example |
+| --- | --- |
+| 1 | Official parts data |
+| 2 | Vehicles, machines and locations on them |
+| 3 | Tools, support equipment, parts and locations |
+| 4 | Materials, consumables and unwanted material |
+| 5 | Facilities, infrastructure and logistics |
+| 6 | Systems, components, circuits, functions, configurations and parts |
+| 7 | Mathematics, science, engineering and formulas |
+| 8 | Navigation and geography |
+| 9 | Numbers, units, time and their symbols |
+| 10 | Quoted text |
+| 11 | Professional roles, persons, groups, organizations and geopolitical entities |
+| 12 | Parts of the body |
+| 13 | Personal effects, food and drinks |
+| 14 | Medicine |
+| 15 | Official documents, parts of documents, standards and guidelines |
+| 16 | Environmental and operational conditions |
+| 17 | Colors |
+| 18 | Damage |
+| 19 | Computer science, software, information and communication technology |
+| 20 | Civil and military operations |
+| 21 | Laws and regulations |
+| 22 | Animals, plants and other life forms |
+
+### Technical verb categories
+
+| Category | Operation or context |
+| --- | --- |
+| 1 | Manufacture, for example changes to material, shape or surface |
+| 2 | Computer input, output, applications, UI and system operations |
+| 3 | Engineering, mathematics, science, medicine, civil and military operations, navigation, road and rail transport, energy, oil and gas |
+| 4 | Legal and regulatory texts only |
 
 ## 2. Nouns
 
-- **2.1** Limit a noun group to three words. For example, write “the ID of the current player”.
-- **2.2** Give a longer technical name in full first. Then define a short form or join related words with hyphens.
+- **2.1** Use a maximum of three words in a noun group.
+  For example, write “the ID of the current player”.
+- **2.2** For a longer technical name, give the full name first.
+  Then you can use a short form or hyphens to make the name clear.
 
 ## 3. Verbs
 
-- **3.1** Use only the verb forms in the applicable entry.
-- **3.2** Use the infinitive, imperative, simple present, simple past or simple future. A past participle can be an adjective.
-- **3.3** Use a past participle as an adjective in a phrase such as “the selected game”.
-- **3.4** Do not use groups of auxiliary verbs. Write “The client saves the token” for a regular operation.
-- **3.5** Limit verb forms in `-ing` to technical nouns and their modifiers.
-- **3.6** Use active voice. Only a description with an unknown actor can have passive voice.
-- **3.7** Use a verb for the operation. For example, write “Select a game”.
+- **3.1** For an approved verb, use only the forms in the dictionary.
+- **3.2** Use the infinitive, imperative, simple present, simple past or simple future.
+  You can also use a past participle as an adjective.
+- **3.3** Use the past participle as an adjective, for example in “the selected game”.
+  It can come before a noun or after a form of `be`, `become` or `stay`.
+- **3.4** Do not use auxiliary verbs for complex verb constructions.
+  For example, do not use `have` with a past participle for a perfect tense.
+  Write “The client saved the token” for a completed operation.
+- **3.5** Use a verb in the `-ing` form only as a technical noun or a modifier in a technical noun.
+  Approved words in other parts of speech, for example `during`, are also possible.
+- **3.6** Use active voice. In descriptions, passive voice is possible only if the person or component that does the operation is unknown.
+- **3.7** Use an approved verb for the operation. For example, write “Select a game”.
 
 ## 4. Sentences
 
-- **4.1** Keep each sentence short and unambiguous.
-- **4.2** Keep necessary words and use full forms such as “do not”.
-- **4.3** Divide complex information into a vertical list.
-- **4.4** Link related statements with words that show the relation, for example “because” or “then”.
+- **4.1** Keep each sentence short and clear.
+- **4.2** Keep necessary words. Use full forms, for example “do not”.
+- **4.3** Use a vertical list for complex information. Put a colon after the introduction.
+  Use a number, letter or symbol for each item. Start each item with an uppercase letter.
+  Make sure that each item agrees with the introduction.
+
+  Put a period after each full sentence and after the last item.
+  Do not put a period after other fragments. Do not end an item with a comma or semicolon.
+- **4.4** Connect related sentences with words that show the relation, for example `because` or `then`.
 - **4.5** Where applicable, put an article or a demonstrative before a noun or noun group.
 
 ## 5. Procedures
 
-- **5.1** Limit each instruction to 20 words.
-- **5.2** Give one instruction in each sentence. Only simultaneous operations can share an instruction.
-- **5.3** Start the command with an imperative verb.
-- **5.4** Put a necessary condition first. For example, “If the request fails, read the error message.”
-- **5.5** Use notes for information only. Keep required actions in the steps.
+- **5.1** Use a maximum of 20 words in each procedural sentence.
+  In a note, use a maximum of 25 words in each sentence.
+- **5.2** Give one instruction in each sentence.
+  You can give more than one instruction if the operations occur at the same time.
+- **5.3** Use the imperative for commands.
+- **5.4** If the reader must know a condition first, put it before the command.
+  Put a comma after the condition. For example, “If the server returns an error, read the error message.”
+- **5.5** Use notes only for information. Keep instructions, requirements, limits, tolerances and results in the steps.
+  Make sure that the reader can do the procedure without the notes.
+  In descriptions, use notes only when necessary for illustrations or tables.
 
 ## 6. Descriptions
 
-- **6.1** Give the reader the necessary information in small increments.
+- **6.1** Give the necessary information gradually.
 - **6.2** Use the same key words and phrases to connect ideas.
-- **6.3** Limit each descriptive sentence to 25 words.
+- **6.3** Use a maximum of 25 words in each descriptive sentence.
 - **6.4** Keep related information in the same paragraph.
 - **6.5** Start a new paragraph for a different topic.
 - **6.6** Use a maximum of six sentences in each paragraph.
 
 ## 7. Safety instructions
 
-- **7.1** Identify the risk level before the applicable step. Use WARNING for injury or death and CAUTION for damage.
-- **7.2** Give an accurate command or condition first.
-- **7.3** Give the risk or possible result. Use a maximum of 20 words in each safety sentence.
+- **7.1** Identify the risk level before the step.
+  Use a warning for possible injury or death. Use a caution for possible damage to equipment.
+  If the two risks occur together, use a warning.
+  Industry specifications can give other terms or symbols. Use the applicable publication format.
+- **7.2** Give a clear and accurate command or condition first.
+- **7.3** Give the risk or possible result. Obey the 20-word limit in rule 5.1.
 
 ## 8. Punctuation and word count
 
 - **8.1** Use standard English punctuation. Do not use semicolons in prose.
-- **8.2** Use a hyphen to show which words form a unit.
-- **8.3** Use parentheses for references, identifiers, step numbers, abbreviations, plural forms, explanations or alternatives.
-- **8.4** A colon before a vertical list ends the introductory sentence. Start a new count for each entry.
-- **8.5** Count a group in parentheses as one word.
-- **8.6** Count each number with its unit, abbreviation, alphanumeric ID or quotation as one word.
-  The same rule applies to a number alone, a title, heading, placard, label or proper name.
+- **8.2** Use a hyphen between words that you use as one unit.
+- **8.3** Use parentheses for references, identifiers, step numbers, abbreviations, explanations or alternatives.
+  You can also show the singular and plural forms of a noun together.
+- **8.4** A colon before a vertical list ends the introductory sentence.
+  Start a new count for each item.
+- **8.5** Count the text in parentheses as one word in the outer sentence.
+  Also count the words in that text as a different sentence.
+- **8.6** Count a number with or without its unit as one word.
+  Count each abbreviation, alphanumeric ID or quotation as one word.
+  Do the same for a title, heading or the text on a placard or label.
+  Count the name of a person, group, organization or geopolitical entity as one word.
 - **8.7** Count a hyphenated expression as one word.
 
 ## 9. Revisions
 
-- **9.1** If a different word changes the meaning or grammar, write the sentence again.
-- **9.2** Examine the sense of each approved word in the new sentence.
-- **9.3** Do not combine words to make a new phrasal verb. Examine fixed expressions as a unit.
-- **9.4** Keep the same terminology and wording for repeated operations.
+- **9.1** If a word-for-word change does not give a clear, correct sentence, write the sentence again.
+  Keep the same meaning.
+- **9.2** Examine the meaning and part of speech of each approved word in the new sentence.
+- **9.3** Do not put words together to make a new phrasal verb.
+  Examine an approved expression as a unit.
+- **9.4** Keep the same terminology and wording for the same operations in procedures and descriptions.
