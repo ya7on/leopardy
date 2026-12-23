@@ -30,13 +30,6 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[sub_resource type="Curve3D" id="Curve3D_route"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 1.6, 0, -0.1, -7.4, 0, 5.78, -1.8, 0, 0, 2, 0, 0, -3, 0, 5.4, -2, 0, 0, 3.6, 0, 0, 2.7, 0, 5.65, 0, 0, 2.15, 0, 0, -1.85, 8.9, 0, 2.5, 2, 0, 0, -2.45, 0, 0, 5, 0, -0.7, 2.65, 0, 0, -3.6, 0, 0, -2, 0, 0.45, 0, 0, 2.1, 0, 0, -1.65, -9, 0, -2.65, -2, 0, 0, 2, 0, 0, -5, 0, -5.1, -2, 0, 0, 2.45, 0, 0, 1, 0, -5, -2.25, 0, 0, 0, 0, 0, 8, 0, -6.4),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 10
-
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
 tile_scene = ExtResource("2_tile")
@@ -72,7 +65,6 @@ depth = 0.4
 material = SubResource("Material_cardboard")
 
 [node name="Path3D" type="Path3D" parent="."]
-curve = SubResource("Curve3D_route")
 
 [node name="Road" type="CSGPolygon3D" parent="Path3D"]
 polygon = PackedVector2Array(-0.2, -0.05, -0.2, 0.05, 0.2, 0.05, 0.2, -0.05)
@@ -91,5 +83,4 @@ loop = false
 
 [node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("4_finish")]
 
-[connection signal="ready" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]

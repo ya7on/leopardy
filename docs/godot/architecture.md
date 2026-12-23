@@ -51,13 +51,19 @@ The client has no background refresh and no sign-out control.
 
 ## Board layout
 
-The [field scene](../../godot/scenes/game/game_screen.tscn) uses a `Path3D` curve for the road, tiles and pawns.
-Each platform, tile and [pawn](../../godot/scripts/game/pawn.gd) has a different `PathFollow3D` parent on the same path.
-`RouteStart` and `RouteEnd` keep the start and finish platforms at the ends of the curve.
+[Board](../../godot/scripts/models/board.gd) keeps the tiles and [curve points](../../godot/scripts/models/curve_point.gd) from `get-board`.
+Each point has a position and two offsets to its control points.
+`GameScreen` uses these points in sequence to make a `Curve3D`.
+It sets the curve on `Path3D` in the [field scene](../../godot/scenes/game/game_screen.tscn) before it adds the tiles and pawns.
 
-[Board](../../godot/scripts/models/board.gd) adds one to the highest tile position to get the number of steps.
-The minimum is one step. A position without a tile is a gap.
-For each tile and pawn, `GameScreen` divides the board position by the number of steps.
+The road uses the same curve.
+Each platform, tile and [pawn](../../godot/scripts/game/pawn.gd) has a different `PathFollow3D` parent on the same path.
+`RouteStart` keeps the start platform at the first point.
+When `Path3D` emits `curve_changed`, `RouteEnd` puts the finish platform at the last point.
+
+The position of each tile is its index in `board.tiles` plus one.
+The finish position is the number of tiles plus one.
+For each tile and pawn, `GameScreen` divides the board position by the finish position.
 It sets `progress_ratio` on the parent node to the result.
 
 The key in `GameState.players` is the player ID in the selected game.

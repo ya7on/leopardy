@@ -2,8 +2,7 @@
 
 Godot calls `list-games` on the [games screen](../../godot/scripts/games/games_screen.gd).
 When a player opens a [game](../../godot/scripts/game/game_screen.gd), Godot calls `get-game`, then `list-players`, then `get-board`.
-The current [Godot board model](../../godot/scripts/models/board.gd) reads `tiles` at the top level of the response.
-It cannot read the new `board.tiles` field.
+The [Godot board model](../../godot/scripts/models/board.gd) reads the `board` object from the response to `get-board`.
 Only the API gives access to rolls, purchases and inventory.
 
 ## Edge Functions

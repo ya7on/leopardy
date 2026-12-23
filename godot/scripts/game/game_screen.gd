@@ -41,12 +41,8 @@ func open(game_id: String) -> void:
 
 	GameState.clear()
 	GameState.update_game(Game.new(game.data.game))
-	GameState.update_board(Board.new(board.data))
-
-	for entry in GameState.board.tiles:
-		var tile: TileView = tile_scene.instantiate()
-		tile.kind = entry.kind
-		_place_on_path(tile, entry.position)
+	GameState.update_board(Board.new(board.data.board))
+	_build_board(GameState.board)
 
 	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
@@ -60,6 +56,18 @@ func open(game_id: String) -> void:
 ## This method has no effect.
 func close() -> void:
 	pass
+
+
+func _build_board(board: Board) -> void:
+	var curve := Curve3D.new()
+	for point in board.curve:
+		curve.add_point(point.position, point.in_handle, point.out_handle)
+	_path.curve = curve
+
+	for index in board.tiles.size():
+		var tile: TileView = tile_scene.instantiate()
+		tile.kind = board.tiles[index].kind
+		_place_on_path(tile, index + 1)
 
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
@@ -85,7 +93,7 @@ func _create_pawn(player: Player) -> void:
 
 func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
-	var ratio := float(target) / GameState.board.step_count
+	var ratio := float(target) / (GameState.board.tiles.size() + 1)
 	create_tween().tween_property(follower, "progress_ratio", ratio, duration)
 
 
@@ -93,6 +101,6 @@ func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
 	var follower := PathFollow3D.new()
 	follower.loop = false
 	_path.add_child(follower)
-	follower.progress_ratio = float(board_position) / GameState.board.step_count
+	follower.progress_ratio = float(board_position) / (GameState.board.tiles.size() + 1)
 	follower.add_child(model)
 	return follower
