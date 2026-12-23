@@ -99,7 +99,26 @@ content_margin_bottom = 4.0
 [sub_resource type="StyleBoxEmpty" id="Title"]
 content_margin_bottom = 20.0
 
+[sub_resource type="Gradient" id="Dashes"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.6666667)
+colors = PackedColorArray(0.2, 0.15294118, 0.10980392, 0.25, 0.2, 0.15294118, 0.10980392, 0)
+
+[sub_resource type="GradientTexture2D" id="DashTexture"]
+gradient = SubResource("Dashes")
+width = 12
+height = 2
+fill_to = Vector2(1, 0)
+
+[sub_resource type="StyleBoxTexture" id="Perforation"]
+texture = SubResource("DashTexture")
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+axis_stretch_horizontal = 1
+
 [resource]
+HSeparator/styles/separator = SubResource("Perforation")
+HSeparator/constants/separation = 2
 default_font = ExtResource("3_rubik")
 Control/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
 Button/font_sizes/font_size = 20
