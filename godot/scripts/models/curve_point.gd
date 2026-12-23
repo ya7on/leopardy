@@ -8,10 +8,6 @@ var out_handle: Vector3
 
 
 func _init(data: Dictionary) -> void:
-	position = _vector(data.position)
-	in_handle = _vector(data["in"])
-	out_handle = _vector(data["out"])
-
-
-func _vector(coordinates: Array) -> Vector3:
-	return Vector3(coordinates[0], coordinates[1], coordinates[2])
+	position = Vector3(data.position[0], data.position[1], data.position[2])
+	in_handle = Vector3(data["in"][0], data["in"][1], data["in"][2])
+	out_handle = Vector3(data["out"][0], data["out"][1], data["out"][2])
