@@ -11,7 +11,9 @@ export interface QueryExecutor {
 
 let database: Database | undefined
 
-// RLS does not always prevent server access. Use the verified user ID to filter user-owned rows.
+// RLS does not always prevent server access.
+//
+// Use the verified user ID to filter user-owned rows.
 export function getDatabase(): Database {
   return database ??= new Database()
 }

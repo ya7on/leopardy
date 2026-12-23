@@ -63,7 +63,7 @@ func _process(_delta: float) -> void:
 			_retry("Connection closed")
 
 
-## This method needs a session with [code]expires_at[/code] and [code]access_token[/code].
+## A session with [code]expires_at[/code] and [code]access_token[/code] is necessary.
 ## Each topic must occur only one time in the list.
 ## If a socket is open, the client closes it. It tries to join each topic with the current session.
 ## The client emits [signal subscribed] for each topic after the server accepts the join.
