@@ -16,11 +16,14 @@ var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 @onready var _path: Path3D = $Path3D
 
 
-## This method loads the game, the players and the board.
+## The screen waits for the Realtime subscription before it requests the game, players and board.
 ## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
 ## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
+	Supabase.realtime.start(["game:" + game_id])
+	await Supabase.realtime.subscribed
+
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
 	if game.error != null:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
@@ -49,6 +52,7 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
+	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 	UI.hide_loading()
 	show()
 
@@ -56,6 +60,14 @@ func open(game_id: String) -> void:
 ## This method has no effect.
 func close() -> void:
 	pass
+
+
+func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
+	match event:
+		"player.updated":
+			GameState.upsert_player(Player.new(payload.player))
+		"game.updated":
+			GameState.update_game(Game.new(payload.game))
 
 
 func _on_player_updated(previous: Player, current: Player) -> void:
