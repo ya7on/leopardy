@@ -1,5 +1,5 @@
 class_name Pawn
-extends PathFollow3D
+extends Node3D
 ## Selects a shape and color from the player's ID when the pawn enters the board.
 
 @export_category("Appearance")

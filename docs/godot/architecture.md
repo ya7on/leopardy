@@ -36,21 +36,23 @@ box unchecked clears any saved token. There is no background refresh or sign-out
 
 ## Board layout
 
-The [field scene](../../godot/scenes/game/game_screen.tscn) uses a `Path3D`
-curve for the road, tiles and pawns. The start is fixed. The finish follows
-the end of the curve. [Board](../../godot/scripts/models/board.gd) sets the
-step count to the highest tile position plus one, with a minimum of one.
-Tiles and pawns sit at their position times the curve length divided by the
-step count. Missing positions leave gaps.
+The [field scene](../../godot/scenes/game/game_screen.tscn) uses one `Path3D`
+for the road. The start, finish, each tile and each pawn have their own
+`PathFollow3D` parent on that path. `RouteStart` and `RouteEnd` keep the
+platforms at the two ends of the curve.
+
+[Board](../../godot/scripts/models/board.gd) sets the step count to the
+highest tile position plus one, with a minimum of one. For each tile and
+pawn, `GameScreen` sets the parent's `progress_ratio` to the board position
+divided by the step count. Missing positions leave gaps.
 
 `GameState.players` uses the in-game player ID as its key. Each
 [player](../../godot/scripts/models/player.gd) also carries the Auth user ID.
 `GameScreen` subscribes to `GameState.player_updated` before loading players
 into the state. The first update for each ID places a
 [pawn](../../godot/scripts/game/pawn.gd) at the player's current position.
-Each pawn is a `PathFollow3D` directly under the shared `Path3D`. When a
-player moves, `GameScreen` tweens that pawn's `progress_ratio` to the new
-position divided by the step count, by default at 0.3 seconds per step.
+When a player moves, `GameScreen` animates the `progress_ratio` of that
+pawn's parent at a default speed of 0.3 seconds per step.
 Balance changes alone leave the pawn in place. Pawns at the same position
 overlap. See [board assets](assets.md) for models and colors.
 

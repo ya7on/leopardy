@@ -9,7 +9,7 @@ extends Node3D
 @export_category("Movement")
 @export var seconds_per_step := 0.3
 
-var _pawns: Dictionary[String, Pawn] = {}
+var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 
 @onready var _path: Path3D = $Path3D
 
@@ -36,12 +36,10 @@ func open(game_id: String) -> void:
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data))
 
-	var step_length := _path.curve.get_baked_length() / GameState.board.step_count
 	for entry in GameState.board.tiles:
 		var tile: TileView = tile_scene.instantiate()
 		tile.kind = entry.kind
-		tile.position = _path.curve.sample_baked(step_length * entry.position)
-		%Tiles.add_child(tile)
+		_place_on_path(tile, entry.position)
 
 	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
@@ -60,18 +58,30 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 	if previous == null:
 		_create_pawn(current)
 	elif previous.position != current.position:
-		_move_pawn(_pawns[current.id], previous.position, current.position)
+		_move_pawn(_pawn_followers[current.id], previous.position, current.position)
 
 
 func _create_pawn(player: Player) -> void:
 	var pawn: Pawn = pawn_scene.instantiate()
 	pawn.player_id = player.id
-	_pawns[player.id] = pawn
-	_path.add_child(pawn)
-	pawn.progress_ratio = float(player.position) / GameState.board.step_count
+	_pawn_followers[player.id] = _place_on_path(pawn, player.position)
 
 
-func _move_pawn(pawn: Pawn, start: int, target: int) -> void:
+func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
-	var ratio := float(target) / GameState.board.step_count
-	create_tween().tween_property(pawn, "progress_ratio", ratio, duration)
+	create_tween().tween_property(follower, "progress_ratio", _progress_ratio(target), duration)
+
+
+func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
+	var follower := PathFollow3D.new()
+	follower.rotation_mode = PathFollow3D.ROTATION_NONE
+	follower.cubic_interp = false
+	follower.loop = false
+	_path.add_child(follower)
+	follower.progress_ratio = _progress_ratio(board_position)
+	follower.add_child(model)
+	return follower
+
+
+func _progress_ratio(board_position: int) -> float:
+	return float(board_position) / GameState.board.step_count
