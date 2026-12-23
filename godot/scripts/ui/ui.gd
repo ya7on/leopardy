@@ -2,7 +2,7 @@ extends CanvasLayer
 ## This autoload controls the load overlay and the FIFO queue for modal errors.
 
 @export_category("Overlays")
-@export var loading: ColorRect
+@export var loading: Panel
 @export var error_popup_scene: PackedScene
 
 var _errors: Array[String] = []

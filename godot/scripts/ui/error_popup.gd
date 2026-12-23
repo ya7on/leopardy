@@ -1,5 +1,5 @@
 class_name ErrorPopup
-extends ColorRect
+extends Panel
 ## The confirm button or the accept action closes this modal error message.
 
 ## The popup emits this signal when the user closes the message.
