@@ -41,12 +41,8 @@ func open(game_id: String) -> void:
 
 	GameState.clear()
 	GameState.update_game(Game.new(game.data.game))
-	GameState.update_board(Board.new(board.data))
-
-	for entry in GameState.board.tiles:
-		var tile: TileView = tile_scene.instantiate()
-		tile.kind = entry.kind
-		_place_on_path(tile, entry.position)
+	GameState.update_board(Board.new(board.data.board))
+	_build_board(GameState.board)
 
 	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
@@ -60,6 +56,18 @@ func open(game_id: String) -> void:
 ## This method has no effect.
 func close() -> void:
 	pass
+
+
+func _build_board(board: Board) -> void:
+	var curve := Curve3D.new()
+	for point in board.curve:
+		curve.add_point(point.position, point.in_handle, point.out_handle)
+	_path.curve = curve
+
+	for index in board.tiles.size():
+		var tile: TileView = tile_scene.instantiate()
+		tile.kind = board.tiles[index].kind
+		_place_on_path(tile, index + 1)
 
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:

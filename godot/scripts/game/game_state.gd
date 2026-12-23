@@ -3,7 +3,7 @@ extends Node
 
 ## The signal follows a game update. The first update has no previous game.
 signal game_updated(previous: Game, current: Game)
-## The signal follows an update to the board and its tiles.
+## The signal follows an update to the board.
 signal board_updated(previous: Board, current: Board)
 ## The signal follows a player update. For each new ID, the previous player is null.
 signal player_updated(previous: Player, current: Player)
@@ -27,7 +27,7 @@ func update_game(current: Game) -> void:
 	game_updated.emit(previous, current)
 
 
-## The method stores the board and its tiles before it emits the signal.
+## The method stores the board before it emits the signal.
 func update_board(current: Board) -> void:
 	var previous := board
 	board = current

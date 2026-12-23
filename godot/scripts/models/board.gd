@@ -1,18 +1,20 @@
 class_name Board
 extends RefCounted
-## The board keeps the tile sequence from the server. The server puts the lowest position first.
+## The board keeps the tiles and curve points in the sequence from the server.
 
 var id: String
 var name: String
 var tiles: Array[Tile] = []
+var curve: Array[CurvePoint] = []
 ## The step count includes the last step to the finish.
-var step_count := 1
+var step_count: int
 
 
 func _init(data: Dictionary) -> void:
-	id = data.board.id
-	name = data.board.name
+	id = data.id
+	name = data.name
 	for entry in data.tiles:
-		var tile := Tile.new(entry)
-		tiles.append(tile)
-		step_count = maxi(step_count, tile.position + 1)
+		tiles.append(Tile.new(entry))
+	step_count = tiles.size() + 1
+	for entry in data.curve:
+		curve.append(CurvePoint.new(entry))
