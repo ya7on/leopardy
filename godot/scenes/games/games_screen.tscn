@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
-[ext_resource type="Theme" path="res://scenes/ui/menu_theme.tres" id="3_theme"]
 
 [node name="GamesScreen" type="Control"]
 anchors_preset = 15
@@ -10,7 +9,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("3_theme")
 script = ExtResource("1_games")
 game_card_scene = ExtResource("2_card")
 
