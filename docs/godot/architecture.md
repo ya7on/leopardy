@@ -66,10 +66,10 @@ Before `GameScreen` loads the players into `GameState`, it connects `_on_player_
 For each new player ID, `GameScreen` puts a pawn at the position of the player.
 Pawns at the same position have the same location on the board.
 
-`GameScreen` uses only the event name to select the operation.
-When it receives `player.updated`, it calls `Player.from_data()`.
-This method examines the player data and returns `null` if the data is incorrect.
-If the method returns a player, the screen calls `GameState.upsert_player()`.
+When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
+This method keeps the new game data and emits `game_updated`.
+
+When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()` with the player from the event.
 This method keeps the new player data and emits `player_updated`.
 If the position changes, `GameScreen` uses a `Tween` to move the pawn along the curve.
 The default value of `seconds_per_step` is 0.3 seconds for each step.

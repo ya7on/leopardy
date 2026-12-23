@@ -65,9 +65,9 @@ func close() -> void:
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
 	match event:
 		"player.updated":
-			var player := Player.from_data(payload.get("player"), GameState.board.step_count)
-			if player != null:
-				GameState.upsert_player(player)
+			GameState.upsert_player(Player.new(payload.player))
+		"game.updated":
+			GameState.update_game(Game.new(payload.game))
 
 
 func _on_player_updated(previous: Player, current: Player) -> void:
