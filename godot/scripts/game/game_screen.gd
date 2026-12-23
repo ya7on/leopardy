@@ -1,13 +1,14 @@
 class_name GameScreen
 extends Node3D
-## Loads the selected game and displays its field.
+## This screen loads the selected game and shows the field.
 
 @export_category("Board")
 @export var tile_scene: PackedScene
 @export var pawn_scene: PackedScene
 
 
-## Loads the game before showing the field. A failed request stops the game.
+## This method loads the game, the players and the board.
+## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
@@ -49,6 +50,6 @@ func open(game_id: String) -> void:
 	show()
 
 
-## Reserved for leaving the game.
+## This method has no effect.
 func close() -> void:
 	pass

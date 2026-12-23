@@ -1,4 +1,4 @@
--- Run only against the local stack. Keep out of the shared db.seed list.
+-- Use only the local stack. Do not add this file to the shared db.seed list.
 WITH new_users AS (
   INSERT INTO auth.users (
     instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,

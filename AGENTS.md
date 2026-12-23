@@ -1,49 +1,60 @@
-# Working on Leopardy
+# Instructions for Leopardy
 
 ## Before editing
 
-- Treat questions and proposals as discussion. Wait for an explicit request to implement.
-- Study similar code and follow its approach. If you find no precedent, need to depart
-  from it or encounter a serious limitation in the requested approach, stop before
-  implementing. Explain why, compare options, recommend one and wait for the user's
-  decision, even for a small change.
-- Ask before adding dependencies or making significant architectural changes.
-- Keep modules small and use the simplest solution for the current task.
-  Suggest unrelated improvements separately.
-- Write docs, comments and identifiers in English. Keep the UI available in Russian and English.
-- Run tests only against local services. Mock external providers. Never use production credentials.
-- Create, edit, move or delete files in `godot/assets/` only on explicit request.
+- Tell the user which information is necessary. Give the user your recommendations. Examine the response.
+  Without a clear instruction from the user, do not change the code.
+- First, find an example in the code for the same type of task. Use the same method.
+- If there is no example, stop before you write code.
+  If a different method is necessary, stop before you write code.
+  If you cannot use the specified method, stop before you write code.
+  If you cannot complete an important part of the task with this method, stop before you write code.
 
-## What to read and update
+  When you stop, give the cause of the problem. Compare the alternatives. Recommend one alternative.
+  Wait for the decision of the user. Obey this rule for small changes also.
+- Get approval before you add a dependency or make an important change to the architecture.
+- Keep modules small. Use the solution with the minimum complexity for this task.
+  Give other recommendations in a different section.
+- Write documentation, comments and identifiers in English. Keep the UI available in Russian and English.
+- For documentation and code comments, use the [ASD-STE100 Issue 9 skill](.agents/skills/asd-ste100/SKILL.md).
+  Use it for new text, changes and inspections.
+- Use only local services for tests. Use mocks for external providers. Do not use production credentials.
+- Without a clear instruction from the user, do not make, change, move or delete files in `godot/assets/`.
 
-Before editing, read the relevant sections of every guide that matches the task.
-Update a guide only when its condition below is met or the user explicitly requests it.
-Edit only the affected sections and preserve the guide's scope and level of detail.
+## Guides for each task
 
-| Task | Guide | When to update |
+Before you edit files, read the applicable sections of each guide for the task.
+Update a guide only for changes in the last column or on a clear instruction from the user.
+Change only the applicable sections. Keep the scope and the level of detail of the guide.
+
+| Task | Guide | When to update the guide |
 | --- | --- | --- |
-| Any Godot change | [Client architecture](docs/godot/architecture.md) | Project structure, entry points, screen flow, component responsibilities or interactions change. |
-| GDScript or scene signals | [GDScript conventions](docs/godot/code-style.md) | GDScript or signal wiring conventions change. |
-| Godot assets | [Assets](docs/godot/assets.md) | Rules for organizing, creating or exporting assets change. |
-| Supabase functions, SQL, migrations or tests | [Access and transactions](docs/supabase/architecture.md) | Access, ownership, transaction, error handling or testing rules change. |
-| Supabase functions, SQL, migrations or tests | [TypeScript and SQL conventions](docs/supabase/code-style.md) | TypeScript, SQL or repository conventions change. |
-| Game mechanics, requests or events | [Game rules](docs/game/rules.md) | Gameplay rules change. |
-| Game mechanics, requests or events | [API](docs/game/api.md) | Endpoints or events are added or removed, or their contracts change. |
-| Local setup, checks or deployment | [Development](docs/development.md) | Setup requirements, local workflows, checks or deployment steps change. |
+| All Godot tasks | [Client architecture](docs/godot/architecture.md) | Project structure, entry points, screen sequence, component functions or interactions |
+| GDScript or scene signals | [GDScript conventions](docs/godot/code-style.md) | GDScript conventions or signal connections |
+| Godot assets | [Assets](docs/godot/assets.md) | Rules for asset locations, creation or export |
+| Supabase functions, SQL, migrations or tests | [Access and transactions](docs/supabase/architecture.md) | Rules for access, ownership, transactions, errors or tests |
+| Supabase functions, SQL, migrations or tests | [TypeScript and SQL conventions](docs/supabase/code-style.md) | TypeScript, SQL or repository conventions |
+| Game mechanics, requests or events | [Game rules](docs/game/rules.md) | Rules of the game |
+| Game mechanics, requests or events | [API](docs/game/api.md) | New or removed endpoints or events, or changes to their contracts |
+| Local setup, checks or deployment | [Development](docs/development.md) | Setup requirements, local procedures, checks or deployment steps |
 
 ## Checks and pull requests
 
-- Test observable behavior and add regression tests for bug fixes.
-- Run only relevant [checks](docs/development.md#checks). For Supabase, run `make check`
-  from the repository root. For docs alone, verify content and links.
-- Keep one active branch and PR per conversation. Push all subsequent changes to
-  the same branch and update the PR title and description as needed. Start a new
-  branch and PR only when the previous PR is merged or closed, or the user
-  explicitly requests it.
-- After checks pass, make focused Conventional Commits and push. Open each PR
-  as ready for review with a summary of changes and checks.
-- Return the PR link immediately. Do not wait for CI, poll, set reminders or
-  schedule another task. Resume automatically only if a CI failure event arrives.
-- Merge or enable auto-merge only on explicit request. Require passing CI before merging.
-  If asked to merge while checks are pending, use GitHub auto-merge when it enforces them.
-  Update the branch from `main` only when needed.
+- Do tests of observable behavior. For each bug fix, add a regression test.
+- Do only the applicable [checks](docs/development.md#checks).
+  For Supabase changes, run `make check` from the repository root.
+  If only the documentation changes, examine the content and the links.
+- Keep one active branch and one pull request (PR) for each conversation.
+  Push subsequent changes to this branch. Update the PR title and description as necessary.
+  If the last PR has the `Open` status, do not start a new branch or PR without clear user instructions.
+- After the checks give satisfactory results, make commits with Conventional Commits.
+  Keep only related changes in each commit. Push the commits.
+  Open the PR with the “Ready for review” status. Include a summary of the changes and checks.
+- Give the PR link immediately. Do not wait for CI. Do not poll CI.
+  Do not set reminders. Do not schedule a new task.
+  If you do not receive a CI failure event, do not continue automatically.
+- Without a clear instruction from the user, do not merge or enable auto-merge.
+  Before the merge, make sure that all CI checks have satisfactory results.
+  If the user tells you to merge during CI, make sure that auto-merge waits for the necessary checks.
+  If it does, use GitHub auto-merge.
+  Only when an update from `main` is necessary, update the branch.

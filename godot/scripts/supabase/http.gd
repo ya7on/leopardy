@@ -1,9 +1,9 @@
 class_name Http
 extends Node
-## Sends independent HTTP requests and returns the raw response bytes.
+## The client uses one HTTPRequest node for each request. It returns the raw response bytes.
 
 
-## HTTP error responses retain their status and body. Transport failures have status zero.
+## HTTP errors keep the status and body. A transport error gives a status of zero.
 func request(
 	url: String, method: HTTPClient.Method, headers: PackedStringArray, body: String = ""
 ) -> Dictionary:

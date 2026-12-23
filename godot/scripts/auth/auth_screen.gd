@@ -1,8 +1,8 @@
 class_name AuthScreen
 extends Control
-## Restores the session or prompts the user to sign in.
+## This screen restores a session or shows the sign-in form.
 
-## Emitted after restoring a session or signing in with a password.
+## The screen emits this signal after session recovery or password sign-in.
 signal signed_in
 
 var _is_signing_in := false
@@ -18,7 +18,8 @@ func _ready() -> void:
 		Supabase.auth.signed_in.connect(signed_in.emit)
 
 
-## Restores the saved session or shows the sign-in form.
+## If [code]Supabase.auth[/code] is not available, this method has no effect.
+## If [code]restore_session()[/code] returns [code]false[/code], the screen shows the sign-in form.
 func open() -> void:
 	if not Supabase.auth:
 		return
@@ -26,7 +27,7 @@ func open() -> void:
 		show()
 
 
-## Hides the form and keeps the current session active.
+## The screen hides the form. The session stays active.
 func close() -> void:
 	hide()
 

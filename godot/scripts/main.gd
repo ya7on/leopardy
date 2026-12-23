@@ -1,6 +1,6 @@
 class_name Main
 extends Node
-## Switches between sign-in, the games list and the selected game.
+## This node opens the sign-in screen, the game list and the game screen.
 
 @export_category("Screens")
 @export var game_screen_scene: PackedScene

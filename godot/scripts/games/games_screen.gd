@@ -1,14 +1,15 @@
 class_name GamesScreen
 extends Control
-## Displays the signed-in user's games in server order.
+## The screen shows the games of the current user in the sequence from the server.
 
-## Emitted when the user selects a game.
+## The screen emits this signal when the user selects a game.
 signal game_selected(game_id: String)
 
 @export var game_card_scene: PackedScene
 
 
-## Clears old cards and requests the current user's games.
+## The screen schedules the cards for deletion.
+## Then it sends a [code]list-games[/code] request for the current user.
 func open() -> void:
 	%Message.hide()
 	%Scroll.hide()
@@ -18,7 +19,7 @@ func open() -> void:
 	_load_games()
 
 
-## Hides the list and keeps its cards until the next opening.
+## The screen hides the list. It keeps the cards until the screen opens again.
 func close() -> void:
 	hide()
 
