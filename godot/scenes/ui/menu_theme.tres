@@ -8,5 +8,5 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
 [resource]
-MenuBackground/base_type = &"Panel"
-MenuBackground/styles/panel = SubResource("Cardboard")
+Cardboard/base_type = &"Panel"
+Cardboard/styles/panel = SubResource("Cardboard")
