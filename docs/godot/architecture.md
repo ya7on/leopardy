@@ -1,6 +1,7 @@
 # Godot client
 
-Players sign in, select a game and see the board at the time of selection.
+After sign-in, the player selects a game. The client shows the data from three requests.
+The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
 The client has no controls for these operations.
 It does not start a [Realtime](../../godot/scripts/supabase/realtime.gd) subscription.
@@ -8,20 +9,20 @@ It does not start a [Realtime](../../godot/scripts/supabase/realtime.gd) subscri
 ## Screen flow
 
 [Main](../../godot/scripts/main.gd) changes screens in response to signals.
-The file [main.tscn](../../godot/scenes/main.tscn) specifies the signal connections.
+The file [main.tscn](../../godot/scenes/main.tscn) gives the signal connections.
 
 1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) first tries to restore a session.
    If the screen cannot restore the session, it shows the form for the email address and password.
    The screen emits `signed_in` when it restores a session or the user signs in.
 2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`.
-   It makes one card for each game in the order that the server gives.
-   If the request fails, the player can try again.
+   It makes one card for each game in the sequence from the server.
+   If there is a request error, the player can try again.
    When the player selects a card, the screen emits `game_selected` with the game ID.
 3. [GameScreen](../../godot/scripts/game/game_screen.gd) calls `get-game`, then `list-players`, with the game ID.
    It calls `get-board` with the board ID from `get-game`.
-   After all three requests succeed, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
+   After the client gets all three responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the new data into the autoload and makes the field.
-   If a request fails, the screen shows a localized alert and stops the game.
+   If a request returns an error, the client shows a localized alert. Then the client exits with status 1.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
 It shows the spinner until the client completes all load operations.
@@ -32,9 +33,10 @@ The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [ses
 With **Remember me**, the client saves only the refresh token as plain text in `user://auth.token`.
 When the client restores the session, it replaces the saved token.
 
-If the server rejects the token, the client removes it.
-If the network fails, the client keeps the token for the next start.
-If sign-in succeeds without **Remember me**, the client removes the saved token.
+If the refresh request gives HTTP 400, 401 or 403, the client tries to remove the saved token.
+If there is a network error, the client keeps the token for the next start.
+If the user signs in without **Remember me**, the client tries to remove the saved token.
+If the client cannot save or remove a token, it gives a warning.
 The client has no background refresh and no sign-out control.
 
 ## Board layout
@@ -49,7 +51,7 @@ A position without a tile is a gap.
 
 The key in `GameState.players` is the player ID for that game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
-Pawns at the same position overlap. Subsequent changes to `GameState` do not move the pawns.
+Pawns at the same position have the same location on the board. Subsequent changes to `GameState` do not move the pawns.
 The [asset guide](assets.md) gives the models and colors.
 
 ## Project files

@@ -1,7 +1,7 @@
 # Supabase code style
 
 Use uppercase for SQL keywords and built-in data types.
-This rule applies to migrations, seeds, tests and embedded SQL.
+Use this rule for migrations, seeds, tests and embedded SQL.
 Do not change the case of identifiers and string literals.
 
 ## Repository queries
@@ -14,8 +14,8 @@ Import each repository as a namespace. For example, [get-me](../../supabase/func
   Put the other parameters in a named input type, for example `ListGrantsInput`.
 - Return rows directly. Use named `*Row` types for full rows, partial rows and joins.
   [GrantRow](../../supabase/functions/_shared/repo/rbac.ts) is an example.
-  Do not add this suffix to [DTOs](../../supabase/functions/_shared/dto.ts) such as `Game`.
-- For a scalar result, specify the row type directly in `db.query()`.
+  Do not add this suffix to [DTOs](../../supabase/functions/_shared/dto.ts). For example, use `Game`.
+- For a scalar result, put the row type directly in `db.query()`.
   Return the value directly. For an example, refer to [isParticipant](../../supabase/functions/_shared/repo/players.ts).
 
 Select the prefix for a read from the result that the caller expects.

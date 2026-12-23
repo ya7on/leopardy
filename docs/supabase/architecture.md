@@ -14,7 +14,7 @@ Sign-in gives the user no roles. Two tables control access.
   To give the user a role, add a row with the Auth UUID in `user_id` and `player` in `role`.
   To remove the role from that user, delete that row.
 - The [role seed](../../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission in `private.role_permissions`.
-  If you delete this pair, the role loses this permission. Users keep the role.
+  If you delete this pair, the role does not give this permission. Users keep the role.
 
 The function `get-me` returns the current roles and permissions of the caller.
 For each game request, [withPermission](../../supabase/functions/_shared/middlewares/with-permission.ts)
@@ -26,17 +26,21 @@ For access to a game and its players, the caller must also be a player in that g
 
 ## Ownership and writes
 
-Server connections can bypass row-level security.
+Row-level security does not always prevent access from server connections.
 
 1. Get the ID of the caller from the verified `userClaims.id`. Do not use an owner ID from the request body.
-2. In SQL, filter reads and updates of user data by `user_id`.
+2. In SQL, use the `user_id` of the caller as the filter for reads and updates of user-owned rows.
 3. Get IDs for related reads, writes and broadcasts from those results.
 
-An update can use the primary key without a user filter only in these conditions.
+### Updates with a primary key
 
-- A `SELECT ... FOR UPDATE` query filtered the rows by the `user_id` of the caller.
-- The query locked the row in the same transaction.
-- The update uses the key from that query.
+For an update to a user-owned row with only the primary key, all three conditions are necessary.
+
+| Condition | Requirement |
+| --- | --- |
+| User filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller as the filter. |
+| Lock | The query locked the row in the same transaction. |
+| Key | The update uses the primary key from that query. |
 
 For example, [buy-item](../../supabase/functions/buy-item/index.ts) locks the player row for the caller in the specified game.
 Then it uses the player ID to subtract coins and add the item.
@@ -51,7 +55,7 @@ If a row has an `updated_at` field, set it explicitly for each update.
 ## Database and errors
 
 Use the shared [pg pool](../../supabase/functions/_shared/db.ts) for all SQL in Edge Functions.
-For queries without a transaction, pass `getDatabase()` to the repository.
+For a query without a transaction, use `getDatabase()` as the first argument of the repository function.
 Bind the values with `db.query()`.
 The pool wrapper gets and releases a connection for each query.
 
@@ -74,7 +78,7 @@ After a change to a database enum, update the TypeScript type.
 Keep the tests in [supabase/tests](../../supabase/tests/).
 
 - Use pgTAP for SQL functions, constraints, triggers and row-level security.
-- For each policy, test permitted and prohibited operations with the applicable roles.
-- Use Deno to test Edge Functions. Include tests for ownership, rollback and concurrent requests.
+- For each policy, do tests of permitted and prohibited operations with the applicable roles.
+- Use Deno for tests of Edge Functions. Include tests for ownership, rollback and concurrent requests.
 
 Run the two test suites with [the same Makefile target as CI](../development.md#supabase).

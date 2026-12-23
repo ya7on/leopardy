@@ -1,15 +1,14 @@
 # Godot assets
 
-For each asset in `godot/assets/`, make a `<type>/<name>/` directory in these two locations.
+For each asset, make a `<type>/<name>/` directory in `godot/assets/sources/` and in `godot/assets/exports/`.
+The [sources](../../godot/assets/sources/) directory contains the files that you edit.
+The [exports](../../godot/assets/exports/) directory contains the files that Godot uses.
 
-- [sources](../../godot/assets/sources/) contains the files that you edit.
-- [exports](../../godot/assets/exports/) contains the files that Godot uses.
-
-Put each asset that stands alone in the applicable group (`models/`, `textures/`, `materials/` or `audio/`).
-Keep `sources/.gdignore` to prevent Godot from importing the source files.
+Put each standalone asset in the applicable group (`models/`, `textures/`, `materials/` or `audio/`).
+Keep `sources/.gdignore`. Then Godot does not import the source files.
 
 1. Edit the model in Blockbench.
-2. Use 16 model units per meter.
+2. Use 16 model units for each meter.
 3. Keep the origin at the center of the bottom face.
 4. Export the model as binary glTF with the same base name.
 
@@ -27,12 +26,12 @@ The inherited scenes use the node name and index for material overrides.
 
 | Model | Mesh sequence | Material overrides |
 | --- | --- | --- |
-| `tile.glb` | `Rim`, `Face` | [Tile](../../godot/scenes/game/tile.tscn) uses a shared white rim. Each face has its own material. |
+| `tile.glb` | `Rim`, `Face` | [Tile](../../godot/scenes/game/tile.tscn) uses a shared white rim. Each face has a different material instance. |
 | `pawn.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) uses one material for all parts of one pawn. |
 
-In the **Appearance** settings of the tile root, set the color for each tile kind.
+In the **Appearance** settings of the tile root, set the color for each tile type.
 [Pawn](../../godot/scripts/game/pawn.gd) selects a shape and color from the player ID.
-A change in the order of the [shapes or colors](../../godot/scenes/game/pawn.tscn) can change the pawns of existing players.
+A change in the sequence of [shapes or colors](../../godot/scenes/game/pawn.tscn) can change the appearance of a pawn.
 
 ## Start and finish
 

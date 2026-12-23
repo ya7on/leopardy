@@ -6,12 +6,12 @@ Do the [script checks](../development.md#godot).
 ## Files and names
 
 - Put scenes in [scenes](../../godot/scenes/). Put scripts in [scripts](../../godot/scripts/).
-  Group the files in each directory by feature.
+  In each directory, keep the files for each feature together.
 - Use `snake_case` for files and directories. Use `PascalCase` for classes and nodes.
 
 ## Types and comments
 
-- Where possible, use static types for parameters, return values and collections.
+- We recommend static types for parameters, return values and collections.
 - If the initializer makes the type clear, use `:=`.
 - Give each reusable type a `class_name`. For an example, refer to [Board](../../godot/scripts/models/board.gd).
 - Use short `##` comments to give the function of classes, enums, signals and public methods.
@@ -19,7 +19,7 @@ Do the [script checks](../development.md#godot).
 
 ## Scenes and signals
 
-- Where possible, use `@export` for scene dependencies and `@onready` for child nodes.
+- We recommend `@export` for scene dependencies and `@onready` for child nodes.
   Group related exports with `@export_category`. For an example, refer to [Pawn](../../godot/scripts/game/pawn.gd).
 - Connect permanent signals in the [scene file](../../godot/scenes/main.tscn).
 - Connect temporary listeners and dynamic nodes in code.

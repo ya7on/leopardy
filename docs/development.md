@@ -3,7 +3,7 @@
 ## Run locally
 
 Use Godot 4.8, Docker, Node.js 24 and Make.
-The [Makefile](../Makefile) specifies the versions of the Supabase CLI and Deno.
+The [Makefile](../Makefile) gives the versions of the Supabase CLI and Deno.
 It runs the two tools with `npx`.
 
 1. Start Docker.
@@ -30,7 +30,8 @@ Select the checks for the change.
 
 [CI](../.github/workflows/ci.yml) runs the `godot` and `supabase` jobs in parallel for pull requests, pushes to `main` and manual runs.
 A new push to `main` cancels a run in progress for a previous push to that branch.
-Each pull request and manual run has its own CI run. These runs do not cancel each other.
+For pull requests and manual runs, each workflow run has a different concurrency group.
+These runs do not cancel each other.
 
 ### Supabase
 
@@ -53,7 +54,7 @@ mkdir -p godot/build/web
 godot --headless --path godot --export-release HTML5
 ```
 
-For a manual sign-in test, do these steps.
+#### Manual sign-in test
 
 1. Try an incorrect password. The client shows a recoverable error.
 2. Try the local credentials. The client shows the list of games.
@@ -85,10 +86,11 @@ Use different origins for debug and release builds to keep saved sessions apart.
 
 Only pushes to `main` publish the game to [GitHub Pages](https://ya7on.github.io/leopardy/).
 The `godot` job uploads the HTML5 release.
-After the two checks pass, the `deploy` job publishes that build through the `game` environment.
+After the two checks give satisfactory results, the `deploy` job uses the `game` environment to publish that build.
 
-If you select a previous push, you can cancel a subsequent run and publish an earlier build.
-To try the deployment again, run `deploy` for the last push to `main`.
+If you run the workflow again for a previous push to `main`, it can cancel a subsequent run.
+It can also publish the build from that previous push.
+To try the deployment again, start the `deploy` job again for the last push to `main`.
 If the artifact expired, run the full workflow again.
 
 Supabase has a different deployment procedure.

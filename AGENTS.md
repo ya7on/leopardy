@@ -2,28 +2,27 @@
 
 ## Before editing
 
-- Discuss questions and proposals. Do not change the code until the user explicitly requests implementation.
+- Discuss questions and proposals. Do not change the code without a clear instruction from the user to make that change.
 - First, find an example in the code for the same type of task. Use the same method.
-- Stop before you write code in these conditions.
-  - There is no example.
-  - A different method is necessary.
-  - The requested method is not possible or has important limits.
+- If there is no example, stop before you write code.
+  If a different method is necessary, stop before you write code.
+  If the specified method is not possible or has important limits, stop before you write code.
 
-  Give the cause of the problem. Compare the alternatives. Recommend one alternative.
-  Wait for the decision of the user. This rule also applies to small changes.
+  When you stop, give the cause of the problem. Compare the alternatives. Recommend one alternative.
+  Wait for the decision of the user. Obey this rule for small changes also.
 - Get approval before you add a dependency or make an important change to the architecture.
 - Keep modules small. Use the simplest solution for the current task.
   Give other recommendations in a different section.
 - Write documentation, comments and identifiers in English. Keep the UI available in Russian and English.
 - For documentation and code comments, use the [ASD-STE100 Issue 9 skill](.agents/skills/asd-ste100/SKILL.md).
-  Use it for new text, changes and reviews.
+  Use it for new text, changes and inspections.
 - Use only local services for tests. Use mocks for external providers. Do not use production credentials.
-- Do not make, change, move or delete files in `godot/assets/` without an explicit request.
+- Do not make, change, move or delete files in `godot/assets/` without a clear instruction from the user.
 
 ## What to read and update
 
 Before you edit files, read the applicable sections of each guide for the task.
-Update a guide only for the changes in the last column or on explicit request.
+Update a guide only for changes in the last column or on a clear instruction from the user.
 Change only the applicable sections. Keep the scope and the level of detail of the guide.
 
 | Task | Guide | When to update the guide |
@@ -39,19 +38,20 @@ Change only the applicable sections. Keep the scope and the level of detail of t
 
 ## Checks and pull requests
 
-- Test observable behavior. For each bug fix, add a regression test.
+- Do tests of observable behavior. For each bug fix, add a regression test.
 - Do only the applicable [checks](docs/development.md#checks).
   For Supabase changes, run `make check` from the repository root.
-  For changes to documentation alone, examine the content and the links.
+  If only the documentation changes, examine the content and the links.
 - Keep one active branch and one pull request (PR) for each conversation.
   Push subsequent changes to that branch. Update the PR title and description as necessary.
-  Start a new branch and PR only after the previous PR closes or merges, or on explicit request.
-- After the checks pass, make focused commits with Conventional Commits. Push the commits.
-  Open the PR for review. Include a summary of the changes and checks.
+  Start a new branch and PR only after the previous PR closes or merges.
+  You can also do this if the user clearly tells you to do so.
+- After the checks give satisfactory results, make focused commits with Conventional Commits. Push the commits.
+  Open the PR with the “Ready for review” status. Include a summary of the changes and checks.
 - Give the PR link immediately. Do not wait for CI. Do not poll CI.
   Do not set reminders. Do not schedule a new task.
-  Continue automatically only if you receive a CI failure event.
-- Merge or enable auto-merge only on explicit request. All CI checks must pass before the merge.
-  If the user requests a merge during CI, make sure that auto-merge waits for the necessary checks.
+  If you do not receive a CI failure event, do not continue automatically.
+- Merge or enable auto-merge only if the user clearly tells you to do so. Before the merge, make sure that all CI checks have satisfactory results.
+  If the user tells you to merge during CI, make sure that auto-merge waits for the necessary checks.
   If it does, use GitHub auto-merge.
   Update the branch from `main` only when necessary.

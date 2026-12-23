@@ -17,17 +17,20 @@ For all [functions](../../supabase/functions/) other than `get-me`, the caller m
 
 For a request with `gameId`, the caller must also be a player in that game.
 Players can read their games before, during and after play.
-Only active games permit [rolls and purchases](rules.md).
+[Rolls and purchases](rules.md) are possible only in active games.
+
+In the table, `ASC` puts smaller values first. `DESC` puts larger values first.
+For equal values, the next key gives the sequence.
 
 | Function | Necessary JSON fields | Response on success | Data and sequence |
 | --- | --- | --- | --- |
 | `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
-| `list-games` | None | `{ games: Game[] }` | Games of the caller, in descending order of `startsAt`, then ascending order of `id` |
+| `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are `startsAt DESC`, then `id ASC` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
-| `list-players` | `gameId` | `{ players: Player[] }` | All players in ascending order of join time, then player ID |
-| `get-board` | `boardId` | `{ board: Board, tiles: Tile[] }` | One board from the shared set, with tiles in ascending order of position |
-| `list-items` | None | `{ items: Item[] }` | All catalog items in ascending order of `kind`, also those that players cannot buy |
-| `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller in ascending order of `createdAt`, then `id` |
+| `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
+| `get-board` | `boardId` | `{ board: Board, tiles: Tile[] }` | One board from the shared set. The tile sort key is `position ASC` |
+| `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
+| `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
@@ -40,12 +43,13 @@ The value of `InventoryItem.playerId` is the `Player.id` in that game.
 
 For [application errors](../../supabase/functions/_shared/error.ts), the response contains `code` and `message` in JSON.
 If the gateway rejects the request before the function receives it, use the HTTP status.
+The `get-me` handler has no HTTP method check. The other eight handlers accept only `POST`.
 
 | HTTP | Code | Cause |
 | --- | --- | --- |
-| 400 | `BAD_REQUEST` | Incorrect method or request fields |
+| 400 | `BAD_REQUEST` | Incorrect request fields or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance below the price |
+| 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or a roll on an empty board |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
@@ -55,8 +59,8 @@ If the gateway rejects the request before the function receives it, use the HTTP
 [Realtime policies](../../supabase/migrations/20261219000000_realtime.sql) give clients read-only access to
 [events](../../supabase/functions/_shared/events.ts).
 A player with `game.play` can subscribe to `game:<gameId>` for that game.
-Each user with a session can subscribe to their own `user:<userId>` topic.
-The user can do this without `game.play`.
+A user with a session can subscribe to `user:<userId>` without `game.play`.
+For this topic, `<userId>` must be the Auth user ID of that user.
 
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
@@ -68,5 +72,5 @@ Players see player IDs, Auth user IDs, positions and balances.
 Only the user who gets the copy receives the inventory data.
 Only the HTTP response includes the die value.
 
-After a new connection, get the game, players and inventory again from the API.
-This step gives you the updates that you missed.
+After you connect again, get the game, players and inventory from the API.
+Each response gives the current data for that request. The API does not give a history of missed events.
