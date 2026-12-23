@@ -10,7 +10,8 @@ description: Write and examine English documentation and code comments for Leopa
 3. For an inspection, examine each sentence in the specified text. Include text without changes.
 4. For new text or a change, examine each new or changed sentence in its paragraph.
 5. Use the [project glossary](references/glossary.md) and the [dictionary](dictionary.json) for the word checks.
-6. Compare the result with the source. Examine conditions, exceptions, units, limits and the sequence of operations.
+6. Compare the result with the source. Examine the conditions, units, limits and sequence of operations.
+   Find the conditions in which an instruction is not applicable.
 7. Examine the commands, links and examples. Compare the descriptions and comments with the code and tests.
 
 ## Word checks
@@ -65,7 +66,7 @@ grep -E '^  "(access|change|perform)":' .agents/skills/asd-ste100/dictionary.jso
 | `usage` | Restrictions, permitted expressions or other information |
 | `otherSenses`, `contexts` | Alternatives for different meanings and the context for each alternative |
 | `alternatives`, `rewrite` | Possible changes to a word or sentence. The marks `tn` and `tv` identify technical nouns and technical verbs. |
-| `seeAlso` | Examine the related entry. A reference does not give approval for a replacement. |
+| `seeAlso` | Examine the related entry. A reference does not give approval for a different word. |
 
 For approved verbs, examine `verbForms` before you use a form.
 The keys `base`, `thirdPerson`, `past` and `participle` give the base form, third-person singular, simple past and past participle.
@@ -84,7 +85,7 @@ The JSON file has 1,993 headwords. The entries give summaries. They do not inclu
 | “Do a check.” / “Check the file.” | Use `check` as a noun. For the second sentence, write “Examine the file.” |
 | “Press F5.” / “Save the file.” | Keep the computer operations. Refer to rule 1.12, category 2. |
 | “Follow the instruction.” / “The signal follows the update.” | Write “Obey the instruction.” Keep `follows` for the sequence. |
-| `faint` / `bright` | Do not replace `faint` with `bright`. The reference does not give the same meaning. |
+| `faint` / `bright` | Do not change `faint` to `bright`. The reference does not give the same meaning. |
 | `select` / `set` | For a selection, use `select`. For an adjustment, use `set`. |
 | `periodically` / `short` | Give the interval for `periodically`. For `short`, if it is possible, give the length or time. |
 | `progress` | The noun has a reference to `in progress`. The verb gives `continue`. |

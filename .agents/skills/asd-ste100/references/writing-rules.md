@@ -109,7 +109,8 @@ The general recommendations after rule 9.4 are optional.
   Put a period after each full sentence and after the last item.
   Do not put a period after other fragments. Do not put a comma or a semicolon at the end of an item.
 - **4.4** Connect related sentences with words that show the relation, for example `because` or `then`.
-- **4.5** Where applicable, put an article or a demonstrative adjective (`this` or `these`) before a noun or noun group.
+- **4.5** If this rule is applicable, put an article or a demonstrative adjective before a noun or noun group.
+  Use `a`, `an` or `the` for the article. Use `this` or `these` for the demonstrative adjective.
   If a noun has an alphanumeric ID after it, do not put `the` before the noun.
   For example, write “Examine file A12.”
 
