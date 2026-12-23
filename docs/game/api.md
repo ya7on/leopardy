@@ -1,69 +1,97 @@
 # Game API
 
 Godot calls `list-games` on the [games screen](../../godot/scripts/games/games_screen.gd).
-Opening a [game](../../godot/scripts/game/game_screen.gd) calls `get-game`,
-`list-players` and `get-board` in that order. The client displays this snapshot
-without subscribing to Realtime. Rolls, purchases and inventory are available
-through the API only.
+When a player opens a [game](../../godot/scripts/game/game_screen.gd), Godot calls `get-game`, then `list-players`, then `get-board`.
+The client shows the data from these responses. It does not subscribe to Realtime.
+Only the API gives access to rolls, purchases and inventory.
 
 ## Edge Functions
 
-Send JSON to `POST /functions/v1/<function>` with the project's publishable key
-in `apikey` and the signed-in user's bearer token in `Authorization`.
+1. Put the publishable key for the project in the `apikey` header.
+2. Get the access token from the user session.
+3. Set the `Authorization` header to `Bearer <access_token>`.
+4. Set the `Content-Type` header to `application/json`.
+5. Send the JSON request to `POST /functions/v1/<function>`.
+
 All IDs are UUIDs. The server identifies the caller from the session.
-
-Every [function](../../supabase/functions/) except `get-me` requires the
+For all [functions](../../supabase/functions/) other than `get-me`, the caller must have the
 [`game.play` permission](../supabase/architecture.md#roles-and-permissions).
-Requests with `gameId` also require membership in that game. Participants can
-read upcoming, active and finished games. Only active games allow
-[rolls and purchases](rules.md).
 
-| Function | Required JSON fields | Success response | Scope and order |
+If `gameId` is necessary for a function, the caller must also be a player in the specified game.
+Players can read their games before, during and after play.
+[Rolls and purchases](rules.md) are possible only in active games.
+
+In the table, `ASC` puts smaller values first. `DESC` puts larger values first.
+For equal values, the next key gives the sequence.
+
+| Function | Necessary JSON fields | Response on success | Data and sequence |
 | --- | --- | --- | --- |
-| `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of distinct strings |
-| `list-games` | None | `{ games: Game[] }` | Caller's games by `startsAt` descending, then `id` ascending |
+| `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
+| `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are `startsAt DESC`, then `id ASC` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
-| `list-players` | `gameId` | `{ players: Player[] }` | All players by join time, then player ID, both ascending |
-| `get-board` | `boardId` | `{ board: Board, tiles: Tile[] }` | Any board, tiles by ascending position |
-| `list-items` | None | `{ items: Item[] }` | Shared catalog by ascending `kind`, including items unavailable for purchase |
-| `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Caller's copies by `createdAt`, then `id`, both ascending |
-| `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated buyer and new copy |
-| `roll-dice` | `gameId` | `{ value, position }` | Die result and final position of the current player |
+| `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
+| `get-board` | `boardId` | `{ board: Board, tiles: Tile[] }` | One board from the shared set. The tile sort key is `position ASC` |
+| `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
+| `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
+| `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
+| `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
-The [response types](../../supabase/functions/_shared/dto.ts) use UTC ISO 8601
-timestamps. An unnamed game has `name: null`. Empty lists return `[]`.
-Match `Player.userId` to the Auth user ID and `InventoryItem.playerId` to
-`Player.id` in that game.
+The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
+An empty list is `[]`.
+The value of `Player.userId` is the Auth user ID.
+The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
+
+The API returns the value of `Game.name` from the database.
+It keeps `null` and the empty string (`""`) as different values.
+The games screen shows the same label for these two values.
 
 ## Errors
 
-[Application errors](../../supabase/functions/_shared/error.ts) return JSON with
-`code` and `message`. Use the HTTP status if the gateway rejects a request
-before it reaches the function.
+For [application errors](../../supabase/functions/_shared/error.ts), the response contains `code` and `message` in JSON.
+
+If the gateway rejects the request before the function receives it, use the HTTP status.
+
+The `get-me` handler has no HTTP method check. The other eight handlers accept only `POST`.
 
 | HTTP | Code | Cause |
 | --- | --- | --- |
-| 400 | `BAD_REQUEST` | Unsupported method or invalid request fields |
+| 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | Missing permission, inactive game, roll out of turn, item unavailable for purchase or insufficient coins |
+| 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or a roll on an empty board |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
-| 503 | `SERVICE_UNAVAILABLE` | Database connection unavailable |
+| 503 | `SERVICE_UNAVAILABLE` | No database connection |
 
 ## Private broadcasts
 
-[Realtime policies](../../supabase/migrations/20261219000000_realtime.sql)
-give clients read-only access to [events](../../supabase/functions/_shared/events.ts).
-Participants with `game.play` can subscribe to `game:<gameId>`. Each signed-in
-user can subscribe to their own `user:<userId>` even without `game.play`.
+[Realtime policies](../../supabase/migrations/20261219000000_realtime.sql) give clients read-only access to
+[events](../../supabase/functions/_shared/events.ts).
+To subscribe to `game:<gameId>`, the caller must have `game.play` and be a player in the specified game.
+A user with a session can subscribe to `user:<userId>` without `game.play`.
+For this topic, `<userId>` must be the Auth user ID of the caller.
+
+For topic names, use the UUID strings from the API responses. Keep the lowercase letters.
 
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
-| `game:<gameId>` | `player.updated` | `{ player: Player }` | Every roll and purchase |
-| `game:<gameId>` | `game.updated` | `{ game: Game }` | Every roll, including the winning turn |
-| `user:<userId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or awarded gift |
+| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
+| `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
+| `user:<userId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
 
-Participants see player IDs, Auth user IDs, positions and balances. Inventory
-details stay private to the recipient. Only the HTTP response includes the
-die value. After reconnecting, refresh the game, players and inventory
-through the API to recover missed updates.
+The `player.updated` event contains the player ID, Auth user ID, position and balance.
+Only the user who gets the copy receives the inventory data.
+Only the HTTP response includes the die value.
+
+The `item` in an `inventory.added` event includes `playerId` but no `gameId`.
+A subscription to `user:<userId>` does not give access to game data.
+
+To get the current game data, the caller must have `game.play` and be a player in the specified game.
+
+After the server accepts the subscription to `game:<gameId>` again, use the `gameId` from this topic for these requests.
+
+1. Get the game with `get-game`.
+2. Get the players with `list-players`.
+3. Get the inventory of the caller with `list-my-inventory`.
+
+Each response gives the current data for one request.
+The API does not give a history of events that the client did not receive.

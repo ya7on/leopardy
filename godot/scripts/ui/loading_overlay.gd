@@ -1,5 +1,5 @@
 extends ColorRect
-## Draws a rotating gold arc over a dimmed screen.
+## The overlay shows a gold arc that turns above a dark screen.
 
 var _angle := 0.0
 

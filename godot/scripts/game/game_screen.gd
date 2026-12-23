@@ -1,12 +1,14 @@
 class_name GameScreen
 extends Node3D
-## Loads the selected game and displays its field.
+## This screen loads the selected game and shows the field.
+## When the position of a player changes, the screen moves the pawn along the road.
 
 @export_category("Board")
 @export var tile_scene: PackedScene
 @export var pawn_scene: PackedScene
 
 @export_category("Movement")
+## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
 var _pawn_followers: Dictionary[String, PathFollow3D] = {}
@@ -14,7 +16,9 @@ var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 @onready var _path: Path3D = $Path3D
 
 
-## Loads the game before showing the field. A failed request stops the game.
+## This method loads the game, the players and the board.
+## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
+## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
@@ -49,7 +53,7 @@ func open(game_id: String) -> void:
 	show()
 
 
-## Reserved for leaving the game.
+## This method has no effect.
 func close() -> void:
 	pass
 

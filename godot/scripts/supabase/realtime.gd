@@ -1,10 +1,11 @@
 class_name SupabaseRealtime
 extends Node
-## Receives private Supabase Broadcast messages over one WebSocket.
+## This client uses one WebSocket to receive private messages from Supabase Broadcast.
 
-## Emitted for each confirmed topic, including after reconnecting.
+## The client emits this signal each time the server accepts a join, also after reconnection.
 signal subscribed(topic: String)
-## Carries the subscribed topic and the event name and data sent by the backend.
+## The client emits this signal when it receives a broadcast with a string event name
+## and a dictionary payload. The signal gives the topic, event name and data.
 signal broadcast_received(topic: String, event: String, payload: Dictionary)
 
 const HEARTBEAT_MS := 25000
@@ -62,7 +63,11 @@ func _process(_delta: float) -> void:
 			_retry("Connection closed")
 
 
-## Opens a connection for the signed-in session and joins all requested topics.
+## A session with [code]expires_at[/code] and [code]access_token[/code] is necessary.
+## Each topic must occur only one time in the list.
+## If a socket is open, the client closes it. It tries to join each topic with the current session.
+## The client emits [signal subscribed] for each topic after the server accepts the join.
+## At the end of the session, the client stops.
 func start(topics: Array[String]) -> void:
 	stop()
 	_topics = topics
@@ -70,7 +75,7 @@ func start(topics: Array[String]) -> void:
 	set_process(true)
 
 
-## Closes the socket and cancels any scheduled reconnect.
+## The client closes the socket and cancels the next scheduled connection.
 func stop() -> void:
 	set_process(false)
 	if _socket:
@@ -113,7 +118,7 @@ func _heartbeat() -> void:
 
 
 func _send(topic: String, event: String, payload: Dictionary) -> bool:
-	# Each topic has at most one outstanding request per connection.
+	# The client uses the topic as the request ID.
 	var message := {"topic": topic, "event": event, "payload": payload, "ref": topic}
 	if _socket.send_text(JSON.stringify(message)) != OK:
 		_retry("Failed to send " + event)

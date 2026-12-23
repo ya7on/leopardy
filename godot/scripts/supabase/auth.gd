@@ -1,17 +1,19 @@
 class_name SupabaseAuth
 extends RefCounted
-## Keeps the session in memory and optionally saves only its refresh token.
+## The client keeps the session in memory. It can save only the refresh token to disk.
 
-## Emitted after password sign-in or session restoration.
+## The client emits this signal after password sign-in or session recovery.
 signal signed_in
 
-## Distinguishes rejected credentials from other sign-in failures.
+## The result is SUCCESS, INVALID_CREDENTIALS (HTTP 400 with invalid_credentials) or FAILED.
 enum SignInResult { SUCCESS, INVALID_CREDENTIALS, FAILED }
 
 var session: Dictionary = {}
 
 
-## Exchanges an email and password for a session without persisting credentials.
+## The client uses an email address and a password for sign-in. It does not save them to disk.
+## After sign-in, the client tries to save the refresh token if [code]remember[/code] is true.
+## If [code]remember[/code] is false, the client tries to remove the saved token after sign-in.
 func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	var body := {"email": email, "password": password}
 	var result := await Supabase.post("/auth/v1/token?grant_type=password", body)
@@ -22,7 +24,7 @@ func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	return _set_session(result.data, remember)
 
 
-## Returns true only if the saved token yielded a valid session.
+## The method returns true only if the client restores the session with the saved token.
 func restore_session() -> bool:
 	var token := TokenStorage.load_token()
 	if token.is_empty():

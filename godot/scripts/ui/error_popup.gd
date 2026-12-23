@@ -1,12 +1,12 @@
 class_name ErrorPopup
 extends ColorRect
-## Modal error message dismissed by the confirm button or the accept action.
+## The confirm button or the accept action closes this modal error message.
 
-## Emitted when the user dismisses the error.
+## The popup emits this signal when the user closes the message.
 signal closed
 
 
-## Display a localized error over the current screen.
+## This method shows a localized error above the current screen.
 func show_error(message: String) -> void:
 	%Message.text = message
 	show()

@@ -1,11 +1,11 @@
 class_name Board
 extends RefCounted
-## A game board with its tiles ordered by position.
+## The board keeps the tile sequence from the server. The server puts the lowest position first.
 
 var id: String
 var name: String
 var tiles: Array[Tile] = []
-## Number of steps along the path, including the final step to the finish.
+## The step count includes the last step to the finish.
 var step_count := 1
 
 
