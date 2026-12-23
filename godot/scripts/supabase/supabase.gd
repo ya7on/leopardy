@@ -1,5 +1,5 @@
 extends Node
-## Shares the project's Supabase clients across scenes.
+## All scenes use the same Supabase clients.
 
 var auth: SupabaseAuth
 var functions: SupabaseFunctions
@@ -27,7 +27,7 @@ func _ready() -> void:
 	add_child(realtime)
 
 
-## Posts JSON with the current access token when signed in.
+## The client sends JSON. If a session exists, the request includes the access token.
 func post(path: String, body: Dictionary) -> Dictionary:
 	var headers := PackedStringArray(
 		["Content-Type: application/json", "apikey: " + _publishable_key]

@@ -1,6 +1,6 @@
 class_name ListGamesResponse
 extends RefCounted
-## The current user's games in server order.
+## The response lists the games of the current user in the order from the server.
 
 var games: Array[Game] = []
 

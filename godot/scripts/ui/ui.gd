@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Shared loading overlay and FIFO queue for modal errors.
+## This autoload controls the load overlay and the FIFO queue for modal errors.
 
 @export_category("Overlays")
 @export var loading: ColorRect
@@ -10,19 +10,19 @@ var _popup: ErrorPopup
 var _loading_count := 0
 
 
-## Shows a localized error as soon as earlier errors have been dismissed.
+## The UI shows the localized error after the user closes all previous messages.
 func show_error(message: String) -> void:
 	_errors.append(message)
 	_show_next()
 
 
-## Keeps the spinner visible until each caller finishes loading.
+## The spinner stays visible until all callers complete their load operations.
 func show_loading() -> void:
 	_loading_count += 1
 	loading.show()
 
 
-## Finishes one loading operation.
+## This method completes one load operation.
 func hide_loading() -> void:
 	_loading_count = maxi(0, _loading_count - 1)
 	if _loading_count == 0:

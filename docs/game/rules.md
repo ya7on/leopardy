@@ -1,53 +1,56 @@
 # Game rules
 
-The first player to reach or cross the finish wins. Each account can have
-one player per game. Players start at position 0 with no coins. A game is
-active once `startsAt` arrives and while `finishedAt` is `null`.
+The first player at the finish wins. The die value can be equal to or more than the distance to the finish.
+Each account can have only one player in each game.
+Each player starts at position 0 with no coins.
+
+The game starts at `startsAt`. From that time, the game is active while `finishedAt` is `null`.
 
 ## Turns and movement
 
-Only the current player can roll. In the [`list-players` response](api.md),
-the current player is at index `turnNumber % players.length`.
-The counter starts at zero and increases by one for every successful roll,
-including the winning roll. A solo player can take consecutive turns.
+Only the current player can roll the die. In the [response from `list-players`](api.md), the index of this player is
+`turnNumber % players.length`. The initial value of `turnNumber` is zero.
+The server adds one to this value for each roll that succeeds. This includes the last roll of the game.
+In a game with one player, that player has all the turns.
 
-The [server](../../supabase/functions/roll-dice/index.ts) rolls 1, 2 or 3
-and moves the player forward. Only the landing position takes effect.
+The [server](../../supabase/functions/roll-dice/index.ts) moves the player forward by 1, 2 or 3 positions.
+Only the position at the end of the move has an effect.
 
-| Landing position | Effect |
+| Position after the move | Effect |
 | --- | --- |
-| `bonus` | Gain 5 coins. |
-| `penalty` | Lose up to 5 coins. The balance cannot fall below zero. |
-| `gift` | Receive one random item if any are eligible. Keep the same balance. |
-| Gap between tiles | Complete the turn without an effect. |
-| Finish | Stop there, set `finishedAt` and end the game for everyone. |
+| `bonus` | The player gets 5 coins. |
+| `penalty` | The player loses a maximum of 5 coins. The balance cannot go below zero. |
+| `gift` | If one or more items are available as gifts, the player gets one random item. The balance stays the same. |
+| Gap between tiles | The turn ends without a tile effect. |
+| Finish | The player stops at the finish. The server sets `finishedAt`. The game stops for all players. |
 
-The finish is one step beyond the highest tile position. The API can return
-an empty board, but players cannot roll on it.
+The finish is one step after the highest tile position.
+The API can return an empty board. Players cannot roll the die on an empty board.
 
-On the [default board](../../supabase/seeds/boards.sql),
-rolling 1 from position 9 earns the bonus at 10. Rolling 2 or 3 stops at 11
-and wins. The response keeps the original die value. The game stores no
-roll history.
+For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/boards.sql).
+With a roll of 1, the player gets the bonus at position 10.
+With a roll of 2 or 3, the player stops at position 11 and wins.
+For a roll of 3, the response gives 3, although the player moves only 2 positions. The game keeps no history of rolls.
 
 ## Purchases and gifts
 
-During an active game, any participant can [buy an item](../../supabase/functions/buy-item/index.ts)
-even on another player's turn. A purchase costs the catalog price and
-uses no turn. The buyer needs enough coins. A price of `0` means free
-and `null` means unavailable.
+In an active game, each player can [buy an item](../../supabase/functions/buy-item/index.ts).
+The player can also do this during the turn of a different player. A purchase does not use a turn.
+The player must have sufficient coins for the catalog price.
+A price of `0` makes the item free of charge. A price of `null` prevents a purchase.
 
-The [gift draw](../../supabase/functions/_shared/repo/items.ts) ignores price.
-Each eligible item's chance equals its positive `drop_weight` divided by the
-total eligible weight. A null weight excludes the item. The weights live in
-`public.items` and `list-items` omits them.
+The [gift selection](../../supabase/functions/_shared/repo/items.ts) ignores the price.
+An item with a null `drop_weight` cannot be a gift.
+For each other item, the probability is its positive weight divided by the sum of all positive weights.
+The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-In the [seeded catalog](../../supabase/seeds/items.sql),
-a banana costs 5 coins and a magnet is unavailable for purchase. Both have
-weight 2, so each has a 50% chance on a gift tile.
+In the [initial catalog](../../supabase/seeds/items.sql), a banana costs 5 coins.
+A player cannot buy a magnet. Each item has a weight of 2.
+Thus, each item has a probability of 50% on a gift tile.
 
-Each purchase or gift adds a separate copy to that player's inventory in
-that game. The copy has its own `id` and shares its `itemId` with other
-copies of the same catalog item. The API has no action to use an item.
-After a lost response, check the current state before retrying. A second
-request can buy another copy or take another turn.
+Each purchase or gift adds one copy to the inventory of the player in that game.
+Each copy has its own `id`. All copies of the same catalog item have the same `itemId`.
+The API has no operation to use an item.
+
+A second request can buy one more copy or use one more turn.
+If you do not receive a response, examine the current state before you send the request again.

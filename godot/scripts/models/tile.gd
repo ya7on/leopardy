@@ -1,6 +1,6 @@
 class_name Tile
 extends RefCounted
-## A tile on a game board.
+## The model gives the ID, position and kind of a board tile.
 
 var id: String
 var position: int

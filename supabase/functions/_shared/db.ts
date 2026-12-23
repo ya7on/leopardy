@@ -11,7 +11,7 @@ export interface QueryExecutor {
 
 let database: Database | undefined
 
-// Runs as the server role. Callers must scope queries to the verified user.
+// The connection uses the server role. Limit queries to the verified user.
 export function getDatabase(): Database {
   return database ??= new Database()
 }

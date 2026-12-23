@@ -1,10 +1,10 @@
 class_name SupabaseRealtime
 extends Node
-## Receives private Supabase Broadcast messages over one WebSocket.
+## This client receives private Supabase Broadcast messages on one WebSocket.
 
-## Emitted for each confirmed topic, including after reconnecting.
+## The client emits this signal for each topic confirmation, including those after reconnection.
 signal subscribed(topic: String)
-## Carries the subscribed topic and the event name and data sent by the backend.
+## The signal gives the topic and the event name and data from the server.
 signal broadcast_received(topic: String, event: String, payload: Dictionary)
 
 const HEARTBEAT_MS := 25000
@@ -62,7 +62,7 @@ func _process(_delta: float) -> void:
 			_retry("Connection closed")
 
 
-## Opens a connection for the signed-in session and joins all requested topics.
+## The client connects with the current session. It joins all requested topics.
 func start(topics: Array[String]) -> void:
 	stop()
 	_topics = topics
@@ -70,7 +70,7 @@ func start(topics: Array[String]) -> void:
 	set_process(true)
 
 
-## Closes the socket and cancels any scheduled reconnect.
+## The client closes the socket and cancels the next scheduled connection.
 func stop() -> void:
 	set_process(false)
 	if _socket:
@@ -113,7 +113,7 @@ func _heartbeat() -> void:
 
 
 func _send(topic: String, event: String, payload: Dictionary) -> bool:
-	# Each topic has at most one outstanding request per connection.
+	# Each connection permits only one pending request for each topic.
 	var message := {"topic": topic, "event": event, "payload": payload, "ref": topic}
 	if _socket.send_text(JSON.stringify(message)) != OK:
 		_retry("Failed to send " + event)

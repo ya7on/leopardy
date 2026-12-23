@@ -1,60 +1,66 @@
 # Godot client
 
-Players sign in, select a game and see the board as it was when they opened it.
-The [game API](../game/api.md) also supports dice rolls, purchases and inventory.
-The client has no controls for these actions and does not start a
-[Realtime](../../godot/scripts/supabase/realtime.gd) subscription.
+Players sign in, select a game and see the board at the time of selection.
+The [game API](../game/api.md) gives access to rolls, purchases and inventory.
+The client has no controls for these operations.
+It does not start a [Realtime](../../godot/scripts/supabase/realtime.gd) subscription.
 
 ## Screen flow
 
-[Main](../../godot/scripts/main.gd) switches screens using signals wired in
-[main.tscn](../../godot/scenes/main.tscn).
+[Main](../../godot/scripts/main.gd) changes screens in response to signals.
+The file [main.tscn](../../godot/scenes/main.tscn) specifies the signal connections.
 
-1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) tries to restore a
-   session before showing the email and password form. Both paths emit
-   `signed_in` on success.
-2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`
-   and builds one card per game in server order. The player can retry a failed
-   request. Selecting a card emits `game_selected` with the game ID.
-3. [GameScreen](../../godot/scripts/game/game_screen.gd) calls `get-game` and
-   `list-players` with the game ID, then `get-board` with the returned board ID.
-   Once all three requests succeed, it clears and repopulates the
-   [GameState](../../godot/scripts/game/game_state.gd) autoload and builds
-   the field. A failed request displays a localized alert and stops the game.
+1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) first tries to restore a session.
+   If the screen cannot restore the session, it shows the form for the email address and password.
+   The screen emits `signed_in` when it restores a session or the user signs in.
+2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`.
+   It makes one card for each game in the order that the server gives.
+   If the request fails, the player can try again.
+   When the player selects a card, the screen emits `game_selected` with the game ID.
+3. [GameScreen](../../godot/scripts/game/game_screen.gd) calls `get-game`, then `list-players`, with the game ID.
+   It calls `get-board` with the board ID from `get-game`.
+   After all three requests succeed, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
+   It loads the new data into the autoload and makes the field.
+   If a request fails, the screen shows a localized alert and stops the game.
 
-The [UI](../../godot/scripts/ui/ui.gd) autoload queues recoverable errors and
-keeps the spinner visible until all loading operations finish.
+The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
+It shows the spinner until the client completes all load operations.
 
 ## Session
 
-The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload shares one
-in-memory [session](../../godot/scripts/supabase/auth.gd) across screens.
-**Remember me** stores only the refresh token in plain text in `user://auth.token`.
-Restoring a session rotates the saved token. Rejection clears it, while a
-network failure preserves it for the next launch. A successful sign-in with the
-box unchecked clears any saved token. There is no background refresh or sign-out UI.
+The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.
+With **Remember me**, the client saves only the refresh token as plain text in `user://auth.token`.
+When the client restores the session, it replaces the saved token.
+
+If the server rejects the token, the client removes it.
+If the network fails, the client keeps the token for the next start.
+If sign-in succeeds without **Remember me**, the client removes the saved token.
+The client has no background refresh and no sign-out control.
 
 ## Board layout
 
-The [field scene](../../godot/scenes/game/game_screen.tscn) uses a `Path3D`
-curve for the road, tiles and pawns. The start is fixed. The finish follows
-the end of the curve. [Board](../../godot/scripts/models/board.gd) sets the
-step count to the highest tile position plus one, with a minimum of one.
-Tiles and pawns sit at their position times the curve length divided by the
-step count. Missing positions leave gaps.
+The [field scene](../../godot/scenes/game/game_screen.tscn) uses a `Path3D` curve for the road, tiles and pawns.
+The start stays in a fixed position. The finish moves with the end of the curve.
 
-`GameState.players` uses the in-game player ID as its key. Each
-[player](../../godot/scripts/models/player.gd) also carries the Auth user ID.
-Pawns at the same position overlap. Later changes to `GameState` do not move
-them. See [board assets](assets.md) for models and colors.
+[Board](../../godot/scripts/models/board.gd) adds one to the highest tile position to get the number of steps.
+The minimum is one step. The step length is the curve length divided by the number of steps.
+The distance of each tile or pawn from the start is its position multiplied by the step length.
+A position without a tile is a gap.
+
+The key in `GameState.players` is the player ID for that game.
+Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
+Pawns at the same position overlap. Subsequent changes to `GameState` do not move the pawns.
+The [asset guide](assets.md) gives the models and colors.
 
 ## Project files
 
-- Godot selects Russian or English from the system locale and falls back to
-  English. Edit [translations.csv](../../godot/translations/translations.csv),
-  let Godot reimport it and commit both generated `.translation` files with it.
-- Let Godot manage `.godot/`, `.uid` and `.import` files. Never edit them by hand.
-- Change [project.godot](../../godot/project.godot) only when the task requires
-  project settings or Input Map changes.
+Godot uses the system locale to select Russian or English. The fallback language is English.
 
-See [development](../development.md) for local setup and checks.
+1. Edit [translations.csv](../../godot/translations/translations.csv).
+2. Let Godot import the file again.
+3. Commit the CSV file with the two generated `.translation` files.
+
+Let Godot manage `.godot/`, `.uid` and `.import` files. Do not edit these files manually.
+Change [project.godot](../../godot/project.godot) only for necessary changes to project settings or the Input Map.
+
+For local setup and checks, refer to [Development](../development.md).

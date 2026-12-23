@@ -73,7 +73,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       await assertBroadcasts(db, `game:${gameId}`)
 
       await db.query("INSERT INTO public.tiles (board_id, position, kind) VALUES ($1, 17, 'bonus')", [boardId])
-      // Force the final turn increment to fail after the move and player broadcast.
+      // After the move and the player broadcast, make the final turn counter update fail.
       const maxTurn = 2_147_483_647
       await db.query('UPDATE public.games SET turn_number = $2 WHERE id = $1', [gameId, maxTurn])
       assert.equal((await roll()).status, 500)

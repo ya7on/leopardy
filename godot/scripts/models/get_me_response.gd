@@ -1,6 +1,6 @@
 class_name GetMeResponse
 extends RefCounted
-## The signed-in user's identity and grants.
+## The response contains the ID, roles and permissions of the current user.
 
 var id: String
 var roles: Array[String] = []

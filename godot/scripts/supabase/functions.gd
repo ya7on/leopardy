@@ -1,8 +1,8 @@
 class_name SupabaseFunctions
 extends RefCounted
-## Invokes Supabase Edge Functions.
+## This client calls Supabase Edge Functions.
 
 
-## Returns the function's data, error and HTTP status.
+## The result contains the data, error and HTTP status of the call.
 func invoke(function_name: String, body: Dictionary = {}) -> Dictionary:
 	return await Supabase.post("/functions/v1/" + function_name, body)

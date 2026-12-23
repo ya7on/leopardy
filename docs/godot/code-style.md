@@ -1,22 +1,33 @@
 # GDScript conventions
 
-Follow the [Godot style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html)
-and run the [script checks](../development.md#godot). Leopardy uses these conventions.
+Use the [Godot style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html).
+Do the [script checks](../development.md#godot).
 
-- Keep scenes in [scenes](../../godot/scenes/) and scripts in
-  [scripts](../../godot/scripts/), grouped by feature. Use `snake_case` for
-  files and directories and `PascalCase` for classes and nodes.
-- Prefer static types for parameters, return values and collections. Use
-  `:=` when the initializer makes the type clear. Give reusable types a
-  `class_name`, as in [Board](../../godot/scripts/models/board.gd).
-- Use short `##` comments to explain the purpose of classes, enums, signals
-  and public methods. See [SupabaseAuth](../../godot/scripts/supabase/auth.gd).
-- Prefer `@export` for scene dependencies and `@onready` for child nodes.
-  Group related exports with `@export_category`, as in
-  [Pawn](../../godot/scripts/game/pawn.gd).
-- Wire permanent scene signals in the [scene file](../../godot/scenes/main.tscn).
-  Connect temporary listeners and dynamically created nodes in code, as with
-  [game cards](../../godot/scripts/games/games_screen.gd). Connect each pair once.
-- Validate external input where it enters the client, as in the
-  [Realtime message parser](../../godot/scripts/supabase/realtime.gd).
-  Rely on established types and invariants inside the client.
+## Files and names
+
+- Put scenes in [scenes](../../godot/scenes/). Put scripts in [scripts](../../godot/scripts/).
+  Group the files in each directory by feature.
+- Use `snake_case` for files and directories. Use `PascalCase` for classes and nodes.
+
+## Types and comments
+
+- Where possible, use static types for parameters, return values and collections.
+- If the initializer makes the type clear, use `:=`.
+- Give each reusable type a `class_name`. For an example, refer to [Board](../../godot/scripts/models/board.gd).
+- Use short `##` comments to give the function of classes, enums, signals and public methods.
+  For examples, refer to [SupabaseAuth](../../godot/scripts/supabase/auth.gd).
+
+## Scenes and signals
+
+- Where possible, use `@export` for scene dependencies and `@onready` for child nodes.
+  Group related exports with `@export_category`. For an example, refer to [Pawn](../../godot/scripts/game/pawn.gd).
+- Connect permanent signals in the [scene file](../../godot/scenes/main.tscn).
+- Connect temporary listeners and dynamic nodes in code.
+  For an example, refer to [game cards](../../godot/scripts/games/games_screen.gd).
+  Connect each pair only one time.
+
+## Input
+
+Validate external input where the client receives it.
+For an example, refer to the [Realtime message parser](../../godot/scripts/supabase/realtime.gd).
+In the client, use the established types and invariants.
