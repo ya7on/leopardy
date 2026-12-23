@@ -6,6 +6,9 @@ extends Node3D
 @export var tile_scene: PackedScene
 @export var pawn_scene: PackedScene
 
+@export_category("Movement")
+@export var seconds_per_step := 0.3
+
 var _pawns: Dictionary[String, Pawn] = {}
 var _step: float
 
@@ -56,10 +59,21 @@ func close() -> void:
 
 func _on_player_updated(previous: Player, current: Player) -> void:
 	if previous == null:
-		var pawn: Pawn = pawn_scene.instantiate()
-		pawn.player_id = current.id
-		pawn.place_on_path(_curve, _step, current.position)
-		_pawns[current.id] = pawn
-		%Pawns.add_child(pawn)
+		_create_pawn(current)
 	elif previous.position != current.position:
-		_pawns[current.id].move_to(current.position)
+		_move_pawn(_pawns[current.id], previous.position, current.position)
+
+
+func _create_pawn(player: Player) -> void:
+	var pawn: Pawn = pawn_scene.instantiate()
+	pawn.player_id = player.id
+	pawn.position = _curve.sample_baked(_step * player.position)
+	_pawns[player.id] = pawn
+	%Pawns.add_child(pawn)
+
+
+func _move_pawn(pawn: Pawn, start: int, target: int) -> void:
+	var duration := absi(target - start) * seconds_per_step
+	var update_position := func(distance: float) -> void:
+		pawn.position = _curve.sample_baked(distance)
+	create_tween().tween_method(update_position, _step * start, _step * target, duration)
