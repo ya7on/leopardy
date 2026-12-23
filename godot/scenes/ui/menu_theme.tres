@@ -1,0 +1,12 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="1_cardboard"]
+
+[sub_resource type="StyleBoxTexture" id="Cardboard"]
+texture = ExtResource("1_cardboard")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[resource]
+MenuBackground/base_type = &"Panel"
+MenuBackground/styles/panel = SubResource("Cardboard")
