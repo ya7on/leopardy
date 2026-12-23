@@ -1,12 +1,46 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="1_cardboard"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/cream_paper/cream_paper.png" id="2_paper"]
 
 [sub_resource type="StyleBoxTexture" id="Cardboard"]
 texture = ExtResource("1_cardboard")
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxFlat" id="Shadow"]
+bg_color = Color(0.2, 0.15294118, 0.10980392, 0.25)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 4
+expand_margin_bottom = 2.0
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="Rounded"]
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="CreamPaper"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+texture = ExtResource("2_paper")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [resource]
 Cardboard/base_type = &"Panel"
 Cardboard/styles/panel = SubResource("Cardboard")
+Shadow/base_type = &"PanelContainer"
+Shadow/styles/panel = SubResource("Shadow")
+Rounded/base_type = &"PanelContainer"
+Rounded/styles/panel = SubResource("Rounded")
+CreamPaper/base_type = &"PanelContainer"
+CreamPaper/styles/panel = SubResource("CreamPaper")

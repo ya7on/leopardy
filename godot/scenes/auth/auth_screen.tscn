@@ -28,47 +28,54 @@ grow_horizontal = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Padding" type="MarginContainer" parent="Scroll"]
+[node name="Shadow" type="PanelContainer" parent="Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 6
+theme_type_variation = &"Shadow"
 
-[node name="Frame" type="PanelContainer" parent="Scroll/Padding"]
+[node name="Mask" type="PanelContainer" parent="Scroll/Shadow"]
+clip_children = 1
+layout_mode = 2
+theme_type_variation = &"Rounded"
+
+[node name="Frame" type="PanelContainer" parent="Scroll/Shadow/Mask"]
+layout_mode = 2
+theme_type_variation = &"CreamPaper"
+
+[node name="Form" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame"]
 layout_mode = 2
 
-[node name="Form" type="VBoxContainer" parent="Scroll/Padding/Frame"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Scroll/Padding/Frame/Form"]
+[node name="Title" type="Label" parent="Scroll/Shadow/Mask/Frame/Form"]
 layout_mode = 2
 text = "Leopardy"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Email" type="LineEdit" parent="Scroll/Padding/Frame/Form"]
+[node name="Email" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form"]
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "AUTH_EMAIL"
 virtual_keyboard_type = 5
 
-[node name="Password" type="LineEdit" parent="Scroll/Padding/Frame/Form"]
+[node name="Password" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form"]
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "AUTH_PASSWORD"
 secret = true
 virtual_keyboard_type = 6
 
-[node name="RememberMe" type="CheckBox" parent="Scroll/Padding/Frame/Form"]
+[node name="RememberMe" type="CheckBox" parent="Scroll/Shadow/Mask/Frame/Form"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 text = "AUTH_REMEMBER"
 
-[node name="LoginButton" type="Button" parent="Scroll/Padding/Frame/Form"]
+[node name="LoginButton" type="Button" parent="Scroll/Shadow/Mask/Frame/Form"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "AUTH_LOGIN"
 
-[connection signal="text_submitted" from="Scroll/Padding/Frame/Form/Email" to="." method="_submit" unbinds=1]
-[connection signal="text_submitted" from="Scroll/Padding/Frame/Form/Password" to="." method="_submit" unbinds=1]
-[connection signal="pressed" from="Scroll/Padding/Frame/Form/LoginButton" to="." method="_submit"]
+[connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Email" to="." method="_submit" unbinds=1]
+[connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Password" to="." method="_submit" unbinds=1]
+[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Form/LoginButton" to="." method="_submit"]
