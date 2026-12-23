@@ -96,6 +96,9 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 
+[sub_resource type="StyleBoxEmpty" id="Title"]
+content_margin_bottom = 12.0
+
 [resource]
 default_font = ExtResource("3_rubik")
 Control/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
@@ -132,6 +135,7 @@ LineEdit/styles/focus = SubResource("FieldFocus")
 Title/base_type = &"Label"
 Title/fonts/font = ExtResource("4_rubik_dirt")
 Title/font_sizes/font_size = 28
+Title/styles/normal = SubResource("Title")
 Logo/base_type = &"Label"
 Logo/fonts/font = ExtResource("5_black_ops_one")
 Logo/font_sizes/font_size = 128
