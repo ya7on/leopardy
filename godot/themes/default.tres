@@ -42,6 +42,7 @@ default_font = ExtResource("3_rubik")
 Control/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
 Title/base_type = &"Label"
 Title/fonts/font = ExtResource("4_rubik_dirt")
+Title/font_sizes/font_size = 28
 Cardboard/base_type = &"Panel"
 Cardboard/styles/panel = SubResource("Cardboard")
 Shadow/base_type = &"PanelContainer"
