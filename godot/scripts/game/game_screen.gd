@@ -11,7 +11,6 @@ extends Node3D
 ## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
-var _game_topic: String
 var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 
 @onready var _path: Path3D = $Path3D
@@ -22,8 +21,7 @@ var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 ## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
-	_game_topic = "game:" + game_id
-	Supabase.realtime.start([_game_topic])
+	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
 
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
@@ -64,16 +62,12 @@ func close() -> void:
 	pass
 
 
-func _on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
-	match topic:
-		_game_topic:
-			match event:
-				"player.updated":
-					var player := Player.from_data(
-						payload.get("player"), GameState.board.step_count
-					)
-					if player != null:
-						GameState.upsert_player(player)
+func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
+	match event:
+		"player.updated":
+			var player := Player.from_data(payload.get("player"), GameState.board.step_count)
+			if player != null:
+				GameState.upsert_player(player)
 
 
 func _on_player_updated(previous: Player, current: Player) -> void:
