@@ -7,7 +7,7 @@ Do not change the case of identifiers and string literals.
 ## Repository queries
 
 For each entity, keep queries, row types and input types in one [repository file](../../supabase/functions/_shared/repo/).
-Add a method only for a current caller.
+If the code does not call a method, do not add it.
 Import each repository as a namespace. For example, [get-me](../../supabase/functions/get-me/index.ts) uses `rbac`.
 
 - Use `db` of type `QueryExecutor` as the first parameter.
@@ -18,10 +18,10 @@ Import each repository as a namespace. For example, [get-me](../../supabase/func
 - For a scalar result, put the row type directly in `db.query()`.
   Return the value directly. For an example, refer to [isParticipant](../../supabase/functions/_shared/repo/players.ts).
 
-Select the prefix for a read from the result that the caller expects.
+For a read, select the prefix that agrees with the necessary result.
 The [tile queries](../../supabase/functions/_shared/repo/tiles.ts) show all three results.
 
-| Prefix | Return type | Action if no row matches |
+| Prefix | Return type | Result if the query returns no rows |
 | --- | --- | --- |
 | `get` | `Promise<T>` | Throw `NotFoundError` |
 | `find` | `Promise<T \| null>` | Return `null` |

@@ -8,14 +8,16 @@ Only the API gives access to rolls, purchases and inventory.
 ## Edge Functions
 
 1. Put the publishable key for the project in the `apikey` header.
-2. Put the bearer token of the user in the `Authorization` header.
-3. Send the JSON request to `POST /functions/v1/<function>`.
+2. Get the access token from the user session.
+3. Set the `Authorization` header to `Bearer <access_token>`.
+4. Set the `Content-Type` header to `application/json`.
+5. Send the JSON request to `POST /functions/v1/<function>`.
 
 All IDs are UUIDs. The server identifies the caller from the session.
 For all [functions](../../supabase/functions/) other than `get-me`, the caller must have the
 [`game.play` permission](../supabase/architecture.md#roles-and-permissions).
 
-For a request with `gameId`, the caller must also be a player in that game.
+For a request with `gameId`, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
 [Rolls and purchases](rules.md) are possible only in active games.
 
@@ -37,7 +39,7 @@ For equal values, the next key gives the sequence.
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 A game without a name has `name: null`. An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
-The value of `InventoryItem.playerId` is the `Player.id` in that game.
+The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 
 ## Errors
 
@@ -58,14 +60,14 @@ The `get-me` handler has no HTTP method check. The other eight handlers accept o
 
 [Realtime policies](../../supabase/migrations/20261219000000_realtime.sql) give clients read-only access to
 [events](../../supabase/functions/_shared/events.ts).
-A player with `game.play` can subscribe to `game:<gameId>` for that game.
+To subscribe to `game:<gameId>`, the caller must have `game.play` and be a player in the specified game.
 A user with a session can subscribe to `user:<userId>` without `game.play`.
-For this topic, `<userId>` must be the Auth user ID of that user.
+For this topic, `<userId>` must be the Auth user ID of the caller.
 
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
-| `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the roll that ends the game |
+| `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
 | `user:<userId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
 
 Players see player IDs, Auth user IDs, positions and balances.
@@ -73,4 +75,4 @@ Only the user who gets the copy receives the inventory data.
 Only the HTTP response includes the die value.
 
 After you connect again, get the game, players and inventory from the API.
-Each response gives the current data for that request. The API does not give a history of missed events.
+Each response gives the current data for one request. The API does not give a history of missed events.

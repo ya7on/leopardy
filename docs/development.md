@@ -11,12 +11,12 @@ It runs the two tools with `npx`.
    This command starts local Supabase and applies pending migrations and seeds.
 3. Open [project.godot](../godot/project.godot) in Godot.
 4. Press F5.
-5. Sign in locally with `admin@example.test` and the password `pass`.
+5. If the sign-in form opens, sign in with `admin@example.test` and the password `pass`.
 6. In **My games**, open **Тестовая игра**. The screen shows the board and your pawn.
 
 The [local account seed](../supabase/seeds/local-users.sql) runs independently of the [shared seeds](../supabase/config.toml).
 If the `player` role is missing, the next seed operation restores it.
-The seed keeps the existing credentials, player progress and game state.
+When you run the seed again, it does not change the credentials, player progress or game state.
 A completed game does not start again.
 
 F5 and debug exports use the `.debug` settings for local Supabase at `http://127.0.0.1:54321`.
@@ -28,8 +28,9 @@ Users can read the exported settings. Keep secret keys and service role keys out
 Run commands from the repository root with Docker in operation.
 Select the checks for the change.
 
-[CI](../.github/workflows/ci.yml) runs the `godot` and `supabase` jobs in parallel for pull requests, pushes to `main` and manual runs.
-A new push to `main` cancels a run in progress for a previous push to that branch.
+[CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `main` and manual runs.
+The `godot` and `supabase` jobs run independently of each other.
+A new push to `main` cancels a run in progress for a previous push to the same branch.
 For pull requests and manual runs, each workflow run has a different concurrency group.
 These runs do not cancel each other.
 
@@ -56,15 +57,21 @@ godot --headless --path godot --export-release HTML5
 
 #### Manual sign-in test
 
-1. Try an incorrect password. The client shows a recoverable error.
-2. Try the local credentials. The client shows the list of games.
-3. For a test of the Russian UI, run `godot --path godot --language ru`.
+For this test, use a local client with no saved refresh token.
+Make sure that local Supabase is in operation.
+
+1. For the Russian UI, run `godot --path godot --language ru`.
+   For the English UI, run `godot --path godot --language en`.
+2. Enter `admin@example.test` in the email field.
+3. Try an incorrect password. The client shows a recoverable error.
+4. Close the error message.
+5. Sign in with the password `pass`. The client shows the list of games.
 
 ### Documentation
 
 Compare descriptions and commands with their sources.
 Examine relative links and heading anchors.
-After a file move, also examine the links to that file.
+After a file move, also examine the links to the file at its new location.
 
 ## Preview the Web build
 
@@ -80,20 +87,20 @@ python3 -m http.server 5173 --bind 127.0.0.1 --directory godot/build/web
 
 Open the [local preview](http://127.0.0.1:5173/).
 After a change to project settings, make a new build.
-Use different origins for debug and release builds to keep saved sessions apart.
+Use different origins for debug and release builds. Then the two builds do not share saved sessions.
 
 ## Deployment
 
 Only pushes to `main` publish the game to [GitHub Pages](https://ya7on.github.io/leopardy/).
 The `godot` job uploads the HTML5 release.
-After the two checks give satisfactory results, the `deploy` job uses the `game` environment to publish that build.
+After the two checks give satisfactory results, the `deploy` job uses the `game` environment to publish this build.
 
 If you run the workflow again for a previous push to `main`, it can cancel a subsequent run.
-It can also publish the build from that previous push.
+It can also publish the build from the same push.
 To try the deployment again, start the `deploy` job again for the last push to `main`.
-If the artifact expired, run the full workflow again.
+If the artifact is expired, run the full workflow again.
 
-Supabase has a different deployment procedure.
+### Deploy Supabase
 
 1. In the [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), set the working directory to the repository root.
 2. Enable production deployment from `main`.
@@ -102,5 +109,8 @@ Supabase has a different deployment procedure.
 5. Create accounts with confirmed email addresses.
 6. Examine the [role and permission assignments](supabase/architecture.md#roles-and-permissions).
 
-For game access, the `player` role must give the account the `game.play` permission.
-If this assignment is missing, the [role seed](../supabase/seeds/rbac.sql) adds it.
+The [role seed](../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission.
+It does not give a user a role or add a user to a game.
+
+For game access, give the user the `player` role in `private.user_roles`.
+For each applicable game, add the user to `public.players`.

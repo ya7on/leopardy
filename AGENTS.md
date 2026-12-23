@@ -1,8 +1,9 @@
-# Working on Leopardy
+# Instructions for Leopardy
 
 ## Before editing
 
-- Discuss questions and proposals. Do not change the code without a clear instruction from the user to make that change.
+- Give the user your questions and recommendations. Examine the response.
+  Without a clear instruction from the user, do not change the code.
 - First, find an example in the code for the same type of task. Use the same method.
 - If there is no example, stop before you write code.
   If a different method is necessary, stop before you write code.
@@ -11,7 +12,7 @@
   When you stop, give the cause of the problem. Compare the alternatives. Recommend one alternative.
   Wait for the decision of the user. Obey this rule for small changes also.
 - Get approval before you add a dependency or make an important change to the architecture.
-- Keep modules small. Use the simplest solution for the current task.
+- Keep modules small. Use the solution with the minimum complexity for this task.
   Give other recommendations in a different section.
 - Write documentation, comments and identifiers in English. Keep the UI available in Russian and English.
 - For documentation and code comments, use the [ASD-STE100 Issue 9 skill](.agents/skills/asd-ste100/SKILL.md).
@@ -43,15 +44,16 @@ Change only the applicable sections. Keep the scope and the level of detail of t
   For Supabase changes, run `make check` from the repository root.
   If only the documentation changes, examine the content and the links.
 - Keep one active branch and one pull request (PR) for each conversation.
-  Push subsequent changes to that branch. Update the PR title and description as necessary.
-  Start a new branch and PR only after the previous PR closes or merges.
-  You can also do this if the user clearly tells you to do so.
-- After the checks give satisfactory results, make focused commits with Conventional Commits. Push the commits.
+  Push subsequent changes to this branch. Update the PR title and description as necessary.
+  If the last PR is open, do not start a new branch or PR without a clear user instruction.
+- After the checks give satisfactory results, make commits with Conventional Commits.
+  Keep only related changes in each commit. Push the commits.
   Open the PR with the “Ready for review” status. Include a summary of the changes and checks.
 - Give the PR link immediately. Do not wait for CI. Do not poll CI.
   Do not set reminders. Do not schedule a new task.
   If you do not receive a CI failure event, do not continue automatically.
-- Merge or enable auto-merge only if the user clearly tells you to do so. Before the merge, make sure that all CI checks have satisfactory results.
+- Without a clear instruction from the user, do not merge or enable auto-merge.
+  Before the merge, make sure that all CI checks have satisfactory results.
   If the user tells you to merge during CI, make sure that auto-merge waits for the necessary checks.
   If it does, use GitHub auto-merge.
-  Update the branch from `main` only when necessary.
+  Only when necessary, update the branch from `main`.

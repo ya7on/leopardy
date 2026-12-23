@@ -4,14 +4,14 @@ The first player at the finish wins. The die value can be equal to or more than 
 Each account can have only one player in each game.
 Each player starts at position 0 with no coins.
 
-The game starts at `startsAt`. From that time, the game is active while `finishedAt` is `null`.
+The game starts at `startsAt`. From this time, the game is active while `finishedAt` is `null`.
 
 ## Turns and movement
 
 Only the current player can roll the die. In the [response from `list-players`](api.md), the index of this player is
 `turnNumber % players.length`. The initial value of `turnNumber` is zero.
 The server adds 1 to this value for each completed roll. This includes the last roll of the game.
-In a game with one player, that player has all the turns.
+In a game with one player, this player has all the turns.
 
 The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1, 2 or 3.
 It adds this value to the position of the player.
@@ -24,7 +24,7 @@ Only the position at the end of the move has an effect.
 | `bonus` | The player gets 5 coins. |
 | `penalty` | The server subtracts 5 coins. If the result is less than 0, the server sets the balance to 0. |
 | `gift` | If one or more items are available as gifts, the player gets one random item. The balance stays the same. |
-| Gap between tiles | The turn ends without a tile effect. |
+| Position before the finish with no tile | The player completes the turn without a tile effect. |
 | Finish | The player stops at the finish. The server sets `finishedAt`. The game stops for all players. |
 
 The finish is one step after the highest tile position.
@@ -51,7 +51,7 @@ In the [initial catalog](../../supabase/seeds/items.sql), the price of a banana 
 A player cannot buy a magnet. Each item has a weight of 2.
 Thus, each item has a probability of 50% on a gift tile.
 
-Each purchase or gift adds one copy to the inventory of the player in that game.
+Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
 The API has no operation to use an item.
 

@@ -26,7 +26,7 @@ The inherited scenes use the node name and index for material overrides.
 
 | Model | Mesh sequence | Material overrides |
 | --- | --- | --- |
-| `tile.glb` | `Rim`, `Face` | [Tile](../../godot/scenes/game/tile.tscn) uses a shared white rim. Each face has a different material instance. |
+| `tile.glb` | `Rim`, `Face` | All [tiles](../../godot/scenes/game/tile.tscn) use the same material for the rim. Each tile has a different material instance for the face. |
 | `pawn.glb` | `Base`, `Body`, `Head` | [Classic](../../godot/scenes/game/shapes/classic.tscn) uses one material for all parts of one pawn. |
 
 In the **Appearance** settings of the tile root, set the color for each tile type.

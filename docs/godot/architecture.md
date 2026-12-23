@@ -46,10 +46,11 @@ The start stays in a fixed position. The finish moves with the end of the curve.
 
 [Board](../../godot/scripts/models/board.gd) adds one to the highest tile position to get the number of steps.
 The minimum is one step. The step length is the curve length divided by the number of steps.
-The distance of each tile or pawn from the start is its position multiplied by the step length.
+For each tile or pawn, the client multiplies its position by the step length.
+It uses the result as the offset for `Curve3D.sample_baked()`.
 A position without a tile is a gap.
 
-The key in `GameState.players` is the player ID for that game.
+The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
 Pawns at the same position have the same location on the board. Subsequent changes to `GameState` do not move the pawns.
 The [asset guide](assets.md) gives the models and colors.

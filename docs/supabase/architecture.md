@@ -8,21 +8,24 @@ Keep the `private` schema out of the Data API.
 
 ## Roles and permissions
 
-Sign-in gives the user no roles. Two tables control access.
-
-- The table `private.user_roles` connects a user to a role.
-  To give the user a role, add a row with the Auth UUID in `user_id` and `player` in `role`.
-  To remove the role from that user, delete that row.
-- The [role seed](../../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission in `private.role_permissions`.
-  If you delete this pair, the role does not give this permission. Users keep the role.
+Sign-in gives the user no roles. The table `private.user_roles` connects a user to a role.
+The [role seed](../../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission in `private.role_permissions`.
+If you delete this pair, the role does not give this permission. Users keep the role.
 
 The function `get-me` returns the current roles and permissions of the caller.
 For each game request, [withPermission](../../supabase/functions/_shared/middlewares/with-permission.ts)
 does a database check for `game.play`. The next request uses the new permissions. The user can keep the same token.
 
 Users share the boards and the item catalog.
-For access to a game and its players, the caller must also be a player in that game.
+For access to a game and its players, the caller must also be a player in the specified game.
 [Private broadcasts](../game/api.md#private-broadcasts) have different rules for game events and user events.
+
+### Give or remove the player role
+
+To give a user the `player` role, add a row to `private.user_roles`.
+Use the Auth UUID in `user_id` and `player` in `role`.
+
+To remove the role from this user, delete the row for this user and role.
 
 ## Ownership and writes
 
@@ -30,7 +33,7 @@ Row-level security does not always prevent access from server connections.
 
 1. Get the ID of the caller from the verified `userClaims.id`. Do not use an owner ID from the request body.
 2. In SQL, use the `user_id` of the caller as the filter for reads and updates of user-owned rows.
-3. Get IDs for related reads, writes and broadcasts from those results.
+3. Get IDs for related reads, writes and broadcasts from these results.
 
 ### Updates with a primary key
 
@@ -40,7 +43,7 @@ For an update to a user-owned row with only the primary key, all three condition
 | --- | --- |
 | User filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller as the filter. |
 | Lock | The query locked the row in the same transaction. |
-| Key | The update uses the primary key from that query. |
+| Key | The update uses the primary key from this query. |
 
 For example, [buy-item](../../supabase/functions/buy-item/index.ts) locks the player row for the caller in the specified game.
 Then it uses the player ID to subtract coins and add the item.
@@ -50,7 +53,7 @@ Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
 
 The [schema](../../supabase/migrations/20261217000000_games.sql) sets only the initial timestamp.
-If a row has an `updated_at` field, set it explicitly for each update.
+If a row has an `updated_at` field, set its value in each `UPDATE` statement.
 
 ## Database and errors
 
