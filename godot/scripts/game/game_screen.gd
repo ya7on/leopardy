@@ -11,6 +11,7 @@ extends Node3D
 ## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
+var _game_topic: String
 var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 
 @onready var _path: Path3D = $Path3D
@@ -21,7 +22,8 @@ var _pawn_followers: Dictionary[String, PathFollow3D] = {}
 ## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
-	Supabase.realtime.start(["game:" + game_id])
+	_game_topic = "game:" + game_id
+	Supabase.realtime.start([_game_topic])
 	await Supabase.realtime.subscribed
 
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
@@ -63,23 +65,15 @@ func close() -> void:
 
 
 func _on_broadcast_received(topic: String, event: String, payload: Dictionary) -> void:
-	if topic != "game:" + GameState.game.id or event != "player.updated":
-		return
-
-	var data: Variant = payload.get("player")
-	if not data is Dictionary or not data.get("id") is String or data.id.is_empty():
-		return
-	if not data.get("userId") is String or data.userId.is_empty():
-		return
-	if not _is_valid_count(data.get("position")) or not _is_valid_count(data.get("coins")):
-		return
-	if data.position > GameState.board.step_count:
-		return
-	GameState.upsert_player(Player.new(data))
-
-
-func _is_valid_count(value: Variant) -> bool:
-	return (value is float or value is int) and value >= 0 and value == int(value)
+	match topic:
+		_game_topic:
+			match event:
+				"player.updated":
+					var player := Player.from_data(
+						payload.get("player"), GameState.board.step_count
+					)
+					if player != null:
+						GameState.upsert_player(player)
 
 
 func _on_player_updated(previous: Player, current: Player) -> void:
