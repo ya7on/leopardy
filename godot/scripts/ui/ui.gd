@@ -16,7 +16,7 @@ func show_error(message: String) -> void:
 	_show_next()
 
 
-## The UI shows the spinner while the load count is more than 0.
+## This method adds 1 to the load count and shows the spinner.
 func show_loading() -> void:
 	_loading_count += 1
 	loading.show()

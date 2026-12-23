@@ -3,8 +3,8 @@
 ; The function of some parameters is not clear.
 ;
 ; Format:
-;   [section] ; section goes between []
-;   param=value ; assign values to parameters
+;   [section] ; Put the section name between the brackets.
+;   param=value ; Set the parameter to the specified value.
 
 config_version=5
 

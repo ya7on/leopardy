@@ -1,10 +1,11 @@
 class_name SupabaseRealtime
 extends Node
-## This client receives private Supabase Broadcast messages on one WebSocket.
+## This client uses one WebSocket to receive private messages from Supabase Broadcast.
 
-## The client emits this signal for each confirmed join, also after reconnection.
+## The client emits this signal each time the server accepts a join, also after reconnection.
 signal subscribed(topic: String)
-## The signal gives the topic and the event name and data from the server.
+## The client emits this signal when it receives a broadcast with a string event name
+## and a dictionary payload. The signal gives the topic, event name and data.
 signal broadcast_received(topic: String, event: String, payload: Dictionary)
 
 const HEARTBEAT_MS := 25000
@@ -62,7 +63,8 @@ func _process(_delta: float) -> void:
 			_retry("Connection closed")
 
 
-## The client connects with the current session. It joins all requested topics.
+## If a socket is open, the client closes it. It tries to join each topic with the current session.
+## The client emits [signal subscribed] for each topic after the server accepts the join.
 func start(topics: Array[String]) -> void:
 	stop()
 	_topics = topics

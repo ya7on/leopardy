@@ -1,6 +1,6 @@
 class_name Player
 extends RefCounted
-## The model contains the public data for one player in one game.
+## The model gives the player ID, Auth user ID, position and coins of one player in one game.
 
 var id: String
 var user_id: String

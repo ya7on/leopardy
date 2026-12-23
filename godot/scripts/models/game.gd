@@ -1,6 +1,6 @@
 class_name Game
 extends RefCounted
-## The game uses UTC. An empty string indicates a missing name or finish time.
+## The game uses UTC. The model uses an empty string for a missing name or finish time.
 
 var id: String
 var board_id: String

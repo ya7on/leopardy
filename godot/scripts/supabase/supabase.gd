@@ -27,7 +27,7 @@ func _ready() -> void:
 	add_child(realtime)
 
 
-## The client sends JSON. If a session exists, the request includes the access token.
+## The client sends JSON. If there is a session, the request includes the access token.
 func post(path: String, body: Dictionary) -> Dictionary:
 	var headers := PackedStringArray(
 		["Content-Type: application/json", "apikey: " + _publishable_key]

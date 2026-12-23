@@ -1,6 +1,6 @@
 class_name TokenStorage
 extends RefCounted
-## This class saves the refresh token for the next sign-in.
+## This class controls access to the refresh token on disk.
 
 const TOKEN_PATH := "user://auth.token"
 
@@ -12,14 +12,15 @@ static func load_token() -> String:
 	return FileAccess.get_file_as_string(TOKEN_PATH)
 
 
-## After sign-in or token rotation, the method saves the new token.
+## This method tries to save the refresh token. If it cannot save the token, it gives a warning.
 static func save_token(token: String) -> void:
 	var file := FileAccess.open(TOKEN_PATH, FileAccess.WRITE)
 	if not file or not file.store_string(token):
 		push_warning("Could not save the refresh token.")
 
 
-## If a saved token exists, the method removes it.
+## If there is a saved token, this method tries to remove it.
+## If it cannot remove the token, it gives a warning.
 static func clear_token() -> void:
 	if FileAccess.file_exists(TOKEN_PATH) and DirAccess.remove_absolute(TOKEN_PATH) != OK:
 		push_warning("Could not remove the refresh token.")

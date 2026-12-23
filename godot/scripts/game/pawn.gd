@@ -1,6 +1,6 @@
 class_name Pawn
 extends Node3D
-## When the pawn enters the board, the player ID sets its shape and color.
+## In [code]_ready()[/code], the pawn uses the player ID to select its shape and color.
 
 @export_category("Appearance")
 @export var shapes: Array[PackedScene]
