@@ -69,19 +69,15 @@ func _create_pawn(player: Player) -> void:
 
 func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
-	create_tween().tween_property(follower, "progress_ratio", _progress_ratio(target), duration)
+	var ratio := float(target) / GameState.board.step_count
+	create_tween().tween_property(follower, "progress_ratio", ratio, duration)
 
 
 func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
 	var follower := PathFollow3D.new()
 	follower.rotation_mode = PathFollow3D.ROTATION_NONE
-	follower.cubic_interp = false
 	follower.loop = false
 	_path.add_child(follower)
-	follower.progress_ratio = _progress_ratio(board_position)
+	follower.progress_ratio = float(board_position) / GameState.board.step_count
 	follower.add_child(model)
 	return follower
-
-
-func _progress_ratio(board_position: int) -> float:
-	return float(board_position) / GameState.board.step_count
