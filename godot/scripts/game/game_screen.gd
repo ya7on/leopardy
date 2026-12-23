@@ -6,6 +6,11 @@ extends Node3D
 @export var tile_scene: PackedScene
 @export var pawn_scene: PackedScene
 
+var _pawns: Dictionary[String, Pawn] = {}
+var _step: float
+
+@onready var _curve: Curve3D = $Path3D.curve
+
 
 ## Loads the game before showing the field. A failed request stops the game.
 func open(game_id: String) -> void:
@@ -28,22 +33,17 @@ func open(game_id: String) -> void:
 	GameState.clear()
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data))
-	for entry in players.data.players:
-		GameState.upsert_player(Player.new(entry))
 
-	var curve: Curve3D = $Path3D.curve
-	var step := curve.get_baked_length() / GameState.board.step_count
+	_step = _curve.get_baked_length() / GameState.board.step_count
 	for entry in GameState.board.tiles:
 		var tile: TileView = tile_scene.instantiate()
 		tile.kind = entry.kind
-		tile.position = curve.sample_baked(step * entry.position)
+		tile.position = _curve.sample_baked(_step * entry.position)
 		%Tiles.add_child(tile)
 
-	for player in GameState.players.values():
-		var pawn: Pawn = pawn_scene.instantiate()
-		pawn.player_id = player.id
-		pawn.position = curve.sample_baked(step * player.position)
-		%Pawns.add_child(pawn)
+	GameState.player_updated.connect(_on_player_updated)
+	for entry in players.data.players:
+		GameState.upsert_player(Player.new(entry))
 
 	UI.hide_loading()
 	show()
@@ -52,3 +52,14 @@ func open(game_id: String) -> void:
 ## Reserved for leaving the game.
 func close() -> void:
 	pass
+
+
+func _on_player_updated(previous: Player, current: Player) -> void:
+	if previous == null:
+		var pawn: Pawn = pawn_scene.instantiate()
+		pawn.player_id = current.id
+		pawn.place_on_path(_curve, _step, current.position)
+		_pawns[current.id] = pawn
+		%Pawns.add_child(pawn)
+	elif previous.position != current.position:
+		_pawns[current.id].move_to(current.position)
