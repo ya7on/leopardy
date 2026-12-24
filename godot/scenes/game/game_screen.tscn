@@ -7,12 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/wood/wood.png" id="5_wood"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
-[ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="8_pawn"]
-
-[sub_resource type="Environment" id="Environment_board"]
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.44
+[ext_resource type="PackedScene" path="res://scenes/game/pawn_follower.tscn" id="8_follower"]
 
 [sub_resource type="StandardMaterial3D" id="Material_table"]
 albedo_texture = ExtResource("5_wood")
@@ -33,17 +28,7 @@ texture_filter = 0
 [node name="GameScreen" type="Node3D"]
 script = ExtResource("1_game")
 tile_scene = ExtResource("2_tile")
-pawn_scene = ExtResource("8_pawn")
-
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 22, 22)
-rotation_degrees = Vector3(-45, 0, 0)
-keep_aspect = 0
-environment = SubResource("Environment_board")
-v_offset = 0.22
-projection = 1
-size = 23.0
-far = 62.0
+pawn_follower_scene = ExtResource("8_follower")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -125, 0)
