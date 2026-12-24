@@ -2,7 +2,7 @@
 
 After sign-in, the client requests the list of games for the user.
 When the user selects a game, the client subscribes to [Realtime](../../godot/scripts/supabase/realtime.gd).
-Then the client shows the data from three requests.
+Then the client gets the data from three requests.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
 The client has no controls for these operations.
@@ -53,6 +53,8 @@ If the client cannot save or remove a token, it gives a warning.
 The client has no background refresh and no sign-out control.
 
 ## Board layout
+
+The field scene has no `Camera3D`. Without an active camera, the client does not show the field.
 
 [Board](../../godot/scripts/models/board.gd) keeps the tiles and [curve points](../../godot/scripts/models/curve_point.gd) from `get-board`.
 Each point has a position and two offsets to its control points.

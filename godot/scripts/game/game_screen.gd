@@ -1,6 +1,6 @@
 class_name GameScreen
 extends Node3D
-## This screen loads the selected game and shows the field.
+## This screen makes the field for the selected game.
 ## When the position of a player changes, the screen moves the pawn along the road.
 
 @export_category("Board")
