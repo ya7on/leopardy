@@ -49,6 +49,10 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
+	if not _pawn_followers.is_empty():
+		_turn_camera(GameState.game.turn_number).make_current()
+		GameState.game_updated.connect(_on_game_updated)
+
 	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 	UI.hide_loading()
 	show()
@@ -80,6 +84,17 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":
 			GameState.update_game(Game.new(payload.game))
+
+
+func _turn_camera(turn_number: int) -> Camera3D:
+	var followers := _pawn_followers.values()
+	return followers[turn_number % followers.size()].camera
+
+
+func _on_game_updated(previous: Game, current: Game) -> void:
+	if previous.turn_number != current.turn_number:
+		var camera := _turn_camera(current.turn_number)
+		_queue_animation(CameraUtils.transition_to.bind(camera))
 
 
 func _on_player_updated(previous: Player, current: Player) -> void:
