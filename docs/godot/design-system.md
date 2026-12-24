@@ -12,6 +12,6 @@
 
 ## Fonts
 
-- Rubik Medium
+- Rubik
 - Rubik Dirt
 - Londrina Solid
