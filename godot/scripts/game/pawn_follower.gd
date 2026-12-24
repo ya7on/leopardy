@@ -4,4 +4,4 @@ extends PathFollow3D
 
 @export var pawn: Pawn
 
-@onready var camera: Camera3D = $Camera3D
+@onready var camera: Camera3D = $CameraAnchor/Camera3D

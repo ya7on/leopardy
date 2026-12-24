@@ -73,9 +73,12 @@ The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
 Before `GameScreen` loads the players into `GameState`, it connects `_on_player_updated()` to `GameState.player_updated`.
 For each new player ID, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
-Its `PathFollow3D` node moves the pawn and its `Camera3D` together.
-The camera points down at the pawn and keeps the same direction along the path.
 Pawns at the same position have the same location on the board.
+
+The `PathFollow3D` node turns the pawn on the Y axis along the curve.
+`RemoteTransform3D` sets only the global position of `CameraAnchor`.
+With `top_level` set to `true`, `CameraAnchor` does not turn with the pawn.
+Its `Camera3D` keeps the same offset from the pawn and points down at it.
 
 When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()` with the player from the event.
 This method keeps the new player data and emits `player_updated`.
