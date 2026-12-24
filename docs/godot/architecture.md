@@ -37,6 +37,9 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
 It shows the spinner until the client completes all load operations.
 
+The `transition_to(target)` method of the [CameraUtils](../../godot/scripts/utils/camera.gd) autoload moves the view between perspective cameras.
+It uses a temporary camera for 0.5 seconds.
+
 ## Session
 
 The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.
