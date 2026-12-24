@@ -51,13 +51,10 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
-	if GameState.players.is_empty():
-		_roll_button.disabled = true
-	else:
-		var player_id := _turn_player_id(GameState.game.turn_number)
-		_update_roll_button(player_id)
-		_pawn_followers[player_id].camera.make_current()
-		GameState.game_updated.connect(_on_game_updated)
+	var player_id := _turn_player_id(GameState.game.turn_number)
+	_update_roll_button(player_id)
+	_pawn_followers[player_id].camera.make_current()
+	GameState.game_updated.connect(_on_game_updated)
 
 	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 	var starts_at := Time.get_unix_time_from_datetime_string(GameState.game.starts_at)
