@@ -51,8 +51,12 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
-	if not GameState.players.is_empty():
-		_turn_camera(GameState.game.turn_number).make_current()
+	if GameState.players.is_empty():
+		_roll_button.disabled = true
+	else:
+		var player_id := _turn_player_id(GameState.game.turn_number)
+		_update_roll_button(player_id)
+		_pawn_followers[player_id].camera.make_current()
 		GameState.game_updated.connect(_on_game_updated)
 
 	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
@@ -74,9 +78,11 @@ func _roll_dice() -> void:
 		return
 
 	_roll_button.disabled = true
-	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
-	_roll_button.disabled = false
+	var game := GameState.game
+	var result := await Supabase.functions.invoke("roll-dice", {"gameId": game.id})
 	if result.error != null:
+		if GameState.game == game:
+			_roll_button.disabled = false
 		UI.show_error("GAME_ROLL_FAILED")
 
 
@@ -103,15 +109,23 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.update_game(Game.new(payload.game))
 
 
-func _turn_camera(turn_number: int) -> Camera3D:
+func _turn_player_id(turn_number: int) -> String:
 	var player_ids := GameState.players.keys()
-	var player_id: String = player_ids[turn_number % player_ids.size()]
-	return _pawn_followers[player_id].camera
+	return player_ids[turn_number % player_ids.size()]
+
+
+func _update_roll_button(player_id: String) -> void:
+	_roll_button.disabled = (
+		not GameState.game.finished_at.is_empty()
+		or GameState.players[player_id].user_id != Supabase.auth.session.user.id
+	)
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
+	var player_id := _turn_player_id(current.turn_number)
+	_update_roll_button(player_id)
 	if previous.turn_number != current.turn_number:
-		var camera := _turn_camera(current.turn_number)
+		var camera := _pawn_followers[player_id].camera
 		_queue_animation(CameraUtils.transition_to.bind(camera))
 
 

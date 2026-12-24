@@ -36,9 +36,16 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
 This check occurs only one time.
-When the **Roll the die** button emits `pressed`, the screen sends a `roll-dice` request with the game ID.
-The screen disables the button until the client completes the request.
+
+Only the current player can use the **Roll the die** button.
+The screen compares the user ID of this player with the user ID in the session.
+It does this when the screen opens and after each `game_updated` signal.
+After the last roll, the button stays disabled.
+
+When the button emits `pressed`, the screen disables it and sends a `roll-dice` request with the game ID.
+An HTTP 200 response has no effect on the button.
 If the request returns an error, the screen shows a localized message.
+If the game data did not change during the request, the player can try again.
 The screen uses the `player.updated` event to move the pawn.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
