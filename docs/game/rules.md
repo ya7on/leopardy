@@ -4,7 +4,9 @@ The first player at the finish wins. The die value can be equal to or more than 
 Each account can have only one player in each game.
 Each player starts at position 0 with no coins.
 
-The game starts at `startsAt`. From this time, the game is active while `finishedAt` is `null`.
+Before the start of the game, `startedAt` is `null`.
+When the game starts, `startedAt` gives the start time.
+The game is active when `startedAt` is not `null` and `finishedAt` is `null`.
 
 ## Turns and movement
 

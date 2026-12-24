@@ -12,22 +12,21 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
     assert.equal((await request(path, {}, token, 'PUT')).status, 400)
 
     const boardId = crypto.randomUUID()
-    const upcoming = crypto.randomUUID()
-    const active = crypto.randomUUID()
+    const [active, prepared] = [crypto.randomUUID(), crypto.randomUUID()].sort()
     const finished = crypto.randomUUID()
     const other = crypto.randomUUID()
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString()
-    const yesterday = new Date(Date.now() - 86_400_000).toISOString()
-    const past = '2020-01-01T00:00:00.000Z'
+    const activeStart = '2020-01-05T00:00:00.000Z'
+    const finishedStart = '2020-01-03T00:00:00.000Z'
+    const finishedAt = '2020-01-04T00:00:00.000Z'
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, name, starts_at, finished_at, turn_number) VALUES
-          ($1, $5, 'Active', $6, NULL, 2),
-          ($2, $5, NULL, $7, NULL, DEFAULT),
-          ($3, $5, 'Finished', $8, $6, 6),
-          ($4, $5, 'Other', $6, NULL, DEFAULT)
-      `, [active, upcoming, finished, other, boardId, yesterday, tomorrow, past])
+        INSERT INTO public.games (id, board_id, name, created_at, started_at, finished_at, turn_number) VALUES
+          ($2, $5, NULL, '2020-01-01', NULL, NULL, DEFAULT),
+          ($1, $5, 'Active', '2020-01-01', $6, NULL, 2),
+          ($3, $5, 'Finished', '2020-01-02', $7, $8, 6),
+          ($4, $5, 'Other', NOW(), NULL, NULL, DEFAULT)
+      `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
       assert.equal(empty.status, 200)
@@ -35,16 +34,22 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
 
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $4), ($2, $4), ($3, $4), ($1, $5)
-      `, [active, upcoming, finished, id, otherId])
+      `, [active, prepared, finished, id, otherId])
       const response = await list()
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         games: [
-          { id: upcoming, boardId, name: null, turnNumber: 0, startsAt: tomorrow, finishedAt: null },
-          { id: active, boardId, name: 'Active', turnNumber: 2, startsAt: yesterday, finishedAt: null },
-          { id: finished, boardId, name: 'Finished', turnNumber: 6, startsAt: past, finishedAt: yesterday },
+          { id: finished, boardId, name: 'Finished', turnNumber: 6, startedAt: finishedStart, finishedAt },
+          { id: active, boardId, name: 'Active', turnNumber: 2, startedAt: activeStart, finishedAt: null },
+          { id: prepared, boardId, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
         ],
       })
+
+      await db.query('UPDATE public.games SET started_at = NOW(), updated_at = NOW() WHERE id = $1', [prepared])
+      const afterStart = await list()
+      assert.equal(afterStart.status, 200)
+      assert.equal(afterStart.body.games[2].id, prepared)
+      assert.ok(afterStart.body.games[2].startedAt)
 
       await db.query('DELETE FROM private.user_roles WHERE user_id = $1', [id])
       assert.equal((await list()).status, 403)

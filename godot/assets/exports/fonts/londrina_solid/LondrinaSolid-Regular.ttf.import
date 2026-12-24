@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bwoeu5oha37i5"
-path="res://.godot/imported/BlackOpsOne-Regular.ttf-6063da7127c7ca35cb0a911b17fec3e3.fontdata"
+uid="uid://bv0u6ty6xbfxf"
+path="res://.godot/imported/LondrinaSolid-Regular.ttf-738b0b0ab060acea6511fe7a6885c85c.fontdata"
 
 [deps]
 
-source_file="res://assets/exports/fonts/black_ops_one/BlackOpsOne-Regular.ttf"
-dest_files=["res://.godot/imported/BlackOpsOne-Regular.ttf-6063da7127c7ca35cb0a911b17fec3e3.fontdata"]
+source_file="res://assets/exports/fonts/londrina_solid/LondrinaSolid-Regular.ttf"
+dest_files=["res://.godot/imported/LondrinaSolid-Regular.ttf-738b0b0ab060acea6511fe7a6885c85c.fontdata"]
 
 [params]
 

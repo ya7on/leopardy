@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(18);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -13,18 +13,30 @@ VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board', '[{"kind":"bonus
   {"position":[0,0,0],"in":[0,0,0],"out":[1,0,0]},
   {"position":[3,0,0],"in":[-1,0,0],"out":[0,0,0]}
 ]');
-SELECT throws_ok($$INSERT INTO public.games (starts_at) VALUES (NOW())$$,
+SELECT throws_ok($$INSERT INTO public.games (started_at) VALUES (NOW())$$,
   '23502', NULL, 'A game requires a board');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, starts_at) VALUES ('40000000-0000-4000-a000-000000000002', NOW())
+  INSERT INTO public.games (board_id, started_at) VALUES ('40000000-0000-4000-a000-000000000002', NOW())
 $$, '23503', NULL, 'A game must reference an existing board');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, starts_at, finished_at)
+  INSERT INTO public.games (board_id, started_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', NOW() + INTERVAL '1 day')
+$$, '23514', NULL, 'A game cannot have a future start time');
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, started_at, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', NOW(), NOW() + INTERVAL '1 day')
+$$, '23514', NULL, 'A game cannot have a future finish time');
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', NOW())
+$$, '23514', NULL, 'A game cannot finish without a start time');
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, started_at, finished_at)
   VALUES ('40000000-0000-4000-a000-000000000001', NOW(), NOW() - INTERVAL '1 second')
 $$, '23514', NULL, 'A game cannot finish before it starts');
 
 INSERT INTO auth.users (id) VALUES ('00000000-0000-4000-a000-000000000001');
-INSERT INTO public.games (id, board_id, starts_at) VALUES
+INSERT INTO public.games (id, board_id, started_at) VALUES
   ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-000000000001', NOW()),
   ('10000000-0000-4000-a000-000000000002', '40000000-0000-4000-a000-000000000001', NOW() - INTERVAL '1 hour');
 SELECT is(

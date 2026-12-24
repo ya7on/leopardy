@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cream_paper/cream_paper.png" id="2_paper"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik/Rubik-Regular.ttf" id="3_rubik"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="4_rubik_dirt"]
-[ext_resource type="FontFile" path="res://assets/exports/fonts/black_ops_one/BlackOpsOne-Regular.ttf" id="5_black_ops_one"]
+[ext_resource type="FontFile" path="res://assets/exports/fonts/londrina_solid/LondrinaSolid-Regular.ttf" id="5_londrina_solid"]
 
 [sub_resource type="StyleBoxTexture" id="Cardboard"]
 texture = ExtResource("1_cardboard")
@@ -55,10 +55,8 @@ corner_radius_bottom_left = 4
 content_margin_left = 14.0
 content_margin_top = 12.0
 content_margin_right = 14.0
-content_margin_bottom = 15.0
-bg_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
-border_width_bottom = 3
-border_color = Color(0.96078431, 0.31372549, 0.19215686, 1)
+content_margin_bottom = 12.0
+bg_color = Color(0.69803922, 0.12156863, 0.04313725, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -68,27 +66,38 @@ corner_radius_bottom_left = 4
 content_margin_left = 14.0
 content_margin_top = 11.0
 content_margin_right = 14.0
-content_margin_bottom = 16.0
-bg_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
-border_width_bottom = 4
-border_color = Color(0.96078431, 0.31372549, 0.19215686, 1)
+content_margin_bottom = 13.0
+bg_color = Color(0.69803922, 0.12156863, 0.04313725, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 expand_margin_top = 1.0
+expand_margin_bottom = -1.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonPressed"]
 content_margin_left = 14.0
-content_margin_top = 15.0
+content_margin_top = 13.0
 content_margin_right = 14.0
-content_margin_bottom = 12.0
-bg_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
+content_margin_bottom = 11.0
+bg_color = Color(0.69803922, 0.12156863, 0.04313725, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-expand_margin_top = -3.0
+expand_margin_top = -1.0
+expand_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.44313725, 0.42745098, 0.40392157, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxEmpty" id="CheckBox"]
 content_margin_left = 4.0
@@ -129,13 +138,14 @@ Button/colors/font_hover_color = Color(1, 0.95294118, 0.8627451, 1)
 Button/colors/font_focus_color = Color(1, 0.95294118, 0.8627451, 1)
 Button/colors/font_pressed_color = Color(1, 0.95294118, 0.8627451, 1)
 Button/colors/font_hover_pressed_color = Color(1, 0.95294118, 0.8627451, 1)
+Button/colors/font_disabled_color = Color(1, 0.95294118, 0.8627451, 1)
 Button/styles/normal = SubResource("Button")
 Button/styles/hover = SubResource("ButtonHover")
 Button/styles/pressed = SubResource("ButtonPressed")
 Button/styles/hover_pressed = SubResource("ButtonPressed")
-Button/styles/disabled = SubResource("Button")
+Button/styles/disabled = SubResource("ButtonDisabled")
 CheckBox/font_sizes/font_size = 20
-CheckBox/colors/checkbox_checked_color = Color(0.96078431, 0.31372549, 0.19215686, 1)
+CheckBox/colors/checkbox_checked_color = Color(0.69803922, 0.12156863, 0.04313725, 1)
 CheckBox/colors/font_color = Color(0.2, 0.15294118, 0.10980392, 1)
 CheckBox/colors/font_hover_color = Color(0.2, 0.15294118, 0.10980392, 1)
 CheckBox/colors/font_focus_color = Color(0.2, 0.15294118, 0.10980392, 1)
@@ -160,13 +170,9 @@ Title/fonts/font = ExtResource("4_rubik_dirt")
 Title/font_sizes/font_size = 36
 Logo/base_type = &"Label"
 Logo/styles/normal = SubResource("Logo")
-Logo/fonts/font = ExtResource("5_black_ops_one")
+Logo/fonts/font = ExtResource("5_londrina_solid")
 Logo/font_sizes/font_size = 128
-Logo/colors/font_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
-Logo/colors/font_shadow_color = Color(0.96078431, 0.31372549, 0.19215686, 1)
-Logo/constants/shadow_offset_x = 4
-Logo/constants/shadow_offset_y = 4
-Logo/constants/shadow_outline_size = 0
+Logo/colors/font_color = Color(0.69803922, 0.12156863, 0.04313725, 1)
 Cardboard/base_type = &"Panel"
 Cardboard/styles/panel = SubResource("Cardboard")
 Shadow/base_type = &"PanelContainer"
