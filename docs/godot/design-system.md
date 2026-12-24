@@ -14,4 +14,4 @@
 
 - Rubik
 - Rubik Dirt
-- Londrina Shadow
+- Londrina Solid

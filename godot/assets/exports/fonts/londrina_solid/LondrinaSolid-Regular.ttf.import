@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b6ef02ndlyqgr"
-path="res://.godot/imported/LondrinaShadow-Regular.ttf-bc9e49dc52aedc4b62244ae9db3afecc.fontdata"
+uid="uid://bv0u6ty6xbfxf"
+path="res://.godot/imported/LondrinaSolid-Regular.ttf-738b0b0ab060acea6511fe7a6885c85c.fontdata"
 
 [deps]
 
-source_file="res://assets/exports/fonts/londrina_shadow/LondrinaShadow-Regular.ttf"
-dest_files=["res://.godot/imported/LondrinaShadow-Regular.ttf-bc9e49dc52aedc4b62244ae9db3afecc.fontdata"]
+source_file="res://assets/exports/fonts/londrina_solid/LondrinaSolid-Regular.ttf"
+dest_files=["res://.godot/imported/LondrinaSolid-Regular.ttf-738b0b0ab060acea6511fe7a6885c85c.fontdata"]
 
 [params]
 

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cream_paper/cream_paper.png" id="2_paper"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik/Rubik-Regular.ttf" id="3_rubik"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="4_rubik_dirt"]
-[ext_resource type="FontFile" path="res://assets/exports/fonts/londrina_shadow/LondrinaShadow-Regular.ttf" id="5_londrina_shadow"]
+[ext_resource type="FontFile" path="res://assets/exports/fonts/londrina_solid/LondrinaSolid-Regular.ttf" id="5_londrina_solid"]
 
 [sub_resource type="StyleBoxTexture" id="Cardboard"]
 texture = ExtResource("1_cardboard")
@@ -160,7 +160,7 @@ Title/fonts/font = ExtResource("4_rubik_dirt")
 Title/font_sizes/font_size = 36
 Logo/base_type = &"Label"
 Logo/styles/normal = SubResource("Logo")
-Logo/fonts/font = ExtResource("5_londrina_shadow")
+Logo/fonts/font = ExtResource("5_londrina_solid")
 Logo/font_sizes/font_size = 128
 Logo/colors/font_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
 Logo/colors/font_shadow_color = Color(0.96078431, 0.31372549, 0.19215686, 1)
