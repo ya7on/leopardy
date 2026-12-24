@@ -134,7 +134,13 @@ It does not give a user a role or add a user to a game.
 1. If the user does not have the `player` role, give the user this role in `private.user_roles`.
 2. Select a board with one or more tiles at positive positions.
 3. If a new game is necessary, create a row in `public.games`.
-   Use the selected `board_id` and a start time in `starts_at` for this row.
+   Use the selected `board_id` and keep `started_at` at `NULL`.
 4. Select the game on this board.
 5. If the user is not a player in this game, add a row to `public.players`.
    For this row, use the game ID in `game_id` and the Auth UUID in `user_id`.
+
+### Start a game
+
+1. Select the row for the game in `public.games`.
+2. Make sure that `started_at` is `NULL`.
+3. In one `UPDATE` statement, set `started_at` and `updated_at` to `NOW()` for this row.

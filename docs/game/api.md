@@ -27,7 +27,7 @@ For equal values, the next key gives the sequence.
 | Function | Necessary JSON fields | Response on success | Data and sequence |
 | --- | --- | --- | --- |
 | `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
-| `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are `startsAt DESC`, then `id ASC` |
+| `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -41,6 +41,7 @@ An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 
+Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 The API returns the value of `Game.name` from the database.
 It keeps `null` and the empty string (`""`) as different values.
 The games screen shows the same label for these two values.

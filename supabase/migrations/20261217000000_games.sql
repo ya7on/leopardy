@@ -66,11 +66,12 @@ CREATE TABLE public.games (
   board_id UUID NOT NULL REFERENCES public.boards (id),
   name TEXT,
   turn_number INTEGER NOT NULL DEFAULT 0,
-  starts_at TIMESTAMPTZ NOT NULL,
-  finished_at TIMESTAMPTZ,
+  started_at TIMESTAMPTZ CHECK (started_at <= NOW()),
+  finished_at TIMESTAMPTZ CHECK (finished_at <= NOW()),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CHECK (finished_at >= starts_at)
+  CHECK (finished_at IS NULL OR started_at IS NOT NULL),
+  CHECK (finished_at >= started_at)
 );
 
 CREATE TABLE public.players (

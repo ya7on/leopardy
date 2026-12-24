@@ -20,7 +20,7 @@ WITH board AS (
   ]')
   RETURNING id
 )
-INSERT INTO public.games (id, board_id, starts_at)
+INSERT INTO public.games (id, board_id, started_at)
 SELECT '00000000-0000-4000-a000-000000000010', id, NOW() FROM board;
 INSERT INTO public.players (game_id, user_id) VALUES
   ('00000000-0000-4000-a000-000000000010', '00000000-0000-4000-a000-000000000001'),
