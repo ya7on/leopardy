@@ -25,10 +25,12 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("turn_label", "roll_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "turn_label", "roll_button")]
 script = ExtResource("1_game")
+path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
+game_ui = NodePath("GameUI")
 turn_label = NodePath("GameUI/TurnLabel")
 roll_button = NodePath("GameUI/RollButton")
 

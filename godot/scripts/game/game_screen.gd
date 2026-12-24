@@ -4,10 +4,12 @@ extends Node3D
 ## When the position of a player changes, the screen moves the pawn along the road.
 
 @export_category("Board")
+@export var path: Path3D
 @export var tile_scene: PackedScene
 @export var pawn_follower_scene: PackedScene
 
 @export_category("UI")
+@export var game_ui: CanvasLayer
 @export var turn_label: Label
 @export var roll_button: Button
 
@@ -17,9 +19,6 @@ extends Node3D
 
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
-
-@onready var _path: Path3D = $Path3D
-@onready var _game_ui: CanvasLayer = $GameUI
 
 
 ## The screen waits for the Realtime subscription before it requests the game, players and board.
@@ -60,7 +59,7 @@ func open(game_id: String) -> void:
 	GameState.game_updated.connect(_on_game_updated)
 
 	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
-	_game_ui.visible = (
+	game_ui.visible = (
 		not GameState.game.started_at.is_empty() and GameState.game.finished_at.is_empty()
 	)
 	UI.hide_loading()
@@ -87,7 +86,7 @@ func _build_board(board: Board) -> void:
 	var curve := Curve3D.new()
 	for point in board.curve:
 		curve.add_point(point.position, point.in_handle, point.out_handle)
-	_path.curve = curve
+	path.curve = curve
 
 	for index in board.tiles.size():
 		var tile: TileView = tile_scene.instantiate()
@@ -163,5 +162,5 @@ func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 
 
 func _place_on_path(follower: PathFollow3D, board_position: int) -> void:
-	_path.add_child(follower)
+	path.add_child(follower)
 	follower.progress_ratio = float(board_position) / (GameState.board.tiles.size() + 1)
