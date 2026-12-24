@@ -77,7 +77,9 @@ This method keeps the new game data and emits `game_updated`.
 
 When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()` with the player from the event.
 This method keeps the new player data and emits `player_updated`.
-If the position changes, `GameScreen` uses a `Tween` to move the pawn along the curve.
+If the position changes, `GameScreen` puts the pawn movement in a FIFO queue for all players.
+It uses a `Tween` to move the pawn along the curve.
+It completes each movement before it starts the next movement.
 The default value of `seconds_per_step` is 0.3 seconds for each step.
 If only the balance changes, the pawn does not move.
 The [asset guide](assets.md) gives the models and colors.

@@ -12,6 +12,7 @@ extends Node3D
 @export var seconds_per_step := 0.3
 
 var _pawn_followers: Dictionary[String, PathFollow3D] = {}
+var _animations: Array[Callable] = []
 
 @onready var _path: Path3D = $Path3D
 
@@ -82,7 +83,18 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 	if previous == null:
 		_create_pawn(current)
 	elif previous.position != current.position:
-		_move_pawn(_pawn_followers[current.id], previous.position, current.position)
+		var follower := _pawn_followers[current.id]
+		_queue_animation(_move_pawn.bind(follower, previous.position, current.position))
+
+
+func _queue_animation(animation: Callable) -> void:
+	_animations.append(animation)
+	if _animations.size() > 1:
+		return
+
+	while not _animations.is_empty():
+		await _animations[0].call()
+		_animations.pop_front()
 
 
 func _create_pawn(player: Player) -> void:
@@ -94,7 +106,9 @@ func _create_pawn(player: Player) -> void:
 func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
 	var ratio := float(target) / (GameState.board.tiles.size() + 1)
-	create_tween().tween_property(follower, "progress_ratio", ratio, duration)
+	var tween := create_tween()
+	tween.tween_property(follower, "progress_ratio", ratio, duration)
+	await tween.finished
 
 
 func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
