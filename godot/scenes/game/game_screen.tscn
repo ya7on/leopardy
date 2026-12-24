@@ -96,6 +96,7 @@ offset_top = 24.0
 offset_right = -24.0
 offset_bottom = 24.0
 grow_horizontal = 0
+mouse_default_cursor_shape = 2
 text = "GAME_ROLL"
 
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
