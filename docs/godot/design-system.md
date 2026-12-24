@@ -6,8 +6,8 @@
 | --- | --- |
 | Cardboard | `#E9C99D` |
 | Cream Paper | `#FFF3DC` |
-| Ultramarine | `#1E2D7B` |
-| Vermilion | `#F55031` |
+| Red Ink | `#B21F0B` |
+| Warm Gray | `#716D67` |
 | Dark Chocolate | `#33271C` |
 
 ## Fonts
