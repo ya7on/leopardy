@@ -44,8 +44,8 @@ After the last roll, the button stays disabled.
 
 When the button emits `pressed`, the screen disables it and sends a `roll-dice` request with the game ID.
 An HTTP 200 response has no effect on the button.
-If the request returns an error, the screen shows a localized message.
-If the game data did not change during the request, the player can try again.
+If the request returns an error, the screen uses the current turn in `GameState` to set `RollButton.disabled` again.
+Then it shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.

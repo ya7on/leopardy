@@ -75,11 +75,9 @@ func _roll_dice() -> void:
 		return
 
 	_roll_button.disabled = true
-	var game := GameState.game
-	var result := await Supabase.functions.invoke("roll-dice", {"gameId": game.id})
+	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
 	if result.error != null:
-		if GameState.game == game:
-			_roll_button.disabled = false
+		_update_roll_button(_turn_player_id(GameState.game.turn_number))
 		UI.show_error("GAME_ROLL_FAILED")
 
 
