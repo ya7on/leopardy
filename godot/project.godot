@@ -21,6 +21,13 @@ GameState="*res://scripts/game/game_state.gd"
 Supabase="*res://scripts/supabase/supabase.gd"
 UI="*res://scenes/ui/ui.tscn"
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [gui]
 
 theme/custom="res://themes/default.tres"
