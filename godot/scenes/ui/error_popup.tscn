@@ -2,13 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/ui/error_popup.gd" id="1_popup"]
 
-[node name="ErrorPopup" type="Panel"]
+[node name="ErrorPopup" type="Panel" node_paths=PackedStringArray("message_label", "confirm_button")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
+message_label = NodePath("Scroll/Shadow/Mask/Frame/Content/Message")
+confirm_button = NodePath("Scroll/Shadow/Mask/Frame/Content/Confirm")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 custom_maximum_size = Vector2(452, -1)
@@ -55,14 +57,12 @@ offset_top = -9.0
 offset_bottom = -7.0
 
 [node name="Message" type="Label" parent="Scroll/Shadow/Mask/Frame/Content"]
-unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Confirm" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
-unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "ERROR_OK"

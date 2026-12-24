@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://scripts/game/pawn_follower.gd" id="1_follower"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="2_pawn"]
 
-[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn")]
+[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn", "camera")]
 rotation_mode = 1
 loop = false
 script = ExtResource("1_follower")
 pawn = NodePath("Pawn")
+camera = NodePath("CameraAnchor/Camera3D")
 
 [node name="Pawn" parent="." instance=ExtResource("2_pawn")]
 

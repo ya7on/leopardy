@@ -5,8 +5,10 @@
 [ext_resource type="PackedScene" path="res://scenes/games/games_screen.tscn" id="3_games"]
 [ext_resource type="PackedScene" path="res://scenes/game/game_screen.tscn" id="4_game"]
 
-[node name="Main" type="Node"]
+[node name="Main" type="Node" node_paths=PackedStringArray("auth_screen", "games_screen")]
 script = ExtResource("2_main")
+auth_screen = NodePath("AuthScreen")
+games_screen = NodePath("GamesScreen")
 game_screen_scene = ExtResource("4_game")
 
 [node name="AuthScreen" parent="." instance=ExtResource("1_auth")]

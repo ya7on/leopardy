@@ -4,8 +4,14 @@ extends Node3D
 ## When the position of a player changes, the screen moves the pawn along the road.
 
 @export_category("Board")
+@export var path: Path3D
 @export var tile_scene: PackedScene
 @export var pawn_follower_scene: PackedScene
+
+@export_category("UI")
+@export var game_ui: CanvasLayer
+@export var turn_label: Label
+@export var roll_button: Button
 
 @export_category("Movement")
 ## This value gives the time in seconds for one step.
@@ -13,11 +19,6 @@ extends Node3D
 
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
-
-@onready var _path: Path3D = $Path3D
-@onready var _game_ui: CanvasLayer = $GameUI
-@onready var _turn_label: Label = %TurnLabel
-@onready var _roll_button: Button = %RollButton
 
 
 ## The screen waits for the Realtime subscription before it requests the game, players and board.
@@ -58,7 +59,7 @@ func open(game_id: String) -> void:
 	GameState.game_updated.connect(_on_game_updated)
 
 	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
-	_game_ui.visible = (
+	game_ui.visible = (
 		not GameState.game.started_at.is_empty() and GameState.game.finished_at.is_empty()
 	)
 	UI.hide_loading()
@@ -71,10 +72,10 @@ func close() -> void:
 
 
 func _roll_dice() -> void:
-	if _roll_button.disabled:
+	if roll_button.disabled:
 		return
 
-	_roll_button.disabled = true
+	roll_button.disabled = true
 	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
 	if result.error != null:
 		_update_turn_ui(_turn_player_id(GameState.game.turn_number))
@@ -85,7 +86,7 @@ func _build_board(board: Board) -> void:
 	var curve := Curve3D.new()
 	for point in board.curve:
 		curve.add_point(point.position, point.in_handle, point.out_handle)
-	_path.curve = curve
+	path.curve = curve
 
 	for index in board.tiles.size():
 		var tile: TileView = tile_scene.instantiate()
@@ -112,9 +113,9 @@ func _turn_player_id(turn_number: int) -> String:
 func _update_turn_ui(player_id: String) -> void:
 	var is_my_turn: bool = GameState.players[player_id].user_id == Supabase.auth.session.user.id
 	var finished := not GameState.game.finished_at.is_empty()
-	_turn_label.visible = not finished
-	_turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
-	_roll_button.disabled = finished or not is_my_turn
+	turn_label.visible = not finished
+	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
+	roll_button.disabled = finished or not is_my_turn
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
@@ -161,5 +162,5 @@ func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 
 
 func _place_on_path(follower: PathFollow3D, board_position: int) -> void:
-	_path.add_child(follower)
+	path.add_child(follower)
 	follower.progress_ratio = float(board_position) / (GameState.board.tiles.size() + 1)

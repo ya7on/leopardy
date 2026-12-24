@@ -20,8 +20,12 @@ We recommend static types for parameters, return values and collections.
 
 ## Scenes and signals
 
-We recommend `@export` for scene dependencies and `@onready` for child nodes.
-
+- Use `@export` for scene dependencies.
+- For references to nodes in the scene, use `@export` with the node type.
+  Select each node in the Inspector.
+- When a script makes a node, keep a reference to that node.
+- Do not use node paths or scene unique names in GDScript.
+  This includes `$Child`, `%NodeName` and `get_node("Child")`.
 - Use `@export_category` to put related exports in one group. For an example, refer to [Pawn](../../godot/scripts/game/pawn.gd).
 - Connect permanent signals in the [scene file](../../godot/scenes/main.tscn).
 - Connect temporary listeners and dynamic nodes in code.
