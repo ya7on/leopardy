@@ -77,10 +77,15 @@ Its `PathFollow3D` node moves the pawn and its `Camera3D` together.
 The camera points down at the pawn and keeps the same direction along the path.
 Pawns at the same position have the same location on the board.
 
+Each pawn starts with the `idle` animation.
+[PawnShape](../../godot/scripts/game/pawn_shape.gd) sets the loop mode to `LOOP_LINEAR` for `idle` and `walk` in the `AnimationPlayer` of the model.
+
 When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()` with the player from the event.
 This method keeps the new player data and emits `player_updated`.
 If the position changes, `GameScreen` puts the pawn movement in a FIFO queue for all players.
+At the start of each movement, `GameScreen` calls `Pawn.walk()`.
 It uses a `Tween` to move the pawn along the curve.
+When the `Tween` stops, `GameScreen` calls `Pawn.idle()`.
 It completes each movement before it starts the next movement.
 The default value of `seconds_per_step` is 0.3 seconds for each step.
 If only the balance changes, the pawn does not move.

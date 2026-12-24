@@ -126,9 +126,11 @@ func _create_pawn(player: Player) -> void:
 func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
 	var ratio := float(target) / (GameState.board.tiles.size() + 1)
+	follower.pawn.walk()
 	var tween := create_tween()
 	tween.tween_property(follower, "progress_ratio", ratio, duration)
 	await tween.finished
+	follower.pawn.idle()
 
 
 func _place_on_path(follower: PathFollow3D, board_position: int) -> void:
