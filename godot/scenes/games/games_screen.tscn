@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 
-[node name="GamesScreen" type="Control"]
+[node name="GamesScreen" type="Control" node_paths=PackedStringArray("message_label", "retry_button", "scroll", "cards")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,6 +11,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_games")
 game_card_scene = ExtResource("2_card")
+message_label = NodePath("Shadow/Mask/Frame/List/Message")
+retry_button = NodePath("Shadow/Mask/Frame/List/Retry")
+scroll = NodePath("Shadow/Mask/Frame/List/Scroll")
+cards = NodePath("Shadow/Mask/Frame/List/Scroll/Inset/Cards")
 
 [node name="Backdrop" type="Panel" parent="."]
 layout_mode = 1
@@ -60,7 +64,6 @@ offset_top = -9.0
 offset_bottom = -7.0
 
 [node name="Message" type="Label" parent="Shadow/Mask/Frame/List"]
-unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
@@ -70,13 +73,11 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Retry" type="Button" parent="Shadow/Mask/Frame/List"]
-unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "GAMES_RETRY"
 
 [node name="Scroll" type="ScrollContainer" parent="Shadow/Mask/Frame/List"]
-unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
@@ -88,7 +89,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="Cards" type="VBoxContainer" parent="Shadow/Mask/Frame/List/Scroll/Inset"]
-unique_name_in_owner = true
 layout_mode = 2
 
 [connection signal="pressed" from="Shadow/Mask/Frame/List/Retry" to="." method="_load_games"]

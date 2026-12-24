@@ -5,12 +5,13 @@ extends Control
 ## The screen emits this signal after session recovery or password sign-in.
 signal signed_in
 
-var _is_signing_in := false
+@export_category("UI")
+@export var email_input: LineEdit
+@export var password_input: LineEdit
+@export var remember_me: CheckBox
+@export var login_button: Button
 
-@onready var _email: LineEdit = %Email
-@onready var _password: LineEdit = %Password
-@onready var _remember: CheckBox = %RememberMe
-@onready var _login: Button = %LoginButton
+var _is_signing_in := false
 
 
 func _ready() -> void:
@@ -36,24 +37,26 @@ func _submit() -> void:
 	if _is_signing_in:
 		return
 
-	var email := _email.text.strip_edges()
-	if email.is_empty() or _password.text.is_empty():
+	var email := email_input.text.strip_edges()
+	if email.is_empty() or password_input.text.is_empty():
 		UI.show_error("AUTH_REQUIRED")
 		return
 
 	_is_signing_in = true
-	_login.disabled = true
-	_email.editable = false
-	_password.editable = false
-	_remember.disabled = true
+	login_button.disabled = true
+	email_input.editable = false
+	password_input.editable = false
+	remember_me.disabled = true
 	UI.show_loading()
-	var result := await Supabase.auth.sign_in(email, _password.text, _remember.button_pressed)
+	var result := await Supabase.auth.sign_in(
+		email, password_input.text, remember_me.button_pressed
+	)
 	UI.hide_loading()
-	_password.clear()
-	_login.disabled = false
-	_email.editable = true
-	_password.editable = true
-	_remember.disabled = false
+	password_input.clear()
+	login_button.disabled = false
+	email_input.editable = true
+	password_input.editable = true
+	remember_me.disabled = false
 	_is_signing_in = false
 
 	match result:

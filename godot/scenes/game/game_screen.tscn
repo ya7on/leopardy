@@ -25,10 +25,12 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D"]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("turn_label", "roll_button")]
 script = ExtResource("1_game")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
+turn_label = NodePath("GameUI/TurnLabel")
+roll_button = NodePath("GameUI/RollButton")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -125, 0)
@@ -72,7 +74,6 @@ loop = false
 visible = false
 
 [node name="TurnLabel" type="Label" parent="GameUI"]
-unique_name_in_owner = true
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -87,7 +88,6 @@ theme_override_font_sizes/font_size = 52
 horizontal_alignment = 1
 
 [node name="RollButton" type="Button" parent="GameUI"]
-unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
