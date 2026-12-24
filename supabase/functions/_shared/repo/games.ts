@@ -6,7 +6,7 @@ export type GameRow = {
   board_id: string
   name: string | null
   turn_number: number
-  starts_at: Date
+  started_at: Date | null
   finished_at: Date | null
   created_at: Date
   updated_at: Date
@@ -40,18 +40,16 @@ type UpdateInput = {
   board_id: string
   name: string | null
   turn_number: number
-  starts_at: Date
   finished_at: Date | null
 }
 
 export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
-    SET board_id = $2, name = $3, turn_number = $4, starts_at = $5, finished_at = $6,
-        updated_at = NOW()
+    SET board_id = $2, name = $3, turn_number = $4, finished_at = $5, updated_at = NOW()
     WHERE id = $1
     RETURNING *
-  `, [game.id, game.board_id, game.name, game.turn_number, game.starts_at, game.finished_at])
+  `, [game.id, game.board_id, game.name, game.turn_number, game.finished_at])
   if (!rows[0]) throw new InternalServerError('Game was not updated')
   return rows[0]
 }
@@ -64,7 +62,7 @@ export async function listByUserId(db: QueryExecutor, { userId }: ListByUserIdIn
     FROM public.games AS g
     JOIN public.players AS p ON p.game_id = g.id
     WHERE p.user_id = $1
-    ORDER BY g.starts_at DESC, g.id
+    ORDER BY g.created_at DESC, g.id
   `, [userId])
   return rows
 }

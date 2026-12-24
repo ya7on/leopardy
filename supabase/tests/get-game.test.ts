@@ -6,7 +6,7 @@ const path = '/functions/v1/get-game'
 Deno.test('get-game requires game.play and returns only the requested game for its players', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
-  const upcomingId = crypto.randomUUID()
+  const preparedId = crypto.randomUUID()
   assert.equal((await request(path, { gameId })).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
@@ -20,34 +20,33 @@ Deno.test('get-game requires game.play and returns only the requested game for i
     assert.equal(missing.status, 404)
     assert.equal(missing.body.code, 'NOT_FOUND')
 
-    const startsAt = '2020-01-01T00:00:00.000Z'
+    const startedAt = '2020-01-01T00:00:00.000Z'
     const finishedAt = '2020-01-02T00:00:00.000Z'
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString()
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, name, starts_at, finished_at, turn_number) VALUES
+        INSERT INTO public.games (id, board_id, name, started_at, finished_at, turn_number) VALUES
           ($1, $3, 'Finished', $4, $5, 8),
-          ($2, $3, NULL, $6, NULL, DEFAULT)
-      `, [gameId, upcomingId, boardId, startsAt, finishedAt, tomorrow])
+          ($2, $3, NULL, NULL, NULL, DEFAULT)
+      `, [gameId, preparedId, boardId, startedAt, finishedAt])
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $2), ($3, $4)
-      `, [gameId, otherId, upcomingId, id])
+      `, [gameId, otherId, preparedId, id])
       const hidden = await request(path, { gameId, userId: otherId }, token)
       assert.equal(hidden.status, 404)
       assert.deepEqual(hidden.body, missing.body)
 
-      const upcoming = await request(path, { gameId: upcomingId }, token)
-      assert.equal(upcoming.status, 200)
-      assert.deepEqual(upcoming.body, {
-        game: { id: upcomingId, boardId, name: null, turnNumber: 0, startsAt: tomorrow, finishedAt: null },
+      const prepared = await request(path, { gameId: preparedId }, token)
+      assert.equal(prepared.status, 200)
+      assert.deepEqual(prepared.body, {
+        game: { id: preparedId, boardId, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
       })
 
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, id])
       const finished = await get()
       assert.equal(finished.status, 200)
       assert.deepEqual(finished.body, {
-        game: { id: gameId, boardId, name: 'Finished', turnNumber: 8, startsAt, finishedAt },
+        game: { id: gameId, boardId, name: 'Finished', turnNumber: 8, startedAt, finishedAt },
       })
 
       await db.query('DELETE FROM public.players WHERE game_id = $1 AND user_id = $2', [gameId, id])

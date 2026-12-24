@@ -24,14 +24,12 @@ Deno.test('buy-item requires game.play, an active game, membership and an item f
 
     await createBoard(db, boardId)
     try {
-      await db.query(`
-        INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
-      `, [gameId, boardId])
+      await db.query('INSERT INTO public.games (id, board_id) VALUES ($1, $2)', [gameId, boardId])
       await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, otherId])
       assert.equal((await buy()).status, 404, 'The caller cannot buy for another player')
       await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, id])
-      assert.equal((await buy()).status, 403, 'Upcoming game')
-      await db.query('UPDATE public.games SET starts_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
+      assert.equal((await buy()).status, 403, 'The game has not started')
+      await db.query('UPDATE public.games SET started_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
       assert.equal((await buy()).status, 403, 'Finished game')
       await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
       assert.equal((await request(path, { gameId, itemId: crypto.randomUUID() }, token)).status, 404)
@@ -62,7 +60,7 @@ Deno.test('buy-item serializes competing purchases and charges once for one priv
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, position, coins)
         VALUES ($1, $2, $3, 7, 5), ($4, $2, $5, 0, 10)
@@ -106,7 +104,7 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
       await db.query('UPDATE public.items SET price = 0 WHERE id = $1', [item.id])
       const copies = []

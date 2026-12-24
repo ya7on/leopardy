@@ -9,6 +9,7 @@ async function gameUpdate(gameId: string, token: string): Promise<BroadcastEvent
   const response = await request('/functions/v1/get-game', { gameId }, token)
   assert.equal(response.status, 200)
   assert.equal(response.body.game.turnNumber, 1)
+  assert.ok(response.body.game.startedAt)
   assert.equal(response.body.game.finishedAt, null)
   return { event: 'game.updated', payload: response.body }
 }
@@ -43,9 +44,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
 
     await createBoard(db, boardId, Array<TileKind>(17).fill('bonus'))
     try {
-      await db.query(`
-        INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW() + INTERVAL '1 day')
-      `, [gameId, boardId])
+      await db.query('INSERT INTO public.games (id, board_id) VALUES ($1, $2)', [gameId, boardId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, otherId])
       assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
       await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
@@ -55,10 +54,11 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
         VALUES ($1, $2, $3, 7, 12)
       `, [playerId, gameId, id])
 
-      const upcoming = await roll()
-      assert.equal(upcoming.status, 403, 'The game has not started')
-      assert.equal(upcoming.body.code, 'FORBIDDEN')
-      await db.query('UPDATE public.games SET starts_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
+      const beforeStart = await roll()
+      assert.equal(beforeStart.status, 403, 'The game has not started')
+      assert.equal(beforeStart.body.code, 'FORBIDDEN')
+      const startedAt = '2020-01-01T00:00:00.123456Z'
+      await db.query('UPDATE public.games SET started_at = $2, finished_at = NOW() WHERE id = $1', [gameId, startedAt])
       const finished = await roll()
       assert.equal(finished.status, 403, 'The game has finished')
       assert.equal(finished.body.code, 'FORBIDDEN')
@@ -86,6 +86,10 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
       assert.equal(position, 7 + value)
       await assertState(1, position, 17)
+      const { rows } = await db.query('SELECT started_at = $2 AS unchanged FROM public.games WHERE id = $1', [
+        gameId, startedAt,
+      ])
+      assert.equal(rows[0].unchanged, true)
       await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
         event: 'player.updated', payload: { player: { id: playerId, userId: id, position, coins: 17 } },
       })
@@ -113,7 +117,7 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       try {
         await db.query("INSERT INTO private.user_roles VALUES ($1, 'player'), ($2, 'player')", [first.id, second.id])
         await db.query(`
-          INSERT INTO public.games (id, board_id, name, starts_at)
+          INSERT INTO public.games (id, board_id, name, started_at)
           VALUES ($1, $2, 'Turns', NOW())
         `, [gameId, boardId])
         await db.query(`
@@ -164,7 +168,7 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
       const players = [first, second].map(user => ({ ...user, playerId: crypto.randomUUID() }))
       await createBoard(db, boardId, ['gift', 'bonus', 'bonus', 'bonus', 'bonus'])
       try {
-        await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+        await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
         for (const { id, playerId } of players) {
           await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
           await db.query(`
@@ -223,7 +227,7 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
       const playerId = crypto.randomUUID()
       await createBoard(db, boardId, Array<TileKind>(10).fill(kind))
       try {
-        await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+        await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins)
           VALUES ($1, $2, $3, 7, $4)
@@ -254,7 +258,7 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId, ['bonus', 'bonus', 'bonus'])
     try {
-      await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)
       `, [playerId, gameId, id])
@@ -294,7 +298,7 @@ Deno.test('roll-dice broadcasts inventory.added only to the recipient of an awar
         const playerId = crypto.randomUUID()
         await createBoard(db, boardId, ['gift', 'gift', 'gift'])
         try {
-          await db.query('INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+          await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
           await db.query(`
             INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 7)
           `, [playerId, gameId, id])

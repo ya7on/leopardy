@@ -25,7 +25,7 @@ Deno.test('list-players requires game.play and lists only players of a game the 
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, starts_at) VALUES ($1, $3, NOW()), ($2, $3, NOW())
+        INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $3, NOW()), ($2, $3, NOW())
       `, [gameId, otherGameId, boardId])
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)
