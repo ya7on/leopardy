@@ -18,12 +18,6 @@ func transition_to(target: Camera3D) -> void:
 	target.add_child(camera)
 	camera.global_transform = source.global_transform
 	camera.fov = source.fov
-	camera.keep_aspect = source.keep_aspect
-	camera.near = source.near
-	camera.far = source.far
-	camera.cull_mask = source.cull_mask
-	camera.environment = source.environment
-	camera.attributes = source.attributes
 	camera.make_current()
 
 	var tween := camera.create_tween().set_parallel(true)

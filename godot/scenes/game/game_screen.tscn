@@ -9,11 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="8_pawn"]
 
-[sub_resource type="Environment" id="Environment_board"]
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.44
-
 [sub_resource type="StandardMaterial3D" id="Material_table"]
 albedo_texture = ExtResource("5_wood")
 metallic_specular = 0.0
@@ -39,7 +34,6 @@ pawn_scene = ExtResource("8_pawn")
 position = Vector3(0, 22, 22)
 rotation_degrees = Vector3(-45, 0, 0)
 keep_aspect = 0
-environment = SubResource("Environment_board")
 v_offset = 0.22
 projection = 1
 size = 23.0
