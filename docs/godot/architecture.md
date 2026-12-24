@@ -77,9 +77,6 @@ Its `PathFollow3D` node moves the pawn and its `Camera3D` together.
 The camera points down at the pawn and keeps the same direction along the path.
 Pawns at the same position have the same location on the board.
 
-When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
-This method keeps the new game data and emits `game_updated`.
-
 When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()` with the player from the event.
 This method keeps the new player data and emits `player_updated`.
 If the position changes, `GameScreen` puts the pawn movement in a FIFO queue for all players.
@@ -88,6 +85,20 @@ It completes each movement before it starts the next movement.
 The default value of `seconds_per_step` is 0.3 seconds for each step.
 If only the balance changes, the pawn does not move.
 The [asset guide](assets.md) gives the models and colors.
+
+## Camera for each turn
+
+`GameState.players` keeps the player IDs in the sequence from `list-players`.
+For each [turn](../game/rules.md#turns-and-movement), `GameScreen` selects the player ID at index `turnNumber % players.length`.
+It uses this ID to get the camera from `_pawn_followers`.
+It also uses this index before the start and after the last roll.
+When all pawns are on the board, `GameScreen` makes the selected camera active immediately.
+
+When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
+This method keeps the new game data and emits `game_updated`.
+If the turn number changes, `GameScreen` selects the camera for that turn immediately.
+It puts the call to `CameraUtils.transition_to()` with that camera in the queue for pawn movements.
+If the camera is active when the call starts, the method completes immediately.
 
 ## Project files
 
