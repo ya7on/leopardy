@@ -40,7 +40,8 @@ This check occurs only one time.
 Only the current player can use the **Roll the die** button.
 The screen compares the user ID of this player with the user ID in the session.
 It does this when the screen opens and after each `game_updated` signal.
-After the last roll, the button stays disabled.
+The label at the top of the screen shows **Your turn** or **Another player's turn**.
+After the last roll, the screen hides the label and the button stays disabled.
 
 When the button emits `pressed`, the screen disables it and sends a `roll-dice` request with the game ID.
 An HTTP 200 response has no effect on the button.

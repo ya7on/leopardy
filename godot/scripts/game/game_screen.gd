@@ -16,6 +16,7 @@ var _animations: Array[Callable] = []
 
 @onready var _path: Path3D = $Path3D
 @onready var _game_ui: CanvasLayer = $GameUI
+@onready var _turn_label: Label = %TurnLabel
 @onready var _roll_button: Button = %RollButton
 
 
@@ -52,7 +53,7 @@ func open(game_id: String) -> void:
 		GameState.upsert_player(Player.new(entry))
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
-	_update_roll_button(player_id)
+	_update_turn_ui(player_id)
 	_pawn_followers[player_id].camera.make_current()
 	GameState.game_updated.connect(_on_game_updated)
 
@@ -77,7 +78,7 @@ func _roll_dice() -> void:
 	_roll_button.disabled = true
 	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
 	if result.error != null:
-		_update_roll_button(_turn_player_id(GameState.game.turn_number))
+		_update_turn_ui(_turn_player_id(GameState.game.turn_number))
 		UI.show_error("GAME_ROLL_FAILED")
 
 
@@ -109,16 +110,17 @@ func _turn_player_id(turn_number: int) -> String:
 	return player_ids[turn_number % player_ids.size()]
 
 
-func _update_roll_button(player_id: String) -> void:
-	_roll_button.disabled = (
-		not GameState.game.finished_at.is_empty()
-		or GameState.players[player_id].user_id != Supabase.auth.session.user.id
-	)
+func _update_turn_ui(player_id: String) -> void:
+	var is_my_turn: bool = GameState.players[player_id].user_id == Supabase.auth.session.user.id
+	var finished := not GameState.game.finished_at.is_empty()
+	_turn_label.visible = not finished
+	_turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
+	_roll_button.disabled = finished or not is_my_turn
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
 	var player_id := _turn_player_id(current.turn_number)
-	_update_roll_button(player_id)
+	_update_turn_ui(player_id)
 	if previous.turn_number != current.turn_number:
 		var camera := _pawn_followers[player_id].camera
 		_queue_animation(CameraUtils.transition_to.bind(camera))
