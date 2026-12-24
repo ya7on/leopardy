@@ -91,7 +91,8 @@ export default {
         const updatedGame = await games.update(tx, {
           ...game,
           turn_number: game.turn_number + 1,
-          finished_at: finished ? new Date() : null,
+          started: false,
+          finished,
         })
         await realtime.sendGame(tx, {
           gameId: player.game_id,

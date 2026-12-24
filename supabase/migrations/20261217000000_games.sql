@@ -67,10 +67,11 @@ CREATE TABLE public.games (
   name TEXT,
   turn_number INTEGER NOT NULL DEFAULT 0,
   started_at TIMESTAMPTZ CHECK (started_at <= NOW()),
-  finished_at TIMESTAMPTZ,
+  finished_at TIMESTAMPTZ CHECK (finished_at <= NOW()),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CHECK (finished_at IS NULL OR (started_at IS NOT NULL AND finished_at >= started_at))
+  CHECK (finished_at IS NULL OR started_at IS NOT NULL),
+  CHECK (finished_at >= started_at)
 );
 
 CREATE TABLE public.players (

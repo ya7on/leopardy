@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -22,6 +22,10 @@ SELECT throws_ok($$
   INSERT INTO public.games (board_id, started_at)
   VALUES ('40000000-0000-4000-a000-000000000001', NOW() + INTERVAL '1 day')
 $$, '23514', NULL, 'A game cannot have a future start time');
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, started_at, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', NOW(), NOW() + INTERVAL '1 day')
+$$, '23514', NULL, 'A game cannot have a future finish time');
 SELECT throws_ok($$
   INSERT INTO public.games (board_id, finished_at)
   VALUES ('40000000-0000-4000-a000-000000000001', NOW())

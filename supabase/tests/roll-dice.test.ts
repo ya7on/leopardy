@@ -57,7 +57,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       const beforeStart = await roll()
       assert.equal(beforeStart.status, 403, 'The game has not started')
       assert.equal(beforeStart.body.code, 'FORBIDDEN')
-      const startedAt = '2020-01-01T00:00:00.123456Z'
+      const startedAt = '2020-01-01T00:00:00.123Z'
       await db.query('UPDATE public.games SET started_at = $2, finished_at = NOW() WHERE id = $1', [gameId, startedAt])
       const finished = await roll()
       assert.equal(finished.status, 403, 'The game has finished')

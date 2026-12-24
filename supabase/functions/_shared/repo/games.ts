@@ -40,16 +40,20 @@ type UpdateInput = {
   board_id: string
   name: string | null
   turn_number: number
-  finished_at: Date | null
+  started: boolean
+  finished: boolean
 }
 
 export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
-    SET board_id = $2, name = $3, turn_number = $4, finished_at = $5, updated_at = NOW()
+    SET board_id = $2, name = $3, turn_number = $4,
+        started_at = CASE WHEN $5 THEN NOW() ELSE started_at END,
+        finished_at = CASE WHEN $6 THEN NOW() ELSE finished_at END,
+        updated_at = NOW()
     WHERE id = $1
     RETURNING *
-  `, [game.id, game.board_id, game.name, game.turn_number, game.finished_at])
+  `, [game.id, game.board_id, game.name, game.turn_number, game.started, game.finished])
   if (!rows[0]) throw new InternalServerError('Game was not updated')
   return rows[0]
 }
