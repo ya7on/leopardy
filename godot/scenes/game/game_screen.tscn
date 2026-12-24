@@ -68,4 +68,18 @@ loop = false
 
 [node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("4_finish")]
 
+[node name="GameUI" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="RollButton" type="Button" parent="GameUI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 24.0
+grow_horizontal = 0
+text = "GAME_ROLL"
+
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]

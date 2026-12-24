@@ -15,6 +15,7 @@ var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 @onready var _path: Path3D = $Path3D
+@onready var _game_ui: CanvasLayer = $GameUI
 
 
 ## The screen waits for the Realtime subscription before it requests the game, players and board.
@@ -54,6 +55,10 @@ func open(game_id: String) -> void:
 		GameState.game_updated.connect(_on_game_updated)
 
 	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
+	var starts_at := Time.get_unix_time_from_datetime_string(GameState.game.starts_at)
+	_game_ui.visible = (
+		GameState.game.finished_at.is_empty() and Time.get_unix_time_from_system() >= starts_at
+	)
 	UI.hide_loading()
 	show()
 

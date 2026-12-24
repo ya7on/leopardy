@@ -5,7 +5,7 @@ When the user selects a game, the client subscribes to [Realtime](../../godot/sc
 Then the client gets the data from three requests.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
-The client has no controls for these operations.
+The client has no controls for purchases or inventory.
 
 ## Screen flow
 
@@ -33,6 +33,9 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    Then it connects to `broadcast_received`. The screen ignores earlier events.
    After a network failure, the client does not get the players again.
    If a request returns an error, the client shows a localized alert. Then the process stops with status 1.
+
+When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
+This check occurs only one time. The **Roll the die** button has no effect.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
 It shows the spinner until the client completes all load operations.
