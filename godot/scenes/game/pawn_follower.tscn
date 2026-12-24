@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/pawn_follower.gd" id="1_follower"]
+[ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="2_pawn"]
+
+[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn")]
+rotation_mode = 0
+loop = false
+script = ExtResource("1_follower")
+pawn = NodePath("Pawn")
+
+[node name="Pawn" parent="." instance=ExtResource("2_pawn")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(-0.7, 2.84, -2.6)
+rotation_degrees = Vector3(-37, -165, 0)
+fov = 36.0

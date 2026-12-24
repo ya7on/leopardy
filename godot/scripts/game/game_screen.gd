@@ -5,13 +5,13 @@ extends Node3D
 
 @export_category("Board")
 @export var tile_scene: PackedScene
-@export var pawn_scene: PackedScene
+@export var pawn_follower_scene: PackedScene
 
 @export_category("Movement")
 ## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
-var _pawn_followers: Dictionary[String, PathFollow3D] = {}
+var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 @onready var _path: Path3D = $Path3D
@@ -68,7 +68,10 @@ func _build_board(board: Board) -> void:
 	for index in board.tiles.size():
 		var tile: TileView = tile_scene.instantiate()
 		tile.kind = board.tiles[index].kind
-		_place_on_path(tile, index + 1)
+		var follower := PathFollow3D.new()
+		follower.loop = false
+		follower.add_child(tile)
+		_place_on_path(follower, index + 1)
 
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
@@ -98,12 +101,13 @@ func _queue_animation(animation: Callable) -> void:
 
 
 func _create_pawn(player: Player) -> void:
-	var pawn: Pawn = pawn_scene.instantiate()
-	pawn.player_id = player.id
-	_pawn_followers[player.id] = _place_on_path(pawn, player.position)
+	var follower: PawnFollower = pawn_follower_scene.instantiate()
+	follower.pawn.player_id = player.id
+	_place_on_path(follower, player.position)
+	_pawn_followers[player.id] = follower
 
 
-func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
+func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
 	var ratio := float(target) / (GameState.board.tiles.size() + 1)
 	var tween := create_tween()
@@ -111,10 +115,6 @@ func _move_pawn(follower: PathFollow3D, start: int, target: int) -> void:
 	await tween.finished
 
 
-func _place_on_path(model: Node3D, board_position: int) -> PathFollow3D:
-	var follower := PathFollow3D.new()
-	follower.loop = false
+func _place_on_path(follower: PathFollow3D, board_position: int) -> void:
 	_path.add_child(follower)
 	follower.progress_ratio = float(board_position) / (GameState.board.tiles.size() + 1)
-	follower.add_child(model)
-	return follower

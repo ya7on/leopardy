@@ -54,8 +54,6 @@ The client has no background refresh and no sign-out control.
 
 ## Board layout
 
-The field scene has no `Camera3D`. Without an active camera, the client does not show the field.
-
 [Board](../../godot/scripts/models/board.gd) keeps the tiles and [curve points](../../godot/scripts/models/curve_point.gd) from `get-board`.
 Each point has a position and two offsets to its control points.
 `GameScreen` uses these points in sequence to make a `Curve3D`.
@@ -74,7 +72,9 @@ It sets `progress_ratio` on the parent node to the result.
 The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
 Before `GameScreen` loads the players into `GameState`, it connects `_on_player_updated()` to `GameState.player_updated`.
-For each new player ID, `GameScreen` puts a pawn at the position of the player.
+For each new player ID, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
+Its `PathFollow3D` node moves the pawn and its `Camera3D` together.
+The camera points down at the pawn and keeps the same direction along the path.
 Pawns at the same position have the same location on the board.
 
 When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
