@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://xwuhjfveasn"
-path="res://.godot/imported/Rubik-Regular.ttf-939d3ca6bd7b40f2141253ab6175bb8e.fontdata"
+uid="uid://cjkt2p4n0x0jm"
+path="res://.godot/imported/Rubik-Medium.ttf-278b34e5c326397047b2ae1957a83359.fontdata"
 
 [deps]
 
-source_file="res://assets/exports/fonts/rubik/Rubik-Regular.ttf"
-dest_files=["res://.godot/imported/Rubik-Regular.ttf-939d3ca6bd7b40f2141253ab6175bb8e.fontdata"]
+source_file="res://assets/exports/fonts/rubik/Rubik-Medium.ttf"
+dest_files=["res://.godot/imported/Rubik-Medium.ttf-278b34e5c326397047b2ae1957a83359.fontdata"]
 
 [params]
 

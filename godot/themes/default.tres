@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="1_cardboard"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cream_paper/cream_paper.png" id="2_paper"]
-[ext_resource type="FontFile" path="res://assets/exports/fonts/rubik/Rubik-Regular.ttf" id="3_rubik"]
+[ext_resource type="FontFile" path="res://assets/exports/fonts/rubik/Rubik-Medium.ttf" id="3_rubik"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="4_rubik_dirt"]
 [ext_resource type="FontFile" path="res://assets/exports/fonts/londrina_solid/LondrinaSolid-Regular.ttf" id="5_londrina_solid"]
 
