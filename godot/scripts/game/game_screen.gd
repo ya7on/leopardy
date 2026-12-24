@@ -49,7 +49,7 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
-	if not _pawn_followers.is_empty():
+	if not GameState.players.is_empty():
 		_turn_camera(GameState.game.turn_number).make_current()
 		GameState.game_updated.connect(_on_game_updated)
 
@@ -87,8 +87,9 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 
 
 func _turn_camera(turn_number: int) -> Camera3D:
-	var followers := _pawn_followers.values()
-	return followers[turn_number % followers.size()].camera
+	var player_ids := GameState.players.keys()
+	var player_id: String = player_ids[turn_number % player_ids.size()]
+	return _pawn_followers[player_id].camera
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:

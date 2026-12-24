@@ -88,8 +88,9 @@ The [asset guide](assets.md) gives the models and colors.
 
 ## Camera for each turn
 
-`GameScreen` keeps the `PawnFollower` nodes in the sequence from `list-players`.
-It selects the camera at index `turnNumber % players.length` for each [turn](../game/rules.md#turns-and-movement).
+`GameState.players` keeps the player IDs in the sequence from `list-players`.
+For each [turn](../game/rules.md#turns-and-movement), `GameScreen` selects the player ID at index `turnNumber % players.length`.
+It uses this ID to get the camera from `_pawn_followers`.
 It also uses this index before the start and after the last roll.
 When all pawns are on the board, `GameScreen` makes the selected camera active immediately.
 
