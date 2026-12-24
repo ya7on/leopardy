@@ -5,7 +5,7 @@ When the user selects a game, the client subscribes to [Realtime](../../godot/sc
 Then the client gets the data from three requests.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
-The client has no controls for these operations.
+The client has no controls for purchases or inventory.
 
 ## Screen flow
 
@@ -32,7 +32,22 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It loads the new data into the autoload and makes the field.
    Then it connects to `broadcast_received`. The screen ignores earlier events.
    After a network failure, the client does not get the players again.
-   If a request returns an error, the client shows a localized alert. Then the process stops with status 1.
+   If one of these three requests returns an error, the client shows a localized alert. Then the process stops with status 1.
+
+When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
+This check occurs only one time.
+
+Only the current player can use the **Roll the die** button.
+The screen compares the user ID of this player with the user ID in the session.
+It does this when the screen opens and after each `game_updated` signal.
+The label at the top of the screen shows **Your turn** or **Another player's turn**.
+After the last roll, the screen hides the label and the button stays disabled.
+
+When the button emits `pressed`, the screen disables it and sends a `roll-dice` request with the game ID.
+An HTTP 200 response has no effect on the button.
+If the request returns an error, the screen uses the current turn in `GameState` to set `RollButton.disabled` again.
+Then it shows a localized error message.
+The screen uses the `player.updated` event to move the pawn.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
 It shows the spinner until the client completes all load operations.

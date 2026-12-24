@@ -14,5 +14,9 @@ GAMES_EMPTY,Пока нет игр.,No games yet.
 GAMES_FAILED,Не удалось загрузить игры.,Could not load games.
 GAMES_UNNAMED,Без названия,Untitled
 GAME_LOAD_FAILED,Не удалось загрузить игру.,Could not load the game.
+GAME_YOUR_TURN,Ваш ход,Your turn
+GAME_OTHER_TURN,Чужой ход,Another player's turn
+GAME_ROLL,Бросить кубик,Roll the die
+GAME_ROLL_FAILED,Не удалось бросить кубик.,Could not roll the die.
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it
