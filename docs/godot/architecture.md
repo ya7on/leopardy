@@ -32,10 +32,14 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It loads the new data into the autoload and makes the field.
    Then it connects to `broadcast_received`. The screen ignores earlier events.
    After a network failure, the client does not get the players again.
-   If a request returns an error, the client shows a localized alert. Then the process stops with status 1.
+   If one of these three requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
-This check occurs only one time. The **Roll the die** button has no effect.
+This check occurs only one time.
+When the **Roll the die** button emits `pressed`, the screen sends a `roll-dice` request with the game ID.
+The screen disables the button until the client completes the request.
+If the request returns an error, the screen shows a localized message.
+The screen uses the `player.updated` event to move the pawn.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
 It shows the spinner until the client completes all load operations.

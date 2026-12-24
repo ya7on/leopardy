@@ -16,6 +16,7 @@ var _animations: Array[Callable] = []
 
 @onready var _path: Path3D = $Path3D
 @onready var _game_ui: CanvasLayer = $GameUI
+@onready var _roll_button: Button = %RollButton
 
 
 ## The screen waits for the Realtime subscription before it requests the game, players and board.
@@ -66,6 +67,17 @@ func open(game_id: String) -> void:
 ## This method has no effect.
 func close() -> void:
 	pass
+
+
+func _roll_dice() -> void:
+	if _roll_button.disabled:
+		return
+
+	_roll_button.disabled = true
+	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
+	_roll_button.disabled = false
+	if result.error != null:
+		UI.show_error("GAME_ROLL_FAILED")
 
 
 func _build_board(board: Board) -> void:
