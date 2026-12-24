@@ -96,11 +96,10 @@ content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 
-[sub_resource type="StyleBoxEmpty" id="Title"]
+[sub_resource type="StyleBoxEmpty" id="Label"]
 content_margin_bottom = 20.0
 
-[sub_resource type="StyleBoxEmpty" id="ErrorMessage"]
-content_margin_bottom = 12.0
+[sub_resource type="StyleBoxEmpty" id="Logo"]
 
 [sub_resource type="Gradient" id="Dashes"]
 interpolation_mode = 1
@@ -155,13 +154,12 @@ LineEdit/colors/font_uneditable_color = Color(0.2, 0.15294118, 0.10980392, 1)
 LineEdit/styles/normal = SubResource("Field")
 LineEdit/styles/read_only = SubResource("Field")
 LineEdit/styles/focus = SubResource("FieldFocus")
+Label/styles/normal = SubResource("Label")
 Title/base_type = &"Label"
 Title/fonts/font = ExtResource("4_rubik_dirt")
 Title/font_sizes/font_size = 36
-Title/styles/normal = SubResource("Title")
-ErrorMessage/base_type = &"Label"
-ErrorMessage/styles/normal = SubResource("ErrorMessage")
 Logo/base_type = &"Label"
+Logo/styles/normal = SubResource("Logo")
 Logo/fonts/font = ExtResource("5_black_ops_one")
 Logo/font_sizes/font_size = 128
 Logo/colors/font_color = Color(0.11764706, 0.17647059, 0.48235294, 1)
