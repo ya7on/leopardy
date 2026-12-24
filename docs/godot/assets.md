@@ -15,6 +15,10 @@ Keep `sources/.gdignore`. Then Godot does not import the source files.
 
 For example, export `sources/models/pawn/pawn.bbmodel` to `exports/models/pawn/pawn.glb`.
 
+For new GLB files, Godot uses **Embed as Uncompressed** for embedded images.
+Godot keeps these images in the imported scene. It does not make PNG files for them.
+If a model has an `.import` file, Godot uses the settings in that file.
+
 ## Textures
 
 Edit the texture in Material Maker. Export a PNG file with the same base name.
