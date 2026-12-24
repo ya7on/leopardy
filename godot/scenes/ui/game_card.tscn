@@ -2,5 +2,6 @@
 
 [node name="GameCard" type="Button"]
 auto_translate_mode = 2
+mouse_default_cursor_shape = 2
 alignment = 0
 autowrap_mode = 3
