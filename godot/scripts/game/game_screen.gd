@@ -74,9 +74,6 @@ func close() -> void:
 
 
 func _roll_dice() -> void:
-	if roll_button.disabled:
-		return
-
 	_set_turn_buttons_disabled(true)
 	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
 	if result.error != null:
