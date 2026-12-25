@@ -12,12 +12,12 @@
 [sub_resource type="StandardMaterial3D" id="Material_table"]
 albedo_texture = ExtResource("5_wood")
 metallic_specular = 0.0
-uv1_scale = Vector3(4, 10, 1)
+uv1_scale = Vector3(8, 10, 1)
 texture_filter = 0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_table"]
 material = SubResource("Material_table")
-size = Vector2(32, 80)
+size = Vector2(64, 80)
 
 [sub_resource type="StandardMaterial3D" id="Material_cardboard"]
 albedo_texture = ExtResource("7_cardboard")
