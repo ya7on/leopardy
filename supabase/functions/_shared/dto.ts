@@ -72,10 +72,6 @@ export function toItem(item: ItemRow): Item {
   }
 }
 
-export type Target =
-  | { mode: 'self' }
-  | { mode: 'other_player'; playerId: string }
-
 export type InventoryItem = {
   id: string
   playerId: string

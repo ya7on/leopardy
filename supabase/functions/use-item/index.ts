@@ -13,6 +13,10 @@ import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 import { isUuid } from '../_shared/utils/uuid.ts'
 
+type Target =
+  | { mode: 'self' }
+  | { mode: 'other_player'; playerId: string }
+
 type UseItemResponse = { id: string }
 
 export default {
