@@ -46,7 +46,7 @@ After the last roll, the screen hides the label and the two buttons stay disable
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 The window has an empty area for items.
 The two buttons on the field stay disabled until the player closes the window.
-The **Close** button has keyboard focus. The player can select **Close** or press Enter to close the window.
+The player selects **Close** to close the window.
 Then `GameScreen` uses the current game and turn to set the state of the buttons.
 
 When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.

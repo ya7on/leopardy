@@ -2,14 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_popup.gd" id="1_popup"]
 
-[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("close_button")]
+[node name="InventoryPopup" type="Panel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
-close_button = NodePath("Scroll/Shadow/Mask/Frame/Content/Close")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 custom_maximum_size = Vector2(452, -1)

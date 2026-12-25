@@ -5,14 +5,10 @@ extends Panel
 ## The window emits this signal when the user closes it.
 signal closed
 
-@export_category("UI")
-@export var close_button: Button
 
-
-## This method shows the window and gives the button keyboard focus.
+## This method shows the window.
 func open() -> void:
 	show()
-	close_button.grab_focus()
 
 
 ## This method hides the window and emits [signal closed].
