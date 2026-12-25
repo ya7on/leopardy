@@ -12,6 +12,7 @@ extends Node3D
 @export var game_ui: CanvasLayer
 @export var turn_label: Label
 @export var roll_button: Button
+@export var inventory_button: Button
 
 @export_category("Movement")
 ## This value gives the time in seconds for one step.
@@ -75,7 +76,7 @@ func _roll_dice() -> void:
 	if roll_button.disabled:
 		return
 
-	roll_button.disabled = true
+	_set_turn_buttons_disabled(true)
 	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
 	if result.error != null:
 		_update_turn_ui(_turn_player_id(GameState.game.turn_number))
@@ -115,7 +116,12 @@ func _update_turn_ui(player_id: String) -> void:
 	var finished := not GameState.game.finished_at.is_empty()
 	turn_label.visible = not finished
 	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
-	roll_button.disabled = finished or not is_my_turn
+	_set_turn_buttons_disabled(finished or not is_my_turn)
+
+
+func _set_turn_buttons_disabled(disabled: bool) -> void:
+	roll_button.disabled = disabled
+	inventory_button.disabled = disabled
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:

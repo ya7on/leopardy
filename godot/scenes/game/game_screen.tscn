@@ -25,14 +25,15 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "turn_label", "roll_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "turn_label", "roll_button", "inventory_button")]
 script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
 game_ui = NodePath("GameUI")
 turn_label = NodePath("GameUI/TurnLabel")
-roll_button = NodePath("GameUI/RollButton")
+roll_button = NodePath("GameUI/TurnButtons/RollButton")
+inventory_button = NodePath("GameUI/TurnButtons/InventoryButton")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -125, 0)
@@ -89,7 +90,7 @@ theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 52
 horizontal_alignment = 1
 
-[node name="RollButton" type="Button" parent="GameUI"]
+[node name="TurnButtons" type="VBoxContainer" parent="GameUI"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -98,8 +99,16 @@ offset_top = 24.0
 offset_right = -24.0
 offset_bottom = 24.0
 grow_horizontal = 0
+
+[node name="RollButton" type="Button" parent="GameUI/TurnButtons"]
+layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "GAME_ROLL"
 
+[node name="InventoryButton" type="Button" parent="GameUI/TurnButtons"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "GAME_INVENTORY"
+
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
-[connection signal="pressed" from="GameUI/RollButton" to="." method="_roll_dice"]
+[connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_roll_dice"]
