@@ -18,5 +18,7 @@ GAME_YOUR_TURN,Ваш ход,Your turn
 GAME_OTHER_TURN,Чужой ход,Another player's turn
 GAME_ROLL,Бросить кубик,Roll the die
 GAME_ROLL_FAILED,Не удалось бросить кубик.,Could not roll the die.
+GAME_INVENTORY,Инвентарь,Inventory
+INVENTORY_CLOSE,Закрыть,Close
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it

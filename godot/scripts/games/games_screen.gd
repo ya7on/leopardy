@@ -37,7 +37,6 @@ func _load_games() -> void:
 	UI.hide_loading()
 	if result.error != null:
 		retry_button.show()
-		retry_button.grab_focus()
 		UI.show_error("GAMES_FAILED")
 		return
 
