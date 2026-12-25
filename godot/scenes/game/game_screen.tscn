@@ -36,10 +36,7 @@ roll_button = NodePath("GameUI/RollButton")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -125, 0)
-light_energy = 0.18
 shadow_enabled = true
-shadow_blur = 5.0
-directional_shadow_mode = 0
 
 [node name="Table" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.455, 0)
