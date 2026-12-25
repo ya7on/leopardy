@@ -1,9 +1,10 @@
 import { randomInt } from 'node:crypto'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
+import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
-import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
+import { ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
@@ -14,12 +15,15 @@ import * as items from '../_shared/repo/items.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
-import { isUuid } from '../_shared/utils/uuid.ts'
 
 const MIN_ROLL = 1
 const MAX_ROLL = 3
 const BONUS_COINS = 5
 const PENALTY_COINS = 5
+
+const RollDiceRequest = z.object({
+  gameId: z.uuid(),
+})
 
 type RollDiceResponse = {
   value: number
@@ -35,9 +39,7 @@ export default {
       withPermission('game.play'),
     ],
     async (req, { userId }): Promise<Response> => {
-      const body = await req.json().catch(() => null)
-      const gameId = body?.gameId
-      if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
+      const { gameId } = RollDiceRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<RollDiceResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
