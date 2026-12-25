@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(27);
+SELECT plan(32);
 
 SELECT throws_ok($$INSERT INTO auth.users (id) VALUES (gen_random_uuid())$$,
   '23514', NULL, 'An account requires user metadata');
@@ -20,8 +20,8 @@ SELECT lives_ok($$
   INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('username', repeat('Я', 24)))
 $$, 'A username can have 24 characters');
 SELECT lives_ok($$
-  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":"Кот-Ёж_7 猫 Léa٣"}')
-$$, 'A username can contain Unicode letters, decimal digits, hyphens, underscores and spaces between words');
+  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":"Leo_Ёжик_ёлка09"}')
+$$, 'A username can contain English and Russian letters, digits and underscores');
 SELECT throws_ok(
   format($$
     INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('username', %L))
@@ -31,6 +31,11 @@ SELECT throws_ok(
 FROM (VALUES
   (' Leo', 'a space at the start'),
   ('Leo ', 'a space at the end'),
+  ('Leo Max', 'a space between words'),
+  ('Leo-Max', 'a hyphen'),
+  ('Léo', 'an accented Latin letter'),
+  ('Літо', 'a Cyrillic letter outside the Russian alphabet'),
+  ('Leo٣', 'a non-ASCII digit'),
   ('Leo  Max', 'two adjacent spaces'),
   (E'Leo\tMax', 'a tab'),
   (E'Leo\n', 'a final line feed'),

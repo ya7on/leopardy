@@ -36,8 +36,7 @@ DECLARE
         "type": "string",
         "minLength": 1,
         "maxLength": 24,
-        "pattern": "^[\\p{L}\\p{Nd}_-]+(?: [\\p{L}\\p{Nd}_-]+)*$",
-        "not": {"pattern": "[\\p{Default_Ignorable_Code_Point}\\p{Extended_Pictographic}]"}
+        "pattern": "^[a-zA-Zа-яА-ЯёЁ0-9_]+$"
       }
     },
     "required": ["username"],
