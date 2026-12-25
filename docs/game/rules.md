@@ -55,7 +55,11 @@ Thus, each item has a probability of 50% on a gift tile.
 
 Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
-The API has no operation to use an item.
+
+In an active game, only the current player can [use an item](../../supabase/functions/use-item/index.ts).
+The server removes the selected copy from the inventory of this player in this game.
+The player keeps the turn, position and balance.
+The banana and the magnet have no other effect.
 
 The game keeps no history of rolls. A second request can cause one more purchase or use one more turn.
 

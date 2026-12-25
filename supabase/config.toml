@@ -42,3 +42,7 @@ verify_jwt = true
 [functions.buy-item]
 enabled = true
 verify_jwt = true
+
+[functions.use-item]
+enabled = true
+verify_jwt = true

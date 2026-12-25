@@ -4,3 +4,4 @@ export type BroadcastEvent =
   | { event: 'game.updated'; payload: { game: Game } }
   | { event: 'player.updated'; payload: { player: Player } }
   | { event: 'inventory.added'; payload: { item: InventoryItem } }
+  | { event: 'inventory.removed'; payload: { id: string } }

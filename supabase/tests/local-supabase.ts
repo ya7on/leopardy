@@ -49,7 +49,8 @@ export async function withUsers(run: (db: Database, users: Users) => Promise<voi
 
 export async function assertBroadcasts(db: Database, topic: string, ...messages: BroadcastEvent[]) {
   const { rows } = await db.query(`
-    SELECT event, private, payload - 'id' AS payload
+    SELECT event, private,
+      CASE WHEN payload ->> 'id' = id::TEXT THEN payload - 'id' ELSE payload END AS payload
     FROM realtime.messages
     WHERE topic = $1 AND extension = 'broadcast'
     ORDER BY event
