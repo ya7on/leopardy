@@ -39,14 +39,13 @@ func hide_loading() -> void:
 
 
 func _enqueue(popup: ModalPopup) -> void:
-	popup.hide()
-	add_child(popup)
 	_queue.append(popup)
 	if _queue.size() > 1:
 		return
 
 	while not _queue.is_empty():
 		var current := _queue[0]
+		add_child(current)
 		current.open()
 		await current.closed
 		_queue.pop_front()
