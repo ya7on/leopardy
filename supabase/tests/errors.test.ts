@@ -4,7 +4,27 @@ import { getDatabase } from '../functions/_shared/db.ts'
 import { InternalServerError, NotFoundError, ServiceUnavailableError } from '../functions/_shared/error.ts'
 import { withErrors } from '../functions/_shared/middlewares/with-errors.ts'
 import * as players from '../functions/_shared/repo/players.ts'
-import { createBoard } from './local-supabase.ts'
+import { createBoard, request, withUsers } from './local-supabase.ts'
+
+Deno.test('request IDs with an invalid UUID variant give BAD_REQUEST', async () => {
+  await withUsers(async (db, { id, token }) => {
+    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
+    const invalid = '00000000-0000-4000-1000-000000000001'
+    for (const [endpoint, body] of [
+      ['get-board', { boardId: invalid }],
+      ['get-game', { gameId: invalid }],
+      ['list-my-inventory', { gameId: invalid }],
+      ['list-players', { gameId: invalid }],
+      ['roll-dice', { gameId: invalid }],
+      ['buy-item', { gameId: invalid, itemId: crypto.randomUUID() }],
+      ['buy-item', { gameId: crypto.randomUUID(), itemId: invalid }],
+    ] as const) {
+      const response = await request(`/functions/v1/${endpoint}`, body, token)
+      assert.equal(response.status, 400, endpoint)
+      assert.deepEqual(response.body, { code: 'BAD_REQUEST', message: 'Bad request' }, endpoint)
+    }
+  })
+})
 
 Deno.test('getDatabase reuses the database until the pool closes and retries failed initialization', async () => {
   const url = Deno.env.get('SUPABASE_DB_URL')!
