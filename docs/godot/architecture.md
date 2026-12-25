@@ -43,11 +43,11 @@ It does this when the screen opens and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
-The **Inventory** button opens [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn) without a server request.
+The **Inventory** button calls `UI.show_inventory()` without a server request.
 The window has an empty area for items.
-While the window is open, the two buttons on the field stay disabled.
+The two buttons on the field stay disabled until the player closes the window.
 The **Close** button has keyboard focus. The player can select **Close** or press Enter to close the window.
-If a different player gets the turn or the game stops, `GameScreen` hides the window.
+Then `GameScreen` uses the current game and turn to set the state of the buttons.
 
 When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.
 An HTTP 200 response has no effect on the buttons.
@@ -55,7 +55,9 @@ If the request returns an error, the screen uses the current turn in `GameState`
 Then it shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
-The [UI](../../godot/scripts/ui/ui.gd) autoload puts recoverable errors in a queue.
+The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn) and [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn).
+The two windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd) as their base class.
+When the current window emits `closed`, `UI` removes it and shows the next window in the queue.
 It shows the spinner until the client completes all load operations.
 
 The `transition_to(target)` method of the [CameraUtils](../../godot/scripts/utils/camera.gd) autoload moves the view between perspective cameras.

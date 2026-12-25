@@ -1,19 +1,27 @@
 extends CanvasLayer
-## This autoload controls the load overlay and the FIFO queue for modal errors.
+## This autoload controls the load overlay and the FIFO queue for modal windows.
 
 @export_category("Overlays")
 @export var loading: Panel
 @export var error_popup_scene: PackedScene
+@export var inventory_popup_scene: PackedScene
 
-var _errors: Array[String] = []
-var _popup: ErrorPopup
+var _queue: Array[ModalPopup] = []
 var _loading_count := 0
 
 
-## The UI shows the localized error after the user closes all previous messages.
+## The UI puts the localized error in the queue.
 func show_error(message: String) -> void:
-	_errors.append(message)
-	_show_next()
+	var popup: ErrorPopup = error_popup_scene.instantiate()
+	popup.message_label.text = message
+	_enqueue(popup)
+
+
+## The UI puts the inventory window in the queue and waits for the player to close it.
+func show_inventory() -> void:
+	var popup: InventoryPopup = inventory_popup_scene.instantiate()
+	_enqueue(popup)
+	await popup.closed
 
 
 ## This method adds 1 to the load count and shows the spinner.
@@ -30,16 +38,16 @@ func hide_loading() -> void:
 		loading.hide()
 
 
-func _show_next() -> void:
-	if _popup or _errors.is_empty():
+func _enqueue(popup: ModalPopup) -> void:
+	popup.hide()
+	add_child(popup)
+	_queue.append(popup)
+	if _queue.size() > 1:
 		return
 
-	_popup = error_popup_scene.instantiate()
-	_popup.closed.connect(_on_popup_closed)
-	add_child(_popup)
-	_popup.show_error(_errors.pop_front())
-
-
-func _on_popup_closed() -> void:
-	_popup = null
-	_show_next()
+	while not _queue.is_empty():
+		var current := _queue[0]
+		current.open()
+		await current.closed
+		_queue.pop_front()
+		current.queue_free()

@@ -64,4 +64,4 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "INVENTORY_CLOSE"
 
-[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="_close"]
+[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="close"]
