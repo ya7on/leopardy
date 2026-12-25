@@ -57,9 +57,11 @@ export default {
         const item = await items.get(tx, { itemId: entry.item_id })
         switch (item.kind) {
           case 'banana':
+            if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
             // TODO: Add the banana effect.
             break
           case 'magnet':
+            if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
             // TODO: Add the magnet effect.
             break
         }
