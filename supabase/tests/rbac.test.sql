@@ -1,9 +1,9 @@
 BEGIN;
 SELECT plan(3);
 
-INSERT INTO auth.users (id) VALUES
-  ('00000000-0000-4000-a000-000000000001'),
-  ('00000000-0000-4000-a000-000000000002');
+INSERT INTO auth.users (id, raw_user_meta_data) VALUES
+  ('00000000-0000-4000-a000-000000000001', '{"username":"Leo"}'),
+  ('00000000-0000-4000-a000-000000000002', '{"username":"Max"}');
 
 SELECT results_eq($$SELECT role::TEXT, permission::TEXT FROM private.role_permissions$$,
   $$VALUES ('player', 'game.play')$$, 'Only the player permission is seeded');

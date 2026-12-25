@@ -76,7 +76,7 @@ Deno.test('players.getForUpdate cannot select another user’s player', async ()
   const gameId = crypto.randomUUID()
   const playerId = crypto.randomUUID()
   await assert.rejects(getDatabase().transaction(async db => {
-    await db.query('INSERT INTO auth.users (id) VALUES ($1)', [owner])
+    await db.query('INSERT INTO auth.users (id, raw_user_meta_data) VALUES ($1, $2)', [owner, { username: 'Leo' }])
     await createBoard(db, boardId)
     await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])

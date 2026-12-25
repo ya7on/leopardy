@@ -8,7 +8,7 @@ WITH new_users AS (
     '00000000-0000-0000-0000-000000000000', GEN_RANDOM_UUID(),
     'authenticated', 'authenticated', 'admin@example.test',
     extensions.crypt('pass', extensions.gen_salt('bf', 10)), NOW(),
-    '', '', '', '', '{"provider":"email","providers":["email"]}', '{}', NOW(), NOW()
+    '', '', '', '', '{"provider":"email","providers":["email"]}', '{"username":"Admin"}', NOW(), NOW()
   )
   ON CONFLICT DO NOTHING
   RETURNING id, email

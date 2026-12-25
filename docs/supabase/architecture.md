@@ -6,6 +6,16 @@ The roles `anon` and `authenticated` have no direct access to the game tables or
 
 Keep the `private` schema out of the Data API.
 
+## User metadata
+
+Each account must have a `username` in `auth.users.raw_user_meta_data`.
+The username must be a string of 1 thru 24 characters with a minimum of one non-whitespace character.
+Different accounts can have the same username.
+
+Before each metadata insert or update, the [trigger](../../supabase/migrations/20261216000000_rbac.sql) keeps only the fields in `properties` in the JSON schema.
+It then uses `pg_jsonschema` to examine the result.
+The Auth response, the initial access token and `auth.identities.identity_data` can contain other fields.
+
 ## Roles and permissions
 
 Sign-in gives the user no roles. The table `private.user_roles` connects a user to a role.
