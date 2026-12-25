@@ -9,7 +9,10 @@ Keep the `private` schema out of the Data API.
 ## User metadata
 
 If `deleted_at` is null, the account must have a `username` in `auth.users.raw_user_meta_data`.
-The username must be a string of 1 thru 24 characters with a minimum of one non-whitespace character.
+The username must be a string of 1 thru 24 characters.
+It can contain only Unicode letters, decimal digits, `_`, `-` and spaces (`U+0020`).
+Spaces cannot be adjacent or at the start or end of the username.
+The schema also rejects characters with the Unicode property `Default_Ignorable_Code_Point` or `Extended_Pictographic`.
 Different accounts can have the same username.
 
 Before each metadata insert or update, the [trigger](../../supabase/migrations/20261216000000_rbac.sql) keeps only the fields in `properties` in the JSON schema.

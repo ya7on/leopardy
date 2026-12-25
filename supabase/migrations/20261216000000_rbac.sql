@@ -32,7 +32,13 @@ DECLARE
   metadata_schema CONSTANT JSONB := '{
     "type": "object",
     "properties": {
-      "username": {"type": "string", "minLength": 1, "maxLength": 24, "pattern": "\\S"}
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 24,
+        "pattern": "^[\\p{L}\\p{Nd}_-]+(?: [\\p{L}\\p{Nd}_-]+)*$",
+        "not": {"pattern": "[\\p{Default_Ignorable_Code_Point}\\p{Extended_Pictographic}]"}
+      }
     },
     "required": ["username"],
     "additionalProperties": false
