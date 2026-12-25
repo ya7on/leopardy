@@ -20,7 +20,6 @@ extends Node3D
 
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
-var _inventory_open := false
 
 
 ## The screen waits for the Realtime subscription before it requests the game, players and board.
@@ -82,11 +81,7 @@ func _roll_dice() -> void:
 
 
 func _open_inventory() -> void:
-	_inventory_open = true
-	_set_turn_buttons_disabled(true)
-	await UI.show_inventory()
-	_inventory_open = false
-	_update_turn_ui(_turn_player_id(GameState.game.turn_number))
+	UI.show_inventory()
 
 
 func _build_board(board: Board) -> void:
@@ -122,7 +117,7 @@ func _update_turn_ui(player_id: String) -> void:
 	var finished := not GameState.game.finished_at.is_empty()
 	turn_label.visible = not finished
 	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
-	_set_turn_buttons_disabled(finished or not is_my_turn or _inventory_open)
+	_set_turn_buttons_disabled(finished or not is_my_turn)
 
 
 func _set_turn_buttons_disabled(disabled: bool) -> void:

@@ -17,11 +17,10 @@ func show_error(message: String) -> void:
 	_enqueue(popup)
 
 
-## The UI puts the inventory window in the queue and waits for the player to close it.
+## The UI puts the inventory window in the queue.
 func show_inventory() -> void:
 	var popup: InventoryPopup = inventory_popup_scene.instantiate()
 	_enqueue(popup)
-	await popup.closed
 
 
 ## This method adds 1 to the load count and shows the spinner.
