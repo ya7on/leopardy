@@ -8,7 +8,8 @@ const path = '/functions/v1/use-item'
 Deno.test('use-item requires access, an active game, the current turn and a copy in this game', async () => {
   const gameId = crypto.randomUUID()
   const inventoryItemId = crypto.randomUUID()
-  const body = { gameId, inventoryItemId }
+  const target = { mode: 'self' }
+  const body = { gameId, inventoryItemId, target }
   assert.equal((await request(path, body)).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
@@ -20,14 +21,20 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
     const otherCopy = crypto.randomUUID()
     const secondGameCopy = crypto.randomUUID()
     const use = (copy: string = inventoryItemId) => request(path, {
-      gameId, inventoryItemId: copy, userId: otherId, playerId: otherPlayerId,
+      gameId, inventoryItemId: copy, target, userId: otherId, playerId: otherPlayerId,
     }, token)
     assert.equal((await use()).status, 403)
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, body, token, 'PUT')).status, 400)
-    assert.equal((await request(path, { gameId: 'bad', inventoryItemId }, token)).status, 400)
-    assert.equal((await request(path, { gameId }, token)).status, 400)
+    assert.equal((await request(path, { gameId: 'bad', inventoryItemId, target }, token)).status, 400)
+    assert.equal((await request(path, { gameId, target }, token)).status, 400)
     assert.equal((await use('bad')).status, 400)
+    for (const invalid of [
+      undefined, null, {}, { mode: 'unknown' }, { mode: 'self', playerId },
+      { mode: 'other_player' }, { mode: 'other_player', playerId: 'bad' },
+    ]) {
+      assert.equal((await request(path, { ...body, target: invalid }, token)).status, 400)
+    }
     assert.equal((await use()).status, 404)
 
     await createBoard(db, boardId)
@@ -120,7 +127,8 @@ for (const kind of ['banana', 'magnet']) {
           INSERT INTO public.inventory (id, player_id, item_id) VALUES ($1, $3, $4), ($2, $3, $4)
         `, [remainingId, inventoryItemId, playerId, item.id])
 
-        const use = () => request(path, { gameId, inventoryItemId }, token)
+        const target = { mode: 'other_player', playerId: crypto.randomUUID() }
+        const use = () => request(path, { gameId, inventoryItemId, target }, token)
         const responses = await Promise.all([use(), use()])
         responses.sort((a, b) => a.status - b.status)
         assert.deepEqual(responses.map(r => r.status), [200, 404])

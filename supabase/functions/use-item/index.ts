@@ -19,6 +19,12 @@ type Target =
 
 type UseItemResponse = { id: string }
 
+function isTarget(value: unknown): value is Target {
+  if (typeof value !== 'object' || value === null || !('mode' in value)) return false
+  if (value.mode === 'self') return !('playerId' in value)
+  return value.mode === 'other_player' && 'playerId' in value && isUuid(value.playerId)
+}
+
 export default {
   fetch: pipeline(
     [
@@ -31,8 +37,10 @@ export default {
       const body = await req.json().catch(() => null)
       const gameId = body?.gameId
       const inventoryItemId = body?.inventoryItemId
+      const target = body?.target
       if (!isUuid(gameId)) throw new BadRequestError('Invalid gameId')
       if (!isUuid(inventoryItemId)) throw new BadRequestError('Invalid inventoryItemId')
+      if (!isTarget(target)) throw new BadRequestError('Invalid target')
 
       const result = await getDatabase().transaction<UseItemResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })

@@ -34,7 +34,7 @@ For equal values, the next key gives the sequence.
 | `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
 | `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
-| `use-item` | `gameId`, `inventoryItemId` | `{ id }` | ID of the copy that the server removed from the inventory of the current player |
+| `use-item` | `gameId`, `inventoryItemId`, `target` | `{ id }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
@@ -44,6 +44,10 @@ In the response from `list-items`, `Item.targetMode` is `self` for the current p
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.
 The response and the `inventory.removed` event give the same `id`.
+
+Each `use-item` request must include a `target` object.
+For `{ "mode": "self" }`, the object must not include `playerId`.
+For `{ "mode": "other_player", "playerId": "<uuid>" }`, `playerId` is the `Player.id` of the selected player.
 
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 The API returns the value of `Game.name` from the database.
