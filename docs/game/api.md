@@ -27,6 +27,7 @@ For equal values, the next key gives the sequence.
 | Function | Necessary JSON fields | Response on success | Data and sequence |
 | --- | --- | --- | --- |
 | `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
+| `list-users-by-ids` | `userIds` | `{ users: User[] }` | Sort keys are account creation time (`ASC`), then user ID (`ASC`) |
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
@@ -44,6 +45,11 @@ In the response from `list-items`, `Item.targetMode` is `self` for the current p
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.
 The response and the `inventory.removed` event give the same `id`.
+
+For `list-users-by-ids`, the `userIds` array must contain 0 to 100 Auth UUIDs. This limit includes duplicates.
+The response contains one `User` for each different account in the array.
+The server returns no data for unknown accounts or accounts with a soft deletion.
+Each `User` contains only `id` and `username`. The value of `User.id` is the Auth user ID.
 
 Each `use-item` request must include a `target` object.
 For `{ "mode": "self" }`, the object must not include `playerId`.

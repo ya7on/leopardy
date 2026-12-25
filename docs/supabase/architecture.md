@@ -28,6 +28,10 @@ For each game request, [withPermission](../../supabase/functions/_shared/middlew
 does a database check for `game.play`. The next request uses the new permissions. The user can keep the same token.
 
 All users with `game.play` use the same boards and item catalog.
+With `game.play`, the caller can use [list-users-by-ids](../../supabase/functions/list-users-by-ids/index.ts) to get public data for the specified Auth UUIDs.
+The [query](../../supabase/functions/_shared/repo/users.ts) returns only `id` and `username` for accounts with a null `deleted_at`.
+Game membership is not necessary for the caller or the other users.
+
 For access to a game and its players, the caller must also be a player in the specified game.
 [Private broadcasts](../game/api.md#private-broadcasts) have different rules for game events and user events.
 
