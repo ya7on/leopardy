@@ -11,6 +11,10 @@ policy = "oneshot"
 enabled = true
 verify_jwt = true
 
+[functions.list-users-by-ids]
+enabled = true
+verify_jwt = true
+
 [functions.list-games]
 enabled = true
 verify_jwt = true

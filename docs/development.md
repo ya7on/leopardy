@@ -121,7 +121,8 @@ If the artifact is expired, run the full workflow again.
 2. Enable production deployment from `main`.
 3. Examine the migrations and Edge Functions in the target project.
 4. Enable email sign-in.
-5. Create accounts with confirmed email addresses.
+5. Create each account with a confirmed email address and a [username](supabase/architecture.md#user-metadata).
+   For `POST /auth/v1/signup`, include `"data": {"username": "Leo"}` in the request body.
 6. Examine the [role and permission assignments](supabase/architecture.md#roles-and-permissions).
 7. If the `player` role must give access, examine `private.role_permissions` for the pair `(player, game.play)`.
    If this pair is missing, run `supabase/seeds/rbac.sql` in the target database.

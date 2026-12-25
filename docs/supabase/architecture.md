@@ -6,6 +6,18 @@ The roles `anon` and `authenticated` have no direct access to the game tables or
 
 Keep the `private` schema out of the Data API.
 
+## User metadata
+
+If `deleted_at` is null, the account must have a `username` in `auth.users.raw_user_meta_data`.
+The username must be a string of 1 thru 24 characters.
+It can contain only English letters (`a-z`, `A-Z`), Russian letters (`а-я`, `А-Я`, `ё`, `Ё`), digits (`0-9`) and underscores (`_`).
+Different accounts can have the same username.
+
+Before each metadata insert or update, the [trigger](../../supabase/migrations/20261216000000_rbac.sql) keeps only the fields in `properties` in the JSON schema.
+It then uses `pg_jsonschema` to examine the result.
+During a soft deletion, Supabase Auth sets `deleted_at` and can then remove all user metadata without this check.
+The Auth response, the initial access token and `auth.identities.identity_data` can contain other fields.
+
 ## Roles and permissions
 
 Sign-in gives the user no roles. The table `private.user_roles` connects a user to a role.
@@ -17,6 +29,10 @@ For each game request, [withPermission](../../supabase/functions/_shared/middlew
 does a database check for `game.play`. The next request uses the new permissions. The user can keep the same token.
 
 All users with `game.play` use the same boards and item catalog.
+With `game.play`, the caller can use [list-users-by-ids](../../supabase/functions/list-users-by-ids/index.ts) to get public data for the specified Auth UUIDs.
+The [query](../../supabase/functions/_shared/repo/users.ts) returns only `id` and `username` for accounts with a null `deleted_at`.
+Game membership is not necessary for the caller or the other users.
+
 For access to a game and its players, the caller must also be a player in the specified game.
 [Private broadcasts](../game/api.md#private-broadcasts) have different rules for game events and user events.
 

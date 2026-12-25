@@ -3,6 +3,7 @@ import type { GameRow } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { ItemKind, ItemRow, TargetMode } from './repo/items.ts'
 import type { PlayerRow } from './repo/players.ts'
+import type { UserRow } from './repo/users.ts'
 
 export type Board = {
   id: string
@@ -37,6 +38,18 @@ export function toGame(game: GameRow): Game {
     turnNumber: game.turn_number,
     startedAt: game.started_at?.toISOString() ?? null,
     finishedAt: game.finished_at?.toISOString() ?? null,
+  }
+}
+
+export type User = {
+  id: string
+  username: string
+}
+
+export function toUser(user: UserRow): User {
+  return {
+    id: user.id,
+    username: user.username,
   }
 }
 
