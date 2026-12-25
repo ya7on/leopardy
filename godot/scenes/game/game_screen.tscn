@@ -9,6 +9,11 @@
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn_follower.tscn" id="8_follower"]
 
+[sub_resource type="Environment" id="Environment_board"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.44
+
 [sub_resource type="StandardMaterial3D" id="Material_table"]
 albedo_texture = ExtResource("5_wood")
 metallic_specular = 0.0
@@ -33,6 +38,9 @@ pawn_follower_scene = ExtResource("8_follower")
 game_ui = NodePath("GameUI")
 turn_label = NodePath("GameUI/TurnLabel")
 roll_button = NodePath("GameUI/RollButton")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_board")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -125, 0)
