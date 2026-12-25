@@ -8,12 +8,13 @@ Keep the `private` schema out of the Data API.
 
 ## User metadata
 
-Each account must have a `username` in `auth.users.raw_user_meta_data`.
+If `deleted_at` is null, the account must have a `username` in `auth.users.raw_user_meta_data`.
 The username must be a string of 1 thru 24 characters with a minimum of one non-whitespace character.
 Different accounts can have the same username.
 
 Before each metadata insert or update, the [trigger](../../supabase/migrations/20261216000000_rbac.sql) keeps only the fields in `properties` in the JSON schema.
 It then uses `pg_jsonschema` to examine the result.
+During a soft deletion, Supabase Auth sets `deleted_at` and can then remove all user metadata without this check.
 The Auth response, the initial access token and `auth.identities.identity_data` can contain other fields.
 
 ## Roles and permissions

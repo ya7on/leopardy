@@ -44,7 +44,7 @@ BEGIN
   WHERE NEW.raw_user_meta_data ? key;
 
   IF NOT extensions.jsonb_matches_schema(metadata_schema::JSON, NEW.raw_user_meta_data) THEN
-    RAISE EXCEPTION 'Invalid user metadata' USING ERRCODE = '23514';
+    RAISE EXCEPTION 'Invalid user metadata' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END;
@@ -54,4 +54,5 @@ REVOKE ALL ON FUNCTION private.sanitize_user_metadata() FROM PUBLIC, anon, authe
 
 CREATE TRIGGER sanitize_user_metadata
 BEFORE INSERT OR UPDATE OF raw_user_meta_data ON auth.users
-FOR EACH ROW EXECUTE FUNCTION private.sanitize_user_metadata();
+FOR EACH ROW WHEN (NEW.deleted_at IS NULL)
+EXECUTE FUNCTION private.sanitize_user_metadata();

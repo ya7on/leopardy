@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT throws_ok($$INSERT INTO auth.users (id) VALUES (gen_random_uuid())$$,
   '23514', NULL, 'An account requires user metadata');
@@ -37,6 +37,13 @@ $$, '23514', NULL, 'An update cannot remove the username');
 SELECT is(
   (SELECT raw_user_meta_data FROM auth.users WHERE id = '00000000-0000-4000-a000-000000000001'),
   '{"username":"Leo"}'::JSONB, 'An update keeps only the new username'
+);
+
+UPDATE auth.users SET deleted_at = NOW() WHERE id = '00000000-0000-4000-a000-000000000001';
+UPDATE auth.users SET raw_user_meta_data = '{}' WHERE id = '00000000-0000-4000-a000-000000000001';
+SELECT is(
+  (SELECT raw_user_meta_data FROM auth.users WHERE id = '00000000-0000-4000-a000-000000000001'),
+  '{}'::JSONB, 'Auth can clear the metadata after it sets deleted_at'
 );
 
 SELECT * FROM finish();
