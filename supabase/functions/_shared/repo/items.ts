@@ -2,10 +2,12 @@ import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
 export type ItemKind = 'banana' | 'magnet'
+export type TargetMode = 'self' | 'other_player'
 
 export type ItemRow = {
   id: string
   kind: ItemKind
+  target_mode: TargetMode
   price: number | null
   drop_weight: number | null
   created_at: Date
@@ -40,7 +42,7 @@ export async function findRandomDrop(db: QueryExecutor): Promise<ItemRow | null>
       FROM public.items
       WHERE drop_weight IS NOT NULL
     )
-    SELECT id, kind, price, drop_weight, created_at, updated_at
+    SELECT id, kind, target_mode, price, drop_weight, created_at, updated_at
     FROM weighted
     WHERE upper_bound >= (SELECT RANDOM(1::BIGINT, MAX(upper_bound)) FROM weighted)
     ORDER BY upper_bound

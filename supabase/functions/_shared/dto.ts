@@ -1,7 +1,7 @@
 import type { BoardRow, CurvePoint, Tile } from './repo/boards.ts'
 import type { GameRow } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
-import type { ItemKind, ItemRow } from './repo/items.ts'
+import type { ItemKind, ItemRow, TargetMode } from './repo/items.ts'
 import type { PlayerRow } from './repo/players.ts'
 
 export type Board = {
@@ -59,6 +59,7 @@ export function toPlayer(player: PlayerRow): Player {
 export type Item = {
   id: string
   kind: ItemKind
+  targetMode: TargetMode
   price: number | null
 }
 
@@ -66,6 +67,7 @@ export function toItem(item: ItemRow): Item {
   return {
     id: item.id,
     kind: item.kind,
+    targetMode: item.target_mode,
     price: item.price,
   }
 }
