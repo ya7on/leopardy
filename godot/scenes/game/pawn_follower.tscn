@@ -3,6 +3,11 @@
 [ext_resource type="Script" path="res://scripts/game/pawn_follower.gd" id="1_follower"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="2_pawn"]
 
+[sub_resource type="Environment" id="Environment_board"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.44
+
 [node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn", "camera")]
 rotation_mode = 1
 loop = false
@@ -23,4 +28,5 @@ top_level = true
 [node name="Camera3D" type="Camera3D" parent="CameraAnchor"]
 position = Vector3(0, 5.69, 6.462198)
 rotation_degrees = Vector3(-37, 0, 0)
+environment = SubResource("Environment_board")
 fov = 36.0

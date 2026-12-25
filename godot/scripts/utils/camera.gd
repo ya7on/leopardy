@@ -17,6 +17,7 @@ func transition_to(target: Camera3D) -> void:
 	camera.top_level = true
 	target.add_child(camera)
 	camera.global_transform = source.global_transform
+	camera.environment = source.environment
 	camera.fov = source.fov
 	camera.make_current()
 
