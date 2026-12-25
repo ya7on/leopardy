@@ -3,6 +3,8 @@ extends Node3D
 ## This screen makes the field for the selected game.
 ## When the position of a player changes, the screen moves the pawn along the road.
 
+const MAX_USER_IDS_PER_REQUEST := 100
+
 @export_category("Board")
 @export var path: Path3D
 @export var tile_scene: PackedScene
@@ -22,7 +24,7 @@ var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 
-## The screen waits for the Realtime subscription before it requests the game, players and board.
+## After the Realtime subscription starts, the screen requests the game, players, users and board.
 ## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
 ## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
@@ -40,12 +42,28 @@ func open(game_id: String) -> void:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
+	var user_ids: Array[String] = []
+	for entry in players.data.players:
+		user_ids.append(entry.userId)
+
+	var users: Dictionary[String, User] = {}
+	for start in range(0, user_ids.size(), MAX_USER_IDS_PER_REQUEST):
+		var batch := user_ids.slice(start, start + MAX_USER_IDS_PER_REQUEST)
+		var result := await Supabase.functions.invoke("list-users-by-ids", {"userIds": batch})
+		if result.error != null:
+			ProcessHelpers.fatal("GAME_LOAD_FAILED")
+			return
+		for entry in result.data.users:
+			var user := User.new(entry)
+			users[user.id] = user
+
 	var board := await Supabase.functions.invoke("get-board", {"boardId": game.data.game.boardId})
 	if board.error != null:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
 	GameState.clear()
+	GameState.users = users
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data.board))
 	_build_board(GameState.board)

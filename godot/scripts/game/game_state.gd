@@ -1,5 +1,5 @@
 extends Node
-## This autoload keeps the current game, board and players.
+## This autoload keeps the current game, board, players and users.
 
 ## The signal follows a game update. The first update has no previous game.
 signal game_updated(previous: Game, current: Game)
@@ -11,13 +11,15 @@ signal player_updated(previous: Player, current: Player)
 var game: Game
 var board: Board
 var players: Dictionary[String, Player] = {}
+var users: Dictionary[String, User] = {}
 
 
-## This method removes the game, board and players. It emits no signals.
+## This method removes the game, board, players and users. It emits no signals.
 func clear() -> void:
 	game = null
 	board = null
 	players.clear()
+	users.clear()
 
 
 ## The method stores [code]current[/code] before it emits the signal.
