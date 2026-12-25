@@ -8,6 +8,7 @@ Deno.test('list-users-by-ids requires game.play and accepts up to 100 UUIDs befo
 
   await withUsers(async (db, { id, token, otherId }) => {
     const list = (userIds: string[]) => request(path, { userIds }, token)
+    assert.equal((await list([])).status, 403)
     assert.equal((await list([otherId])).status, 403)
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { userIds: [] }, token, 'PUT')).status, 400)
