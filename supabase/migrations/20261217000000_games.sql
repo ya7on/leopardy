@@ -2,6 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pg_jsonschema WITH SCHEMA extensions;
 
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
 CREATE TYPE public.item_kind AS ENUM ('banana', 'magnet');
+CREATE TYPE public.target_mode AS ENUM ('self', 'other_player');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -55,6 +56,7 @@ CREATE TABLE public.boards (
 CREATE TABLE public.items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   kind public.item_kind NOT NULL UNIQUE,
+  target_mode public.target_mode NOT NULL,
   price INTEGER CHECK (price >= 0),
   drop_weight INTEGER CHECK (drop_weight > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

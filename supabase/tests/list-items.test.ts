@@ -12,7 +12,9 @@ Deno.test('list-items requires game.play and returns the shared catalog without 
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, undefined, token, 'PUT')).status, 400)
 
-    const { rows } = await db.query('SELECT id, kind, price FROM public.items ORDER BY kind ASC')
+    const { rows } = await db.query(`
+      SELECT id, kind, target_mode AS "targetMode", price FROM public.items ORDER BY kind ASC
+    `)
     assert.ok(rows.some(item => item.price === null))
     const result = await list()
     assert.equal(result.status, 200)

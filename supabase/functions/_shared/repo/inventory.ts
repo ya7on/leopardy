@@ -1,4 +1,5 @@
 import type { QueryExecutor } from '../db.ts'
+import { NotFoundError } from '../error.ts'
 
 export type InventoryEntryRow = {
   id: string
@@ -30,5 +31,20 @@ export async function create(db: QueryExecutor, { playerId, itemId }: CreateInpu
     VALUES ($1, $2)
     RETURNING *
   `, [playerId, itemId])
+  return rows[0]
+}
+
+type RemoveInput = { playerId: string; inventoryItemId: string }
+
+export async function remove(
+  db: QueryExecutor,
+  { playerId, inventoryItemId }: RemoveInput,
+): Promise<InventoryEntryRow> {
+  const { rows } = await db.query<InventoryEntryRow>(`
+    DELETE FROM public.inventory
+    WHERE id = $1 AND player_id = $2
+    RETURNING *
+  `, [inventoryItemId, playerId])
+  if (!rows[0]) throw new NotFoundError('Inventory item not found')
   return rows[0]
 }

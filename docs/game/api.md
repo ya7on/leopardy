@@ -19,7 +19,7 @@ For all [functions](../../supabase/functions/) other than `get-me`, the caller m
 
 If `gameId` is necessary for a function, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
-[Rolls and purchases](rules.md) are possible only in active games.
+A player can roll the die, buy an item or use an item only in an [active game](rules.md).
 
 In the table, `ASC` puts smaller values first. `DESC` puts larger values first.
 For equal values, the next key gives the sequence.
@@ -34,12 +34,20 @@ For equal values, the next key gives the sequence.
 | `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
 | `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
+| `use-item` | `gameId`, `inventoryItemId`, `target` | `{ id }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
+In the response from `list-items`, `Item.targetMode` is `self` for the current player or `other_player` for a different player.
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
+For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.
+The response and the `inventory.removed` event give the same `id`.
+
+Each `use-item` request must include a `target` object.
+For `{ "mode": "self" }`, the object must not include `playerId`.
+For `{ "mode": "other_player", "playerId": "<uuid>" }`, `playerId` is the `Player.id` of the selected player.
 
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 The API returns the value of `Game.name` from the database.
@@ -61,14 +69,14 @@ For [application errors](../../supabase/functions/_shared/error.ts), the respons
 
 If the gateway rejects the request before the function receives it, use the HTTP status.
 
-The `get-me` handler has no HTTP method check. The other eight handlers accept only `POST`.
+The `get-me` handler has no HTTP method check. The other handlers accept only `POST`.
 
 | HTTP | Code | Cause |
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
 | 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance less than the price |
-| 404 | `NOT_FOUND` | Unknown game, board or item, or missing game membership |
+| 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
 
@@ -87,9 +95,10 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
 | `user:<userId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
+| `user:<userId>` | `inventory.removed` | `{ id }` | Each successful `use-item` request |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
-Only the user who gets the copy receives the inventory data.
+Only the owner of the inventory receives the inventory events.
 Only the HTTP response includes the die value.
 
 The `item` in an `inventory.added` event includes `playerId` but no `gameId`.
