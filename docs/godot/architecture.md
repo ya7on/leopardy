@@ -60,6 +60,7 @@ It shows the spinner until the client completes all load operations.
 
 The `transition_to(target)` method of the [CameraUtils](../../godot/scripts/utils/camera.gd) autoload moves the view between perspective cameras.
 It uses a temporary camera for 0.5 seconds.
+The `WorldEnvironment` in `GameScreen` sets the ambient light for the pawn cameras and the temporary camera.
 
 ## Session
 
