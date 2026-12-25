@@ -56,6 +56,7 @@ CREATE TABLE public.boards (
 CREATE TABLE public.items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   kind public.item_kind NOT NULL UNIQUE,
+  target_mode public.target_mode NOT NULL,
   price INTEGER CHECK (price >= 0),
   drop_weight INTEGER CHECK (drop_weight > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
