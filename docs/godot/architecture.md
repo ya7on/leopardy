@@ -43,7 +43,12 @@ It does this when the screen opens and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
-The **Inventory** button has no effect.
+The **Inventory** button opens [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn) without a server request.
+The window has an empty area for items.
+While the window is open, the two buttons on the field stay disabled.
+The **Close** button has keyboard focus. The player can select **Close** or press Enter to close the window.
+If a different player gets the turn or the game stops, `GameScreen` hides the window.
+
 When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.
 An HTTP 200 response has no effect on the buttons.
 If the request returns an error, the screen uses the current turn in `GameState` to set `disabled` again for the two buttons.

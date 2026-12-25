@@ -13,6 +13,7 @@ extends Node3D
 @export var turn_label: Label
 @export var roll_button: Button
 @export var inventory_button: Button
+@export var inventory_popup: InventoryPopup
 
 @export_category("Movement")
 ## This value gives the time in seconds for one step.
@@ -83,6 +84,11 @@ func _roll_dice() -> void:
 		UI.show_error("GAME_ROLL_FAILED")
 
 
+func _open_inventory() -> void:
+	_set_turn_buttons_disabled(true)
+	inventory_popup.open()
+
+
 func _build_board(board: Board) -> void:
 	var curve := Curve3D.new()
 	for point in board.curve:
@@ -114,9 +120,12 @@ func _turn_player_id(turn_number: int) -> String:
 func _update_turn_ui(player_id: String) -> void:
 	var is_my_turn: bool = GameState.players[player_id].user_id == Supabase.auth.session.user.id
 	var finished := not GameState.game.finished_at.is_empty()
+	var can_play := is_my_turn and not finished
 	turn_label.visible = not finished
 	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
-	_set_turn_buttons_disabled(finished or not is_my_turn)
+	if not can_play:
+		inventory_popup.hide()
+	_set_turn_buttons_disabled(not can_play or inventory_popup.visible)
 
 
 func _set_turn_buttons_disabled(disabled: bool) -> void:

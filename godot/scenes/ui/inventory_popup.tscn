@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_popup.gd" id="1_popup"]
+
+[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("close_button")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_popup")
+close_button = NodePath("Scroll/Shadow/Mask/Frame/Content/Close")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+custom_maximum_size = Vector2(452, -1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Shadow" type="PanelContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_type_variation = &"Shadow"
+
+[node name="Mask" type="PanelContainer" parent="Scroll/Shadow"]
+clip_children = 1
+layout_mode = 2
+theme_type_variation = &"Rounded"
+
+[node name="Frame" type="PanelContainer" parent="Scroll/Shadow/Mask"]
+layout_mode = 2
+theme_type_variation = &"CreamPaper"
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Scroll/Shadow/Mask/Frame/Content"]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "GAME_INVENTORY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Content/Title"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -9.0
+offset_bottom = -7.0
+
+[node name="Items" type="Control" parent="Scroll/Shadow/Mask/Frame/Content"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "INVENTORY_CLOSE"
+
+[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="_close"]

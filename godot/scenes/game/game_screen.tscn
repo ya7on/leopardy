@@ -8,6 +8,7 @@
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn_follower.tscn" id="8_follower"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_popup.tscn" id="9_inventory"]
 
 [sub_resource type="StandardMaterial3D" id="Material_table"]
 albedo_texture = ExtResource("5_wood")
@@ -25,7 +26,7 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "turn_label", "roll_button", "inventory_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "turn_label", "roll_button", "inventory_button", "inventory_popup")]
 script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
@@ -34,6 +35,7 @@ game_ui = NodePath("GameUI")
 turn_label = NodePath("GameUI/TurnLabel")
 roll_button = NodePath("GameUI/TurnButtons/RollButton")
 inventory_button = NodePath("GameUI/TurnButtons/InventoryButton")
+inventory_popup = NodePath("GameUI/InventoryPopup")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-50, -125, 0)
@@ -110,5 +112,10 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "GAME_INVENTORY"
 
+[node name="InventoryPopup" parent="GameUI" instance=ExtResource("9_inventory")]
+visible = false
+
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_roll_dice"]
+[connection signal="pressed" from="GameUI/TurnButtons/InventoryButton" to="." method="_open_inventory"]
+[connection signal="closed" from="GameUI/InventoryPopup" to="." method="_set_turn_buttons_disabled" binds=[false]]
