@@ -12,6 +12,7 @@ Deno.test('request IDs with an invalid UUID variant give BAD_REQUEST', async () 
     for (const [endpoint, body] of [
       ['get-board', { boardId: invalid }],
       ['create-game', { boardId: invalid, name: 'Test game' }],
+      ['start-game', { gameId: invalid }],
       ['get-game', { gameId: invalid }],
       ['list-my-inventory', { gameId: invalid }],
       ['list-players', { gameId: invalid }],

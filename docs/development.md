@@ -155,6 +155,7 @@ The role seed does not give the `admin` role to a user.
 
 ### Start a game
 
-1. Select the row for the game in `public.games`.
-2. Make sure that `started_at` is `NULL`.
-3. In one `UPDATE` statement, set `started_at` and `updated_at` to `NOW()` for this row.
+1. Sign in as the game creator.
+2. Make sure that the creator is a player in the game and that `startedAt` is `null`.
+3. Send [`start-game`](game/api.md#edge-functions) with the game ID in `gameId`.
+4. Examine `game.startedAt` in the response for the start time.
