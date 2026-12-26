@@ -1,14 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_popup.gd" id="1_popup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 
-[node name="InventoryPopup" type="Panel"]
+[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("items", "message_label")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
+item_card_scene = ExtResource("2_card")
+items = NodePath("Scroll/Shadow/Mask/Frame/Content/Items")
+message_label = NodePath("Scroll/Shadow/Mask/Frame/Content/Items/Message")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 custom_maximum_size = Vector2(452, -1)
@@ -54,9 +58,17 @@ anchor_bottom = 1.0
 offset_top = -9.0
 offset_bottom = -7.0
 
-[node name="Items" type="Control" parent="Scroll/Shadow/Mask/Frame/Content"]
+[node name="Items" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame/Content"]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
+
+[node name="Message" type="Label" parent="Scroll/Shadow/Mask/Frame/Content/Items"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "INVENTORY_EMPTY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
 layout_mode = 2

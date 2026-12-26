@@ -19,6 +19,9 @@ GAME_OTHER_TURN,Чужой ход,Another player's turn
 GAME_ROLL,Бросить кубик,Roll the die
 GAME_ROLL_FAILED,Не удалось бросить кубик.,Could not roll the die.
 GAME_INVENTORY,Инвентарь,Inventory
+INVENTORY_EMPTY,Инвентарь пуст,Inventory is empty
 INVENTORY_CLOSE,Закрыть,Close
+ITEM_BANANA,Банан,Banana
+ITEM_MAGNET,Магнит,Magnet
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it
