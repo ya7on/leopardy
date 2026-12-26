@@ -105,9 +105,22 @@ Use different origins for debug and release builds. Then the two builds use diff
 
 Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
 
-Only pushes to `main` publish the game to [GitHub Pages](https://ya7on.github.io/leopardy/).
-The `godot` job uploads the HTML5 release.
-After the two checks give satisfactory results, the `deploy` job uses the `game` environment to publish this build.
+Only pushes to `main` publish the game to itch.io.
+The `godot` job uploads the HTML5 release to GitHub Actions.
+GitHub keeps the artifact for one day.
+After the two checks give satisfactory results, the `deploy` job uses Butler to publish this build to the `html5` channel.
+The version on itch.io is the first seven characters of the commit SHA.
+
+For a project at `https://username.itch.io/game-slug`, use these GitHub Actions settings.
+
+| Name | Location | Value |
+| --- | --- | --- |
+| `ITCH_USERNAME` | Repository variable | `username` |
+| `ITCH_PROJECT` | Repository variable | `game-slug` |
+| `BUTLER_API_KEY` | Secret in the `game` environment | Your itch.io API key |
+
+On itch.io, set the project type to **HTML**.
+After the first upload, select **Playable in browser** for the [`html5` channel](https://itch.io/docs/butler/pushing.html).
 
 If you run the workflow again for a previous push to `main`, it can cancel a subsequent run.
 It can also publish the build from the previous push to `main`.

@@ -18,9 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      WEB_ARTIFACT_NAME: web-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
-      artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+      artifact_name: ${{ env.WEB_ARTIFACT_NAME }}
     defaults:
       run:
         working-directory: godot
@@ -41,11 +41,13 @@ jobs:
       - run: godot --headless --import
       - run: godot --headless --quit
       - run: mkdir -p build/web && godot --headless --export-release HTML5
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:
-          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          name: ${{ env.WEB_ARTIFACT_NAME }}
           path: godot/build/web
+          if-no-files-found: error
+          retention-days: 1
 
   supabase:
     runs-on: ubuntu-latest
@@ -64,14 +66,22 @@ jobs:
     needs: [godot, supabase]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: game
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://${{ vars.ITCH_USERNAME }}.itch.io/${{ vars.ITCH_PROJECT }}
     steps:
-      - uses: actions/deploy-pages@v5
-        id: deployment
+      - uses: actions/download-artifact@v8
         with:
-          artifact_name: ${{ needs.godot.outputs.artifact_name }}
+          name: ${{ needs.godot.outputs.artifact_name }}
+          path: build/web
+      - uses: remarkablegames/setup-butler@v3
+      - name: Publish to itch.io
+        env:
+          ITCH_USERNAME: ${{ vars.ITCH_USERNAME }}
+          ITCH_PROJECT: ${{ vars.ITCH_PROJECT }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          : "${ITCH_USERNAME:?Missing repository variable}"
+          : "${ITCH_PROJECT:?Missing repository variable}"
+          : "${BUTLER_API_KEY:?Missing itch.io API key}"
+          butler push build/web "$ITCH_USERNAME/$ITCH_PROJECT:html5" --userversion "${GITHUB_SHA::7}"
