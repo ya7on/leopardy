@@ -74,10 +74,10 @@ export default {
             if (!item) break
 
             const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
-            await realtime.sendUser(tx, {
-              userId,
+            await realtime.sendGame(tx, {
+              gameId: player.game_id,
               event: 'inventory.added',
-              payload: { item: toInventoryItem(entry) },
+              payload: { inventoryItem: toInventoryItem(entry) },
             })
             break
           }

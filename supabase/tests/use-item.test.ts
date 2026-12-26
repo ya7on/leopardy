@@ -95,11 +95,14 @@ Deno.test('a rollback restores the copy and cancels inventory.removed', async ()
       const rollback = new Error('Roll back the removal')
       await assert.rejects(db.transaction(async tx => {
         const removed = await inventory.remove(tx, { playerId, inventoryItemId: copy.id })
-        await realtime.sendUser(tx, { userId: id, event: 'inventory.removed', payload: { id: removed.id } })
+        await realtime.sendGame(tx, {
+          gameId, event: 'inventory.removed', payload: { inventoryItemId: removed.id, playerId },
+        })
         assert.deepEqual(await inventory.listByPlayerId(tx, { playerId }), [])
         throw rollback
       }), error => error === rollback)
       assert.deepEqual(await inventory.listByPlayerId(db, { playerId }), [copy])
+      await assertBroadcasts(db, `game:${gameId}`)
       await assertBroadcasts(db, `user:${id}`)
     } finally {
       await removeGame(db, gameId, boardId, id)
@@ -108,7 +111,7 @@ Deno.test('a rollback restores the copy and cancels inventory.removed', async ()
 })
 
 for (const kind of ['banana', 'magnet']) {
-  Deno.test(`use-item removes the selected ${kind} once and tells only the owner`, async () => {
+  Deno.test(`use-item removes the selected ${kind} once and broadcasts the copy and player IDs to the game`, async () => {
     await withUsers(async (db, { id, token, otherId }) => {
       const boardId = crypto.randomUUID()
       const gameId = crypto.randomUUID()
@@ -132,7 +135,7 @@ for (const kind of ['banana', 'magnet']) {
         const responses = await Promise.all([use(), use()])
         responses.sort((a, b) => a.status - b.status)
         assert.deepEqual(responses.map(r => r.status), [200, 404])
-        assert.deepEqual(responses[0].body, { id: inventoryItemId })
+        assert.deepEqual(responses[0].body, { inventoryItemId })
         assert.equal(responses[1].body.code, 'NOT_FOUND')
         const saved = await db.query(`
           SELECT g.turn_number, p.position, p.coins, i.id
@@ -142,9 +145,11 @@ for (const kind of ['banana', 'magnet']) {
           WHERE p.id = $1
         `, [playerId])
         assert.deepEqual(saved.rows, [{ turn_number: 0, position: 1, coins: 5, id: remainingId }])
-        await assertBroadcasts(db, `user:${id}`, { event: 'inventory.removed', payload: { id: inventoryItemId } })
+        await assertBroadcasts(db, `game:${gameId}`, {
+          event: 'inventory.removed', payload: { inventoryItemId, playerId },
+        })
+        await assertBroadcasts(db, `user:${id}`)
         await assertBroadcasts(db, `user:${otherId}`)
-        await assertBroadcasts(db, `game:${gameId}`)
       } finally {
         await removeGame(db, gameId, boardId, id)
       }

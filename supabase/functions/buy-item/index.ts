@@ -21,7 +21,7 @@ const BuyItemRequest = z.object({
 
 type BuyItemResponse = {
   player: Player
-  item: InventoryItem
+  inventoryItem: InventoryItem
 }
 
 export default {
@@ -49,12 +49,12 @@ export default {
         const updated = await players.update(tx, { ...player, coins: player.coins - item.price })
         const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
 
-        const purchase = { player: toPlayer(updated), item: toInventoryItem(entry) }
+        const purchase = { player: toPlayer(updated), inventoryItem: toInventoryItem(entry) }
         await realtime.sendGame(tx, {
           gameId: player.game_id, event: 'player.updated', payload: { player: purchase.player },
         })
-        await realtime.sendUser(tx, {
-          userId, event: 'inventory.added', payload: { item: purchase.item },
+        await realtime.sendGame(tx, {
+          gameId: player.game_id, event: 'inventory.added', payload: { inventoryItem: purchase.inventoryItem },
         })
         return purchase
       })

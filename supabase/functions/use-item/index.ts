@@ -22,7 +22,7 @@ const UseItemRequest = z.object({
   ]),
 })
 
-type UseItemResponse = { id: string }
+type UseItemResponse = { inventoryItemId: string }
 
 export default {
   fetch: pipeline(
@@ -59,9 +59,12 @@ export default {
             break
         }
 
-        const removed = { id: entry.id }
-        await realtime.sendUser(tx, { userId, event: 'inventory.removed', payload: removed })
-        return removed
+        await realtime.sendGame(tx, {
+          gameId: player.game_id,
+          event: 'inventory.removed',
+          payload: { inventoryItemId: entry.id, playerId: entry.player_id },
+        })
+        return { inventoryItemId: entry.id }
       })
 
       return jsonResponse(result)

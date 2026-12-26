@@ -283,7 +283,7 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
   })
 })
 
-Deno.test('roll-dice broadcasts inventory.added only to the recipient of an awarded gift', async () => {
+Deno.test('roll-dice broadcasts inventory.added to the game only when the player gets a gift', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
@@ -310,22 +310,20 @@ Deno.test('roll-dice broadcasts inventory.added only to the recipient of an awar
 
           const saved = await db.query('SELECT position, coins FROM public.players WHERE id = $1', [playerId])
           assert.deepEqual(saved.rows, [{ position: value, coins: 7 }])
-          await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
-            event: 'player.updated', payload: { player: { id: playerId, userId: id, position: value, coins: 7 } },
-          })
           const inventory = await db.query(`
             SELECT id, item_id, created_at FROM public.inventory WHERE player_id = $1
           `, [playerId])
           assert.deepEqual(inventory.rows.map(row => row.item_id), reward ? [reward] : [])
-          const messages: BroadcastEvent[] = []
+          const messages: BroadcastEvent[] = [await gameUpdate(gameId, token)]
           if (reward) {
             const entry = inventory.rows[0]
-            messages.push({
-              event: 'inventory.added',
-              payload: { item: { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() } },
-            })
+            const inventoryItem = { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() }
+            messages.push({ event: 'inventory.added', payload: { inventoryItem } })
           }
-          await assertBroadcasts(db, `user:${id}`, ...messages)
+          await assertBroadcasts(db, `game:${gameId}`, ...messages, {
+            event: 'player.updated', payload: { player: { id: playerId, userId: id, position: value, coins: 7 } },
+          })
+          await assertBroadcasts(db, `user:${id}`)
           await assertBroadcasts(db, `user:${otherId}`)
         } finally {
           await removeGame(db, gameId, boardId, id)
