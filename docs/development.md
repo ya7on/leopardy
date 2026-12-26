@@ -22,6 +22,12 @@ It gives the `admin` role to `admin@example.test` if the account does not have t
 When you run the seed again, it does not change the credentials, player progress or game state.
 A completed game does not start again.
 
+For anonymous sign-in with local Supabase Auth, only a [username](supabase/architecture.md#user-metadata) is necessary.
+For `POST /auth/v1/signup`, send `{"data": {"username": "Leo"}}` without an email address or a password.
+
+After a change to `auth.enable_anonymous_sign_ins` in [config.toml](../supabase/config.toml), run `npx --yes supabase@3.6.0 stop`.
+Then run `make start`.
+
 F5 and debug exports use the `.debug` settings for local Supabase at `http://127.0.0.1:54321`.
 Release exports use the hosted project with HTTPS.
 Users can read the exported settings.
