@@ -33,10 +33,16 @@ export default {
       if (!userClaims) throw new UnauthorizedError()
 
       const userId = userClaims.id
-      const { code } = JoinGameRequest.parse(await req.json().catch(() => null))
+      const input = JoinGameRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<JoinGameResponse>(async tx => {
-        const game = await games.getByJoinCodeForUpdate(tx, { joinCode: code })
+        let game: games.GameRow
+        switch (input.kind) {
+          case 'code':
+            game = await games.getByJoinCodeForUpdate(tx, { joinCode: input.code })
+            break
+        }
+
         if (game.started_at !== null) throw new ForbiddenError('Game has started')
 
         if (!await players.isParticipant(tx, { gameId: game.id, userId })) {
