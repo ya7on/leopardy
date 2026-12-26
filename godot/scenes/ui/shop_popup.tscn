@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/modal_popup.gd" id="1_popup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_view.tscn" id="2_shop"]
 
 [node name="ShopPopup" type="Panel"]
 anchors_preset = 15
@@ -38,24 +39,7 @@ theme_type_variation = &"CreamPaper"
 [node name="Content" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Scroll/Shadow/Mask/Frame/Content"]
-layout_mode = 2
-theme_type_variation = &"Title"
-text = "GAME_SHOP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Content/Title"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -9.0
-offset_bottom = -7.0
-
-[node name="Items" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame/Content"]
-custom_minimum_size = Vector2(0, 200)
+[node name="ShopView" parent="Scroll/Shadow/Mask/Frame/Content" instance=ExtResource("2_shop")]
 layout_mode = 2
 
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]

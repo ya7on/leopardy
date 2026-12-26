@@ -47,7 +47,9 @@ After the last roll, the screen hides the label and the two buttons stay disable
 
 All players can press the **Shop** button below **Inventory** during each turn.
 The button calls `UI.show_shop()` without a server request.
-The [shop window](../../godot/scenes/ui/shop_popup.tscn) shows only the title and the **Close** button.
+When the [shop window](../../godot/scenes/ui/shop_popup.tscn) opens, [ShopView](../../godot/scenes/ui/shop_view.tscn) reads `GameState.items`.
+It shows the name and price of each item with a price of 0 or more coins.
+The cards stay disabled. If no item has a price, the window shows a message.
 
 For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
