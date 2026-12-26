@@ -29,6 +29,7 @@ For equal values, the next key gives the sequence.
 | `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
 | `list-users-by-ids` | `userIds` | `{ users: User[] }` | Sort keys are account creation time (`ASC`), then user ID (`ASC`) |
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
+| `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -41,6 +42,7 @@ For equal values, the next key gives the sequence.
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
+The value of `Game.createdBy` is the Auth user ID of the game creator.
 In the response from `list-items`, `Item.targetMode` is `self` for the current player or `other_player` for a different player.
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.
@@ -55,10 +57,16 @@ Each `use-item` request must include a `target` object.
 For `{ "mode": "self" }`, the object must not include `playerId`.
 For `{ "mode": "other_player", "playerId": "<uuid>" }`, `playerId` is the `Player.id` of the selected player.
 
+For [`create-game`](../../supabase/functions/create-game/index.ts), `name` is optional.
+If `name` is missing or `null`, the server sets `Game.name` to `null`.
+If `name` has a different value, it must be a string.
+The server removes whitespace from the start and the end of the string.
+After this operation, the string must contain 1 thru 64 characters.
+It can contain only Russian letters (`а-я`, `А-Я`, `ё`, `Ё`), English letters (`a-z`, `A-Z`), digits (`0-9`) and spaces (`U+0020`).
+
+The server adds the game and the player in one transaction.
+The new game has a `turnNumber` of 0. The server does not start the game.
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
-The API returns the value of `Game.name` from the database.
-It keeps `null` and the empty string (`""`) as different values.
-The games screen shows the same label for these two values.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
 The `tiles` array contains 1 to 100 tiles. Each tile contains only `kind` (`bonus`, `penalty` or `gift`).

@@ -64,7 +64,8 @@ CREATE TABLE public.items (
 CREATE TABLE public.games (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   board_id UUID NOT NULL REFERENCES public.boards (id),
-  name TEXT,
+  created_by UUID NOT NULL REFERENCES auth.users (id),
+  name TEXT CHECK (CHAR_LENGTH(name) BETWEEN 1 AND 64),
   turn_number INTEGER NOT NULL DEFAULT 0,
   started_at TIMESTAMPTZ CHECK (started_at <= NOW()),
   finished_at TIMESTAMPTZ CHECK (finished_at <= NOW()),

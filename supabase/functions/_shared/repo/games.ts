@@ -4,6 +4,7 @@ import { InternalServerError, NotFoundError } from '../error.ts'
 export type GameRow = {
   id: string
   board_id: string
+  created_by: string
   name: string | null
   turn_number: number
   started_at: Date | null
@@ -32,6 +33,17 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
     FOR NO KEY UPDATE
   `, [gameId])
   if (!rows[0]) throw new NotFoundError('Game not found')
+  return rows[0]
+}
+
+type CreateInput = { boardId: string; createdBy: string; name: string | null }
+
+export async function create(db: QueryExecutor, { boardId, createdBy, name }: CreateInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    INSERT INTO public.games (board_id, created_by, name)
+    VALUES ($1, $2, $3)
+    RETURNING *
+  `, [boardId, createdBy, name])
   return rows[0]
 }
 

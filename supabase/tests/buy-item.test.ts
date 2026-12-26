@@ -22,7 +22,7 @@ Deno.test('buy-item requires an active game, membership and an item for sale', a
 
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id) VALUES ($1, $2)', [gameId, boardId])
+      await db.query('INSERT INTO public.games (id, board_id, created_by) VALUES ($1, $2, $3)', [gameId, boardId, id])
       await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, otherId])
       assert.equal((await buy()).status, 404, 'The caller cannot buy for another player')
       await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, id])
@@ -57,7 +57,9 @@ Deno.test('buy-item serializes competing purchases and broadcasts one copy to th
     const itemId = banana.id
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+      `, [gameId, boardId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, position, coins)
         VALUES ($1, $2, $3, 7, 5), ($4, $2, $5, 0, 10)
@@ -103,7 +105,9 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     const { rows: [item] } = await db.query("SELECT id, price FROM public.items WHERE kind = 'banana'")
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+      `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
       await db.query('UPDATE public.items SET price = 0 WHERE id = $1', [item.id])
       const copies = []

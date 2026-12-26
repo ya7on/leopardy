@@ -23,10 +23,10 @@ Deno.test('get-game requires a session and returns only the requested game for i
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, name, started_at, finished_at, turn_number) VALUES
-          ($1, $3, 'Finished', $4, $5, 8),
-          ($2, $3, NULL, NULL, NULL, DEFAULT)
-      `, [gameId, preparedId, boardId, startedAt, finishedAt])
+        INSERT INTO public.games (id, board_id, created_by, name, started_at, finished_at, turn_number) VALUES
+          ($1, $3, $6, 'Finished', $4, $5, 8),
+          ($2, $3, $7, NULL, NULL, NULL, DEFAULT)
+      `, [gameId, preparedId, boardId, startedAt, finishedAt, otherId, id])
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $2), ($3, $4)
       `, [gameId, otherId, preparedId, id])
@@ -37,14 +37,14 @@ Deno.test('get-game requires a session and returns only the requested game for i
       const prepared = await request(path, { gameId: preparedId }, token)
       assert.equal(prepared.status, 200)
       assert.deepEqual(prepared.body, {
-        game: { id: preparedId, boardId, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
+        game: { id: preparedId, boardId, createdBy: id, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
       })
 
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, id])
       const finished = await get()
       assert.equal(finished.status, 200)
       assert.deepEqual(finished.body, {
-        game: { id: gameId, boardId, name: 'Finished', turnNumber: 8, startedAt, finishedAt },
+        game: { id: gameId, boardId, createdBy: otherId, name: 'Finished', turnNumber: 8, startedAt, finishedAt },
       })
 
       await db.query('DELETE FROM public.players WHERE game_id = $1 AND user_id = $2', [gameId, id])

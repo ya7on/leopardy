@@ -37,7 +37,9 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
 
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id) VALUES ($1, $3), ($2, $3)', [gameId, otherGameId, boardId])
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by) VALUES ($1, $3, $4), ($2, $3, $5)
+      `, [gameId, otherGameId, boardId, otherId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $5, $6)
       `, [otherPlayerId, gameId, otherId, secondGamePlayerId, otherGameId, id])
@@ -86,7 +88,9 @@ Deno.test('a rollback restores the copy and cancels inventory.removed', async ()
     const playerId = crypto.randomUUID()
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+      `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
       const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
       const copy = await inventory.create(db, { playerId, itemId: banana.id })
@@ -119,7 +123,9 @@ for (const kind of ['banana', 'magnet']) {
       const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
       await createBoard(db, boardId)
       try {
-        await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
+        await db.query(`
+          INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+        `, [gameId, boardId, id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins) VALUES ($1, $2, $3, 1, 5)
         `, [playerId, gameId, id])

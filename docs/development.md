@@ -147,6 +147,7 @@ The role seed does not give the `admin` role to a user.
 1. Select a board with one or more tiles at positive positions.
 2. If a new game is necessary, create a row in `public.games`.
    Use the selected `board_id` and keep `started_at` at `NULL`.
+   Set `created_by` to the Auth UUID of the game creator.
 3. Select the game on this board.
 4. If the user is not a player in this game, add a row to `public.players`.
    For this row, use the game ID in `game_id` and the Auth UUID in `user_id`.
