@@ -12,11 +12,6 @@ signal player_selected(player_id: String)
 
 
 func _ready() -> void:
-	var username_counts: Dictionary[String, int] = {}
-	for user: User in GameState.users.values():
-		if user.id != Supabase.auth.session.user.id:
-			username_counts[user.username] = username_counts.get(user.username, 0) + 1
-
 	var number := 0
 	for player: Player in GameState.players.values():
 		number += 1
@@ -25,13 +20,15 @@ func _ready() -> void:
 
 		var card: Button = player_card_scene.instantiate()
 		var user: User = GameState.users.get(player.user_id)
-		if user == null:
-			card.text = tr("PLAYER_PICKER_UNKNOWN") % number
-		elif username_counts[user.username] > 1:
-			card.text = tr("PLAYER_PICKER_NUMBERED") % [user.username, number]
-		else:
-			card.text = user.username
-		card.pressed.connect(func() -> void: player_selected.emit(player.id))
+		card.text = user.username if user else tr("PLAYER_PICKER_UNKNOWN") % number
+		card.pressed.connect(_select_player.bind(player.id))
 		players.add_child(card)
 
 	message_label.visible = GameState.players.size() == 1
+
+
+func _select_player(player_id: String) -> void:
+	for card in players.get_children():
+		if card is Button:
+			card.disabled = true
+	player_selected.emit(player_id)

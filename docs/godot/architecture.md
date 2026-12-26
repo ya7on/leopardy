@@ -56,20 +56,23 @@ It shows one [button](../../godot/scenes/ui/game_card.tscn) per copy in the sequ
 Each button shows the localized item name.
 If the inventory is empty, the window shows a message.
 
-For `targetMode = other_player`, `InventoryView` emits `item_selected` with the copy ID.
-`InventoryPopup` keeps this ID and hides `InventoryView`.
+When the user selects a copy, `InventoryView` emits `item_selected` with the copy ID.
+For `targetMode = other_player`, `InventoryPopup` keeps this ID and hides `InventoryView`.
 It shows [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn) in the same frame. The window stays in the queue.
 
 `PlayerSelectionView` shows the other players in the sequence from `list-players`.
-If two or more names are the same, it adds the player number to each name.
+For each player with a user in `GameState.users`, it shows `username`.
 If the name is missing, it shows **Player** and the number.
 The first player in the game has number 1.
 If there are no other players, the window shows a message.
 
 When the user selects a player, `PlayerSelectionView` emits `player_selected` with the player ID.
-`InventoryPopup` sends one `use-item` request with the game, copy and player IDs and closes immediately.
-Both views use the same **Close** button. It closes the window without a request.
-The client does not use the response or the `inventory.removed` event.
+`InventoryPopup` sends one `use-item` request with the game, copy and player IDs.
+The player buttons and the **Close** button stay disabled until the request completes.
+Then the window closes. If the request returns an error, the client shows a localized error message.
+
+The two views use the same **Close** button. It closes the window without a request.
+The client does not use the `inventory.removed` event.
 The used copy stays in the list until the client loads the game again.
 
 When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.

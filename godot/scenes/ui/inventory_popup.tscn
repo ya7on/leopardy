@@ -4,16 +4,16 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_view.tscn" id="2_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/player_selection_view.tscn" id="3_players"]
 
-[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("scroll", "inventory_view", "player_selection_view")]
+[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("inventory_view", "player_selection_view", "close_button")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
-scroll = NodePath("Scroll")
 inventory_view = NodePath("Scroll/Shadow/Mask/Frame/Content/InventoryView")
 player_selection_view = NodePath("Scroll/Shadow/Mask/Frame/Content/PlayerSelectionView")
+close_button = NodePath("Scroll/Shadow/Mask/Frame/Content/Close")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 custom_maximum_size = Vector2(452, -1)

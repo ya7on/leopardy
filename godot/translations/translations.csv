@@ -18,13 +18,13 @@ GAME_YOUR_TURN,Ваш ход,Your turn
 GAME_OTHER_TURN,Чужой ход,Another player's turn
 GAME_ROLL,Бросить кубик,Roll the die
 GAME_ROLL_FAILED,Не удалось бросить кубик.,Could not roll the die.
+GAME_USE_ITEM_FAILED,Не удалось использовать предмет.,Could not use the item.
 GAME_INVENTORY,Инвентарь,Inventory
 INVENTORY_EMPTY,Инвентарь пуст,Inventory is empty
 INVENTORY_CLOSE,Закрыть,Close
 PLAYER_PICKER_TITLE,Выберите игрока,Select a player
 PLAYER_PICKER_EMPTY,Нет других игроков,No other players
 PLAYER_PICKER_UNKNOWN,Игрок №%d,Player #%d
-PLAYER_PICKER_NUMBERED,%s №%d,%s #%d
 ITEM_BANANA,Банан,Banana
 ITEM_MAGNET,Магнит,Magnet
 ERROR_TITLE,Ошибка,Error
