@@ -124,3 +124,4 @@ text = "GAME_SHOP"
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_roll_dice"]
 [connection signal="pressed" from="GameUI/TurnButtons/InventoryButton" to="." method="_open_inventory"]
+[connection signal="pressed" from="GameUI/TurnButtons/ShopButton" to="." method="_open_shop"]

@@ -5,6 +5,7 @@ extends CanvasLayer
 @export var loading: Panel
 @export var error_popup_scene: PackedScene
 @export var inventory_popup_scene: PackedScene
+@export var shop_popup_scene: PackedScene
 
 var _queue: Array[ModalPopup] = []
 var _loading_count := 0
@@ -20,6 +21,12 @@ func show_error(message: String) -> void:
 ## The UI puts the inventory window in the queue.
 func show_inventory() -> void:
 	var popup: InventoryPopup = inventory_popup_scene.instantiate()
+	_enqueue(popup)
+
+
+## The UI puts the shop window in the queue.
+func show_shop() -> void:
+	var popup: ModalPopup = shop_popup_scene.instantiate()
 	_enqueue(popup)
 
 

@@ -46,7 +46,8 @@ The label at the top of the screen shows **Your turn** or **Another player's tur
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
 All players can press the **Shop** button below **Inventory** during each turn.
-The button has no effect.
+The button calls `UI.show_shop()` without a server request.
+The [shop window](../../godot/scenes/ui/shop_popup.tscn) shows only the title and the **Close** button.
 
 For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
@@ -84,8 +85,8 @@ When the request completes, the screen calls `UI.hide_loading()`.
 If the request returns an error, the screen shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
-The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn) and [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn).
-These windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd) as their base class.
+The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn), [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn) and `ShopPopup`.
+All three windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd).
 When the current window emits `closed`, `UI` removes it and shows the next window in the queue.
 It shows the spinner until the client completes all load operations.
 

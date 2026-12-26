@@ -52,7 +52,7 @@ layout_mode = 2
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-text = "INVENTORY_CLOSE"
+text = "POPUP_CLOSE"
 
 [connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/InventoryView" to="." method="_on_item_selected"]
 [connection signal="player_selected" from="Scroll/Shadow/Mask/Frame/Content/PlayerSelectionView" to="." method="_on_player_selected"]
