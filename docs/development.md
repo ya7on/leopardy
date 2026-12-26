@@ -109,6 +109,7 @@ Only pushes to `main` publish the game to itch.io.
 The `godot` job uploads the HTML5 release to GitHub Actions.
 GitHub keeps the artifact for one day.
 After the two checks give satisfactory results, the `deploy` job uses Butler to publish this build to the `html5` channel.
+If the build is the same as the last build on this channel, Butler does not upload it again.
 The version on itch.io is the first seven characters of the commit SHA.
 
 For a project at `https://username.itch.io/game-slug`, use these GitHub Actions settings.

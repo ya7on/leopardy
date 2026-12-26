@@ -80,4 +80,4 @@ jobs:
           ITCH_USERNAME: ${{ vars.ITCH_USERNAME }}
           ITCH_PROJECT: ${{ vars.ITCH_PROJECT }}
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler push build/web "$ITCH_USERNAME/$ITCH_PROJECT:html5" --userversion "${GITHUB_SHA::7}"
+        run: butler push build/web "$ITCH_USERNAME/$ITCH_PROJECT:html5" --userversion "${GITHUB_SHA::7}" --if-changed
