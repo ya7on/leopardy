@@ -49,7 +49,7 @@ Deno.test('buy-item requires game.play, an active game, membership and an item f
   })
 })
 
-Deno.test('buy-item serializes competing purchases and charges once for one private copy', async () => {
+Deno.test('buy-item serializes competing purchases and broadcasts one copy to the game', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
@@ -86,8 +86,11 @@ Deno.test('buy-item serializes competing purchases and charges once for one priv
         { id: otherPlayerId, coins: 10, copy: null, item_id: null, created_at: null },
         { id: playerId, coins: 0, copy, item_id: itemId, created_at },
       ])
-      await assertBroadcasts(db, `game:${gameId}`, { event: 'player.updated', payload: { player } })
-      await assertBroadcasts(db, `user:${id}`, { event: 'inventory.added', payload: { item } })
+      await assertBroadcasts(db, `game:${gameId}`,
+        { event: 'inventory.added', payload: { item } },
+        { event: 'player.updated', payload: { player } },
+      )
+      await assertBroadcasts(db, `user:${id}`)
       await assertBroadcasts(db, `user:${otherId}`)
     } finally {
       await removeGame(db, gameId, boardId, id)

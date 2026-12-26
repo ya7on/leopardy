@@ -53,8 +53,8 @@ export default {
         await realtime.sendGame(tx, {
           gameId: player.game_id, event: 'player.updated', payload: { player: purchase.player },
         })
-        await realtime.sendUser(tx, {
-          userId, event: 'inventory.added', payload: { item: purchase.item },
+        await realtime.sendGame(tx, {
+          gameId: player.game_id, event: 'inventory.added', payload: { item: purchase.item },
         })
         return purchase
       })

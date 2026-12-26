@@ -35,7 +35,7 @@ For equal values, the next key gives the sequence.
 | `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
 | `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
-| `use-item` | `gameId`, `inventoryItemId`, `target` | `{ id }` | ID of the copy that the server removed from the inventory of the current player |
+| `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
@@ -44,7 +44,7 @@ The value of `Player.userId` is the Auth user ID.
 In the response from `list-items`, `Item.targetMode` is `self` for the current player or `other_player` for a different player.
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.
-The response and the `inventory.removed` event give the same `id`.
+The response and the `inventory.removed` event give the same `inventoryItemId`.
 
 For `list-users-by-ids`, the `userIds` array must contain 0 to 100 Auth UUIDs. This limit includes duplicates.
 The response contains one `User` for each different account in the array.
@@ -100,14 +100,15 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
-| `user:<userId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
-| `user:<userId>` | `inventory.removed` | `{ id }` | Each successful `use-item` request |
+| `game:<gameId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
+| `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId }` | Each `use-item` request that removes a copy |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
-Only the owner of the inventory receives the inventory events.
 Only the HTTP response includes the die value.
 
-The `item` in an `inventory.added` event includes `playerId` but no `gameId`.
+All subscribers to `game:<gameId>` receive the inventory events.
+In `inventory.added`, `item.playerId` identifies the player that receives the copy.
+In `inventory.removed`, `playerId` identifies the player that used the copy.
 A subscription to `user:<userId>` does not give access to game data.
 
 To get the current game data, the caller must have `game.play` and be a player in the specified game.
