@@ -3,13 +3,11 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-items'
 
-Deno.test('list-items requires game.play and returns the shared catalog without game membership', async () => {
+Deno.test('list-items requires a session and returns the shared catalog without game membership', async () => {
   assert.equal((await request(path, undefined)).status, 401)
 
-  await withUsers(async (db, { id, token }) => {
+  await withUsers(async (db, { token }) => {
     const list = () => request(path, undefined, token)
-    assert.equal((await list()).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, undefined, token, 'PUT')).status, 400)
 
     const { rows } = await db.query(`

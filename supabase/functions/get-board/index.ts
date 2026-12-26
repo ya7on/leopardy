@@ -6,7 +6,6 @@ import { type Board, toBoard } from '../_shared/dto.ts'
 import { middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
@@ -24,7 +23,6 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
     ],
     async (req): Promise<Response> => {
       const { boardId } = GetBoardRequest.parse(await req.json().catch(() => null))

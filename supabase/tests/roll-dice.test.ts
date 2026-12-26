@@ -33,12 +33,6 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
     const roll = () => request(path, {
       gameId, userId: otherId, playerId: crypto.randomUUID(), min: 99, max: 99, value: 99,
     }, token)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [otherId])
-    const denied = await request(path, { userId: otherId, roles: ['player'], permissions: ['game.play'] }, token)
-    assert.equal(denied.status, 403, 'Check the caller’s permission before validating gameId')
-    assert.deepEqual(denied.body, { code: 'FORBIDDEN', message: 'Forbidden' })
-
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)
     assert.equal((await roll()).status, 404, 'The game does not exist')
 
@@ -64,10 +58,6 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       assert.equal(finished.body.code, 'FORBIDDEN')
 
       await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
-      await db.query('DELETE FROM private.user_roles WHERE user_id = $1', [id])
-      assert.equal((await roll()).status, 403, 'Revocation applies immediately even to a player in an active game')
-
-      await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
       assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
       await assertState(0, 7, 12)
       await assertBroadcasts(db, `game:${gameId}`)
@@ -115,7 +105,6 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       const roll = (token: string) => request(path, { gameId, playerId: a, userId: first.id, turnNumber: 0 }, token)
       await createBoard(db, boardId, ['penalty', 'bonus', 'penalty', 'bonus', 'penalty', 'bonus'])
       try {
-        await db.query("INSERT INTO private.user_roles VALUES ($1, 'player'), ($2, 'player')", [first.id, second.id])
         await db.query(`
           INSERT INTO public.games (id, board_id, name, started_at)
           VALUES ($1, $2, 'Turns', NOW())
@@ -170,7 +159,6 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
       try {
         await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
         for (const { id, playerId } of players) {
-          await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
           await db.query(`
             INSERT INTO public.players (id, game_id, user_id, position) VALUES ($1, $2, $3, 5)
           `, [playerId, gameId, id])
@@ -215,7 +203,6 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
 
 Deno.test('roll-dice applies bonuses and caps penalties at the available balance', async () => {
   await withUsers(async (db, { id, token }) => {
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     for (const { kind, coins, amount } of [
       { kind: 'bonus', coins: 7, amount: 5 },
       { kind: 'penalty', coins: 7, amount: -5 },
@@ -255,7 +242,6 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
     const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId, ['bonus', 'bonus', 'bonus'])
     try {
       await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
@@ -285,7 +271,6 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
 
 Deno.test('roll-dice broadcasts inventory.added to the game only when the player gets a gift', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
     const magnet = catalog.find(item => item.kind === 'magnet')
     assert.ok(magnet)

@@ -3,10 +3,9 @@ import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { type InventoryItem, type Player, toInventoryItem, toPlayer } from '../_shared/dto.ts'
-import { ForbiddenError, middlewareErrors } from '../_shared/error.ts'
+import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
@@ -30,9 +29,11 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
     ],
-    async (req, { userId }): Promise<Response> => {
+    async (req, { userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
+
+      const userId = userClaims.id
       const { gameId, itemId } = BuyItemRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<BuyItemResponse>(async tx => {
