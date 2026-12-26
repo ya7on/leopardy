@@ -5,6 +5,7 @@ extends CanvasLayer
 @export var loading: Panel
 @export var error_popup_scene: PackedScene
 @export var inventory_popup_scene: PackedScene
+@export var player_picker_popup_scene: PackedScene
 
 var _queue: Array[ModalPopup] = []
 var _loading_count := 0
@@ -20,6 +21,13 @@ func show_error(message: String) -> void:
 ## The UI puts the inventory window in the queue.
 func show_inventory() -> void:
 	var popup: InventoryPopup = inventory_popup_scene.instantiate()
+	_enqueue(popup)
+
+
+## The UI puts the player selection window in the queue for the selected copy.
+func show_player_picker(inventory_item_id: String) -> void:
+	var popup: PlayerPickerPopup = player_picker_popup_scene.instantiate()
+	popup.inventory_item_id = inventory_item_id
 	_enqueue(popup)
 
 
