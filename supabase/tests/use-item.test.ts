@@ -38,7 +38,8 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by) VALUES ($1, $3, $4), ($2, $3, $5)
+        INSERT INTO public.games (id, board_id, created_by, join_code)
+        VALUES ($1, $3, $4, 'USE222'), ($2, $3, $5, 'USE223')
       `, [gameId, otherGameId, boardId, otherId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $5, $6)
@@ -89,7 +90,8 @@ Deno.test('a rollback restores the copy and cancels inventory.removed', async ()
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+        VALUES ($1, $2, $3, 'USE224', NOW())
       `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
       const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
@@ -124,7 +126,8 @@ for (const kind of ['banana', 'magnet']) {
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+          VALUES ($1, $2, $3, 'USE225', NOW())
         `, [gameId, boardId, id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins) VALUES ($1, $2, $3, 1, 5)

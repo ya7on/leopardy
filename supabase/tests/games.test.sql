@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(25);
+SELECT plan(27);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -17,41 +17,51 @@ INSERT INTO auth.users (id, raw_user_meta_data)
 VALUES ('00000000-0000-4000-a000-000000000001', '{"username":"Leo"}');
 
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id) VALUES ('40000000-0000-4000-a000-000000000001')
+  INSERT INTO public.games (board_id, created_by)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001')
+$$, '23502', NULL, 'A game requires a join code');
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, join_code) VALUES ('40000000-0000-4000-a000-000000000001', 'CHK222')
 $$, '23502', NULL, 'A game requires a creator');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002')
+  INSERT INTO public.games (board_id, created_by, join_code)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002', 'CHK222')
 $$, '23503', NULL, 'The game creator must have an Auth account');
 SELECT throws_ok($$
-  INSERT INTO public.games (created_by) VALUES ('00000000-0000-4000-a000-000000000001')
+  INSERT INTO public.games (created_by, join_code) VALUES ('00000000-0000-4000-a000-000000000001', 'CHK222')
 $$, '23502', NULL, 'A game requires a board');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, started_at)
-  VALUES ('40000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', NOW())
+  INSERT INTO public.games (board_id, created_by, join_code, started_at)
+  VALUES ('40000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'CHK222', NOW())
 $$, '23503', NULL, 'A game must reference an existing board');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, started_at)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', NOW() + INTERVAL '1 day')
+  INSERT INTO public.games (board_id, created_by, join_code, started_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
+          NOW() + INTERVAL '1 day')
 $$, '23514', NULL, 'A game cannot have a future start time');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, started_at, finished_at)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', NOW(), NOW() + INTERVAL '1 day')
+  INSERT INTO public.games (board_id, created_by, join_code, started_at, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
+          NOW(), NOW() + INTERVAL '1 day')
 $$, '23514', NULL, 'A game cannot have a future finish time');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, finished_at)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', NOW())
+  INSERT INTO public.games (board_id, created_by, join_code, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222', NOW())
 $$, '23514', NULL, 'A game cannot finish without a start time');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, started_at, finished_at)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', NOW(), NOW() - INTERVAL '1 second')
+  INSERT INTO public.games (board_id, created_by, join_code, started_at, finished_at)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
+          NOW(), NOW() - INTERVAL '1 second')
 $$, '23514', NULL, 'A game cannot finish before it starts');
 
-INSERT INTO public.games (id, board_id, created_by, started_at) VALUES
+INSERT INTO public.games (id, board_id, created_by, join_code, started_at) VALUES
   ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-a000-000000000001', NOW()),
+   '00000000-0000-4000-a000-000000000001', 'CHK222', NOW()),
   ('10000000-0000-4000-a000-000000000002', '40000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-a000-000000000001', NOW() - INTERVAL '1 hour');
+   '00000000-0000-4000-a000-000000000001', 'CHK223', NOW() - INTERVAL '1 hour');
+SELECT throws_ok($$
+  UPDATE public.games SET join_code = 'CHK222' WHERE id = '10000000-0000-4000-a000-000000000002'
+$$, '23505', NULL, 'Two games cannot have the same join code');
 SELECT is(
   (SELECT turn_number FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
   0, 'A new game starts with zero completed turns'

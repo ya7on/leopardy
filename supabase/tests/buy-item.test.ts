@@ -22,7 +22,10 @@ Deno.test('buy-item requires an active game, membership and an item for sale', a
 
     await createBoard(db, boardId)
     try {
-      await db.query('INSERT INTO public.games (id, board_id, created_by) VALUES ($1, $2, $3)', [gameId, boardId, id])
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code)
+        VALUES ($1, $2, $3, 'BUY222')
+      `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, otherId])
       assert.equal((await buy()).status, 404, 'The caller cannot buy for another player')
       await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, id])
@@ -58,7 +61,8 @@ Deno.test('buy-item serializes competing purchases and broadcasts one copy to th
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+        VALUES ($1, $2, $3, 'BUY223', NOW())
       `, [gameId, boardId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, position, coins)
@@ -106,7 +110,8 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+        VALUES ($1, $2, $3, 'BUY224', NOW())
       `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
       await db.query('UPDATE public.items SET price = 0 WHERE id = $1', [item.id])

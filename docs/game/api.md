@@ -65,6 +65,9 @@ After this operation, the string must contain 1 thru 64 characters.
 It can contain only Russian letters (`а-я`, `А-Я`, `ё`, `Ё`), English letters (`a-z`, `A-Z`), digits (`0-9`) and spaces (`U+0020`).
 
 The server adds the game and the player in one transaction.
+For each new game, `create-game` selects a random join code of six characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`.
+Each game has a different code. All players in the game get the same `Game.joinCode` before, during and after play.
+
 The new game has a `turnNumber` of 0. The server does not start the game.
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 

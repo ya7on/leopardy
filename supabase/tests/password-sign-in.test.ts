@@ -31,6 +31,7 @@ Deno.test('the local account requires its password, has admin permissions and ca
     )
     assert.equal(seeded.length, 1)
     assert.equal(seeded[0].createdBy, user.id)
+    assert.equal(seeded[0].joinCode, 'TEST23')
     assert.equal(seeded[0].name, 'Тестовая игра')
   } finally {
     const logout = await request('/auth/v1/logout?scope=local', {}, token)

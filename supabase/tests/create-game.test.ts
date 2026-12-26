@@ -38,16 +38,21 @@ Deno.test('create-game lets a caller without a role create a game as the only pl
     try {
       const names = [undefined, null, 'Я', 'Leo Ёжик ёлка 09', 'Я'.repeat(64)]
       const results = await Promise.all(names.map(name => request(path, name === undefined ? { boardId } : {
-        boardId, name: name === null ? null : `  ${name}  `, createdBy: otherId, userId: otherId, startedAt: 'now',
+        boardId, name: name === null ? null : `  ${name}  `, joinCode: 'ignored',
+        createdBy: otherId, userId: otherId, startedAt: 'now',
       }, token)))
       const gameIds = new Set<string>()
+      const joinCodes = new Set<string>()
       for (const [index, result] of results.entries()) {
         assert.equal(result.status, 200)
-        const gameId = result.body.game.id
+        const { id: gameId, joinCode } = result.body.game
+        assert.match(joinCode, /^[A-HJ-NP-Z2-9]{6}$/)
         gameIds.add(gameId)
+        joinCodes.add(joinCode)
         assert.deepEqual(result.body, {
           game: {
-            id: gameId, boardId, createdBy: id, name: names[index] ?? null, turnNumber: 0, startedAt: null, finishedAt: null,
+            id: gameId, boardId, createdBy: id, joinCode, name: names[index] ?? null,
+            turnNumber: 0, startedAt: null, finishedAt: null,
           },
         })
         await assertBroadcasts(db, `game:${gameId}`)
@@ -56,6 +61,7 @@ Deno.test('create-game lets a caller without a role create a game as the only pl
         assert.deepEqual(list.body.players, [{ id: list.body.players[0].id, userId: id, position: 0, coins: 0 }])
       }
       assert.equal(gameIds.size, names.length)
+      assert.equal(joinCodes.size, names.length)
       await assertBroadcasts(db, `user:${id}`)
       await assertBroadcasts(db, `user:${otherId}`)
       const list = await request('/functions/v1/list-games', {}, token)
@@ -69,13 +75,36 @@ Deno.test('create-game lets a caller without a role create a game as the only pl
   })
 })
 
+Deno.test('a join code conflict allows another insert in the same transaction', async () => {
+  await withUsers(async (db, { id }) => {
+    const boardId = crypto.randomUUID()
+    await createBoard(db, boardId)
+    try {
+      const input = { boardId, createdBy: id, name: null, joinCode: 'ABCD23' }
+      await db.transaction(async tx => {
+        assert.ok(await games.tryCreate(tx, input))
+        assert.equal(await games.tryCreate(tx, input), null)
+        assert.ok(await games.tryCreate(tx, { ...input, joinCode: 'ABCD24' }))
+      })
+      const { rows } = await db.query(`
+        SELECT join_code FROM public.games WHERE board_id = $1 ORDER BY join_code
+      `, [boardId])
+      assert.deepEqual(rows, [{ join_code: 'ABCD23' }, { join_code: 'ABCD24' }])
+    } finally {
+      await db.query('DELETE FROM public.games WHERE board_id = $1', [boardId])
+      await db.query('DELETE FROM public.boards WHERE id = $1', [boardId])
+    }
+  })
+})
+
 Deno.test('a failed player insert rolls back the new game', async () => {
   await withUsers(async (db, { id }) => {
     const boardId = crypto.randomUUID()
     await createBoard(db, boardId)
     try {
       await assert.rejects(db.transaction(async tx => {
-        const game = await games.create(tx, { boardId, createdBy: id, name: null })
+        const game = await games.tryCreate(tx, { boardId, createdBy: id, joinCode: 'ABC234', name: null })
+        assert.ok(game)
         await players.create(tx, { gameId: game.id, userId: crypto.randomUUID() })
       }), { code: '23503' })
       assert.deepEqual((await db.query('SELECT id FROM public.games WHERE board_id = $1', [boardId])).rows, [])
