@@ -43,7 +43,7 @@ export default {
           throw new ForbiddenError('Game is not active')
         }
 
-        const participants = await players.listByGameId(tx, { gameId: player.game_id })
+        const participants = await players.list(tx, { gameIds: [player.game_id] })
         const current = participants[game.turn_number % participants.length]
         if (current?.id !== player.id) throw new ForbiddenError('Not your turn')
 
