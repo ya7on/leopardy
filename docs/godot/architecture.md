@@ -94,7 +94,6 @@ Then the window closes. If the request returns an error, the client shows a loca
 
 The two views use the same **Close** button. It closes the window without a request.
 When `InventoryPopup` receives `inventory_item_updated`, it calls `InventoryView.refresh()` to show the current inventory.
-If the client removes the selected copy during player selection, the window shows the inventory again.
 
 When `RollButton` emits `pressed`, the screen calls `UI.show_loading()` and sends a `roll-dice` request with the game ID.
 When the request completes, the screen calls `UI.hide_loading()`.
