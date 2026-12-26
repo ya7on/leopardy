@@ -25,12 +25,12 @@ var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 
+# gdlint: disable=max-returns
 ## After the Realtime subscription starts, the screen requests the data for the selected game.
 ## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
 ## If there is a request error or the player for this user is missing, the client shows an alert.
 ## Then the process stops with status 1.
 func open(game_id: String) -> void:
-	# gdlint: disable=max-returns
 	UI.show_loading()
 	_my_player_id = ""
 	Supabase.realtime.start(["game:" + game_id])
@@ -110,9 +110,9 @@ func open(game_id: String) -> void:
 	)
 	UI.hide_loading()
 	show()
-	# gdlint: enable=max-returns
 
 
+# gdlint: enable=max-returns
 ## This method has no effect.
 func close() -> void:
 	pass
