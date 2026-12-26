@@ -106,13 +106,10 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
-| `game:<gameId>` | `game.created` | `{ game: Game }` | After `create-game` adds the creator as a player |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId }` | Each `use-item` request that removes a copy |
-
-The `game.created` event and the HTTP response from `create-game` contain the same game data.
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.

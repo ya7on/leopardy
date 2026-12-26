@@ -9,7 +9,6 @@ import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as players from '../_shared/repo/players.ts'
-import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
 const CreateGameRequest = z.object({
@@ -44,10 +43,7 @@ export default {
         const board = await boards.get(tx, { boardId })
         const game = await games.create(tx, { boardId: board.id, createdBy: userId, name })
         await players.create(tx, { gameId: game.id, userId })
-
-        const response = { game: toGame(game) }
-        await realtime.sendGame(tx, { gameId: game.id, event: 'game.created', payload: response })
-        return response
+        return { game: toGame(game) }
       })
 
       return jsonResponse(result)
