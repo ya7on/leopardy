@@ -5,7 +5,7 @@ import { getDatabase } from '../_shared/db.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import { withUserId } from '../_shared/middlewares/with-user-id.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
@@ -30,7 +30,7 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
+      withUserId(),
     ],
     async (req, { userId }): Promise<Response> => {
       const { gameId, inventoryItemId, target } = UseItemRequest.parse(await req.json().catch(() => null))

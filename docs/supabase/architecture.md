@@ -20,28 +20,20 @@ The Auth response, the initial access token and `auth.identities.identity_data` 
 
 ## Roles and permissions
 
-Sign-in gives the user no roles. The table `private.user_roles` connects a user to a role.
-The [role seed](../../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission in `private.role_permissions`.
-If you delete this pair, the role does not give this permission. Users keep the role.
+A verified session is necessary for game requests. No application role or permission is necessary.
+For requests that use the ID of the caller, [withUserId](../../supabase/functions/_shared/middlewares/with-user-id.ts) gets this ID from `userClaims.id`.
 
-The function `get-me` returns the current roles and permissions of the caller.
-For each game request, [withPermission](../../supabase/functions/_shared/middlewares/with-permission.ts)
-does a database check for `game.play`. The next request uses the new permissions. The user can keep the same token.
+The tables `private.user_roles` and `private.role_permissions` are for administrative access.
+The [schema](../../supabase/migrations/20261216000000_rbac.sql) has no application roles or permissions.
+Thus, [get-me](../../supabase/functions/get-me/index.ts) gives the ID of the caller and empty arrays for `roles` and `permissions`.
 
-All users with `game.play` use the same boards and item catalog.
-With `game.play`, the caller can use [list-users-by-ids](../../supabase/functions/list-users-by-ids/index.ts) to get public data for the specified Auth UUIDs.
+All users with a session use the same boards and item catalog.
+The caller can use [list-users-by-ids](../../supabase/functions/list-users-by-ids/index.ts) to get public data for the specified Auth UUIDs.
 The [query](../../supabase/functions/_shared/repo/users.ts) returns only `id` and `username` for accounts with a null `deleted_at`.
 Game membership is not necessary for the caller or the other users.
 
-For access to a game and its players, the caller must also be a player in the specified game.
+For access to a game and its players, the caller must be a player in the specified game.
 [Private broadcasts](../game/api.md#private-broadcasts) have different rules for game events and user events.
-
-### Give or remove the player role
-
-If the user does not have the `player` role, add a row to `private.user_roles`.
-For this row, use the Auth UUID in `user_id` and `player` in `role`.
-
-To remove the role from this user, delete the row for this user and role.
 
 ## Ownership and writes
 

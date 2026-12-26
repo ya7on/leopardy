@@ -6,7 +6,7 @@ import { type Player, toPlayer } from '../_shared/dto.ts'
 import { middlewareErrors, NotFoundError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import { withUserId } from '../_shared/middlewares/with-user-id.ts'
 import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
@@ -24,7 +24,7 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
+      withUserId(),
     ],
     async (req, { userId }): Promise<Response> => {
       const { gameId } = ListPlayersRequest.parse(await req.json().catch(() => null))

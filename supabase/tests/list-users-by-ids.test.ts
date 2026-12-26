@@ -3,14 +3,11 @@ import { request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-users-by-ids'
 
-Deno.test('list-users-by-ids requires game.play and accepts up to 100 UUIDs before deduplication', async () => {
+Deno.test('list-users-by-ids requires a session and accepts up to 100 UUIDs before deduplication', async () => {
   assert.equal((await request(path, { userIds: [] })).status, 401)
 
-  await withUsers(async (db, { id, token, otherId }) => {
+  await withUsers(async (_, { id, token, otherId }) => {
     const list = (userIds: string[]) => request(path, { userIds }, token)
-    assert.equal((await list([])).status, 403)
-    assert.equal((await list([otherId])).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { userIds: [] }, token, 'PUT')).status, 400)
     assert.equal((await request(path, {}, token)).status, 400)
     assert.equal((await request(path, { userIds: id }, token)).status, 400)
@@ -28,7 +25,6 @@ Deno.test('list-users-by-ids requires game.play and accepts up to 100 UUIDs befo
 
 Deno.test('list-users-by-ids returns public fields in creation order without game membership', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await db.query("UPDATE auth.users SET created_at = '2020-01-01T00:00:00Z' WHERE id = $1", [otherId])
     const missing = crypto.randomUUID()
     const list = (userIds: string[]) => request(path, { userIds }, token)

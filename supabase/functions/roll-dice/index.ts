@@ -7,7 +7,7 @@ import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import { withUserId } from '../_shared/middlewares/with-user-id.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
@@ -36,7 +36,7 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
+      withUserId(),
     ],
     async (req, { userId }): Promise<Response> => {
       const { gameId } = RollDiceRequest.parse(await req.json().catch(() => null))

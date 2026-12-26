@@ -3,15 +3,13 @@ import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-board'
 
-Deno.test('get-board requires game.play and returns ordered tiles and curve points without game membership', async () => {
+Deno.test('get-board requires a session and returns ordered tiles and curve points without game membership', async () => {
   const boardId = crypto.randomUUID()
   const otherBoardId = crypto.randomUUID()
   assert.equal((await request(path, { boardId })).status, 401)
 
-  await withUsers(async (db, { id, token }) => {
+  await withUsers(async (db, { token }) => {
     const get = () => request(path, { boardId }, token)
-    assert.equal((await get()).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { boardId }, token, 'PUT')).status, 400)
     assert.equal((await request(path, undefined, token)).status, 400)
     assert.equal((await request(path, { boardId: 'bad' }, token)).status, 400)

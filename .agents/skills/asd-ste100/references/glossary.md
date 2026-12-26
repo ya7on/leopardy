@@ -10,8 +10,8 @@ Do not change identifiers, API messages or UI text.
 | User | Person with a Supabase Auth account. The Auth user ID identifies the account. |
 | Caller | User that sends a request with a verified session. |
 | Player | User in one game. A player ID identifies the user only in this game. |
-| Role | Set of permissions for a user. The role `player` does not give membership in a game. |
-| Permission | Access to an operation. The permission for game requests is `game.play`. |
+| Role | Set of permissions for a user. A role does not give membership in a game. |
+| Permission | Access to an operation. No application permission is necessary for game requests. |
 | Active game | Game at or after its start time with no finish time. |
 | Turn | Time for the roll of the current player. A purchase does not use a turn. |
 | Roll | One operation that gives a die value and the position after the move. |

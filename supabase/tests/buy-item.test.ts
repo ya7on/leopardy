@@ -3,7 +3,7 @@ import { assertBroadcasts, createBoard, removeGame, request, withUsers } from '.
 
 const path = '/functions/v1/buy-item'
 
-Deno.test('buy-item requires game.play, an active game, membership and an item for sale', async () => {
+Deno.test('buy-item requires an active game, membership and an item for sale', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
   assert.equal((await request(path, {})).status, 401)
@@ -15,8 +15,6 @@ Deno.test('buy-item requires game.play, an active game, membership and an item f
     assert.ok(banana && magnet)
     const itemId = banana.id
     const buy = () => request(path, { gameId, itemId, userId: otherId }, token)
-    assert.equal((await buy()).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, { gameId, itemId }, token, 'PUT')).status, 400)
     assert.equal((await request(path, { gameId: 'bad', itemId }, token)).status, 400)
     assert.equal((await request(path, { gameId, itemId: 'bad' }, token)).status, 400)
@@ -57,7 +55,6 @@ Deno.test('buy-item serializes competing purchases and broadcasts one copy to th
     const otherPlayerId = crypto.randomUUID()
     const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
     const itemId = banana.id
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
       await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
@@ -104,7 +101,6 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
     const { rows: [item] } = await db.query("SELECT id, price FROM public.items WHERE kind = 'banana'")
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
       await db.query('INSERT INTO public.games (id, board_id, started_at) VALUES ($1, $2, NOW())', [gameId, boardId])
