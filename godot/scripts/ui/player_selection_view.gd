@@ -21,14 +21,7 @@ func _ready() -> void:
 		var card: Button = player_card_scene.instantiate()
 		var user: User = GameState.users.get(player.user_id)
 		card.text = user.username if user else tr("PLAYER_PICKER_UNKNOWN") % number
-		card.pressed.connect(_select_player.bind(player.id))
+		card.pressed.connect(func() -> void: player_selected.emit(player.id))
 		players.add_child(card)
 
 	message_label.visible = GameState.players.size() == 1
-
-
-func _select_player(player_id: String) -> void:
-	for card in players.get_children():
-		if card is Button:
-			card.disabled = true
-	player_selected.emit(player_id)

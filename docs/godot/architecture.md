@@ -67,8 +67,9 @@ The first player in the game has number 1.
 If there are no other players, the window shows a message.
 
 When the user selects a player, `PlayerSelectionView` emits `player_selected` with the player ID.
-`InventoryPopup` sends one `use-item` request with the game, copy and player IDs.
-The player buttons and the **Close** button stay disabled until the request completes.
+`InventoryPopup` hides the window and calls `UI.show_loading()`.
+It sends one `use-item` request with the game, copy and player IDs.
+When the request completes, `InventoryPopup` calls `UI.hide_loading()`.
 Then the window closes. If the request returns an error, the client shows a localized error message.
 
 The two views use the same **Close** button. It closes the window without a request.
