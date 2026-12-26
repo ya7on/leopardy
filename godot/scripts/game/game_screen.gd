@@ -46,7 +46,7 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		user_ids.append(entry.userId)
 
-	var users: Dictionary[String, User] = {}
+	var users: Array[User] = []
 	for start in range(0, user_ids.size(), MAX_USER_IDS_PER_REQUEST):
 		var batch := user_ids.slice(start, start + MAX_USER_IDS_PER_REQUEST)
 		var result := await Supabase.functions.invoke("list-users-by-ids", {"userIds": batch})
@@ -54,8 +54,7 @@ func open(game_id: String) -> void:
 			ProcessHelpers.fatal("GAME_LOAD_FAILED")
 			return
 		for entry in result.data.users:
-			var user := User.new(entry)
-			users[user.id] = user
+			users.append(User.new(entry))
 
 	var board := await Supabase.functions.invoke("get-board", {"boardId": game.data.game.boardId})
 	if board.error != null:
@@ -63,7 +62,9 @@ func open(game_id: String) -> void:
 		return
 
 	GameState.clear()
-	GameState.users = users
+	for user in users:
+		GameState.upsert_user(user)
+
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data.board))
 	_build_board(GameState.board)

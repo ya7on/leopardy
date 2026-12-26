@@ -7,6 +7,8 @@ signal game_updated(previous: Game, current: Game)
 signal board_updated(previous: Board, current: Board)
 ## The signal follows a player update. For each new ID, the previous player is null.
 signal player_updated(previous: Player, current: Player)
+## The signal follows a user update. For each new ID, the previous user is null.
+signal user_updated(previous: User, current: User)
 
 var game: Game
 var board: Board
@@ -41,3 +43,10 @@ func upsert_player(player: Player) -> void:
 	var previous: Player = players.get(player.id)
 	players[player.id] = player
 	player_updated.emit(previous, player)
+
+
+## The method puts [code]user[/code] in [member users] before it emits the signal.
+func upsert_user(user: User) -> void:
+	var previous: User = users.get(user.id)
+	users[user.id] = user
+	user_updated.emit(previous, user)

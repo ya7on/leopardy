@@ -95,6 +95,8 @@ It sets `progress_ratio` on the parent node to the result.
 The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
 This ID is the key for the [user](../../godot/scripts/models/user.gd) in `GameState.users`.
+`GameScreen` calls `GameState.upsert_user()` for each user from `list-users-by-ids`.
+This method keeps the new user data and emits `user_updated(previous, current)`.
 If the server gives no data for this ID, `GameState.users.get(player.user_id)` returns `null`.
 The player stays in the game.
 
