@@ -24,7 +24,7 @@ var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 
-## After the Realtime subscription starts, the screen requests the game, players, users and board.
+## After the Realtime subscription starts, the screen requests the data for the selected game.
 ## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
 ## If a request returns an error, the client shows an alert. Then the process stops with status 1.
 func open(game_id: String) -> void:
@@ -61,9 +61,25 @@ func open(game_id: String) -> void:
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
 
+	var items := await Supabase.functions.invoke("list-items")
+	if items.error != null:
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		return
+
+	var inventory := await Supabase.functions.invoke("list-my-inventory", {"gameId": game_id})
+	if inventory.error != null:
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		return
+
 	GameState.clear()
 	for user in users:
 		GameState.upsert_user(user)
+
+	for entry in items.data.items:
+		GameState.upsert_item(Item.new(entry))
+
+	for entry in inventory.data.inventory:
+		GameState.upsert_inventory_item(InventoryItem.new(entry))
 
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data.board))

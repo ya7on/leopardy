@@ -1,5 +1,5 @@
 extends Node
-## This autoload keeps the current game, board, players and users.
+## This autoload keeps the current game, board, players, users, catalog and inventory.
 
 ## The signal follows a game update. The first update has no previous game.
 signal game_updated(previous: Game, current: Game)
@@ -9,19 +9,27 @@ signal board_updated(previous: Board, current: Board)
 signal player_updated(previous: Player, current: Player)
 ## The signal follows a user update. For each new ID, the previous user is null.
 signal user_updated(previous: User, current: User)
+## The signal follows a catalog item update. For each new ID, the previous item is null.
+signal item_updated(previous: Item, current: Item)
+## The signal follows an inventory update. For each new ID, the previous copy is null.
+signal inventory_item_updated(previous: InventoryItem, current: InventoryItem)
 
 var game: Game
 var board: Board
 var players: Dictionary[String, Player] = {}
 var users: Dictionary[String, User] = {}
+var items: Dictionary[String, Item] = {}
+var inventory: Dictionary[String, InventoryItem] = {}
 
 
-## This method removes the game, board, players and users. It emits no signals.
+## This method removes all data from the autoload. It emits no signals.
 func clear() -> void:
 	game = null
 	board = null
 	players.clear()
 	users.clear()
+	items.clear()
+	inventory.clear()
 
 
 ## The method stores [code]current[/code] before it emits the signal.
@@ -50,3 +58,17 @@ func upsert_user(user: User) -> void:
 	var previous: User = users.get(user.id)
 	users[user.id] = user
 	user_updated.emit(previous, user)
+
+
+## The method puts [code]item[/code] in [member items] before it emits the signal.
+func upsert_item(item: Item) -> void:
+	var previous: Item = items.get(item.id)
+	items[item.id] = item
+	item_updated.emit(previous, item)
+
+
+## The method puts [code]item[/code] in [member inventory] before it emits the signal.
+func upsert_inventory_item(item: InventoryItem) -> void:
+	var previous: InventoryItem = inventory.get(item.id)
+	inventory[item.id] = item
+	inventory_item_updated.emit(previous, item)

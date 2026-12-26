@@ -2,7 +2,7 @@
 
 After sign-in, the client requests the list of games for the user.
 When the user selects a game, the client subscribes to [Realtime](../../godot/scripts/supabase/realtime.gd).
-Then the client gets the game, players, users and board.
+Then the client gets the game, players, users, board, catalog and inventory.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
 The client has no controls for purchases.
@@ -29,6 +29,7 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.
    It calls `list-users-by-ids` with the Auth user IDs from `list-players`. Each request contains a maximum of 100 IDs.
    It calls `get-board` with the board ID from `get-game`.
+   It calls `list-items` for the catalog, then `list-my-inventory` with the game ID.
    After the client gets all responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the new data into the autoload and makes the field.
    Then it connects to `broadcast_received`. The screen ignores earlier events.
@@ -44,8 +45,15 @@ It does this when the screen opens and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
+For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
+For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
+The key for each copy is its own ID.
+The client gets new copies only when it loads the game again.
+
 The **Inventory** button calls `UI.show_inventory()` without a server request.
-The window has an empty area for items.
+The window uses `item_id` to get the item type from the catalog.
+It shows one localized name per copy in the sequence from `list-my-inventory`.
+If the inventory is empty, the window shows a message.
 The player selects **Close** to close the window.
 
 When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.
