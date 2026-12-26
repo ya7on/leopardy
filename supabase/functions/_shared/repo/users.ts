@@ -5,14 +5,15 @@ export type UserRow = {
   username: string
 }
 
-type ListByIdsInput = { userIds: string[] }
+type ListInput = { ids?: string[] }
 
-export async function listByIds(db: QueryExecutor, { userIds }: ListByIdsInput): Promise<UserRow[]> {
+export async function list(db: QueryExecutor, { ids }: ListInput = {}): Promise<UserRow[]> {
   const { rows } = await db.query<UserRow>(`
     SELECT id, raw_user_meta_data ->> 'username' AS username
     FROM auth.users
-    WHERE id = ANY($1::UUID[]) AND deleted_at IS NULL
+    WHERE deleted_at IS NULL
+      AND ($1::UUID[] IS NULL OR id = ANY($1))
     ORDER BY created_at, id
-  `, [userIds])
+  `, [ids])
   return rows
 }

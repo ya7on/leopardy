@@ -28,7 +28,7 @@ export default {
       const { userIds } = ListUsersByIdsRequest.parse(await req.json().catch(() => null))
       if (userIds.length === 0) return jsonResponse({ users: [] })
 
-      const list = await users.listByIds(getDatabase(), { userIds })
+      const list = await users.list(getDatabase(), { ids: userIds })
       const response: ListUsersByIdsResponse = { users: list.map(toUser) }
       return jsonResponse(response)
     },
