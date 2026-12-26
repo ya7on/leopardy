@@ -63,5 +63,3 @@ func _submit_guest() -> void:
 	UI.hide_loading()
 	if result == SupabaseAuth.SignInResult.FAILED:
 		UI.show_error("AUTH_FAILED")
-	else:
-		password_input.clear()
