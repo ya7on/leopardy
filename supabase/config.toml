@@ -4,6 +4,9 @@ project_id = "leopardy"
 enabled = true
 sql_paths = ["./seeds/rbac.sql", "./seeds/items.sql", "./seeds/boards.sql"]
 
+[auth]
+enable_anonymous_sign_ins = true
+
 [edge_runtime]
 policy = "oneshot"
 

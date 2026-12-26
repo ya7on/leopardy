@@ -1,5 +1,22 @@
 import assert from 'node:assert/strict'
+import { getDatabase } from '../functions/_shared/db.ts'
 import { request, withUsers } from './local-supabase.ts'
+
+Deno.test('An anonymous user can sign in with a username and list games', async () => {
+  const username = 'Лео_7'
+  const signup = await request('/auth/v1/signup', { data: { username } })
+  assert.equal(signup.status, 200)
+  const { user, access_token: token } = signup.body
+  try {
+    assert.equal(user.is_anonymous, true)
+    assert.equal(user.user_metadata.username, username)
+    const games = await request('/functions/v1/list-games', {}, token)
+    assert.equal(games.status, 200)
+    assert.deepEqual(games.body, { games: [] })
+  } finally {
+    await getDatabase().query('DELETE FROM auth.users WHERE id = $1', [user.id])
+  }
+})
 
 Deno.test('Auth keeps only the username after signup and profile changes', async () => {
   await withUsers(async (_db, { token }) => {
