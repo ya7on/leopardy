@@ -21,7 +21,6 @@ The Auth response, the initial access token and `auth.identities.identity_data` 
 ## Roles and permissions
 
 A verified session is necessary for game requests. No application role or permission is necessary.
-For requests that use the ID of the caller, [withUserId](../../supabase/functions/_shared/middlewares/with-user-id.ts) gets this ID from `userClaims.id`.
 
 The tables `private.user_roles` and `private.role_permissions` are for administrative access.
 The [schema](../../supabase/migrations/20261216000000_rbac.sql) has no application roles or permissions.

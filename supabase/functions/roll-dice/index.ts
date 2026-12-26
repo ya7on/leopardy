@@ -4,10 +4,9 @@ import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
-import { ForbiddenError, middlewareErrors } from '../_shared/error.ts'
+import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withUserId } from '../_shared/middlewares/with-user-id.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
@@ -36,9 +35,11 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withUserId(),
     ],
-    async (req, { userId }): Promise<Response> => {
+    async (req, { userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
+
+      const userId = userClaims.id
       const { gameId } = RollDiceRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<RollDiceResponse>(async tx => {
