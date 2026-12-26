@@ -80,14 +80,14 @@ Deno.test('buy-item serializes competing purchases and broadcasts one copy to th
         WHERE p.game_id = $1 ORDER BY p.position
       `, [gameId])
       const { copy, created_at } = saved.rows[1]
-      const item = { id: copy, playerId, itemId, createdAt: created_at.toISOString() }
-      assert.deepEqual(responses[0].body, { player, item })
+      const inventoryItem = { id: copy, playerId, itemId, createdAt: created_at.toISOString() }
+      assert.deepEqual(responses[0].body, { player, inventoryItem })
       assert.deepEqual(saved.rows, [
         { id: otherPlayerId, coins: 10, copy: null, item_id: null, created_at: null },
         { id: playerId, coins: 0, copy, item_id: itemId, created_at },
       ])
       await assertBroadcasts(db, `game:${gameId}`,
-        { event: 'inventory.added', payload: { item } },
+        { event: 'inventory.added', payload: { inventoryItem } },
         { event: 'player.updated', payload: { player } },
       )
       await assertBroadcasts(db, `user:${id}`)
@@ -115,7 +115,7 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
         const response = await request(path, { gameId, itemId: item.id }, token)
         assert.equal(response.status, 200)
         assert.equal(response.body.player.coins, 0)
-        copies.push(response.body.item.id)
+        copies.push(response.body.inventoryItem.id)
       }
       assert.notEqual(copies[0], copies[1])
       const inventory = await db.query('SELECT id FROM public.inventory WHERE player_id = $1', [playerId])

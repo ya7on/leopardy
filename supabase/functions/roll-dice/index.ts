@@ -77,7 +77,7 @@ export default {
             await realtime.sendGame(tx, {
               gameId: player.game_id,
               event: 'inventory.added',
-              payload: { item: toInventoryItem(entry) },
+              payload: { inventoryItem: toInventoryItem(entry) },
             })
             break
           }

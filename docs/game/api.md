@@ -34,7 +34,7 @@ For equal values, the next key gives the sequence.
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
 | `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
 | `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
-| `buy-item` | `gameId`, `itemId` | `{ player: Player, item: InventoryItem }` | Updated player and new copy |
+| `buy-item` | `gameId`, `itemId` | `{ player: Player, inventoryItem: InventoryItem }` | Updated player and new copy |
 | `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
 
@@ -100,14 +100,14 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
-| `game:<gameId>` | `inventory.added` | `{ item: InventoryItem }` | Each purchase or gift that adds a copy |
+| `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId }` | Each `use-item` request that removes a copy |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
 
 All subscribers to `game:<gameId>` receive the inventory events.
-In `inventory.added`, `item.playerId` identifies the player that receives the copy.
+In `inventory.added`, `inventoryItem.playerId` identifies the player that receives the copy.
 In `inventory.removed`, `playerId` identifies the player that used the copy.
 A subscription to `user:<userId>` does not give access to game data.
 

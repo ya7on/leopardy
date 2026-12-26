@@ -317,10 +317,8 @@ Deno.test('roll-dice broadcasts inventory.added to the game only when the player
           const messages: BroadcastEvent[] = [await gameUpdate(gameId, token)]
           if (reward) {
             const entry = inventory.rows[0]
-            messages.push({
-              event: 'inventory.added',
-              payload: { item: { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() } },
-            })
+            const inventoryItem = { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() }
+            messages.push({ event: 'inventory.added', payload: { inventoryItem } })
           }
           await assertBroadcasts(db, `game:${gameId}`, ...messages, {
             event: 'player.updated', payload: { player: { id: playerId, userId: id, position: value, coins: 7 } },
