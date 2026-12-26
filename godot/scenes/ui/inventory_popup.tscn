@@ -1,18 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_popup.gd" id="1_popup"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_view.tscn" id="2_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/player_selection_view.tscn" id="3_players"]
 
-[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("items", "message_label")]
+[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("inventory_view", "player_selection_view")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
-item_card_scene = ExtResource("2_card")
-items = NodePath("Scroll/Shadow/Mask/Frame/Content/Items")
-message_label = NodePath("Scroll/Shadow/Mask/Frame/Content/Items/Message")
+inventory_view = NodePath("Scroll/Shadow/Mask/Frame/Content/InventoryView")
+player_selection_view = NodePath("Scroll/Shadow/Mask/Frame/Content/PlayerSelectionView")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 custom_maximum_size = Vector2(452, -1)
@@ -42,37 +42,18 @@ theme_type_variation = &"CreamPaper"
 [node name="Content" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Scroll/Shadow/Mask/Frame/Content"]
-layout_mode = 2
-theme_type_variation = &"Title"
-text = "GAME_INVENTORY"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Content/Title"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -9.0
-offset_bottom = -7.0
-
-[node name="Items" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame/Content"]
-custom_minimum_size = Vector2(0, 200)
+[node name="InventoryView" parent="Scroll/Shadow/Mask/Frame/Content" instance=ExtResource("2_inventory")]
 layout_mode = 2
 
-[node name="Message" type="Label" parent="Scroll/Shadow/Mask/Frame/Content/Items"]
+[node name="PlayerSelectionView" parent="Scroll/Shadow/Mask/Frame/Content" instance=ExtResource("3_players")]
+visible = false
 layout_mode = 2
-size_flags_vertical = 3
-text = "INVENTORY_EMPTY"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "INVENTORY_CLOSE"
 
+[connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/InventoryView" to="." method="_on_item_selected"]
+[connection signal="player_selected" from="Scroll/Shadow/Mask/Frame/Content/PlayerSelectionView" to="." method="_on_player_selected"]
 [connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="close"]

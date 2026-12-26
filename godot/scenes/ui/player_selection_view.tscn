@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/player_selection_view.gd" id="1_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+
+[node name="PlayerSelectionView" type="VBoxContainer" node_paths=PackedStringArray("players", "message_label")]
+script = ExtResource("1_view")
+player_card_scene = ExtResource("2_card")
+players = NodePath("Players")
+message_label = NodePath("Players/Message")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "PLAYER_PICKER_TITLE"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="Title"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -9.0
+offset_bottom = -7.0
+
+[node name="Players" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Message" type="Label" parent="Players"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "PLAYER_PICKER_EMPTY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

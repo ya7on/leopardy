@@ -1,17 +1,33 @@
 class_name InventoryPopup
 extends ModalPopup
-## This window shows one button for each copy in the inventory of the player.
+## This window shows the inventory or the other players in the game.
 
-@export var item_card_scene: PackedScene
+@export var inventory_view: InventoryView
+@export var player_selection_view: PlayerSelectionView
 
-@export var items: VBoxContainer
-@export var message_label: Label
+var _inventory_item_id: String
 
 
-func _ready() -> void:
-	message_label.visible = GameState.inventory.is_empty()
-	for copy: InventoryItem in GameState.inventory.values():
-		var item := GameState.items[copy.item_id]
-		var card: Button = item_card_scene.instantiate()
-		card.text = tr("ITEM_" + item.kind.to_upper())
-		items.add_child(card)
+func _on_item_selected(inventory_item_id: String) -> void:
+	var copy := GameState.inventory[inventory_item_id]
+	var item := GameState.items[copy.item_id]
+	match item.target_mode:
+		"other_player":
+			_inventory_item_id = inventory_item_id
+			inventory_view.hide()
+			player_selection_view.show()
+
+
+func _on_player_selected(player_id: String) -> void:
+	var body := {
+		"gameId": GameState.game.id,
+		"inventoryItemId": _inventory_item_id,
+		"target": {"mode": "other_player", "playerId": player_id},
+	}
+	hide()
+	UI.show_loading()
+	var result := await Supabase.functions.invoke("use-item", body)
+	UI.hide_loading()
+	close()
+	if result.error != null:
+		UI.show_error("GAME_USE_ITEM_FAILED")

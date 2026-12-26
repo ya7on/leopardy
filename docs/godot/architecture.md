@@ -51,11 +51,30 @@ The key for each copy is its own ID.
 The client gets new copies only when it loads the game again.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
-The window uses `item_id` to get the item type from the catalog.
+[InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
 It shows one [button](../../godot/scenes/ui/game_card.tscn) per copy in the sequence from `list-my-inventory`.
-Each button shows the localized item name. The button has no effect on the game.
+Each button shows the localized item name.
 If the inventory is empty, the window shows a message.
-The player selects **Close** to close the window.
+
+When the user selects a copy, `InventoryView` emits `item_selected` with the copy ID.
+For `targetMode = other_player`, `InventoryPopup` keeps this ID and hides `InventoryView`.
+It shows [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn) in the same frame. The window stays in the queue.
+
+`PlayerSelectionView` shows the other players in the sequence from `list-players`.
+For each player with a user in `GameState.users`, it shows `username`.
+If the name is missing, it shows **Player** and the number.
+The first player in the game has number 1.
+If there are no other players, the window shows a message.
+
+When the user selects a player, `PlayerSelectionView` emits `player_selected` with the player ID.
+`InventoryPopup` hides the window and calls `UI.show_loading()`.
+It sends one `use-item` request with the game, copy and player IDs.
+When the request completes, `InventoryPopup` calls `UI.hide_loading()`.
+Then the window closes. If the request returns an error, the client shows a localized error message.
+
+The two views use the same **Close** button. It closes the window without a request.
+The client does not use the `inventory.removed` event.
+The used copy stays in the list until the client loads the game again.
 
 When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.
 An HTTP 200 response has no effect on the buttons.
@@ -64,7 +83,7 @@ Then it shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn) and [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn).
-The two windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd) as their base class.
+These windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd) as their base class.
 When the current window emits `closed`, `UI` removes it and shows the next window in the queue.
 It shows the spinner until the client completes all load operations.
 
