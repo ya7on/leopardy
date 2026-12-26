@@ -4,6 +4,7 @@ import { InternalServerError, NotFoundError } from '../error.ts'
 export type GameRow = {
   id: string
   board_id: string
+  created_by: string
   name: string | null
   turn_number: number
   started_at: Date | null

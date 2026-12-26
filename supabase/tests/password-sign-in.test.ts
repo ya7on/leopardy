@@ -28,6 +28,7 @@ Deno.test('the local email fixture requires its password and can list its seeded
       (game: { id: string }) => game.id === 'c567539d-2fba-42e2-ba78-486ed9c1ac6c',
     )
     assert.equal(seeded.length, 1)
+    assert.equal(seeded[0].createdBy, user.id)
     assert.equal(seeded[0].name, 'Тестовая игра')
   } finally {
     const logout = await request('/auth/v1/logout?scope=local', {}, token)

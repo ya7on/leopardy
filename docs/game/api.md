@@ -41,6 +41,7 @@ For equal values, the next key gives the sequence.
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
+The value of `Game.createdBy` is the Auth user ID of the game creator.
 In the response from `list-items`, `Item.targetMode` is `self` for the current player or `other_player` for a different player.
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.

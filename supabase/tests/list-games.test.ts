@@ -21,12 +21,12 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, name, created_at, started_at, finished_at, turn_number) VALUES
-          ($2, $5, NULL, '2020-01-01', NULL, NULL, DEFAULT),
-          ($1, $5, 'Active', '2020-01-01', $6, NULL, 2),
-          ($3, $5, 'Finished', '2020-01-02', $7, $8, 6),
-          ($4, $5, 'Other', NOW(), NULL, NULL, DEFAULT)
-      `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt])
+        INSERT INTO public.games (id, board_id, created_by, name, created_at, started_at, finished_at, turn_number) VALUES
+          ($2, $5, $9, NULL, '2020-01-01', NULL, NULL, DEFAULT),
+          ($1, $5, $10, 'Active', '2020-01-01', $6, NULL, 2),
+          ($3, $5, $9, 'Finished', '2020-01-02', $7, $8, 6),
+          ($4, $5, $10, 'Other', NOW(), NULL, NULL, DEFAULT)
+      `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt, id, otherId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
       assert.equal(empty.status, 200)
@@ -39,9 +39,9 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         games: [
-          { id: finished, boardId, name: 'Finished', turnNumber: 6, startedAt: finishedStart, finishedAt },
-          { id: active, boardId, name: 'Active', turnNumber: 2, startedAt: activeStart, finishedAt: null },
-          { id: prepared, boardId, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
+          { id: finished, boardId, createdBy: id, name: 'Finished', turnNumber: 6, startedAt: finishedStart, finishedAt },
+          { id: active, boardId, createdBy: otherId, name: 'Active', turnNumber: 2, startedAt: activeStart, finishedAt: null },
+          { id: prepared, boardId, createdBy: id, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
         ],
       })
 
