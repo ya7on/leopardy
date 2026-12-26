@@ -82,7 +82,7 @@ Deno.test('join-game accepts the creator before the start and rejects all reques
       assert.equal(active.body.code, 'FORBIDDEN')
       await db.query('UPDATE public.games SET finished_at = NOW(), updated_at = NOW() WHERE id = $1', [gameId])
       assert.equal((await join()).status, 403)
-      assert.equal((await players.listByGameId(db, { gameId })).length, 1)
+      assert.equal((await players.list(db, { gameIds: [gameId] })).length, 1)
       await assertBroadcasts(db, `game:${gameId}`)
     } finally {
       await removeGame(db, gameId, boardId, id)

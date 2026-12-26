@@ -33,7 +33,7 @@ export default {
       const db = getDatabase()
       if (!await players.isParticipant(db, { gameId, userId })) throw new NotFoundError('Game not found')
 
-      const list = await players.listByGameId(db, { gameId })
+      const list = await players.list(db, { gameIds: [gameId] })
       const response: ListPlayersResponse = { players: list.map(toPlayer) }
       return jsonResponse(response)
     },

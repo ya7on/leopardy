@@ -24,15 +24,28 @@ export async function isParticipant(db: QueryExecutor, { gameId, userId }: IsPar
   return rows[0].is_participant
 }
 
-type ListByGameIdInput = { gameId: string }
+type ListInput = {
+  ids?: string[]
+  gameIds?: string[]
+  userIds?: string[]
+  positions?: number[]
+  coins?: number[]
+}
 
-export async function listByGameId(db: QueryExecutor, { gameId }: ListByGameIdInput): Promise<PlayerRow[]> {
+export async function list(
+  db: QueryExecutor,
+  { ids, gameIds, userIds, positions, coins }: ListInput = {},
+): Promise<PlayerRow[]> {
   const { rows } = await db.query<PlayerRow>(`
     SELECT *
     FROM public.players
-    WHERE game_id = $1
+    WHERE ($1::UUID[] IS NULL OR id = ANY($1))
+      AND ($2::UUID[] IS NULL OR game_id = ANY($2))
+      AND ($3::UUID[] IS NULL OR user_id = ANY($3))
+      AND ($4::INTEGER[] IS NULL OR position = ANY($4))
+      AND ($5::INTEGER[] IS NULL OR coins = ANY($5))
     ORDER BY created_at, id
-  `, [gameId])
+  `, [ids, gameIds, userIds, positions, coins])
   return rows
 }
 
