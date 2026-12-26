@@ -12,6 +12,11 @@ AUTH_INVALID,Неверная почта или пароль.,Incorrect email or
 AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign-in failed. Try again.
 SUPABASE_INVALID_URL,Игра не запустится. Проверьте протокол в адресе сервера Supabase.,The game cannot start. Check the protocol in the Supabase server URL.
 GAMES_TITLE,Мои игры,My games
+GAMES_JOIN_CODE,Код входа,Join code
+GAMES_JOIN,Войти,Join
+GAMES_CODE_INVALID,Неверный код входа. Проверьте код и попробуйте ещё раз.,Invalid join code. Check the code and try again.
+GAMES_ALREADY_STARTED,Игра уже началась. Войти по коду нельзя.,The game has already started. You can no longer join by code.
+GAMES_JOIN_FAILED,Не удалось войти в игру. Попробуйте ещё раз.,Could not join the game. Try again.
 GAMES_RETRY,Повторить,Try again
 GAMES_EMPTY,Пока нет игр.,No games yet.
 GAMES_FAILED,Не удалось загрузить игры.,Could not load games.

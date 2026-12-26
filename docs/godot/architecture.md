@@ -24,7 +24,11 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It makes one card for each game in the sequence from the server.
    If the list is empty, the screen shows a message.
    If there is a request error, the user can try again.
-   When the user selects a card, the screen emits `game_selected` with the game ID.
+
+   The user can select a card or enter a join code above the list.
+   For a join code, the **Join** button and the **Enter** key send the same [`join-game`](../game/api.md#edge-functions) request.
+   If the request returns an error, the screen shows a message.
+   When the user selects a card or `join-game` returns a game, the screen emits `game_selected` with the game ID.
 3. [GameScreen](../../godot/scripts/game/game_screen.gd) starts a subscription to `game:<gameId>` and waits for `subscribed`.
    If the server rejects the subscription, the spinner stays on the screen.
    After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 
-[node name="GamesScreen" type="Control" node_paths=PackedStringArray("message_label", "retry_button", "scroll", "cards")]
+[node name="GamesScreen" type="Control" node_paths=PackedStringArray("code_input", "message_label", "retry_button", "scroll", "cards")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,6 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_games")
 game_card_scene = ExtResource("2_card")
+code_input = NodePath("Shadow/Mask/Frame/List/Join/Code")
 message_label = NodePath("Shadow/Mask/Frame/List/Message")
 retry_button = NodePath("Shadow/Mask/Frame/List/Retry")
 scroll = NodePath("Shadow/Mask/Frame/List/Scroll")
@@ -63,6 +64,19 @@ anchor_bottom = 1.0
 offset_top = -9.0
 offset_bottom = -7.0
 
+[node name="Join" type="HBoxContainer" parent="Shadow/Mask/Frame/List"]
+layout_mode = 2
+
+[node name="Code" type="LineEdit" parent="Shadow/Mask/Frame/List/Join"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "GAMES_JOIN_CODE"
+
+[node name="JoinButton" type="Button" parent="Shadow/Mask/Frame/List/Join"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "GAMES_JOIN"
+
 [node name="Message" type="Label" parent="Shadow/Mask/Frame/List"]
 visible = false
 layout_mode = 2
@@ -92,4 +106,6 @@ size_flags_horizontal = 3
 [node name="Cards" type="VBoxContainer" parent="Shadow/Mask/Frame/List/Scroll/Inset"]
 layout_mode = 2
 
+[connection signal="text_submitted" from="Shadow/Mask/Frame/List/Join/Code" to="." method="_join_game" unbinds=1]
+[connection signal="pressed" from="Shadow/Mask/Frame/List/Join/JoinButton" to="." method="_join_game"]
 [connection signal="pressed" from="Shadow/Mask/Frame/List/Retry" to="." method="_load_games"]

@@ -2,12 +2,14 @@ class_name GamesScreen
 extends Control
 ## The screen shows the games of the current user in the sequence from the server.
 
-## The screen emits this signal when the user selects a game.
+## The screen emits this signal when the user selects a card
+## or [code]join-game[/code] returns a game.
 signal game_selected(game_id: String)
 
 @export var game_card_scene: PackedScene
 
 @export_category("UI")
+@export var code_input: LineEdit
 @export var message_label: Label
 @export var retry_button: Button
 @export var scroll: ScrollContainer
@@ -28,6 +30,24 @@ func open() -> void:
 ## The screen hides the list. It keeps the cards until the screen opens again.
 func close() -> void:
 	hide()
+
+
+func _join_game() -> void:
+	var body := {"kind": "code", "code": code_input.text}
+	UI.show_loading()
+	var result := await Supabase.functions.invoke("join-game", body)
+	UI.hide_loading()
+	if result.error != null:
+		match result.status:
+			400, 404:
+				UI.show_error("GAMES_CODE_INVALID")
+			403:
+				UI.show_error("GAMES_ALREADY_STARTED")
+			_:
+				UI.show_error("GAMES_JOIN_FAILED")
+		return
+
+	game_selected.emit(result.data.game.id)
 
 
 func _load_games() -> void:
