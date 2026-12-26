@@ -2,9 +2,9 @@ BEGIN;
 SELECT plan(6);
 
 INSERT INTO auth.users (id, raw_user_meta_data) VALUES
-  ('00000000-0000-4000-a000-000000000001', '{"username":"Leo"}'),
-  ('00000000-0000-4000-a000-000000000002', '{"username":"Max"}'),
-  ('00000000-0000-4000-a000-000000000003', '{"username":"Sam"}');
+  ('00000000-0000-4000-a000-000000000001', '{"display_name":"Leo"}'),
+  ('00000000-0000-4000-a000-000000000002', '{"display_name":"Max"}'),
+  ('00000000-0000-4000-a000-000000000003', '{"display_name":"Sam"}');
 
 INSERT INTO private.user_roles VALUES ('00000000-0000-4000-a000-000000000002', 'admin');
 

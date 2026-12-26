@@ -19,7 +19,7 @@ Deno.test('list-users-by-ids requires a session and accepts up to 100 UUIDs befo
 
     const result = await list(Array(100).fill(otherId))
     assert.equal(result.status, 200)
-    assert.deepEqual(result.body, { users: [{ id: otherId, username: 'Max' }] })
+    assert.deepEqual(result.body, { users: [{ id: otherId, displayName: 'Max' }] })
   })
 })
 
@@ -31,15 +31,15 @@ Deno.test('list-users-by-ids returns public fields in creation order without gam
     const result = await list([id, missing, otherId, otherId.toUpperCase()])
     assert.equal(result.status, 200)
     assert.deepEqual(result.body, {
-      users: [{ id: otherId, username: 'Max' }, { id, username: 'Leo' }],
+      users: [{ id: otherId, displayName: 'Max' }, { id, displayName: 'Leo' }],
     })
 
     await db.query(`
       UPDATE auth.users SET created_at = NOW(), raw_user_meta_data = $3 WHERE id IN ($1, $2)
-    `, [id, otherId, { username: 'Leo' }])
+    `, [id, otherId, { display_name: 'Leo' }])
     const ids = [id, otherId].sort()
     const sameName = await list([ids[1], ids[0]])
-    assert.deepEqual(sameName.body, { users: ids.map(id => ({ id, username: 'Leo' })) })
+    assert.deepEqual(sameName.body, { users: ids.map(id => ({ id, displayName: 'Leo' })) })
 
     await db.query('UPDATE auth.users SET deleted_at = NOW() WHERE id = $1', [otherId])
     const absent = await list([otherId, missing])
