@@ -37,6 +37,7 @@ Game membership is not necessary for the caller or the other users.
 
 For access to a game and its players, the caller must be a player in the specified game.
 This rule also applies to users with the `admin` role.
+Before the game starts, [join-game](../../supabase/functions/join-game/index.ts) can add the caller as a player with the correct join code.
 [Private broadcasts](../game/api.md#private-broadcasts) have different rules for game events and user events.
 
 ## Ownership and writes
@@ -64,6 +65,10 @@ For [roll-dice](../../supabase/functions/roll-dice/index.ts) and [use-item](../.
 the server locks the game before it locks the player.
 Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
+
+For `join-game`, the server locks the game with the specified join code.
+Then it examines the start time and the membership of the caller.
+The server adds the player and sends `player.joined` in the same transaction.
 
 For `use-item`, the [inventory query](../../supabase/functions/_shared/repo/inventory.ts) uses two IDs to remove one copy.
 It uses the copy ID from the request and the player ID from the locked row.
