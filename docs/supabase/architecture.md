@@ -8,10 +8,10 @@ Keep the `private` schema out of the Data API.
 
 ## User metadata
 
-If `deleted_at` is null, the account must have a `username` in `auth.users.raw_user_meta_data`.
-The username must be a string of 1 thru 24 characters.
+If `deleted_at` is null, the account must have a `display_name` field in `auth.users.raw_user_meta_data`.
+The display name must be a string of 1 thru 24 characters.
 It can contain only English letters (`a-z`, `A-Z`), Russian letters (`а-я`, `А-Я`, `ё`, `Ё`), digits (`0-9`) and underscores (`_`).
-Different accounts can have the same username.
+Different accounts can have the same display name.
 
 Before each metadata insert or update, the [trigger](../../supabase/migrations/20261216000000_rbac.sql) keeps only the fields in `properties` in the JSON schema.
 It then uses `pg_jsonschema` to examine the result.
@@ -32,7 +32,7 @@ For a user without a role, `roles` and `permissions` are empty arrays.
 
 All users with a session use the same boards and item catalog.
 The caller can use [list-users-by-ids](../../supabase/functions/list-users-by-ids/index.ts) to get public data for the specified Auth UUIDs.
-The [query](../../supabase/functions/_shared/repo/users.ts) returns only `id` and `username` for accounts with a null `deleted_at`.
+The [query](../../supabase/functions/_shared/repo/users.ts) returns only `id` and `display_name` for accounts with a null `deleted_at`.
 Game membership is not necessary for the caller or the other users.
 
 For access to a game and its players, the caller must be a player in the specified game.

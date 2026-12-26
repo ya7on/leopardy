@@ -14,7 +14,7 @@ VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board', '[{"kind":"bonus
   {"position":[3,0,0],"in":[-1,0,0],"out":[0,0,0]}
 ]');
 INSERT INTO auth.users (id, raw_user_meta_data)
-VALUES ('00000000-0000-4000-a000-000000000001', '{"username":"Leo"}');
+VALUES ('00000000-0000-4000-a000-000000000001', '{"display_name":"Leo"}');
 
 SELECT throws_ok($$
   INSERT INTO public.games (board_id, created_by)

@@ -17,8 +17,8 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 
 1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) calls `restore_session()` if `Supabase.auth` is available.
    If `restore_session()` returns `false`, the screen shows the form for the email address and password.
-   The screen also shows a [username](../supabase/architecture.md#user-metadata) field and a **Sign in as guest** button.
-   For guest sign-in, the client sends only the username to Supabase Auth.
+   The screen also shows a [display name](../supabase/architecture.md#user-metadata) field and a **Sign in as guest** button.
+   For guest sign-in, the client sends only the display name to Supabase Auth.
    The screen emits `signed_in` when it restores a session or the user signs in.
 2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`.
    It makes one card for each game in the sequence from the server.
@@ -88,7 +88,7 @@ For `targetMode = other_player`, `InventoryPopup` keeps this ID and hides `Inven
 It shows [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn) in the same frame. The window stays in the queue.
 
 `PlayerSelectionView` shows the other players in the sequence from `list-players`.
-For each player with a user in `GameState.users`, it shows `username`.
+For each player with a user in `GameState.users`, it shows `display_name`.
 If the name is missing, it shows **Player** and the number.
 The first player in the game has number 1.
 If there are no other players, the window shows a message.

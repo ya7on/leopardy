@@ -20,7 +20,7 @@ func _ready() -> void:
 
 		var card: Button = player_card_scene.instantiate()
 		var user: User = GameState.users.get(player.user_id)
-		card.text = user.username if user else tr("PLAYER_PICKER_UNKNOWN") % number
+		card.text = user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
 		card.pressed.connect(func() -> void: player_selected.emit(player.id))
 		players.add_child(card)
 

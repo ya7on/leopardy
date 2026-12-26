@@ -32,7 +32,7 @@ type Users = { id: string; token: string; otherId: string }
 export async function withUsers(run: (db: Database, users: Users) => Promise<void>) {
   const db = getDatabase()
   const signup = await request('/auth/v1/signup', {
-    email: `${crypto.randomUUID()}@example.com`, password: crypto.randomUUID(), data: { username: 'Leo' },
+    email: `${crypto.randomUUID()}@example.com`, password: crypto.randomUUID(), data: { display_name: 'Leo' },
   })
   assert.equal(signup.status, 200)
   const { user: { id }, access_token: token } = signup.body
@@ -40,7 +40,7 @@ export async function withUsers(run: (db: Database, users: Users) => Promise<voi
   try {
     assert.match(id, /^[a-f0-9-]{36}$/)
     assert.ok(token)
-    await db.query('INSERT INTO auth.users (id, raw_user_meta_data) VALUES ($1, $2)', [otherId, { username: 'Max' }])
+    await db.query('INSERT INTO auth.users (id, raw_user_meta_data) VALUES ($1, $2)', [otherId, { display_name: 'Max' }])
     await run(db, { id, token, otherId })
   } finally {
     await db.query('DELETE FROM auth.users WHERE id IN ($1, $2)', [id, otherId])

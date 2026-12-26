@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
 
-[node name="AuthScreen" type="Control" node_paths=PackedStringArray("email_input", "password_input", "remember_me", "username_input")]
+[node name="AuthScreen" type="Control" node_paths=PackedStringArray("email_input", "password_input", "remember_me", "display_name_input")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,7 +12,7 @@ script = ExtResource("1_auth")
 email_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Email")
 password_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Password")
 remember_me = NodePath("Scroll/Shadow/Mask/Frame/Form/RememberMe")
-username_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/Username")
+display_name_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/DisplayName")
 
 [node name="Backdrop" type="Panel" parent="."]
 layout_mode = 1
@@ -105,9 +105,9 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 
-[node name="Username" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
+[node name="DisplayName" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
 layout_mode = 2
-placeholder_text = "AUTH_USERNAME"
+placeholder_text = "AUTH_DISPLAY_NAME"
 
 [node name="GuestButton" type="Button" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
 layout_mode = 2
@@ -117,5 +117,5 @@ text = "AUTH_GUEST"
 [connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Email" to="." method="_submit" unbinds=1]
 [connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Password" to="." method="_submit" unbinds=1]
 [connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Form/LoginButton" to="." method="_submit"]
-[connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Guest/Username" to="." method="_submit_guest" unbinds=1]
+[connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Guest/DisplayName" to="." method="_submit_guest" unbinds=1]
 [connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Form/Guest/GuestButton" to="." method="_submit_guest"]
