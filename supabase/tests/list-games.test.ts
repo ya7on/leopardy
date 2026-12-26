@@ -7,13 +7,13 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
   assert.equal((await request(path, {})).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
-    const list = () => request(path, { userId: otherId }, token)
     assert.equal((await request(path, {}, token, 'PUT')).status, 400)
 
     const boardId = crypto.randomUUID()
     const [active, prepared] = [crypto.randomUUID(), crypto.randomUUID()].sort()
     const finished = crypto.randomUUID()
     const other = crypto.randomUUID()
+    const list = () => request(path, { userId: otherId, userIds: [otherId], ids: [other] }, token)
     const activeStart = '2020-01-05T00:00:00.000Z'
     const finishedStart = '2020-01-03T00:00:00.000Z'
     const finishedAt = '2020-01-04T00:00:00.000Z'
