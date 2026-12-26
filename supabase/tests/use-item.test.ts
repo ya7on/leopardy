@@ -102,10 +102,10 @@ Deno.test('a rollback restores the copy and cancels inventory.removed', async ()
         await realtime.sendGame(tx, {
           gameId, event: 'inventory.removed', payload: { inventoryItemId: removed.id, playerId },
         })
-        assert.deepEqual(await inventory.listByPlayerId(tx, { playerId }), [])
+        assert.deepEqual(await inventory.list(tx, { playerIds: [playerId] }), [])
         throw rollback
       }), error => error === rollback)
-      assert.deepEqual(await inventory.listByPlayerId(db, { playerId }), [copy])
+      assert.deepEqual(await inventory.list(db, { playerIds: [playerId] }), [copy])
       await assertBroadcasts(db, `game:${gameId}`)
       await assertBroadcasts(db, `user:${id}`)
     } finally {

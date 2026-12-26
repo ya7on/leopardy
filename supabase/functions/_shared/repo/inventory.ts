@@ -8,18 +8,15 @@ export type InventoryEntryRow = {
   created_at: Date
 }
 
-type ListByPlayerIdInput = { playerId: string }
+type ListInput = { playerIds?: string[] }
 
-export async function listByPlayerId(
-  db: QueryExecutor,
-  { playerId }: ListByPlayerIdInput,
-): Promise<InventoryEntryRow[]> {
+export async function list(db: QueryExecutor, { playerIds }: ListInput = {}): Promise<InventoryEntryRow[]> {
   const { rows } = await db.query<InventoryEntryRow>(`
     SELECT *
     FROM public.inventory
-    WHERE player_id = $1
+    WHERE $1::UUID[] IS NULL OR player_id = ANY($1)
     ORDER BY created_at, id
-  `, [playerId])
+  `, [playerIds])
   return rows
 }
 

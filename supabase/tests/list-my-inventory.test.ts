@@ -20,7 +20,9 @@ Deno.test('list-my-inventory returns only the caller’s copies in the requested
     const playerId = crypto.randomUUID()
     const otherPlayerId = crypto.randomUUID()
     const secondGamePlayerId = crypto.randomUUID()
-    const spoofed = () => request(path, { gameId, userId: otherId, playerId: otherPlayerId }, token)
+    const spoofed = () => request(path, {
+      gameId, userId: otherId, playerId: otherPlayerId, playerIds: [otherPlayerId, secondGamePlayerId],
+    }, token)
     await createBoard(db, boardId)
     try {
       await db.query(`
