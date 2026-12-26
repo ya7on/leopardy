@@ -119,6 +119,10 @@ func _open_inventory() -> void:
 	UI.show_inventory()
 
 
+func _open_shop() -> void:
+	UI.show_shop()
+
+
 func _build_board(board: Board) -> void:
 	var curve := Curve3D.new()
 	for point in board.curve:

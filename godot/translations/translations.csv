@@ -18,10 +18,15 @@ GAME_YOUR_TURN,Ваш ход,Your turn
 GAME_OTHER_TURN,Чужой ход,Another player's turn
 GAME_ROLL,Бросить кубик,Roll the die
 GAME_ROLL_FAILED,Не удалось бросить кубик.,Could not roll the die.
+GAME_BUY_ITEM_FAILED,Не удалось купить предмет.,Could not buy the item.
 GAME_USE_ITEM_FAILED,Не удалось использовать предмет.,Could not use the item.
 GAME_INVENTORY,Инвентарь,Inventory
+GAME_SHOP,Магазин,Shop
+SHOP_ITEM,%s — %d мон.,%s — %d coins
+SHOP_ITEM_ONE,%s — %d мон.,%s — %d coin
+SHOP_EMPTY,Нет товаров,No items for sale
 INVENTORY_EMPTY,Инвентарь пуст,Inventory is empty
-INVENTORY_CLOSE,Закрыть,Close
+POPUP_CLOSE,Закрыть,Close
 PLAYER_PICKER_TITLE,Выберите игрока,Select a player
 PLAYER_PICKER_EMPTY,Нет других игроков,No other players
 PLAYER_PICKER_UNKNOWN,Игрок №%d,Player #%d

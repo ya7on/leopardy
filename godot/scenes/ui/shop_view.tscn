@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shop_view.gd" id="1_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+
+[node name="ShopView" type="VBoxContainer" node_paths=PackedStringArray("items", "message_label")]
+script = ExtResource("1_view")
+item_card_scene = ExtResource("2_card")
+items = NodePath("Items")
+message_label = NodePath("Items/Message")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "GAME_SHOP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="Title"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -9.0
+offset_bottom = -7.0
+
+[node name="Items" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Message" type="Label" parent="Items"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "SHOP_EMPTY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

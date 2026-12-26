@@ -5,7 +5,6 @@ When the user selects a game, the client subscribes to [Realtime](../../godot/sc
 Then the client gets the game, players, users, board, catalog and inventory.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
-The client has no controls for purchases.
 
 ## Screen flow
 
@@ -45,14 +44,29 @@ It does this when the screen opens and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
+All players can press the **Shop** button below **Inventory** during each turn.
+The button calls `UI.show_shop()` without a server request.
+When the [shop window](../../godot/scenes/ui/shop_popup.tscn) opens, [ShopView](../../godot/scenes/ui/shop_view.tscn) reads `GameState.items`.
+It shows the name and price of each item with a price of 0 or more coins.
+If no item has a price, the window shows a message.
+
+When the user selects an item, `ShopView` emits `item_selected` with the catalog item ID.
+[ShopPopup](../../godot/scripts/ui/shop_popup.gd) hides the window and calls `UI.show_loading()`.
+It sends one `buy-item` request with the game ID and the item ID.
+When the request completes, `ShopPopup` calls `UI.hide_loading()`.
+Then the window closes. If the request returns an error, the client shows a localized error message.
+
+After a purchase, `GameScreen` gets the new balance from the `player.updated` event.
+The client does not use the `inventory.added` event.
+It gets new copies only when it loads the game again.
+
 For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
 The key for each copy is its own ID.
-The client gets new copies only when it loads the game again.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 [InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
-It shows one [button](../../godot/scenes/ui/game_card.tscn) per copy in the sequence from `list-my-inventory`.
+It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in the sequence from `list-my-inventory`.
 Each button shows the localized item name.
 If the inventory is empty, the window shows a message.
 
@@ -81,8 +95,8 @@ When the request completes, the screen calls `UI.hide_loading()`.
 If the request returns an error, the screen shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
-The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn) and [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn).
-These windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd) as their base class.
+The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn), [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn) and `ShopPopup`.
+All three windows use [ModalPopup](../../godot/scripts/ui/modal_popup.gd).
 When the current window emits `closed`, `UI` removes it and shows the next window in the queue.
 It shows the spinner until the client completes all load operations.
 
