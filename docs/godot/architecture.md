@@ -26,6 +26,9 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 3. [GameScreen](../../godot/scripts/game/game_screen.gd) starts a subscription to `game:<gameId>` and waits for `subscribed`.
    If the server rejects the subscription, the spinner stays on the screen.
    After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.
+   The screen uses the Auth user ID in the session to identify the player in the response from `list-players`.
+   If this player is missing, the client shows a localized alert. Then the process stops with status 1.
+   The screen keeps the player ID in `_my_player_id`.
    It calls `list-users-by-ids` with the Auth user IDs from `list-players`. Each request contains a maximum of 100 IDs.
    It calls `get-board` with the board ID from `get-game`.
    It calls `list-items` for the catalog, then `list-my-inventory` with the game ID.
@@ -38,8 +41,6 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
 This check occurs only one time.
 
-When `GameScreen` loads the players, it uses the Auth user ID in the session to identify the player for this user.
-It keeps the player ID in `_my_player_id`.
 Only the current player can use the **Roll the die** and **Inventory** buttons.
 The screen compares the current player ID with `_my_player_id` when it opens and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.

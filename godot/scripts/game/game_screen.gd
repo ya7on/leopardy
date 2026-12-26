@@ -27,7 +27,8 @@ var _animations: Array[Callable] = []
 
 ## After the Realtime subscription starts, the screen requests the data for the selected game.
 ## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
-## If a request returns an error, the client shows an alert. Then the process stops with status 1.
+## If there is a request error or the player for this user is missing, the client shows an alert.
+## Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
 	Supabase.realtime.start(["game:" + game_id])
@@ -39,13 +40,17 @@ func open(game_id: String) -> void:
 		return
 
 	var players := await Supabase.functions.invoke("list-players", {"gameId": game_id})
-	if players.error != null:
+	_my_player_id = ""
+	var user_ids: Array[String] = []
+	if players.error == null:
+		for entry in players.data.players:
+			user_ids.append(entry.userId)
+			if entry.userId == Supabase.auth.session.user.id:
+				_my_player_id = entry.id
+
+	if _my_player_id.is_empty():
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
 		return
-
-	var user_ids: Array[String] = []
-	for entry in players.data.players:
-		user_ids.append(entry.userId)
 
 	var users: Array[User] = []
 	for start in range(0, user_ids.size(), MAX_USER_IDS_PER_REQUEST):
@@ -88,10 +93,7 @@ func open(game_id: String) -> void:
 
 	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
-		var player := Player.new(entry)
-		if player.user_id == Supabase.auth.session.user.id:
-			_my_player_id = player.id
-		GameState.upsert_player(player)
+		GameState.upsert_player(Player.new(entry))
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
 	_update_turn_ui(player_id)
