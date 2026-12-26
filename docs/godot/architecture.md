@@ -2,7 +2,7 @@
 
 After sign-in, the client requests the list of games for the user.
 When the user selects a game, the client subscribes to [Realtime](../../godot/scripts/supabase/realtime.gd).
-Then the client gets the data from three requests.
+Then the client gets the game, players, users and board.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
 The client has no controls for purchases.
@@ -27,12 +27,13 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 3. [GameScreen](../../godot/scripts/game/game_screen.gd) starts a subscription to `game:<gameId>` and waits for `subscribed`.
    If the server rejects the subscription, the spinner stays on the screen.
    After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.
+   It calls `list-users-by-ids` with the Auth user IDs from `list-players`. Each request contains a maximum of 100 IDs.
    It calls `get-board` with the board ID from `get-game`.
-   After the client gets all three responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
+   After the client gets all responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the new data into the autoload and makes the field.
    Then it connects to `broadcast_received`. The screen ignores earlier events.
    After a network failure, the client does not get the players again.
-   If one of these three requests returns an error, the client shows a localized alert. Then the process stops with status 1.
+   If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
 This check occurs only one time.
@@ -93,6 +94,12 @@ It sets `progress_ratio` on the parent node to the result.
 
 The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
+This ID is the key for the [user](../../godot/scripts/models/user.gd) in `GameState.users`.
+`GameScreen` calls `GameState.upsert_user()` for each user from `list-users-by-ids`.
+This method keeps the new user data and emits `user_updated(previous, current)`.
+If the server gives no data for this ID, `GameState.users.get(player.user_id)` returns `null`.
+The player stays in the game.
+
 Before `GameScreen` loads the players into `GameState`, it connects `_on_player_updated()` to `GameState.player_updated`.
 For each new player ID, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
 Pawns at the same position have the same location on the board.
