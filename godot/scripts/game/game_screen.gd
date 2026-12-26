@@ -20,15 +20,19 @@ const MAX_USER_IDS_PER_REQUEST := 100
 ## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
+var _my_player_id: String
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 
+# gdlint: disable=max-returns
 ## After the Realtime subscription starts, the screen requests the data for the selected game.
 ## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
-## If a request returns an error, the client shows an alert. Then the process stops with status 1.
+## If there is a request error or the player for this user is missing, the client shows an alert.
+## Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
+	_my_player_id = ""
 	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
 
@@ -45,6 +49,12 @@ func open(game_id: String) -> void:
 	var user_ids: Array[String] = []
 	for entry in players.data.players:
 		user_ids.append(entry.userId)
+		if entry.userId == Supabase.auth.session.user.id:
+			_my_player_id = entry.id
+
+	if _my_player_id.is_empty():
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		return
 
 	var users: Array[User] = []
 	for start in range(0, user_ids.size(), MAX_USER_IDS_PER_REQUEST):
@@ -102,6 +112,7 @@ func open(game_id: String) -> void:
 	show()
 
 
+# gdlint: enable=max-returns
 ## This method has no effect.
 func close() -> void:
 	pass
@@ -144,6 +155,12 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":
 			GameState.update_game(Game.new(payload.game))
+		"inventory.added":
+			if payload.inventoryItem.playerId == _my_player_id:
+				GameState.upsert_inventory_item(InventoryItem.new(payload.inventoryItem))
+		"inventory.removed":
+			if payload.playerId == _my_player_id:
+				GameState.remove_inventory_item(payload.inventoryItemId)
 
 
 func _turn_player_id(turn_number: int) -> String:
@@ -152,7 +169,7 @@ func _turn_player_id(turn_number: int) -> String:
 
 
 func _update_turn_ui(player_id: String) -> void:
-	var is_my_turn: bool = GameState.players[player_id].user_id == Supabase.auth.session.user.id
+	var is_my_turn := player_id == _my_player_id
 	var finished := not GameState.game.finished_at.is_empty()
 	turn_label.visible = not finished
 	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"

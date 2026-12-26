@@ -12,6 +12,7 @@ signal user_updated(previous: User, current: User)
 ## The signal follows a catalog item update. For each new ID, the previous item is null.
 signal item_updated(previous: Item, current: Item)
 ## The signal follows an inventory update. For each new ID, the previous copy is null.
+## After removal, the current copy is null.
 signal inventory_item_updated(previous: InventoryItem, current: InventoryItem)
 
 var game: Game
@@ -72,3 +73,11 @@ func upsert_inventory_item(item: InventoryItem) -> void:
 	var previous: InventoryItem = inventory.get(item.id)
 	inventory[item.id] = item
 	inventory_item_updated.emit(previous, item)
+
+
+## The method emits the signal only if it removes a copy.
+func remove_inventory_item(inventory_item_id: String) -> void:
+	var previous: InventoryItem = inventory.get(inventory_item_id)
+	if previous != null:
+		inventory.erase(inventory_item_id)
+		inventory_item_updated.emit(previous, null)
