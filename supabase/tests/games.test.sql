@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(20);
+SELECT plan(25);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -56,6 +56,18 @@ SELECT is(
   (SELECT turn_number FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
   0, 'A new game starts with zero completed turns'
 );
+SELECT lives_ok($$UPDATE public.games SET name = 'Я' WHERE id = '10000000-0000-4000-a000-000000000001'$$,
+  'A game name can have one character');
+SELECT lives_ok($$
+  UPDATE public.games SET name = REPEAT('🐈', 64) WHERE id = '10000000-0000-4000-a000-000000000001'
+$$, 'A game name can have 64 characters');
+SELECT throws_ok($$
+  UPDATE public.games SET name = REPEAT('Я', 65) WHERE id = '10000000-0000-4000-a000-000000000001'
+$$, '23514', NULL, 'A game name cannot have 65 characters');
+SELECT throws_ok($$UPDATE public.games SET name = '' WHERE id = '10000000-0000-4000-a000-000000000001'$$,
+  '23514', NULL, 'A game name cannot be empty');
+SELECT lives_ok($$UPDATE public.games SET name = NULL WHERE id = '10000000-0000-4000-a000-000000000001'$$,
+  'A game name can be null');
 SELECT throws_ok($$DELETE FROM public.boards WHERE id = '40000000-0000-4000-a000-000000000001'$$,
   '23503', NULL, 'A board in use cannot be deleted');
 

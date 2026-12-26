@@ -36,6 +36,20 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
+type CreateInput = { boardId: string; createdBy: string; name: string | null }
+
+export async function create(db: QueryExecutor, { boardId, createdBy, name }: CreateInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    INSERT INTO public.games (board_id, created_by, name)
+    SELECT id, $2, $3
+    FROM public.boards
+    WHERE id = $1
+    RETURNING *
+  `, [boardId, createdBy, name])
+  if (!rows[0]) throw new NotFoundError('Board not found')
+  return rows[0]
+}
+
 type UpdateInput = {
   id: string
   board_id: string
