@@ -30,7 +30,9 @@ var _animations: Array[Callable] = []
 ## If there is a request error or the player for this user is missing, the client shows an alert.
 ## Then the process stops with status 1.
 func open(game_id: String) -> void:
+	# gdlint: disable=max-returns
 	UI.show_loading()
+	_my_player_id = ""
 	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
 
@@ -40,13 +42,15 @@ func open(game_id: String) -> void:
 		return
 
 	var players := await Supabase.functions.invoke("list-players", {"gameId": game_id})
-	_my_player_id = ""
+	if players.error != null:
+		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		return
+
 	var user_ids: Array[String] = []
-	if players.error == null:
-		for entry in players.data.players:
-			user_ids.append(entry.userId)
-			if entry.userId == Supabase.auth.session.user.id:
-				_my_player_id = entry.id
+	for entry in players.data.players:
+		user_ids.append(entry.userId)
+		if entry.userId == Supabase.auth.session.user.id:
+			_my_player_id = entry.id
 
 	if _my_player_id.is_empty():
 		ProcessHelpers.fatal("GAME_LOAD_FAILED")
@@ -106,6 +110,7 @@ func open(game_id: String) -> void:
 	)
 	UI.hide_loading()
 	show()
+	# gdlint: enable=max-returns
 
 
 ## This method has no effect.
