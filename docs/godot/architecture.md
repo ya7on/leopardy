@@ -76,10 +76,9 @@ The two views use the same **Close** button. It closes the window without a requ
 The client does not use the `inventory.removed` event.
 The used copy stays in the list until the client loads the game again.
 
-When `RollButton` emits `pressed`, the screen disables the two buttons and sends a `roll-dice` request with the game ID.
-An HTTP 200 response has no effect on the buttons.
-If the request returns an error, the screen uses the current turn in `GameState` to set `disabled` again for the two buttons.
-Then it shows a localized error message.
+When `RollButton` emits `pressed`, the screen calls `UI.show_loading()` and sends a `roll-dice` request with the game ID.
+When the request completes, the screen calls `UI.hide_loading()`.
+If the request returns an error, the screen shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
 The [UI](../../godot/scripts/ui/ui.gd) autoload uses one FIFO queue for [ErrorPopup](../../godot/scenes/ui/error_popup.tscn) and [InventoryPopup](../../godot/scenes/ui/inventory_popup.tscn).

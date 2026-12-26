@@ -108,10 +108,10 @@ func close() -> void:
 
 
 func _roll_dice() -> void:
-	_set_turn_buttons_disabled(true)
+	UI.show_loading()
 	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
+	UI.hide_loading()
 	if result.error != null:
-		_update_turn_ui(_turn_player_id(GameState.game.turn_number))
 		UI.show_error("GAME_ROLL_FAILED")
 
 
