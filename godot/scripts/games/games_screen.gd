@@ -33,14 +33,9 @@ func close() -> void:
 
 
 func _join_game() -> void:
-	var code := code_input.text.strip_edges()
-	var pattern := RegEx.create_from_string("^[A-HJ-NP-Za-hj-np-z2-9]{6}$")
-	if not pattern.search(code):
-		UI.show_error("GAMES_CODE_INVALID")
-		return
-
+	var body := {"kind": "code", "code": code_input.text}
 	UI.show_loading()
-	var result := await Supabase.functions.invoke("join-game", {"kind": "code", "code": code})
+	var result := await Supabase.functions.invoke("join-game", body)
 	UI.hide_loading()
 	if result.error != null:
 		match result.status:
