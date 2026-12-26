@@ -8,6 +8,18 @@ extends ModalPopup
 var _inventory_item_id: String
 
 
+func _ready() -> void:
+	GameState.inventory_item_updated.connect(_on_inventory_item_updated)
+
+
+func _on_inventory_item_updated(previous: InventoryItem, current: InventoryItem) -> void:
+	inventory_view.refresh()
+	if current == null and previous.id == _inventory_item_id:
+		_inventory_item_id = ""
+		player_selection_view.hide()
+		inventory_view.show()
+
+
 func _on_item_selected(inventory_item_id: String) -> void:
 	var copy := GameState.inventory[inventory_item_id]
 	var item := GameState.items[copy.item_id]

@@ -12,6 +12,16 @@ signal item_selected(inventory_item_id: String)
 
 
 func _ready() -> void:
+	refresh()
+
+
+## The view shows one button for each copy in the current inventory.
+func refresh() -> void:
+	for card in items.get_children():
+		if card is Button:
+			card.hide()
+			card.queue_free()
+
 	message_label.visible = GameState.inventory.is_empty()
 	for copy: InventoryItem in GameState.inventory.values():
 		var item := GameState.items[copy.item_id]

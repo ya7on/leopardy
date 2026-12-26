@@ -20,6 +20,7 @@ const MAX_USER_IDS_PER_REQUEST := 100
 ## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
+var _my_player_id: String
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
@@ -87,7 +88,10 @@ func open(game_id: String) -> void:
 
 	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
-		GameState.upsert_player(Player.new(entry))
+		var player := Player.new(entry)
+		if player.user_id == Supabase.auth.session.user.id:
+			_my_player_id = player.id
+		GameState.upsert_player(player)
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
 	_update_turn_ui(player_id)
@@ -144,6 +148,12 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":
 			GameState.update_game(Game.new(payload.game))
+		"inventory.added":
+			if payload.inventoryItem.playerId == _my_player_id:
+				GameState.upsert_inventory_item(InventoryItem.new(payload.inventoryItem))
+		"inventory.removed":
+			if payload.playerId == _my_player_id:
+				GameState.remove_inventory_item(payload.inventoryItemId)
 
 
 func _turn_player_id(turn_number: int) -> String:
@@ -152,7 +162,7 @@ func _turn_player_id(turn_number: int) -> String:
 
 
 func _update_turn_ui(player_id: String) -> void:
-	var is_my_turn: bool = GameState.players[player_id].user_id == Supabase.auth.session.user.id
+	var is_my_turn := player_id == _my_player_id
 	var finished := not GameState.game.finished_at.is_empty()
 	turn_label.visible = not finished
 	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"

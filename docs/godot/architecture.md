@@ -38,9 +38,10 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
 This check occurs only one time.
 
+When `GameScreen` loads the players, it uses the Auth user ID in the session to identify the player for this user.
+It keeps the player ID in `_my_player_id`.
 Only the current player can use the **Roll the die** and **Inventory** buttons.
-The screen compares the user ID of this player with the user ID in the session.
-It does this when the screen opens and after each `game_updated` signal.
+The screen compares the current player ID with `_my_player_id` when it opens and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
@@ -57,16 +58,21 @@ When the request completes, `ShopPopup` calls `UI.hide_loading()`.
 Then the window closes. If the request returns an error, the client shows a localized error message.
 
 After a purchase, `GameScreen` gets the new balance from the `player.updated` event.
-The client does not use the `inventory.added` event.
-It gets new copies only when it loads the game again.
 
 For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
 The key for each copy is its own ID.
 
+`GameScreen` ignores [inventory events](../game/api.md#private-broadcasts) for other players.
+For `inventory.added`, it compares `inventoryItem.playerId` with `_my_player_id`.
+If the IDs agree, it calls `GameState.upsert_inventory_item()` with the copy.
+For `inventory.removed`, it compares `playerId` with `_my_player_id`.
+If the IDs agree, it calls `GameState.remove_inventory_item()` with `inventoryItemId`.
+If the method removes a copy, it emits `inventory_item_updated` with the removed copy and `null`.
+
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 [InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
-It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in the sequence from `list-my-inventory`.
+It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in `GameState.inventory`.
 Each button shows the localized item name.
 If the inventory is empty, the window shows a message.
 
@@ -87,8 +93,8 @@ When the request completes, `InventoryPopup` calls `UI.hide_loading()`.
 Then the window closes. If the request returns an error, the client shows a localized error message.
 
 The two views use the same **Close** button. It closes the window without a request.
-The client does not use the `inventory.removed` event.
-The used copy stays in the list until the client loads the game again.
+When `InventoryPopup` receives `inventory_item_updated`, it calls `InventoryView.refresh()` to show the current inventory.
+If the client removes the selected copy during player selection, the window shows the inventory again.
 
 When `RollButton` emits `pressed`, the screen calls `UI.show_loading()` and sends a `roll-dice` request with the game ID.
 When the request completes, the screen calls `UI.hide_loading()`.
