@@ -14,7 +14,7 @@ import { jsonResponse } from '../_shared/response.ts'
 
 const CreateGameRequest = z.object({
   boardId: z.uuid(),
-  name: z.string().trim().regex(/^[^\0]{1,64}$/u).nullable().default(null),
+  name: z.string().trim().regex(/^[a-zA-Zа-яА-ЯёЁ0-9 ]{1,64}$/u).nullable().default(null),
 })
 
 type CreateGameResponse = {

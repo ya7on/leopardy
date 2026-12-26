@@ -61,8 +61,8 @@ For [`create-game`](../../supabase/functions/create-game/index.ts), `name` is op
 If `name` is missing or `null`, the server sets `Game.name` to `null`.
 If `name` has a different value, it must be a string.
 The server removes whitespace from the start and the end of the string.
-After this operation, the string must contain 1 thru 64 Unicode code points.
-The string cannot contain the null character (`U+0000`).
+After this operation, the string must contain 1 thru 64 characters.
+It can contain only Russian letters (`а-я`, `А-Я`, `ё`, `Ё`), English letters (`a-z`, `A-Z`), digits (`0-9`) and spaces (`U+0020`).
 
 The server adds the game and the player in one transaction.
 The new game has a `turnNumber` of 0. The server does not start the game.

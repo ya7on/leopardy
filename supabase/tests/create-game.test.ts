@@ -17,7 +17,9 @@ Deno.test('create-game requires game.play and an existing board and rejects inva
     for (const body of [
       undefined, { name: 'Test game' }, { boardId, name: 42 },
       { boardId, name: '' }, { boardId, name: '   ' }, { boardId, name: 'a\0b' },
-      { boardId, name: 'Я'.repeat(65) },
+      { boardId, name: 'Я'.repeat(65) }, { boardId, name: 'Игра!' }, { boardId, name: 'Leo_1' },
+      { boardId, name: 'Игра🐈' }, { boardId, name: 'Léo' }, { boardId, name: 'Літо' }, { boardId, name: 'Leo٣' },
+      { boardId, name: 'A\tB' }, { boardId, name: 'A\nB' }, { boardId, name: 'A\u00a0B' },
     ]) {
       const invalid = await request(path, body, token)
       assert.equal(invalid.status, 400)
@@ -37,7 +39,7 @@ Deno.test('create-game adds only the caller to each new game before the start', 
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
-      const names = [undefined, null, 'Я', '🐈'.repeat(64)]
+      const names = [undefined, null, 'Я', 'Leo Ёжик ёлка 09', 'Я'.repeat(64)]
       const results = await Promise.all(names.map(name => request(path, name === undefined ? { boardId } : {
         boardId, name: name === null ? null : `  ${name}  `, createdBy: otherId, userId: otherId, startedAt: 'now',
       }, token)))
