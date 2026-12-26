@@ -7,6 +7,7 @@ import { middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withPermission } from '../_shared/middlewares/with-permission.ts'
+import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
@@ -32,7 +33,8 @@ export default {
       const { boardId, name } = CreateGameRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<CreateGameResponse>(async tx => {
-        const game = await games.create(tx, { boardId, createdBy: userId, name })
+        const board = await boards.get(tx, { boardId })
+        const game = await games.create(tx, { boardId: board.id, createdBy: userId, name })
         await players.create(tx, { gameId: game.id, userId })
         return { game: toGame(game) }
       })
