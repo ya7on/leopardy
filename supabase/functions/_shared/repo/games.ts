@@ -88,15 +88,14 @@ export async function update(db: QueryExecutor, game: UpdateInput): Promise<Game
   return rows[0]
 }
 
-type ListByUserIdInput = { userId: string }
+type ListInput = { ids?: string[] }
 
-export async function listByUserId(db: QueryExecutor, { userId }: ListByUserIdInput): Promise<GameRow[]> {
+export async function list(db: QueryExecutor, { ids }: ListInput = {}): Promise<GameRow[]> {
   const { rows } = await db.query<GameRow>(`
-    SELECT g.*
-    FROM public.games AS g
-    JOIN public.players AS p ON p.game_id = g.id
-    WHERE p.user_id = $1
-    ORDER BY g.created_at DESC, g.id
-  `, [userId])
+    SELECT *
+    FROM public.games
+    WHERE $1::UUID[] IS NULL OR id = ANY($1)
+    ORDER BY created_at DESC, id
+  `, [ids])
   return rows
 }

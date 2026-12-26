@@ -6,6 +6,7 @@ import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as games from '../_shared/repo/games.ts'
+import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
 type ListGamesResponse = {
@@ -22,8 +23,10 @@ export default {
     async (_req, { userClaims }): Promise<Response> => {
       if (!userClaims) throw new UnauthorizedError()
 
-      const userId = userClaims.id
-      const list = await games.listByUserId(getDatabase(), { userId })
+      const db = getDatabase()
+      const memberships = await players.list(db, { userIds: [userClaims.id] })
+      const gameIds = memberships.map(player => player.game_id)
+      const list = await games.list(db, { ids: gameIds })
       const body: ListGamesResponse = { games: list.map(toGame) }
       return jsonResponse(body)
     },
