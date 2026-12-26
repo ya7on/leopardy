@@ -68,7 +68,7 @@ For rolls and purchases, the server locks the player before it calculates the ne
 
 For `join-game`, the server locks the game with the specified join code.
 Then it examines the start time and the membership of the caller.
-The server adds the player and sends `player.joined` in the same transaction.
+The server adds the player and sends `player.created` in the same transaction.
 
 For `use-item`, the [inventory query](../../supabase/functions/_shared/repo/inventory.ts) uses two IDs to remove one copy.
 It uses the copy ID from the request and the player ID from the locked row.

@@ -27,7 +27,7 @@ Deno.test('join-game requires a session, a supported kind and a valid code', asy
   })
 })
 
-Deno.test('concurrent join-game requests add the caller once and send one private player.joined event', async () => {
+Deno.test('concurrent join-game requests add the caller once and send one private player.created event', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
@@ -57,7 +57,7 @@ Deno.test('concurrent join-game requests add the caller once and send one privat
       const list = await request('/functions/v1/list-players', { gameId }, token)
       const player = { id: list.body.players[1].id, userId: id, position: 0, coins: 0 }
       assert.deepEqual(list.body, { players: [toPlayer(creator), player] })
-      await assertBroadcasts(db, `game:${gameId}`, { event: 'player.joined', payload: { player } })
+      await assertBroadcasts(db, `game:${gameId}`, { event: 'player.created', payload: { player } })
       await assertBroadcasts(db, `user:${id}`)
     } finally {
       await removeGame(db, gameId, boardId, id)
@@ -90,7 +90,7 @@ Deno.test('join-game accepts the creator before the start and rejects all reques
   })
 })
 
-Deno.test('a rollback cancels both the new player and player.joined, and a late caller cannot join', async () => {
+Deno.test('a rollback cancels both the new player and player.created, and a late caller cannot join', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
@@ -103,7 +103,7 @@ Deno.test('a rollback cancels both the new player and player.joined, and a late 
       const rollback = new Error('Roll back the new player')
       await assert.rejects(db.transaction(async tx => {
         const player = await players.create(tx, { gameId, userId: id })
-        await realtime.sendGame(tx, { gameId, event: 'player.joined', payload: { player: toPlayer(player) } })
+        await realtime.sendGame(tx, { gameId, event: 'player.created', payload: { player: toPlayer(player) } })
         throw rollback
       }), error => error === rollback)
       await db.query('UPDATE public.games SET started_at = NOW(), updated_at = NOW() WHERE id = $1', [gameId])

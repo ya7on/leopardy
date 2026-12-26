@@ -42,7 +42,7 @@ export default {
         if (!await players.isParticipant(tx, { gameId: game.id, userId })) {
           const player = await players.create(tx, { gameId: game.id, userId })
           await realtime.sendGame(tx, {
-            gameId: game.id, event: 'player.joined', payload: { player: toPlayer(player) },
+            gameId: game.id, event: 'player.created', payload: { player: toPlayer(player) },
           })
         }
         return { game: toGame(game) }

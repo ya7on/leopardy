@@ -122,7 +122,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
-| `game:<gameId>` | `player.joined` | `{ player: Player }` | Each new player from `join-game` |
+| `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
