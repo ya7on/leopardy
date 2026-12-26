@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
 
-[node name="AuthScreen" type="Control" node_paths=PackedStringArray("email_input", "password_input", "remember_me", "login_button", "username_input", "guest_button")]
+[node name="AuthScreen" type="Control" node_paths=PackedStringArray("email_input", "password_input", "remember_me", "username_input")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,9 +12,7 @@ script = ExtResource("1_auth")
 email_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Email")
 password_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Password")
 remember_me = NodePath("Scroll/Shadow/Mask/Frame/Form/RememberMe")
-login_button = NodePath("Scroll/Shadow/Mask/Frame/Form/LoginButton")
 username_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/Username")
-guest_button = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/GuestButton")
 
 [node name="Backdrop" type="Panel" parent="."]
 layout_mode = 1
