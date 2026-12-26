@@ -20,11 +20,12 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, name, created_at, started_at, finished_at, turn_number) VALUES
-          ($2, $5, $9, NULL, '2020-01-01', NULL, NULL, DEFAULT),
-          ($1, $5, $10, 'Active', '2020-01-01', $6, NULL, 2),
-          ($3, $5, $9, 'Finished', '2020-01-02', $7, $8, 6),
-          ($4, $5, $10, 'Other', NOW(), NULL, NULL, DEFAULT)
+        INSERT INTO public.games (id, board_id, created_by, join_code, name, created_at, started_at, finished_at, turn_number)
+        VALUES
+          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, DEFAULT),
+          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, 2),
+          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, 6),
+          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, DEFAULT)
       `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt, id, otherId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
@@ -38,9 +39,18 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         games: [
-          { id: finished, boardId, createdBy: id, name: 'Finished', turnNumber: 6, startedAt: finishedStart, finishedAt },
-          { id: active, boardId, createdBy: otherId, name: 'Active', turnNumber: 2, startedAt: activeStart, finishedAt: null },
-          { id: prepared, boardId, createdBy: id, name: null, turnNumber: 0, startedAt: null, finishedAt: null },
+          {
+            id: finished, boardId, createdBy: id, joinCode: 'LST224', name: 'Finished',
+            turnNumber: 6, startedAt: finishedStart, finishedAt,
+          },
+          {
+            id: active, boardId, createdBy: otherId, joinCode: 'LST223', name: 'Active',
+            turnNumber: 2, startedAt: activeStart, finishedAt: null,
+          },
+          {
+            id: prepared, boardId, createdBy: id, joinCode: 'LST222', name: null,
+            turnNumber: 0, startedAt: null, finishedAt: null,
+          },
         ],
       })
 
@@ -48,6 +58,7 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
       const afterStart = await list()
       assert.equal(afterStart.status, 200)
       assert.equal(afterStart.body.games[2].id, prepared)
+      assert.equal(afterStart.body.games[2].joinCode, 'LST222')
       assert.ok(afterStart.body.games[2].startedAt)
 
       await db.query('DELETE FROM public.players WHERE user_id = $1', [id])

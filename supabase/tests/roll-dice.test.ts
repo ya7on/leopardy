@@ -38,7 +38,10 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
 
     await createBoard(db, boardId, Array<TileKind>(17).fill('bonus'))
     try {
-      await db.query('INSERT INTO public.games (id, board_id, created_by) VALUES ($1, $2, $3)', [gameId, boardId, id])
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code)
+        VALUES ($1, $2, $3, 'DCE222')
+      `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, otherId])
       assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
       await db.query('DELETE FROM public.players WHERE game_id = $1', [gameId])
@@ -106,8 +109,8 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       await createBoard(db, boardId, ['penalty', 'bonus', 'penalty', 'bonus', 'penalty', 'bonus'])
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, name, started_at)
-          VALUES ($1, $2, $3, 'Turns', NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at)
+          VALUES ($1, $2, $3, 'DCE223', 'Turns', NOW())
         `, [gameId, boardId, first.id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, created_at)
@@ -132,10 +135,12 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         assert.equal(thirdTurn.status, 200)
 
         const game = await db.query(`
-          SELECT board_id, created_by, name, turn_number
+          SELECT board_id, created_by, join_code, name, turn_number
           FROM public.games WHERE id = $1
         `, [gameId])
-        assert.deepEqual(game.rows, [{ board_id: boardId, created_by: first.id, name: 'Turns', turn_number: 3 }])
+        assert.deepEqual(game.rows, [{
+          board_id: boardId, created_by: first.id, join_code: 'DCE223', name: 'Turns', turn_number: 3,
+        }])
         const players = await db.query('SELECT id, position FROM public.players WHERE game_id = $1 ORDER BY id', [gameId])
         assert.deepEqual(players.rows, [
           { id: a, position: position + thirdTurn.body.value },
@@ -158,7 +163,8 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
       await createBoard(db, boardId, ['gift', 'bonus', 'bonus', 'bonus', 'bonus'])
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+          VALUES ($1, $2, $3, 'DCE224', NOW())
         `, [gameId, boardId, first.id])
         for (const { id, playerId } of players) {
           await db.query(`
@@ -217,7 +223,8 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
       await createBoard(db, boardId, Array<TileKind>(10).fill(kind))
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+          VALUES ($1, $2, $3, 'DCE225', NOW())
         `, [gameId, boardId, id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins)
@@ -249,7 +256,8 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
     await createBoard(db, boardId, ['bonus', 'bonus', 'bonus'])
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+        VALUES ($1, $2, $3, 'DCE226', NOW())
       `, [gameId, boardId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)
@@ -290,7 +298,8 @@ Deno.test('roll-dice broadcasts inventory.added to the game only when the player
         await createBoard(db, boardId, ['gift', 'gift', 'gift'])
         try {
           await db.query(`
-            INSERT INTO public.games (id, board_id, created_by, started_at) VALUES ($1, $2, $3, NOW())
+            INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+            VALUES ($1, $2, $3, 'DCE227', NOW())
           `, [gameId, boardId, id])
           await db.query(`
             INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 7)

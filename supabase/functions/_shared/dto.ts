@@ -25,6 +25,7 @@ export type Game = {
   id: string
   boardId: string
   createdBy: string
+  joinCode: string
   name: string | null
   turnNumber: number
   startedAt: string | null
@@ -36,6 +37,7 @@ export function toGame(game: GameRow): Game {
     id: game.id,
     boardId: game.board_id,
     createdBy: game.created_by,
+    joinCode: game.join_code,
     name: game.name,
     turnNumber: game.turn_number,
     startedAt: game.started_at?.toISOString() ?? null,

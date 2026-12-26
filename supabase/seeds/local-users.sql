@@ -28,8 +28,8 @@ WITH new_users AS (
 ), local_game AS (
   SELECT 'c567539d-2fba-42e2-ba78-486ed9c1ac6c'::UUID AS id
 ), new_game AS (
-  INSERT INTO public.games (id, board_id, created_by, name, started_at)
-  SELECT local_game.id, boards.id, local_admin.id, 'Тестовая игра', NOW()
+  INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at)
+  SELECT local_game.id, boards.id, local_admin.id, 'TEST23', 'Тестовая игра', NOW()
   FROM local_game CROSS JOIN public.boards CROSS JOIN local_admin
   WHERE boards.name = 'Default board'
   ORDER BY boards.created_at, boards.id

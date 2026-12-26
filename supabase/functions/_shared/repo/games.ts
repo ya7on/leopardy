@@ -5,6 +5,7 @@ export type GameRow = {
   id: string
   board_id: string
   created_by: string
+  join_code: string
   name: string | null
   turn_number: number
   started_at: Date | null
@@ -36,15 +37,19 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
-type CreateInput = { boardId: string; createdBy: string; name: string | null }
+type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null }
 
-export async function create(db: QueryExecutor, { boardId, createdBy, name }: CreateInput): Promise<GameRow> {
+export async function tryCreate(
+  db: QueryExecutor,
+  { boardId, createdBy, joinCode, name }: CreateInput,
+): Promise<GameRow | null> {
   const { rows } = await db.query<GameRow>(`
-    INSERT INTO public.games (board_id, created_by, name)
-    VALUES ($1, $2, $3)
+    INSERT INTO public.games (board_id, created_by, join_code, name)
+    VALUES ($1, $2, $3, $4)
+    ON CONFLICT (join_code) DO NOTHING
     RETURNING *
-  `, [boardId, createdBy, name])
-  return rows[0]
+  `, [boardId, createdBy, joinCode, name])
+  return rows[0] ?? null
 }
 
 type UpdateInput = {
