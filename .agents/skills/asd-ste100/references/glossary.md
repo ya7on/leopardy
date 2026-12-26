@@ -29,7 +29,7 @@ Do not change identifiers, API messages or UI text.
 Use the terms in the [API](../../../../docs/game/api.md) and the
 [client architecture](../../../../docs/godot/architecture.md) for software components.
 
-- The access token identifies the session. For game requests, the server also examines the permissions of the user.
+- The access token identifies the session.
   The client uses a refresh token to restore the session.
 - A handler receives a request. A repository sends SQL to the database. The operations in a transaction use one connection.
 - A broadcast sends an event to a topic. A subscription lets a client receive events for this topic.

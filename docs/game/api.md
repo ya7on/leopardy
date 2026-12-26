@@ -26,7 +26,7 @@ For equal values, the next key gives the sequence.
 
 | Function | Necessary JSON fields | Response on success | Data and sequence |
 | --- | --- | --- | --- |
-| `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two empty arrays |
+| `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
 | `list-users-by-ids` | `userIds` | `{ users: User[] }` | Sort keys are account creation time (`ASC`), then user ID (`ASC`) |
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
 | `get-game` | `gameId` | `{ game: Game }` | One game |

@@ -1,8 +1,8 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type Permission = never
+export type Permission = 'board.manage' | 'item.manage'
 
-export type Role = never
+export type Role = 'admin'
 
 export type GrantRow = { role: Role; permission: Permission | null }
 

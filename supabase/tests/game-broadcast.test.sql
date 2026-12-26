@@ -6,6 +6,8 @@ INSERT INTO auth.users (id, raw_user_meta_data) VALUES
   ('00000000-0000-4000-a000-000000000002', '{"username":"Max"}'),
   ('00000000-0000-4000-a000-000000000003', '{"username":"Sam"}');
 
+INSERT INTO private.user_roles VALUES ('00000000-0000-4000-a000-000000000002', 'admin');
+
 WITH board AS (
   INSERT INTO public.boards (name, tiles, curve)
   VALUES ('Broadcast', '[{"kind":"bonus"}]', '[
@@ -39,7 +41,7 @@ SET LOCAL realtime.topic = 'game:00000000-0000-4000-a000-000000000011';
 SELECT is_empty($$SELECT 1 FROM realtime.messages$$, 'A player cannot subscribe to another game');
 SET LOCAL realtime.topic = 'game:00000000-0000-4000-a000-000000000010';
 SET LOCAL request.jwt.claims = '{"sub":"00000000-0000-4000-a000-000000000002"}';
-SELECT is_empty($$SELECT 1 FROM realtime.messages$$, 'A user outside the game cannot subscribe');
+SELECT is_empty($$SELECT 1 FROM realtime.messages$$, 'An admin outside the game cannot subscribe');
 SET LOCAL request.jwt.claims = '{"sub":"00000000-0000-4000-a000-000000000003"}';
 SELECT results_eq($$SELECT topic, extension FROM realtime.messages$$,
   $$VALUES (realtime.topic(), 'broadcast'::TEXT)$$,

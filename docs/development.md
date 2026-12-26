@@ -136,6 +136,10 @@ If the artifact is expired, run the full workflow again.
 4. Enable email sign-in.
 5. Create each account with a confirmed email address and a [username](supabase/architecture.md#user-metadata).
    For `POST /auth/v1/signup`, include `"data": {"username": "Leo"}` in the request body.
+6. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
+   If a permission is missing, run the [role seed](../supabase/seeds/rbac.sql) in the target database.
+
+The role seed does not give the `admin` role to a user.
 
 ### Give a user access to a game
 
