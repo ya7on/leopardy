@@ -29,7 +29,7 @@ For equal values, the next key gives the sequence.
 | `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
 | `list-users-by-ids` | `userIds` | `{ users: User[] }` | Sort keys are account creation time (`ASC`), then user ID (`ASC`) |
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
-| `create-game` | `boardId`, `name` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
+| `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -57,11 +57,12 @@ Each `use-item` request must include a `target` object.
 For `{ "mode": "self" }`, the object must not include `playerId`.
 For `{ "mode": "other_player", "playerId": "<uuid>" }`, `playerId` is the `Player.id` of the selected player.
 
-For [`create-game`](../../supabase/functions/create-game/index.ts), `name` must be `null` or a string.
+For [`create-game`](../../supabase/functions/create-game/index.ts), `name` is optional.
+If `name` is missing or `null`, the server sets `Game.name` to `null`.
+If `name` has a different value, it must be a string.
 The server removes whitespace from the start and the end of the string.
 After this operation, the string must contain 1 thru 64 Unicode code points.
 The string cannot contain the null character (`U+0000`).
-For a game without a name, `Game.name` is `null`.
 
 The server adds the game and the player in one transaction.
 The new game has a `turnNumber` of 0. The server does not start the game.

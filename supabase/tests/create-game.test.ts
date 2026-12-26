@@ -5,7 +5,7 @@ import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/create-game'
 
-Deno.test('create-game requires game.play, a valid name and an existing board', async () => {
+Deno.test('create-game requires game.play and an existing board and rejects invalid names', async () => {
   const boardId = crypto.randomUUID()
   const input = { boardId, name: 'Test game' }
   assert.equal((await request(path, input)).status, 401)
@@ -15,7 +15,7 @@ Deno.test('create-game requires game.play, a valid name and an existing board', 
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, input, token, 'PUT')).status, 400)
     for (const body of [
-      undefined, { name: 'Test game' }, { boardId }, { boardId, name: 42 },
+      undefined, { name: 'Test game' }, { boardId, name: 42 },
       { boardId, name: '' }, { boardId, name: '   ' }, { boardId, name: 'a\0b' },
       { boardId, name: 'Я'.repeat(65) },
     ]) {
@@ -37,8 +37,8 @@ Deno.test('create-game adds only the caller to each new game before the start', 
     await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
-      const names = [null, 'Я', '🐈'.repeat(64)]
-      const results = await Promise.all(names.map(name => request(path, {
+      const names = [undefined, null, 'Я', '🐈'.repeat(64)]
+      const results = await Promise.all(names.map(name => request(path, name === undefined ? { boardId } : {
         boardId, name: name === null ? null : `  ${name}  `, createdBy: otherId, userId: otherId, startedAt: 'now',
       }, token)))
       const gameIds = new Set<string>()
@@ -48,7 +48,7 @@ Deno.test('create-game adds only the caller to each new game before the start', 
         gameIds.add(gameId)
         assert.deepEqual(result.body, {
           game: {
-            id: gameId, boardId, createdBy: id, name: names[index], turnNumber: 0, startedAt: null, finishedAt: null,
+            id: gameId, boardId, createdBy: id, name: names[index] ?? null, turnNumber: 0, startedAt: null, finishedAt: null,
           },
         })
         const list = await request('/functions/v1/list-players', { gameId }, token)
