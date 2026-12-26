@@ -18,6 +18,7 @@ GAME_YOUR_TURN,Ваш ход,Your turn
 GAME_OTHER_TURN,Чужой ход,Another player's turn
 GAME_ROLL,Бросить кубик,Roll the die
 GAME_ROLL_FAILED,Не удалось бросить кубик.,Could not roll the die.
+GAME_BUY_ITEM_FAILED,Не удалось купить предмет.,Could not buy the item.
 GAME_USE_ITEM_FAILED,Не удалось использовать предмет.,Could not use the item.
 GAME_INVENTORY,Инвентарь,Inventory
 GAME_SHOP,Магазин,Shop

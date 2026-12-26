@@ -26,7 +26,7 @@ func show_inventory() -> void:
 
 ## The UI puts the shop window in the queue.
 func show_shop() -> void:
-	var popup: ModalPopup = shop_popup_scene.instantiate()
+	var popup: ShopPopup = shop_popup_scene.instantiate()
 	_enqueue(popup)
 
 

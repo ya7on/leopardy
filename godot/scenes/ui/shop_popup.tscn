@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/modal_popup.gd" id="1_popup"]
+[ext_resource type="Script" path="res://scripts/ui/shop_popup.gd" id="1_popup"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_view.tscn" id="2_shop"]
 
 [node name="ShopPopup" type="Panel"]
@@ -47,4 +47,5 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "POPUP_CLOSE"
 
+[connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/ShopView" to="." method="_on_item_selected"]
 [connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="close"]

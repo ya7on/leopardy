@@ -5,7 +5,6 @@ When the user selects a game, the client subscribes to [Realtime](../../godot/sc
 Then the client gets the game, players, users, board, catalog and inventory.
 The data can change between requests.
 The [game API](../game/api.md) gives access to rolls, purchases and inventory.
-The client has no controls for purchases.
 
 ## Screen flow
 
@@ -49,16 +48,23 @@ All players can press the **Shop** button below **Inventory** during each turn.
 The button calls `UI.show_shop()` without a server request.
 When the [shop window](../../godot/scenes/ui/shop_popup.tscn) opens, [ShopView](../../godot/scenes/ui/shop_view.tscn) reads `GameState.items`.
 It shows the name and price of each item with a price of 0 or more coins.
-The cards stay disabled. If no item has a price, the window shows a message.
+If no item has a price, the window shows a message.
+
+When the user selects an item, `ShopView` emits `item_selected` with the catalog item ID.
+[ShopPopup](../../godot/scripts/ui/shop_popup.gd) hides the window and calls `UI.show_loading()`.
+It sends one `buy-item` request with the game ID and the item ID.
+When the request completes, `ShopPopup` calls `UI.hide_loading()`.
+If the request returns an error, the window closes and the client shows a localized error message.
+If there is no error, `ShopPopup` puts the player and the new copy from the response in `GameState` and closes the window.
 
 For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
 The key for each copy is its own ID.
-The client gets new copies only when it loads the game again.
+The client does not use the `inventory.added` event. It gets gifts only when it loads the game again.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 [InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
-It shows one [button](../../godot/scenes/ui/game_card.tscn) per copy in the sequence from `list-my-inventory`.
+It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in the sequence from `list-my-inventory`, then one for each new purchase.
 Each button shows the localized item name.
 If the inventory is empty, the window shows a message.
 
