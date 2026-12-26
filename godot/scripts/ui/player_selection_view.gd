@@ -1,13 +1,14 @@
-class_name PlayerPickerPopup
-extends ModalPopup
-## This window shows the other players in the game. A selection sends one item request.
+class_name PlayerSelectionView
+extends VBoxContainer
+## This view shows the other players in the game.
+
+## The signal gives the ID of the selected player in this game.
+signal player_selected(player_id: String)
 
 @export var player_card_scene: PackedScene
 
 @export var players: VBoxContainer
 @export var message_label: Label
-
-var inventory_item_id: String
 
 
 func _ready() -> void:
@@ -30,17 +31,7 @@ func _ready() -> void:
 			card.text = tr("PLAYER_PICKER_NUMBERED") % [user.username, number]
 		else:
 			card.text = user.username
-		card.pressed.connect(_use_item.bind(player.id))
+		card.pressed.connect(func() -> void: player_selected.emit(player.id))
 		players.add_child(card)
 
 	message_label.visible = GameState.players.size() == 1
-
-
-func _use_item(player_id: String) -> void:
-	var body := {
-		"gameId": GameState.game.id,
-		"inventoryItemId": inventory_item_id,
-		"target": {"mode": "other_player", "playerId": player_id},
-	}
-	Supabase.functions.invoke("use-item", body)
-	close()
