@@ -116,6 +116,11 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "GAME_INVENTORY"
 
+[node name="ShopButton" type="Button" parent="GameUI/TurnButtons"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "GAME_SHOP"
+
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
 [connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_roll_dice"]
 [connection signal="pressed" from="GameUI/TurnButtons/InventoryButton" to="." method="_open_inventory"]
