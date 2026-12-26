@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_popup.gd" id="1_popup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 
 [node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("items", "message_label")]
 anchors_preset = 15
@@ -9,6 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
+item_card_scene = ExtResource("2_card")
 items = NodePath("Scroll/Shadow/Mask/Frame/Content/Items")
 message_label = NodePath("Scroll/Shadow/Mask/Frame/Content/Items/Message")
 

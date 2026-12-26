@@ -52,7 +52,8 @@ The client gets new copies only when it loads the game again.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 The window uses `item_id` to get the item type from the catalog.
-It shows one localized name per copy in the sequence from `list-my-inventory`.
+It shows one [button](../../godot/scenes/ui/game_card.tscn) per copy in the sequence from `list-my-inventory`.
+Each button shows the localized item name. The button has no effect on the game.
 If the inventory is empty, the window shows a message.
 The player selects **Close** to close the window.
 
