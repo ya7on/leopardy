@@ -54,6 +54,8 @@ anti_aliasing/quality/msaa_3d=2
 
 allow_http=false
 allow_http.debug=true
+guest_sign_in=false
+guest_sign_in.debug=true
 url="https://cethcquprdncalknenlz.supabase.co"
 url.debug="http://127.0.0.1:54321"
 publishable_key="sb_publishable_ll9i7wp7jqxaSNeZR-QYDQ_bNbSBZPY"

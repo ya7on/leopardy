@@ -29,7 +29,8 @@ After a change to `auth.enable_anonymous_sign_ins` in [config.toml](../supabase/
 Then run `make start`.
 
 F5 and debug exports use the `.debug` settings for local Supabase at `http://127.0.0.1:54321`.
-Release exports use the hosted project with HTTPS.
+They show the **Sign in as guest** button.
+Release exports use the hosted project with HTTPS and show only the password form.
 Users can read the exported settings.
 
 Keep secret keys and service role keys out of the client.
@@ -84,6 +85,13 @@ Make sure that local Supabase is in operation.
 3. Try an incorrect password. The client shows a recoverable error.
 4. Close the error message.
 5. Sign in with the password `pass`. The client shows the list of games.
+
+For the guest sign-in test, use a local client with no saved refresh token.
+
+1. Enter `Лео_7` in the **Username** field.
+2. Press **Sign in as guest**. The client shows an empty list of games.
+3. Close the client.
+4. Start the client again. The client restores the guest session.
 
 ### Documentation
 

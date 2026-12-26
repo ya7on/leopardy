@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/auth/auth_screen.gd" id="1_auth"]
 
-[node name="AuthScreen" type="Control" node_paths=PackedStringArray("email_input", "password_input", "remember_me", "login_button")]
+[node name="AuthScreen" type="Control" node_paths=PackedStringArray("email_input", "password_input", "remember_me", "login_button", "guest_form", "username_input", "guest_button")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -13,6 +13,9 @@ email_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Email")
 password_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Password")
 remember_me = NodePath("Scroll/Shadow/Mask/Frame/Form/RememberMe")
 login_button = NodePath("Scroll/Shadow/Mask/Frame/Form/LoginButton")
+guest_form = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest")
+username_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/Username")
+guest_button = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/GuestButton")
 
 [node name="Backdrop" type="Panel" parent="."]
 layout_mode = 1
@@ -37,6 +40,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 96.0
 grow_horizontal = 2
 follow_focus = true
 horizontal_scroll_mode = 0
@@ -97,6 +101,24 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "AUTH_LOGIN"
 
+[node name="Guest" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame/Form"]
+layout_mode = 2
+
+[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+
+[node name="Username" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
+layout_mode = 2
+placeholder_text = "AUTH_USERNAME"
+
+[node name="GuestButton" type="Button" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "AUTH_GUEST"
+
 [connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Email" to="." method="_submit" unbinds=1]
 [connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Password" to="." method="_submit" unbinds=1]
 [connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Form/LoginButton" to="." method="_submit"]
+[connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Guest/Username" to="." method="_submit_guest" unbinds=1]
+[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Form/Guest/GuestButton" to="." method="_submit_guest"]

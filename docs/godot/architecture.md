@@ -17,6 +17,8 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 
 1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) calls `restore_session()` if `Supabase.auth` is available.
    If `restore_session()` returns `false`, the screen shows the form for the email address and password.
+   If `supabase/guest_sign_in` is `true`, the screen also shows a [username](../supabase/architecture.md#user-metadata) field and a **Sign in as guest** button.
+   For guest sign-in, the client sends only the username to Supabase Auth.
    The screen emits `signed_in` when it restores a session or the user signs in.
 2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`.
    It makes one card for each game in the sequence from the server.
@@ -113,12 +115,13 @@ The `WorldEnvironment` in `GameScreen` sets the ambient light for the pawn camer
 ## Session
 
 The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.
-With **Remember me**, the client saves only the refresh token as plain text in `user://auth.token`.
+For guest sign-in, the client automatically tries to save the refresh token as plain text in `user://auth.token`.
+For password sign-in, the client does this only with **Remember me**.
 When the client restores the session, it tries to replace the saved token.
 
 If the refresh request gives HTTP 400, 401 or 403, the client tries to remove the saved token.
 If there is a network error, the client keeps the token for the next start.
-If the user signs in without **Remember me**, the client tries to remove the saved token.
+If the user signs in with a password without **Remember me**, the client tries to remove the saved token.
 If the client cannot save or remove a token, it gives a warning.
 The client has no background refresh and no sign-out control.
 

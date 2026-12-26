@@ -2,7 +2,7 @@ class_name SupabaseAuth
 extends RefCounted
 ## The client keeps the session in memory. It can save only the refresh token to disk.
 
-## The client emits this signal after password sign-in or session recovery.
+## The client emits this signal after sign-in or session recovery.
 signal signed_in
 
 ## The result is SUCCESS, INVALID_CREDENTIALS (HTTP 400 with invalid_credentials) or FAILED.
@@ -22,6 +22,15 @@ func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	if result.status != 200 or result.error != null:
 		return SignInResult.FAILED
 	return _set_session(result.data, remember)
+
+
+## The client sends only the username for guest sign-in and tries to save the refresh token.
+func sign_in_as_guest(username: String) -> SignInResult:
+	var body := {"data": {"username": username}}
+	var result := await Supabase.post("/auth/v1/signup", body)
+	if result.status != 200 or result.error != null:
+		return SignInResult.FAILED
+	return _set_session(result.data, true)
 
 
 ## The method returns true only if the client restores the session with the saved token.
