@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as games from '../functions/_shared/repo/games.ts'
 import * as players from '../functions/_shared/repo/players.ts'
-import { createBoard, request, withUsers } from './local-supabase.ts'
+import { assertBroadcasts, createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/create-game'
 
@@ -50,15 +50,22 @@ Deno.test('create-game lets a caller without a role create a game as the only pl
             id: gameId, boardId, createdBy: id, name: names[index] ?? null, turnNumber: 0, startedAt: null, finishedAt: null,
           },
         })
+        await assertBroadcasts(db, `game:${gameId}`, { event: 'game.created', payload: result.body })
         const list = await request('/functions/v1/list-players', { gameId }, token)
         assert.equal(list.status, 200)
         assert.deepEqual(list.body.players, [{ id: list.body.players[0].id, userId: id, position: 0, coins: 0 }])
       }
       assert.equal(gameIds.size, names.length)
+      await assertBroadcasts(db, `user:${id}`)
+      await assertBroadcasts(db, `user:${otherId}`)
       const list = await request('/functions/v1/list-games', {}, token)
       assert.equal(list.status, 200)
       assert.deepEqual(new Set(list.body.games), new Set(results.map(result => result.body.game)))
     } finally {
+      await db.query(`
+        DELETE FROM realtime.messages
+        WHERE topic IN (SELECT 'game:' || id::TEXT FROM public.games WHERE board_id = $1)
+      `, [boardId])
       await db.query('DELETE FROM public.players WHERE user_id IN ($1, $2)', [id, otherId])
       await db.query('DELETE FROM public.games WHERE board_id = $1', [boardId])
       await db.query('DELETE FROM public.boards WHERE id = $1', [boardId])

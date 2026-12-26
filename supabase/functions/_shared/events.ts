@@ -1,6 +1,7 @@
 import type { Game, InventoryItem, Player } from './dto.ts'
 
 export type BroadcastEvent =
+  | { event: 'game.created'; payload: { game: Game } }
   | { event: 'game.updated'; payload: { game: Game } }
   | { event: 'player.updated'; payload: { player: Player } }
   | { event: 'inventory.added'; payload: { inventoryItem: InventoryItem } }
