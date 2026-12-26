@@ -30,6 +30,7 @@ For equal values, the next key gives the sequence.
 | `list-users-by-ids` | `userIds` | `{ users: User[] }` | Sort keys are account creation time (`ASC`), then user ID (`ASC`) |
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
 | `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
+| `join-game` | `kind`, `code` | `{ game: Game }` | Game with the specified join code |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -71,6 +72,18 @@ Each game has a different code. All players in the game get the same `Game.joinC
 The new game has a `turnNumber` of 0. The server does not start the game.
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 
+For [`join-game`](../../supabase/functions/join-game/index.ts), the request must contain only `kind` and `code`.
+For example, `{ "kind": "code", "code": "ABC234" }` gives the join code `ABC234`.
+The only permitted value of `kind` is `"code"`.
+The server removes whitespace from the start and the end of `code`.
+The six characters must be from the set for `create-game`. The server also accepts lowercase letters.
+An incorrect format gives HTTP 400. An unknown code gives HTTP 404.
+
+Before the game starts, the server adds the caller as a player and returns the game.
+If the caller is a player in this game, the server returns the game without changes or events.
+During and after play, `join-game` gives HTTP 403 to all callers with the correct code.
+This includes the game creator.
+
 `Board` contains `id`, `name`, `tiles` and `curve`.
 The `tiles` array contains 1 to 100 tiles. Each tile contains only `kind` (`bonus`, `penalty` or `gift`).
 The tile at index 0 is at [position 1](rules.md#turns-and-movement).
@@ -92,7 +105,7 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | Game not active, incorrect turn, item unavailable for purchase or balance less than the price |
+| 403 | `FORBIDDEN` | `join-game` after the start, game not active for other actions, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
@@ -109,6 +122,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
+| `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |

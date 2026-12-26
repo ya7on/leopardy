@@ -2,6 +2,7 @@
 
 The first player at the finish wins. The die value can be equal to or more than the distance to the finish.
 In a new game from [`create-game`](api.md), the game creator is the only player.
+[`join-game`](api.md#edge-functions) can add a player with the correct join code only before the game starts.
 Each account can have only one player in each game.
 Each player starts at position 0 with no coins.
 

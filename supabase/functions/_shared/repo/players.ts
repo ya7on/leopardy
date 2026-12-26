@@ -61,11 +61,13 @@ export async function getForUpdate(db: QueryExecutor, { userId, gameId }: GetByU
 
 type CreateInput = { gameId: string; userId: string }
 
-export async function create(db: QueryExecutor, { gameId, userId }: CreateInput): Promise<void> {
-  await db.query(`
+export async function create(db: QueryExecutor, { gameId, userId }: CreateInput): Promise<PlayerRow> {
+  const { rows } = await db.query<PlayerRow>(`
     INSERT INTO public.players (game_id, user_id)
     VALUES ($1, $2)
+    RETURNING *
   `, [gameId, userId])
+  return rows[0]
 }
 
 type UpdateInput = { id: string; position: number; coins: number }

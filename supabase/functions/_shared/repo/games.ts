@@ -37,6 +37,19 @@ export async function getForUpdate(db: QueryExecutor, { gameId }: GetInput): Pro
   return rows[0]
 }
 
+type GetByJoinCodeInput = { joinCode: string }
+
+export async function getByJoinCodeForUpdate(db: QueryExecutor, { joinCode }: GetByJoinCodeInput): Promise<GameRow> {
+  const { rows } = await db.query<GameRow>(`
+    SELECT *
+    FROM public.games
+    WHERE join_code = $1
+    FOR NO KEY UPDATE
+  `, [joinCode])
+  if (!rows[0]) throw new NotFoundError('Game not found')
+  return rows[0]
+}
+
 type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null }
 
 export async function tryCreate(
