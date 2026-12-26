@@ -3,12 +3,11 @@ import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-games'
 
-Deno.test('list-games requires game.play and lists only the caller’s games across all stages', async () => {
+Deno.test('list-games requires a session and lists only the caller’s games across all stages', async () => {
   assert.equal((await request(path, {})).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
     const list = () => request(path, { userId: otherId }, token)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, {}, token, 'PUT')).status, 400)
 
     const boardId = crypto.randomUUID()
@@ -51,8 +50,10 @@ Deno.test('list-games requires game.play and lists only the caller’s games acr
       assert.equal(afterStart.body.games[2].id, prepared)
       assert.ok(afterStart.body.games[2].startedAt)
 
-      await db.query('DELETE FROM private.user_roles WHERE user_id = $1', [id])
-      assert.equal((await list()).status, 403)
+      await db.query('DELETE FROM public.players WHERE user_id = $1', [id])
+      const afterLeaving = await list()
+      assert.equal(afterLeaving.status, 200)
+      assert.deepEqual(afterLeaving.body, { games: [] })
     } finally {
       await db.query('DELETE FROM public.players WHERE user_id IN ($1, $2)', [id, otherId])
       await db.query('DELETE FROM public.games WHERE board_id = $1', [boardId])

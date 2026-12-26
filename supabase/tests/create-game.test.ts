@@ -5,14 +5,12 @@ import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/create-game'
 
-Deno.test('create-game requires game.play and an existing board and rejects invalid names', async () => {
+Deno.test('create-game requires a session and an existing board and rejects invalid names', async () => {
   const boardId = crypto.randomUUID()
   const input = { boardId, name: 'Test game' }
   assert.equal((await request(path, input)).status, 401)
 
   await withUsers(async (db, { id, token }) => {
-    assert.equal((await request(path, input, token)).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, input, token, 'PUT')).status, 400)
     for (const body of [
       undefined, { name: 'Test game' }, { boardId, name: 42 },
@@ -33,10 +31,9 @@ Deno.test('create-game requires game.play and an existing board and rejects inva
   })
 })
 
-Deno.test('create-game adds only the caller to each new game before the start', async () => {
+Deno.test('create-game lets a caller without a role create a game as the only player', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     await createBoard(db, boardId)
     try {
       const names = [undefined, null, 'Я', 'Leo Ёжик ёлка 09', 'Я'.repeat(64)]

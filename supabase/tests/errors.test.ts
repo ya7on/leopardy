@@ -7,8 +7,7 @@ import * as players from '../functions/_shared/repo/players.ts'
 import { createBoard, request, withUsers } from './local-supabase.ts'
 
 Deno.test('request IDs with an invalid UUID variant give BAD_REQUEST', async () => {
-  await withUsers(async (db, { id, token }) => {
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
+  await withUsers(async (_, { id, token }) => {
     const invalid = '00000000-0000-4000-1000-000000000001'
     for (const [endpoint, body] of [
       ['get-board', { boardId: invalid }],

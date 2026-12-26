@@ -23,8 +23,6 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
     const use = (copy: string = inventoryItemId) => request(path, {
       gameId, inventoryItemId: copy, target, userId: otherId, playerId: otherPlayerId,
     }, token)
-    assert.equal((await use()).status, 403)
-    await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
     assert.equal((await request(path, body, token, 'PUT')).status, 400)
     assert.equal((await request(path, { gameId: 'bad', inventoryItemId, target }, token)).status, 400)
     assert.equal((await request(path, { gameId, target }, token)).status, 400)
@@ -123,7 +121,6 @@ for (const kind of ['banana', 'magnet']) {
       const inventoryItemId = crypto.randomUUID()
       const remainingId = crypto.randomUUID()
       const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
-      await db.query("INSERT INTO private.user_roles VALUES ($1, 'player')", [id])
       await createBoard(db, boardId)
       try {
         await db.query(`

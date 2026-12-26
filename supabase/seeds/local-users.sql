@@ -21,9 +21,9 @@ WITH new_users AS (
   SELECT id FROM new_users
   UNION ALL
   SELECT id FROM auth.users WHERE email = 'admin@example.test' AND NOT is_sso_user
-), player_role AS (
+), admin_role AS (
   INSERT INTO private.user_roles (user_id, role)
-  SELECT id, 'player' FROM local_admin
+  SELECT id, 'admin' FROM local_admin
   ON CONFLICT (user_id, role) DO NOTHING
 ), local_game AS (
   SELECT 'c567539d-2fba-42e2-ba78-486ed9c1ac6c'::UUID AS id

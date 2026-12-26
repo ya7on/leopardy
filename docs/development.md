@@ -18,7 +18,7 @@ For this procedure, use a client without a saved refresh token or with a session
 6. In **My games**, open **Тестовая игра**. The screen shows the board and your pawn.
 
 The [local account seed](../supabase/seeds/local-users.sql) runs independently of the [shared seeds](../supabase/config.toml).
-If the `player` role is missing, the next seed operation restores it.
+It gives the `admin` role to `admin@example.test` if the account does not have this role.
 When you run the seed again, it does not change the credentials, player progress or game state.
 A completed game does not start again.
 
@@ -137,22 +137,19 @@ If the artifact is expired, run the full workflow again.
 4. Enable email sign-in.
 5. Create each account with a confirmed email address and a [username](supabase/architecture.md#user-metadata).
    For `POST /auth/v1/signup`, include `"data": {"username": "Leo"}` in the request body.
-6. Examine the [role and permission assignments](supabase/architecture.md#roles-and-permissions).
-7. If the `player` role must give access, examine `private.role_permissions` for the pair `(player, game.play)`.
-   If this pair is missing, run `supabase/seeds/rbac.sql` in the target database.
+6. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
+   If a permission is missing, run the [role seed](../supabase/seeds/rbac.sql) in the target database.
 
-The [role seed](../supabase/seeds/rbac.sql) gives the `player` role the `game.play` permission.
-It does not give a user a role or add a user to a game.
+The role seed does not give the `admin` role to a user.
 
 ### Give a user access to a game
 
-1. If the user does not have the `player` role, give the user this role in `private.user_roles`.
-2. Select a board with one or more tiles at positive positions.
-3. If a new game is necessary, create a row in `public.games`.
+1. Select a board with one or more tiles at positive positions.
+2. If a new game is necessary, create a row in `public.games`.
    Use the selected `board_id` and keep `started_at` at `NULL`.
    Set `created_by` to the Auth UUID of the game creator.
-4. Select the game on this board.
-5. If the user is not a player in this game, add a row to `public.players`.
+3. Select the game on this board.
+4. If the user is not a player in this game, add a row to `public.players`.
    For this row, use the game ID in `game_id` and the Auth UUID in `user_id`.
 
 ### Start a game

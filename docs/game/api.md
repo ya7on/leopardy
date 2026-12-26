@@ -14,8 +14,8 @@ Only the API gives access to rolls, purchases and inventory.
 5. Send the JSON request to `POST /functions/v1/<function>`.
 
 All IDs are UUIDs. The server identifies the caller from the session.
-For all [functions](../../supabase/functions/) other than `get-me`, the caller must have the
-[`game.play` permission](../supabase/architecture.md#roles-and-permissions).
+A verified session is necessary for all [functions](../../supabase/functions/).
+No [application role or permission](../supabase/architecture.md#roles-and-permissions) is necessary.
 
 If `gameId` is necessary for a function, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
@@ -89,7 +89,7 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | Missing permission, game not active, incorrect turn, item unavailable for purchase or balance less than the price |
+| 403 | `FORBIDDEN` | Game not active, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
@@ -98,8 +98,8 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 
 [Realtime policies](../../supabase/migrations/20261219000000_realtime.sql) give clients read-only access to
 [events](../../supabase/functions/_shared/events.ts).
-To subscribe to `game:<gameId>`, the caller must have `game.play` and be a player in the specified game.
-A user with a session can subscribe to `user:<userId>` without `game.play`.
+To subscribe to `game:<gameId>`, the caller must be a player in the specified game.
+A user with a session can subscribe to `user:<userId>`.
 For this topic, `<userId>` must be the Auth user ID of the caller.
 
 For topic names, use the UUID strings from the API responses. Keep the lowercase letters.
@@ -119,7 +119,7 @@ In `inventory.added`, `inventoryItem.playerId` identifies the player that receiv
 In `inventory.removed`, `playerId` identifies the player that used the copy.
 A subscription to `user:<userId>` does not give access to game data.
 
-To get the current game data, the caller must have `game.play` and be a player in the specified game.
+To get the current game data, the caller must be a player in the specified game.
 
 After the server accepts the subscription to `game:<gameId>` again, use the `gameId` from this topic for these requests.
 

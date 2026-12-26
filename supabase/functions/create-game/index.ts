@@ -3,10 +3,9 @@ import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { type Game, toGame } from '../_shared/dto.ts'
-import { middlewareErrors } from '../_shared/error.ts'
+import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
-import { withPermission } from '../_shared/middlewares/with-permission.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as players from '../_shared/repo/players.ts'
@@ -33,9 +32,11 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withPermission('game.play'),
     ],
-    async (req, { userId }): Promise<Response> => {
+    async (req, { userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
+
+      const userId = userClaims.id
       const { boardId, name } = CreateGameRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<CreateGameResponse>(async tx => {

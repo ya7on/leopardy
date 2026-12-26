@@ -10,8 +10,8 @@ Do not change identifiers, API messages or UI text.
 | User | Person with a Supabase Auth account. The Auth user ID identifies the account. |
 | Caller | User that sends a request with a verified session. |
 | Player | User in one game. A player ID identifies the user only in this game. |
-| Role | Set of permissions for a user. The role `player` does not give membership in a game. |
-| Permission | Access to an operation. The permission for game requests is `game.play`. |
+| Role | Set of permissions for a user. A role does not give membership in a game. |
+| Permission | Access to an operation. No application permission is necessary for game requests. |
 | Active game | Game at or after its start time with no finish time. |
 | Turn | Time for the roll of the current player. A purchase does not use a turn. |
 | Roll | One operation that gives a die value and the position after the move. |
@@ -29,7 +29,7 @@ Do not change identifiers, API messages or UI text.
 Use the terms in the [API](../../../../docs/game/api.md) and the
 [client architecture](../../../../docs/godot/architecture.md) for software components.
 
-- The access token identifies the session. For game requests, the server also examines the permissions of the user.
+- The access token identifies the session.
   The client uses a refresh token to restore the session.
 - A handler receives a request. A repository sends SQL to the database. The operations in a transaction use one connection.
 - A broadcast sends an event to a topic. A subscription lets a client receive events for this topic.
