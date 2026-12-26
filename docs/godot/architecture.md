@@ -54,17 +54,19 @@ When the user selects an item, `ShopView` emits `item_selected` with the catalog
 [ShopPopup](../../godot/scripts/ui/shop_popup.gd) hides the window and calls `UI.show_loading()`.
 It sends one `buy-item` request with the game ID and the item ID.
 When the request completes, `ShopPopup` calls `UI.hide_loading()`.
-If the request returns an error, the window closes and the client shows a localized error message.
-If there is no error, `ShopPopup` puts the player and the new copy from the response in `GameState` and closes the window.
+Then the window closes. If the request returns an error, the client shows a localized error message.
+
+After a purchase, `GameScreen` gets the new balance from the `player.updated` event.
+The client does not use the `inventory.added` event.
+It gets new copies only when it loads the game again.
 
 For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_item()` puts the item in `GameState.items` and emits `item_updated`.
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
 The key for each copy is its own ID.
-The client does not use the `inventory.added` event. It gets gifts only when it loads the game again.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 [InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
-It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in the sequence from `list-my-inventory`, then one for each new purchase.
+It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in the sequence from `list-my-inventory`.
 Each button shows the localized item name.
 If the inventory is empty, the window shows a message.
 
