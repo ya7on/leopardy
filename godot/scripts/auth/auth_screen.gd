@@ -10,7 +10,6 @@ signal signed_in
 @export var password_input: LineEdit
 @export var remember_me: CheckBox
 @export var login_button: Button
-@export var guest_form: VBoxContainer
 @export var username_input: LineEdit
 @export var guest_button: Button
 
@@ -18,7 +17,6 @@ var _is_signing_in := false
 
 
 func _ready() -> void:
-	guest_form.visible = ProjectSettings.get_setting_with_override("supabase/guest_sign_in")
 	if Supabase.auth:
 		Supabase.auth.signed_in.connect(signed_in.emit)
 

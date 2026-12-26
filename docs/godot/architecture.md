@@ -17,7 +17,7 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
 
 1. [AuthScreen](../../godot/scripts/auth/auth_screen.gd) calls `restore_session()` if `Supabase.auth` is available.
    If `restore_session()` returns `false`, the screen shows the form for the email address and password.
-   If `supabase/guest_sign_in` is `true`, the screen also shows a [username](../supabase/architecture.md#user-metadata) field and a **Sign in as guest** button.
+   The screen also shows a [username](../supabase/architecture.md#user-metadata) field and a **Sign in as guest** button.
    For guest sign-in, the client sends only the username to Supabase Auth.
    The screen emits `signed_in` when it restores a session or the user signs in.
 2. [GamesScreen](../../godot/scripts/games/games_screen.gd) calls `list-games`.

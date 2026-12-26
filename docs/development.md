@@ -29,8 +29,7 @@ After a change to `auth.enable_anonymous_sign_ins` in [config.toml](../supabase/
 Then run `make start`.
 
 F5 and debug exports use the `.debug` settings for local Supabase at `http://127.0.0.1:54321`.
-They show the **Sign in as guest** button.
-Release exports use the hosted project with HTTPS and show only the password form.
+Release exports use the hosted project with HTTPS.
 Users can read the exported settings.
 
 Keep secret keys and service role keys out of the client.
