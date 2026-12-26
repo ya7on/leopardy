@@ -27,6 +27,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+[functions.start-game]
+enabled = true
+verify_jwt = true
+
 [functions.get-game]
 enabled = true
 verify_jwt = true

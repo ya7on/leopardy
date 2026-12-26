@@ -31,6 +31,7 @@ For equal values, the next key gives the sequence.
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
 | `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
 | `join-game` | `kind`, `code` | `{ game: Game }` | Game with the specified join code |
+| `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -84,6 +85,12 @@ If the caller is a player in this game, the server returns the game without chan
 During and after play, `join-game` gives HTTP 403 to all callers with the correct code.
 This includes the game creator.
 
+For [`start-game`](../../supabase/functions/start-game/index.ts), the caller must be a player in the game and the game creator.
+If the caller is not a player, the server returns HTTP 404.
+If a different player sends the request, the server returns HTTP 403.
+The response and the `game.updated` event contain the same game with the start time.
+During and after play, a second request gives HTTP 403 without changes or events.
+
 `Board` contains `id`, `name`, `tiles` and `curve`.
 The `tiles` array contains 1 to 100 tiles. Each tile contains only `kind` (`bonus`, `penalty` or `gift`).
 The tile at index 0 is at [position 1](rules.md#turns-and-movement).
@@ -105,7 +112,8 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | `join-game` after the start, game not active for other actions, incorrect turn, item unavailable for purchase or balance less than the price |
+| 403 | `FORBIDDEN` | `start-game` from a player other than the creator, or `start-game` or `join-game` after the start |
+| 403 | `FORBIDDEN` | Game not active for a roll, purchase or item use, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
@@ -124,7 +132,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
-| `game:<gameId>` | `game.updated` | `{ game: Game }` | Each roll, also the last roll of the game |
+| `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll, also the last roll of the game |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId }` | Each `use-item` request that removes a copy |
 
