@@ -18,6 +18,7 @@ For this procedure, use a client without a saved refresh token or with a session
 6. In **My games**, open **Тестовая игра**. The screen shows the board and your pawn.
 
 The [local account seed](../supabase/seeds/local-users.sql) runs independently of the [shared seeds](../supabase/config.toml).
+It gives the `admin` role to `admin@example.test` if the account does not have this role.
 When you run the seed again, it does not change the credentials, player progress or game state.
 A completed game does not start again.
 
