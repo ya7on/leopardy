@@ -2,7 +2,7 @@ project_id = "leopardy"
 
 [db.seed]
 enabled = true
-sql_paths = ["./seeds/shared/*.sql"]
+sql_paths = ["./seeds/*.sql"]
 
 [remotes.production]
 project_id = "cethcquprdncalknenlz"

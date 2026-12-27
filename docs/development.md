@@ -9,7 +9,7 @@ It runs the two tools with `npx`.
 
 1. Start Docker.
 2. From the repository root, run `make start`.
-   This command starts local Supabase and applies pending migrations and [shared seeds](../supabase/seeds/shared/).
+   This command starts local Supabase and applies pending migrations and [seeds](../supabase/seeds/).
 3. Open [project.godot](../godot/project.godot) in Godot.
 4. Press F5.
 5. If the sign-in form opens, enter a [display name](supabase/architecture.md#user-metadata).
@@ -175,7 +175,7 @@ If the artifact is expired, run the full workflow again.
 
 ### Deploy Supabase
 
-Put each new shared seed in a new SQL file in [`supabase/seeds/shared/`](../supabase/seeds/shared/).
+Put each new seed in a new SQL file in [`supabase/seeds/`](../supabase/seeds/).
 Local Supabase and the production project use the same files.
 Supabase uses the file path to identify each seed. A change to the contents alone does not run the SQL again.
 
@@ -183,12 +183,12 @@ Supabase uses the file path to identify each seed. A change to the contents alon
 2. Compare `remotes.production.project_id` in [config.toml](../supabase/config.toml) with the ID of the target project.
 3. Before deployment, examine the Auth settings with `npx --yes supabase@3.6.0 config diff --remote=cethcquprdncalknenlz`.
 4. Enable production deployment from `main`.
-5. Examine the migrations, shared seeds and Edge Functions in the target project.
+5. Examine the migrations, seeds and Edge Functions in the target project.
 6. For email accounts, enable email sign-in.
 7. Create each email account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
    For `POST /auth/v1/signup`, include `"data": {"display_name": "Leo"}` in the request body.
 8. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
-   If a permission is missing, run the [role seed](../supabase/seeds/shared/rbac.sql) in the target database.
+   If a permission is missing, run the [role seed](../supabase/seeds/rbac.sql) in the target database.
 
 The role seed does not give the `admin` role to a user.
 

@@ -37,7 +37,7 @@ Each position between the start and the finish has one tile.
 The tile at position `n` is at index `n - 1` in `board.tiles`.
 The finish position is the number of tiles plus one. The number of points on the curve has no effect on this position.
 
-For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/shared/boards.sql).
+For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/boards.sql).
 With a roll of 1, the player gets the bonus at position 10.
 With a roll of 2 or 3, the player stops at position 11 and wins.
 For a roll of 3, the response gives 3, although the player moves only 2 positions.
@@ -54,7 +54,7 @@ An item with a null `drop_weight` cannot be a gift.
 For each other item, the probability is its positive weight divided by the sum of all positive weights.
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-In the [initial catalog](../../supabase/seeds/shared/items.sql), the price of a banana is 5 coins.
+In the [initial catalog](../../supabase/seeds/items.sql), the price of a banana is 5 coins.
 A player cannot buy a magnet. Each item has a weight of 2.
 Thus, each item has a probability of 50% on a gift tile.
 

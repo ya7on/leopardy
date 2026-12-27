@@ -1,5 +1,5 @@
 INSERT INTO public.boards (name, tiles, curve)
-SELECT
+VALUES (
   'Default board',
   '[
     { "kind": "bonus" },
@@ -25,6 +25,4 @@ SELECT
     { "position": [1, 0, -5], "in": [-2, 0, 0], "out": [2.45, 0, 0] },
     { "position": [8, 0, -6.4], "in": [-2.25, 0, 0], "out": [0, 0, 0] }
   ]'
-WHERE NOT EXISTS (
-  SELECT 1 FROM public.boards WHERE name = 'Default board'
 );
