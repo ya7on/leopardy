@@ -53,7 +53,7 @@ The response and the `inventory.removed` event give the same `inventoryItemId`.
 For `list-users-by-ids`, the `userIds` array must contain 0 to 100 Auth UUIDs. This limit includes duplicates.
 The response contains one `User` for each different account in the array.
 The server returns no data for unknown accounts or accounts with a soft deletion.
-Each `User` contains only `id` and `username`. The value of `User.id` is the Auth user ID.
+Each `User` contains only `id` and `displayName`. The value of `User.id` is the Auth user ID.
 
 Each `use-item` request must include a `target` object.
 For `{ "mode": "self" }`, the object must not include `playerId`.

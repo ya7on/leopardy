@@ -1,11 +1,11 @@
 class_name User
 extends RefCounted
-## The model gives the Auth user ID and username of one account.
+## The model gives the Auth user ID and display name of one account.
 
 var id: String
-var username: String
+var display_name: String
 
 
 func _init(data: Dictionary) -> void:
 	id = data.id
-	username = data.username
+	display_name = data.displayName

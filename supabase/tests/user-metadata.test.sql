@@ -4,29 +4,29 @@ SELECT plan(32);
 SELECT throws_ok($$INSERT INTO auth.users (id) VALUES (gen_random_uuid())$$,
   '23514', NULL, 'An account requires user metadata');
 SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"extra":1}')$$,
-  '23514', NULL, 'An account requires a username');
-SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":null}')$$,
-  '23514', NULL, 'A username cannot be null');
-SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":123}')$$,
-  '23514', NULL, 'A username must be a string');
-SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":""}')$$,
-  '23514', NULL, 'A username cannot be empty');
-SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":"   "}')$$,
-  '23514', NULL, 'A username cannot contain only spaces');
+  '23514', NULL, 'An account requires a display name');
+SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"display_name":null}')$$,
+  '23514', NULL, 'A display name cannot be null');
+SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"display_name":123}')$$,
+  '23514', NULL, 'A display name must be a string');
+SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"display_name":""}')$$,
+  '23514', NULL, 'A display name cannot be empty');
+SELECT throws_ok($$INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"display_name":"   "}')$$,
+  '23514', NULL, 'A display name cannot contain only spaces');
 SELECT throws_ok($$
-  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('username', repeat('Я', 25)))
-$$, '23514', NULL, 'A username cannot have 25 characters');
+  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('display_name', repeat('Я', 25)))
+$$, '23514', NULL, 'A display name cannot have 25 characters');
 SELECT lives_ok($$
-  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('username', repeat('Я', 24)))
-$$, 'A username can have 24 characters');
+  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('display_name', repeat('Я', 24)))
+$$, 'A display name can have 24 characters');
 SELECT lives_ok($$
-  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":"Leo_Ёжик_ёлка09"}')
-$$, 'A username can contain English and Russian letters, digits and underscores');
+  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"display_name":"Leo_Ёжик_ёлка09"}')
+$$, 'A display name can contain English and Russian letters, digits and underscores');
 SELECT throws_ok(
   format($$
-    INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('username', %L))
-  $$, username),
-  '23514', NULL, 'A username cannot contain ' || reason
+    INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), jsonb_build_object('display_name', %L))
+  $$, display_name),
+  '23514', NULL, 'A display name cannot contain ' || reason
 )
 FROM (VALUES
   (' Leo', 'a space at the start'),
@@ -46,28 +46,28 @@ FROM (VALUES
   ('Leo🐈', 'an emoji'),
   ('Leoℹ', 'a pictographic letter'),
   ('Leo!', 'an exclamation mark')
-) AS invalid(username, reason);
+) AS invalid(display_name, reason);
 
 INSERT INTO auth.users (id, raw_user_meta_data)
-VALUES ('00000000-0000-4000-a000-000000000001', '{"username":"Л","extra":{"a":true}}');
+VALUES ('00000000-0000-4000-a000-000000000001', '{"display_name":"Л","extra":{"a":true}}');
 SELECT is(
   (SELECT raw_user_meta_data FROM auth.users WHERE id = '00000000-0000-4000-a000-000000000001'),
-  '{"username":"Л"}'::JSONB, 'An insert keeps only the username'
+  '{"display_name":"Л"}'::JSONB, 'An insert keeps only the display name'
 );
 SELECT lives_ok($$
-  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"username":"Л"}')
-$$, 'Two accounts can have the same username');
-UPDATE auth.users SET raw_user_meta_data = '{"username":"Leo","role":"admin"}'
+  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (gen_random_uuid(), '{"display_name":"Л"}')
+$$, 'Two accounts can have the same display name');
+UPDATE auth.users SET raw_user_meta_data = '{"display_name":"Leo","role":"admin"}'
 WHERE id = '00000000-0000-4000-a000-000000000001';
 SELECT throws_ok($$
   UPDATE auth.users SET raw_user_meta_data = '{}' WHERE id = '00000000-0000-4000-a000-000000000001'
-$$, '23514', NULL, 'An update cannot remove the username');
+$$, '23514', NULL, 'An update cannot remove the display name');
 SELECT throws_ok($$
-  UPDATE auth.users SET raw_user_meta_data = '{"username":"Leo@"}' WHERE id = '00000000-0000-4000-a000-000000000001'
-$$, '23514', NULL, 'An update cannot set an invalid username');
+  UPDATE auth.users SET raw_user_meta_data = '{"display_name":"Leo@"}' WHERE id = '00000000-0000-4000-a000-000000000001'
+$$, '23514', NULL, 'An update cannot set an invalid display name');
 SELECT is(
   (SELECT raw_user_meta_data FROM auth.users WHERE id = '00000000-0000-4000-a000-000000000001'),
-  '{"username":"Leo"}'::JSONB, 'An update keeps only the new username'
+  '{"display_name":"Leo"}'::JSONB, 'An update keeps only the new display name'
 );
 
 UPDATE auth.users SET deleted_at = NOW() WHERE id = '00000000-0000-4000-a000-000000000001';

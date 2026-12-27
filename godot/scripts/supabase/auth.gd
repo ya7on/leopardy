@@ -24,9 +24,9 @@ func sign_in(email: String, password: String, remember: bool) -> SignInResult:
 	return _set_session(result.data, remember)
 
 
-## The client sends only the username for guest sign-in and tries to save the refresh token.
-func sign_in_as_guest(username: String) -> SignInResult:
-	var body := {"data": {"username": username}}
+## The client sends only the display name for guest sign-in and tries to save the refresh token.
+func sign_in_as_guest(display_name: String) -> SignInResult:
+	var body := {"data": {"display_name": display_name}}
 	var result := await Supabase.post("/auth/v1/signup", body)
 	if result.status != 200 or result.error != null:
 		return SignInResult.FAILED

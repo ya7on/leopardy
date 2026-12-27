@@ -4,9 +4,9 @@ AUTH_EMAIL,Электронная почта,Email
 AUTH_PASSWORD,Пароль,Password
 AUTH_REMEMBER,Запомнить меня,Remember me
 AUTH_LOGIN,Войти,Sign in
-AUTH_USERNAME,Имя пользователя,Username
+AUTH_DISPLAY_NAME,Отображаемое имя,Display name
 AUTH_GUEST,Войти как гость,Sign in as guest
-AUTH_USERNAME_INVALID,"Введи от 1 до 24 символов. Можно использовать русские и английские буквы, цифры и знак _.","Enter 1 to 24 characters. Use Russian or English letters, digits and underscores."
+AUTH_DISPLAY_NAME_INVALID,"Введи от 1 до 24 символов. Можно использовать русские и английские буквы, цифры и знак _.","Enter 1 to 24 characters. Use Russian or English letters, digits and underscores."
 AUTH_REQUIRED,Введи почту и пароль.,Enter your email and password.
 AUTH_INVALID,Неверная почта или пароль.,Incorrect email or password.
 AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign-in failed. Try again.

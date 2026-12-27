@@ -47,13 +47,13 @@ export function toGame(game: GameRow): Game {
 
 export type User = {
   id: string
-  username: string
+  displayName: string
 }
 
 export function toUser(user: UserRow): User {
   return {
     id: user.id,
-    username: user.username,
+    displayName: user.display_name,
   }
 }
 

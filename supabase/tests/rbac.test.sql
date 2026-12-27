@@ -5,8 +5,8 @@ SELECT enum_has_labels('private', 'app_role', ARRAY['admin']);
 SELECT enum_has_labels('private', 'app_permission', ARRAY['board.manage', 'item.manage']);
 
 INSERT INTO auth.users (id, raw_user_meta_data) VALUES
-  ('00000000-0000-4000-a000-000000000001', '{"username":"Leo"}'),
-  ('00000000-0000-4000-a000-000000000002', '{"username":"Max"}');
+  ('00000000-0000-4000-a000-000000000001', '{"display_name":"Leo"}'),
+  ('00000000-0000-4000-a000-000000000002', '{"display_name":"Max"}');
 
 SELECT results_eq($$SELECT role::TEXT, permission::TEXT FROM private.role_permissions ORDER BY permission$$,
   $$VALUES ('admin', 'board.manage'), ('admin', 'item.manage')$$, 'The admin role has both management permissions');

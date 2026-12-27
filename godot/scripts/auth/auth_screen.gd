@@ -9,7 +9,7 @@ signal signed_in
 @export var email_input: LineEdit
 @export var password_input: LineEdit
 @export var remember_me: CheckBox
-@export var username_input: LineEdit
+@export var display_name_input: LineEdit
 
 
 func _ready() -> void:
@@ -52,14 +52,14 @@ func _submit() -> void:
 
 
 func _submit_guest() -> void:
-	var username := username_input.text.strip_edges()
+	var display_name := display_name_input.text.strip_edges()
 	var pattern := RegEx.create_from_string("^[a-zA-Zа-яА-ЯёЁ0-9_]{1,24}$")
-	if not pattern.search(username):
-		UI.show_error("AUTH_USERNAME_INVALID")
+	if not pattern.search(display_name):
+		UI.show_error("AUTH_DISPLAY_NAME_INVALID")
 		return
 
 	UI.show_loading()
-	var result := await Supabase.auth.sign_in_as_guest(username)
+	var result := await Supabase.auth.sign_in_as_guest(display_name)
 	UI.hide_loading()
 	if result == SupabaseAuth.SignInResult.FAILED:
 		UI.show_error("AUTH_FAILED")
