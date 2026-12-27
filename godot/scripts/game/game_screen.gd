@@ -27,12 +27,18 @@ var _animations: Array[Callable] = []
 
 # gdlint: disable=max-returns
 ## After the Realtime subscription starts, the screen requests the data for the selected game.
-## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
+## The screen applies the events in the queue before it makes the pawns.
 ## If there is a request error or the player for this user is missing, the client shows an alert.
 ## Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
 	_my_player_id = ""
+
+	var pending_events: Array[Callable] = []
+	var queue_event := func(topic: String, event: String, payload: Dictionary) -> void:
+		pending_events.append(_on_broadcast_received.bind(topic, event, payload))
+
+	Supabase.realtime.broadcast_received.connect(queue_event)
 	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
 
@@ -93,18 +99,24 @@ func open(game_id: String) -> void:
 
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data.board))
-	_build_board(GameState.board)
-
-	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
+
+	Supabase.realtime.broadcast_received.disconnect(queue_event)
+	for pending_event in pending_events:
+		pending_event.call()
+	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
+
+	_build_board(GameState.board)
+	for player: Player in GameState.players.values():
+		_create_pawn(player)
+	GameState.player_updated.connect(_on_player_updated)
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
 	_update_turn_ui(player_id)
 	_pawn_followers[player_id].camera.make_current()
 	GameState.game_updated.connect(_on_game_updated)
 
-	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 	game_ui.visible = (
 		not GameState.game.started_at.is_empty() and GameState.game.finished_at.is_empty()
 	)
