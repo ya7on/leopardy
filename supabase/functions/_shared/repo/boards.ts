@@ -24,6 +24,8 @@ export type BoardRow = {
   updated_at: Date
 }
 
+export type BoardSummaryRow = Pick<BoardRow, 'id' | 'name'>
+
 type GetInput = { boardId: string }
 
 export async function get(db: QueryExecutor, { boardId }: GetInput): Promise<BoardRow> {
@@ -34,4 +36,13 @@ export async function get(db: QueryExecutor, { boardId }: GetInput): Promise<Boa
   `, [boardId])
   if (!rows[0]) throw new NotFoundError('Board not found')
   return rows[0]
+}
+
+export async function list(db: QueryExecutor): Promise<BoardSummaryRow[]> {
+  const { rows } = await db.query<BoardSummaryRow>(`
+    SELECT id, name
+    FROM public.boards
+    ORDER BY name ASC, id ASC
+  `)
+  return rows
 }

@@ -2,13 +2,15 @@ class_name GamesScreen
 extends Control
 ## The screen shows the games of the current user in the sequence from the server.
 
-## The screen emits this signal when the user selects a card
-## or [code]join-game[/code] returns a game.
+## The screen emits this signal when the user selects, creates or joins a game.
 signal game_selected(game_id: String)
 
 @export var game_card_scene: PackedScene
 
 @export_category("UI")
+@export var name_input: LineEdit
+@export var board_picker: OptionButton
+@export var create_button: Button
 @export var code_input: LineEdit
 @export var message_label: Label
 @export var retry_button: Button
@@ -17,7 +19,7 @@ signal game_selected(game_id: String)
 
 
 ## The screen schedules the cards for deletion.
-## Then it sends a [code]list-games[/code] request for the current user.
+## Then it requests the games of the current user and the available boards.
 func open() -> void:
 	message_label.hide()
 	scroll.hide()
@@ -25,11 +27,52 @@ func open() -> void:
 		card.queue_free()
 	show()
 	_load_games()
+	_load_boards()
 
 
 ## The screen hides the list. It keeps the cards until the screen opens again.
 func close() -> void:
 	hide()
+
+
+func _load_boards() -> void:
+	board_picker.clear()
+	board_picker.disabled = true
+	create_button.disabled = true
+	UI.show_loading()
+	var result := await Supabase.functions.invoke("list-boards")
+	UI.hide_loading()
+	if result.error != null:
+		board_picker.text = "GAMES_BOARDS_FAILED"
+		return
+	if result.data.boards.is_empty():
+		board_picker.text = "GAMES_BOARDS_EMPTY"
+		return
+
+	for board in result.data.boards:
+		board_picker.add_item(board.name)
+		board_picker.set_item_metadata(board_picker.item_count - 1, board.id)
+	board_picker.disabled = false
+	create_button.disabled = false
+
+
+func _create_game() -> void:
+	var body := {"boardId": board_picker.get_selected_metadata()}
+	var game_name := name_input.text.strip_edges()
+	if not game_name.is_empty():
+		body.name = game_name
+
+	UI.show_loading()
+	var result := await Supabase.functions.invoke("create-game", body)
+	UI.hide_loading()
+	if result.error != null:
+		if result.status == 400:
+			UI.show_error("GAMES_NAME_INVALID")
+		else:
+			UI.show_error("GAMES_CREATE_FAILED")
+		return
+
+	game_selected.emit(result.data.game.id)
 
 
 func _join_game() -> void:
