@@ -37,7 +37,7 @@ Keep secret keys and service role keys out of the client.
 ## Checks
 
 Run commands from the repository root.
-For Supabase checks and the manual sign-in test, start Docker.
+For Supabase checks and the manual Godot tests, start Docker.
 Select the checks for the change.
 
 [CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `main` and manual runs.
@@ -91,6 +91,18 @@ For the guest sign-in test, use a local client with no saved refresh token.
 2. Press **Sign in as guest**. The client shows an empty list of games.
 3. Close the client.
 4. Start the client again. The client restores the guest session.
+
+#### Manual game start test
+
+Use two local clients with different accounts and the [game API](game/api.md#edge-functions) on local Supabase.
+
+1. With `admin@example.test`, use `create-game` with the `boardId` of **Тестовая игра** from `list-games`.
+2. Use `join-game` with the other account and the join code from `create-game`.
+3. Open the new game on each client. Wait until each client shows the board.
+   The clients do not show the turn label or the game buttons.
+4. With `admin@example.test`, send the game ID from `create-game` to `start-game`.
+5. Before a roll, make sure that each client shows the turn label and the game buttons.
+   Only the game creator can use **Roll the die** and **Inventory** on turn 0.
 
 ### Documentation
 

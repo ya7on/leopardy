@@ -45,7 +45,8 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
-This check occurs only one time.
+If the screen is open before the start, it shows `GameUI` when it receives `game.updated` for the start.
+The turn number stays at 0.
 
 Only the current player can use the **Roll the die** and **Inventory** buttons.
 The screen compares the current player ID with `_my_player_id` when it opens and after each `game_updated` signal.
