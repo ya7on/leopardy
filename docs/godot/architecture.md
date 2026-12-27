@@ -45,8 +45,12 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It disconnects the temporary listener and uses the events in the queue to update `GameState`.
    Then it connects `_on_broadcast_received()` to `broadcast_received` for subsequent events.
    The screen makes the field and selects the camera and turn controls from this state.
-   After a network failure, the client does not get the players again.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
+
+If the connection fails after a subscription, Realtime emits `disconnected` when it starts to reconnect.
+It emits this signal only one time until the server accepts the subscription again.
+`GameScreen` calls `UI.show_loading()` to prevent game input and waits for `subscribed`.
+Then it calls `UI.hide_loading()`. The client does not request the game data again.
 
 When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
 If the screen is open before the start, it shows `GameUI` when it receives `game.updated` for the start.

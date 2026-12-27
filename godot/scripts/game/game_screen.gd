@@ -41,6 +41,7 @@ func open(game_id: String) -> void:
 	Supabase.realtime.broadcast_received.connect(queue_event)
 	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
+	Supabase.realtime.disconnected.connect(_on_disconnected)
 
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
 	if game.error != null:
@@ -128,6 +129,12 @@ func open(game_id: String) -> void:
 ## This method has no effect.
 func close() -> void:
 	pass
+
+
+func _on_disconnected() -> void:
+	UI.show_loading()
+	await Supabase.realtime.subscribed
+	UI.hide_loading()
 
 
 func _roll_dice() -> void:
