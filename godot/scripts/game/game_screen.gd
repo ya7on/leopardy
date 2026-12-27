@@ -21,18 +21,22 @@ const MAX_USER_IDS_PER_REQUEST := 100
 @export var seconds_per_step := 0.3
 
 var _my_player_id: String
+var _is_loading := false
+var _pending_events: Array[Callable] = []
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
 
 # gdlint: disable=max-returns
 ## After the Realtime subscription starts, the screen requests the data for the selected game.
-## The screen uses [code]GameState.player_updated[/code] to make one pawn for each player.
+## The screen applies the events in the queue before it makes the pawns.
 ## If there is a request error or the player for this user is missing, the client shows an alert.
 ## Then the process stops with status 1.
 func open(game_id: String) -> void:
 	UI.show_loading()
 	_my_player_id = ""
+	_is_loading = true
+	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
 
@@ -93,18 +97,24 @@ func open(game_id: String) -> void:
 
 	GameState.update_game(Game.new(game.data.game))
 	GameState.update_board(Board.new(board.data.board))
-	_build_board(GameState.board)
-
-	GameState.player_updated.connect(_on_player_updated)
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
+
+	for pending_event in _pending_events:
+		pending_event.call()
+	_pending_events.clear()
+	_is_loading = false
+
+	_build_board(GameState.board)
+	for player: Player in GameState.players.values():
+		_create_pawn(player)
+	GameState.player_updated.connect(_on_player_updated)
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
 	_update_turn_ui(player_id)
 	_pawn_followers[player_id].camera.make_current()
 	GameState.game_updated.connect(_on_game_updated)
 
-	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 	game_ui.visible = (
 		not GameState.game.started_at.is_empty() and GameState.game.finished_at.is_empty()
 	)
@@ -150,6 +160,13 @@ func _build_board(board: Board) -> void:
 
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
+	if _is_loading:
+		_pending_events.append(_apply_event.bind(event, payload))
+		return
+	_apply_event(event, payload)
+
+
+func _apply_event(event: String, payload: Dictionary) -> void:
 	match event:
 		"player.created":
 			if payload.player.id not in GameState.players:

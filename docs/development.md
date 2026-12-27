@@ -108,6 +108,21 @@ Use two local clients with different accounts and the [game API](game/api.md#edg
    Make sure that each client shows the pawn of the other player at the start.
    Only the other player can use **Roll the die** on turn 1.
 
+#### Manual test for events during board load
+
+Use the two local clients and the local API from the [game start test](#manual-game-start-test).
+For the creator, use a temporary copy of the client.
+
+1. In the copy, insert `await get_tree().create_timer(30.0).timeout` immediately before `GameState.clear()` in [GameScreen.open()](../godot/scripts/game/game_screen.gd).
+2. Create a game and open it as the creator.
+3. During the 30-second interval, join the game on the other client.
+4. Before the interval ends, call `start-game`, then `roll-dice`, as the creator.
+5. When the board opens, make sure that the creator sees both pawns and **Another player's turn**.
+   The creator's pawn is at its new position without a walk animation.
+   The camera shows the other player.
+6. On the other client, press **Roll the die**.
+   Make sure that both clients show the pawn movement and the change to the creator's camera.
+
 ### Documentation
 
 Compare descriptions and commands with their sources.
