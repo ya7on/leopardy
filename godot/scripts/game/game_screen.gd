@@ -184,6 +184,8 @@ func _set_turn_buttons_disabled(disabled: bool) -> void:
 func _on_game_updated(previous: Game, current: Game) -> void:
 	var player_id := _turn_player_id(current.turn_number)
 	_update_turn_ui(player_id)
+	if previous.started_at.is_empty() and not current.started_at.is_empty():
+		game_ui.visible = current.finished_at.is_empty()
 	if previous.turn_number != current.turn_number:
 		var camera := _pawn_followers[player_id].camera
 		_queue_animation(CameraUtils.transition_to.bind(camera))
