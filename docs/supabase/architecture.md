@@ -22,7 +22,7 @@ The Auth response, the initial access token and `auth.identities.identity_data` 
 
 A verified session is necessary for game requests. No application role or permission is necessary.
 
-The [role seed](../../supabase/seeds/rbac.sql) gives the `admin` role two permissions in `private.role_permissions`.
+The [role seed](../../supabase/seeds/shared/rbac.sql) gives the `admin` role two permissions in `private.role_permissions`.
 The `board.manage` permission is for changes to boards. The `item.manage` permission is for changes to the item catalog.
 The API has no functions for these changes.
 

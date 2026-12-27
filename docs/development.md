@@ -17,7 +17,7 @@ For this procedure, use a client without a saved refresh token or with a session
 5. If the sign-in form opens, sign in with `admin@example.test` and the password `pass`.
 6. In **My games**, open **Тестовая игра**. The screen shows the board and your pawn.
 
-The [local account seed](../supabase/seeds/local-users.sql) runs independently of the [shared seeds](../supabase/config.toml).
+The [local account seed](../supabase/seeds/local-users.sql) runs independently of the [shared seeds](../supabase/seeds/shared/).
 It gives the `admin` role to `admin@example.test` if the account does not have this role.
 When you run the seed again, it does not change the credentials, player progress or game state.
 A completed game does not start again.
@@ -160,14 +160,21 @@ If the artifact is expired, run the full workflow again.
 
 ### Deploy Supabase
 
+Put each new shared seed in a new SQL file in [`supabase/seeds/shared/`](../supabase/seeds/shared/).
+Local Supabase and the production project use the same files.
+Supabase uses the file path to identify each seed. A change to the contents alone does not run the SQL again.
+Keep the [local account seed](../supabase/seeds/local-users.sql) outside this directory.
+
 1. In the [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), set the working directory to the repository root.
-2. Enable production deployment from `main`.
-3. Examine the migrations and Edge Functions in the target project.
-4. Enable email sign-in.
-5. Create each account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
+2. Compare `remotes.production.project_id` in [config.toml](../supabase/config.toml) with the ID of the target project.
+3. Before deployment, examine the Auth settings with `npx --yes supabase@3.6.0 config diff --remote=cethcquprdncalknenlz`.
+4. Enable production deployment from `main`.
+5. Examine the migrations, shared seeds and Edge Functions in the target project.
+6. For email accounts, enable email sign-in.
+7. Create each email account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
    For `POST /auth/v1/signup`, include `"data": {"display_name": "Leo"}` in the request body.
-6. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
-   If a permission is missing, run the [role seed](../supabase/seeds/rbac.sql) in the target database.
+8. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
+   If a permission is missing, run the [role seed](../supabase/seeds/shared/rbac.sql) in the target database.
 
 The role seed does not give the `admin` role to a user.
 
