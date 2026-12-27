@@ -4,6 +4,8 @@ extends Node
 
 ## The client emits this signal each time the server accepts a join, also after reconnection.
 signal subscribed(topic: String)
+## After a subscription, the client emits this signal when it starts to reconnect.
+signal disconnected
 ## The client emits this signal when it receives a broadcast with a string event name
 ## and a dictionary payload. The signal gives the topic, event name and data.
 signal broadcast_received(topic: String, event: String, payload: Dictionary)
@@ -15,6 +17,7 @@ var _url: String
 var _topics: Array[String]
 var _socket: WebSocketPeer
 var _connecting := false
+var _subscribed := false
 var _pending: Array[String] = []
 var _retry_at := 0
 var _heartbeat_at := 0
@@ -78,6 +81,7 @@ func start(topics: Array[String]) -> void:
 ## The client closes the socket and cancels the next scheduled connection.
 func stop() -> void:
 	set_process(false)
+	_subscribed = false
 	if _socket:
 		_socket.close()
 		_socket = null
@@ -95,9 +99,12 @@ func _connect_socket() -> void:
 
 func _retry(reason: String) -> void:
 	print("[Realtime] ", reason, ". Reconnecting in 5 seconds")
+	var was_subscribed := _subscribed
 	stop()
 	_retry_at = Time.get_ticks_msec() + RETRY_MS
 	set_process(true)
+	if was_subscribed:
+		disconnected.emit()
 
 
 func _join_topics() -> void:
@@ -147,6 +154,7 @@ func _receive(packet: String) -> void:
 			if topic != "phoenix":
 				var channel: String = topic.trim_prefix("realtime:")
 				print("[Realtime] Subscribed ", channel)
+				_subscribed = true
 				subscribed.emit(channel)
 		"broadcast":
 			var name: Variant = payload.get("event")
