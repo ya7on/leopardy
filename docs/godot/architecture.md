@@ -1,6 +1,6 @@
 # Godot client
 
-After sign-in, the client requests the list of games for the user.
+After sign-in, the client requests the games of the user and the available boards.
 When the user selects a game, the client subscribes to [Realtime](../../godot/scripts/supabase/realtime.gd).
 Then the client gets the game, players, users, board, catalog and inventory.
 The data can change between requests.
@@ -25,11 +25,20 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    If the list is empty, the screen shows a message.
    If there is a request error, the user can try again.
 
-   The user can select a card or enter a join code above the list.
+   The screen also calls [`list-boards`](../game/api.md#edge-functions) and selects the first board in the list.
+   If the list is empty or the request returns an error, the user cannot select a board or press **Create**.
+   The **Create** button sends the selected board ID to `create-game`.
+   If the user supplies a game name, the request includes the name.
+   If the request returns an error, the screen keeps the name and the selected board.
+
+   The user can also select a card or enter a join code above the list.
    For a join code, the **Join** button and the **Enter** key send the same [`join-game`](../game/api.md#edge-functions) request.
    If the request returns an error, the screen shows a message.
-   When the user selects a card or `join-game` returns a game, the screen emits `game_selected` with the game ID.
-3. [GameScreen](../../godot/scripts/game/game_screen.gd) starts a subscription to `game:<gameId>` and waits for `subscribed`.
+   When the user selects a card, the screen emits `game_selected` with the game ID.
+   The screen emits the same signal when `create-game` or `join-game` returns a game.
+3. [GameScreen](../../godot/scripts/game/game_screen.gd) connects a temporary listener to `broadcast_received`.
+   It starts a subscription to `game:<gameId>` and waits for `subscribed`.
+   While the screen loads the game data, the listener puts the events in a FIFO queue in `open()`.
    If the server rejects the subscription, the spinner stays on the screen.
    After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.
    The screen uses the Auth user ID in the session to identify the player in the response from `list-players`.
@@ -39,8 +48,10 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It calls `get-board` with the board ID from `get-game`.
    It calls `list-items` for the catalog, then `list-my-inventory` with the game ID.
    After the client gets all responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
-   It loads the new data into the autoload and makes the field.
-   Then it connects to `broadcast_received`. The screen ignores earlier events.
+   It loads the data from the responses into the autoload.
+   It disconnects the temporary listener and uses the events in the queue to update `GameState`.
+   Then it connects `_on_broadcast_received()` to `broadcast_received` for subsequent events.
+   The screen makes the field and selects the camera and turn controls from this state.
    After a network failure, the client does not get the players again.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
@@ -155,8 +166,8 @@ This method keeps the new user data and emits `user_updated(previous, current)`.
 If the server gives no data for this ID, `GameState.users.get(player.user_id)` returns `null`.
 The player stays in the game.
 
-Before `GameScreen` loads the players into `GameState`, it connects `_on_player_updated()` to `GameState.player_updated`.
-For each new player ID, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
+For each player in `GameState.players`, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
+Then it connects `_on_player_updated()` to `GameState.player_updated` to make or move pawns for subsequent events.
 Pawns at the same position have the same location on the board.
 
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
@@ -172,7 +183,7 @@ Each pawn starts with the `idle` animation.
 
 When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()` with the player from the event.
 This method keeps the new player data and emits `player_updated`.
-If the position changes, `GameScreen` puts the pawn movement in a FIFO queue for all players.
+If the position changes after the board opens, `GameScreen` puts the pawn movement in a FIFO queue for all players.
 At the start of each movement, `GameScreen` calls `Pawn.walk()`.
 It uses a `Tween` to move the pawn along the curve.
 When the `Tween` stops, `GameScreen` calls `Pawn.idle()`.
@@ -192,7 +203,7 @@ When all pawns are on the board, `GameScreen` makes the selected camera active i
 
 When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
 This method keeps the new game data and emits `game_updated`.
-If the turn number changes, `GameScreen` selects the camera for that turn immediately.
+If the turn number changes after the board opens, `GameScreen` selects the camera for that turn immediately.
 It puts the call to `CameraUtils.transition_to()` with that camera in the queue for pawn movements.
 If the camera is active when the call starts, the method completes immediately.
 
