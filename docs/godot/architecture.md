@@ -88,7 +88,7 @@ When the user selects a copy, `InventoryView` emits `item_selected` with the cop
 For `targetMode = other_player`, `InventoryPopup` keeps this ID and hides `InventoryView`.
 It shows [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn) in the same frame. The window stays in the queue.
 
-`PlayerSelectionView` shows the other players in the sequence from `list-players`.
+`PlayerSelectionView` shows the other players in the sequence from `GameState.players`.
 For each player with a user in `GameState.users`, it shows `display_name`.
 If the name is missing, it shows **Player** and the number.
 The first player in the game has number 1.
@@ -159,6 +159,9 @@ Before `GameScreen` loads the players into `GameState`, it connects `_on_player_
 For each new player ID, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
 Pawns at the same position have the same location on the board.
 
+When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
+For a new ID, it calls `GameState.upsert_player()` without a request for the display name.
+
 The `PathFollow3D` node turns the pawn on the Y axis along the curve.
 `RemoteTransform3D` sets only the global position of `CameraAnchor`.
 With `top_level` set to `true`, `CameraAnchor` does not turn with the pawn.
@@ -180,7 +183,8 @@ The [asset guide](assets.md) gives the models and colors.
 
 ## Camera for each turn
 
-`GameState.players` keeps the player IDs in the sequence from `list-players`.
+At load time, `GameState.players` keeps the player IDs in the sequence from `list-players`.
+Then it adds new IDs in the sequence of the `player.created` events.
 For each [turn](../game/rules.md#turns-and-movement), `GameScreen` selects the player ID at index `turnNumber % players.length`.
 It uses this ID to get the camera from `_pawn_followers`.
 It also uses this index before the start and after the last roll.

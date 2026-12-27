@@ -151,6 +151,9 @@ func _build_board(board: Board) -> void:
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
 	match event:
+		"player.created":
+			if payload.player.id not in GameState.players:
+				GameState.upsert_player(Player.new(payload.player))
 		"player.updated":
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":

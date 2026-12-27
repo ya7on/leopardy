@@ -97,12 +97,16 @@ For the guest sign-in test, use a local client with no saved refresh token.
 Use two local clients with different accounts and the [game API](game/api.md#edge-functions) on local Supabase.
 
 1. With `admin@example.test`, use `create-game` with the `boardId` of **Тестовая игра** from `list-games`.
-2. Use `join-game` with the other account and the join code from `create-game`.
-3. Open the new game on each client. Wait until each client shows the board.
+2. Open the new game as the creator. Wait until the client shows the board.
+3. On the other client, enter the join code from `create-game` and press **Join**.
+   Wait until this client shows the board.
    The clients do not show the turn label or the game buttons.
 4. With `admin@example.test`, send the game ID from `create-game` to `start-game`.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
    Only the game creator can use **Roll the die** and **Inventory** on turn 0.
+6. As the creator, press **Roll the die**.
+   Make sure that each client shows the pawn of the other player at the start.
+   Only the other player can use **Roll the die** on turn 1.
 
 ### Documentation
 
