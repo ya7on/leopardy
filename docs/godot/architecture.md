@@ -55,8 +55,10 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    After a network failure, the client does not get the players again.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
-When `GameScreen` opens, it shows `GameUI` only if the [game is active](../game/rules.md).
-If the screen is open before the start, it shows `GameUI` when it receives `game.updated` for the start.
+When `GameScreen` opens, it shows `GameUI` only if `finishedAt` is `null`.
+Before the [start](../game/rules.md), the screen compares `Game.createdBy` with the Auth user ID in the session.
+Only the creator sees **Start game**. Other players see **Waiting for the game to start**.
+When the screen receives `game.updated` for the start, it shows the turn label and the game buttons for all players.
 The turn number stays at 0.
 
 Only the current player can use the **Roll the die** and **Inventory** buttons.
@@ -114,7 +116,8 @@ Then the window closes. If the request returns an error, the client shows a loca
 The two views use the same **Close** button. It closes the window without a request.
 When `InventoryPopup` receives `inventory_item_updated`, it calls `InventoryView.refresh()` to show the current inventory.
 
-When `RollButton` emits `pressed`, the screen calls `UI.show_loading()` and sends a `roll-dice` request with the game ID.
+When `StartButton` or `RollButton` emits `pressed`, the screen calls `UI.show_loading()`.
+It sends a `start-game` or `roll-dice` request with the game ID.
 When the request completes, the screen calls `UI.hide_loading()`.
 If the request returns an error, the screen shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.

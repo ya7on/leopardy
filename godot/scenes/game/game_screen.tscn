@@ -30,13 +30,15 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "turn_label", "roll_button", "inventory_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "start_button", "turn_label", "turn_buttons", "roll_button", "inventory_button")]
 script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
 game_ui = NodePath("GameUI")
+start_button = NodePath("GameUI/StartButton")
 turn_label = NodePath("GameUI/TurnLabel")
+turn_buttons = NodePath("GameUI/TurnButtons")
 roll_button = NodePath("GameUI/TurnButtons/RollButton")
 inventory_button = NodePath("GameUI/TurnButtons/InventoryButton")
 
@@ -82,6 +84,16 @@ loop = false
 [node name="GameUI" type="CanvasLayer" parent="."]
 visible = false
 
+[node name="StartButton" type="Button" parent="GameUI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 24.0
+offset_bottom = 24.0
+grow_horizontal = 2
+mouse_default_cursor_shape = 2
+text = "GAME_START"
+
 [node name="TurnLabel" type="Label" parent="GameUI"]
 anchors_preset = 5
 anchor_left = 0.5
@@ -122,6 +134,7 @@ mouse_default_cursor_shape = 2
 text = "GAME_SHOP"
 
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
-[connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_roll_dice"]
+[connection signal="pressed" from="GameUI/StartButton" to="." method="_send_game_request" binds=["start-game", "GAME_START_FAILED"]]
+[connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_send_game_request" binds=["roll-dice", "GAME_ROLL_FAILED"]]
 [connection signal="pressed" from="GameUI/TurnButtons/InventoryButton" to="." method="_open_inventory"]
 [connection signal="pressed" from="GameUI/TurnButtons/ShopButton" to="." method="_open_shop"]

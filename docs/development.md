@@ -16,7 +16,7 @@ It runs the two tools with `npx`.
    Press **Sign in as guest**.
 6. In **My games**, select **Default board**.
 7. Press **Create**. The screen shows the board and your pawn.
-   To start the game, use [`start-game`](game/api.md#edge-functions) as the creator.
+8. Press **Start game**.
 
 For anonymous sign-in with local Supabase Auth, only a display name is necessary.
 For `POST /auth/v1/signup`, send `{"data": {"display_name": "Leo"}}` without an email address or a password.
@@ -97,11 +97,11 @@ Use two local clients with different accounts and the [game API](game/api.md#edg
 
 1. On the first client, select **Default board** in **My games**.
 2. Press **Create**. Wait until the client shows the board.
-3. As the creator, get `joinCode` and `id` for the new game from `list-games`.
+3. As the creator, get `joinCode` for the new game from `list-games`.
    On the other client, enter the join code and press **Join**.
    Wait until this client shows the board.
-   The clients do not show the turn label or the game buttons.
-4. As the creator, send the game ID to `start-game` in `gameId`.
+   Only the creator sees **Start game**. The other player sees **Waiting for the game to start**.
+4. As the creator, press **Start game**.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
    Only the game creator can use **Roll the die** and **Inventory** on turn 0.
 6. As the creator, press **Roll the die**.
