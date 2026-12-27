@@ -29,9 +29,9 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    For a join code, the **Join** button and the **Enter** key send the same [`join-game`](../game/api.md#edge-functions) request.
    If the request returns an error, the screen shows a message.
    When the user selects a card or `join-game` returns a game, the screen emits `game_selected` with the game ID.
-3. [GameScreen](../../godot/scripts/game/game_screen.gd) connects to `broadcast_received`.
+3. [GameScreen](../../godot/scripts/game/game_screen.gd) connects a temporary listener to `broadcast_received`.
    It starts a subscription to `game:<gameId>` and waits for `subscribed`.
-   While the screen loads the game data, it puts the events in a FIFO queue.
+   While the screen loads the game data, the listener puts the events in a FIFO queue in `open()`.
    If the server rejects the subscription, the spinner stays on the screen.
    After the server accepts the subscription, the screen calls `get-game`, then `list-players`, with the game ID.
    The screen uses the Auth user ID in the session to identify the player in the response from `list-players`.
@@ -42,9 +42,9 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It calls `list-items` for the catalog, then `list-my-inventory` with the game ID.
    After the client gets all responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the data from the responses into the autoload.
-   Then it uses the events in the queue to update `GameState` and clears the queue.
+   It disconnects the temporary listener and uses the events in the queue to update `GameState`.
+   Then it connects `_on_broadcast_received()` to `broadcast_received` for subsequent events.
    The screen makes the field and selects the camera and turn controls from this state.
-   It uses each subsequent event to update `GameState` immediately.
    After a network failure, the client does not get the players again.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 

@@ -21,8 +21,6 @@ const MAX_USER_IDS_PER_REQUEST := 100
 @export var seconds_per_step := 0.3
 
 var _my_player_id: String
-var _is_loading := false
-var _pending_events: Array[Callable] = []
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
 
@@ -35,8 +33,12 @@ var _animations: Array[Callable] = []
 func open(game_id: String) -> void:
 	UI.show_loading()
 	_my_player_id = ""
-	_is_loading = true
-	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
+
+	var pending_events: Array[Callable] = []
+	var queue_event := func(topic: String, event: String, payload: Dictionary) -> void:
+		pending_events.append(_on_broadcast_received.bind(topic, event, payload))
+
+	Supabase.realtime.broadcast_received.connect(queue_event)
 	Supabase.realtime.start(["game:" + game_id])
 	await Supabase.realtime.subscribed
 
@@ -100,10 +102,10 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
-	for pending_event in _pending_events:
+	Supabase.realtime.broadcast_received.disconnect(queue_event)
+	for pending_event in pending_events:
 		pending_event.call()
-	_pending_events.clear()
-	_is_loading = false
+	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
 
 	_build_board(GameState.board)
 	for player: Player in GameState.players.values():
@@ -160,13 +162,6 @@ func _build_board(board: Board) -> void:
 
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
-	if _is_loading:
-		_pending_events.append(_apply_event.bind(event, payload))
-		return
-	_apply_event(event, payload)
-
-
-func _apply_event(event: String, payload: Dictionary) -> void:
 	match event:
 		"player.created":
 			if payload.player.id not in GameState.players:
