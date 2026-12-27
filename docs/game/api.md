@@ -1,6 +1,6 @@
 # Game API
 
-Godot calls `list-games` on the [games screen](../../godot/scripts/games/games_screen.gd).
+Godot calls `list-games` and `list-boards` on the [games screen](../../godot/scripts/games/games_screen.gd).
 When a player opens a [game](../../godot/scripts/game/game_screen.gd), Godot calls `get-game`, then `list-players`, then `get-board`.
 The [Godot board model](../../godot/scripts/models/board.gd) reads the `board` object from the response to `get-board`.
 Only the API gives access to rolls, purchases and inventory.
@@ -29,6 +29,7 @@ For equal values, the next key gives the sequence.
 | `get-me` | None | `{ id, roles, permissions }` | Auth user ID and two sorted lists of strings without duplicates |
 | `list-users-by-ids` | `userIds` | `{ users: User[] }` | Sort keys are account creation time (`ASC`), then user ID (`ASC`) |
 | `list-games` | None | `{ games: Game[] }` | Games of the caller. Sort keys are creation time (`DESC`), then game ID (`ASC`) |
+| `list-boards` | None | `{ boards: Board[] }` | All boards. Sort keys are `name ASC`, then `id ASC` |
 | `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
 | `join-game` | `kind`, `code` | `{ game: Game }` | Game with the specified join code |
 | `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` |

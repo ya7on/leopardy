@@ -35,3 +35,12 @@ export async function get(db: QueryExecutor, { boardId }: GetInput): Promise<Boa
   if (!rows[0]) throw new NotFoundError('Board not found')
   return rows[0]
 }
+
+export async function list(db: QueryExecutor): Promise<BoardRow[]> {
+  const { rows } = await db.query<BoardRow>(`
+    SELECT *
+    FROM public.boards
+    ORDER BY name ASC, id ASC
+  `)
+  return rows
+}

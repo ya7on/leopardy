@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/games/games_screen.gd" id="1_games"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 
-[node name="GamesScreen" type="Control" node_paths=PackedStringArray("code_input", "message_label", "retry_button", "scroll", "cards")]
+[node name="GamesScreen" type="Control" node_paths=PackedStringArray("name_input", "board_picker", "create_button", "code_input", "message_label", "retry_button", "scroll", "cards")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -11,6 +11,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_games")
 game_card_scene = ExtResource("2_card")
+name_input = NodePath("Shadow/Mask/Frame/List/Name")
+board_picker = NodePath("Shadow/Mask/Frame/List/Create/Board")
+create_button = NodePath("Shadow/Mask/Frame/List/Create/CreateButton")
 code_input = NodePath("Shadow/Mask/Frame/List/Join/Code")
 message_label = NodePath("Shadow/Mask/Frame/List/Message")
 retry_button = NodePath("Shadow/Mask/Frame/List/Retry")
@@ -26,7 +29,7 @@ mouse_filter = 2
 theme_type_variation = &"Cardboard"
 
 [node name="Shadow" type="PanelContainer" parent="."]
-custom_maximum_size = Vector2(560, 556)
+custom_maximum_size = Vector2(560, 672)
 propagate_maximum_size = false
 layout_mode = 1
 anchors_preset = 15
@@ -64,6 +67,34 @@ anchor_bottom = 1.0
 offset_top = -9.0
 offset_bottom = -7.0
 
+[node name="CreateTitle" type="Label" parent="Shadow/Mask/Frame/List"]
+layout_mode = 2
+text = "GAMES_CREATE_TITLE"
+
+[node name="Name" type="LineEdit" parent="Shadow/Mask/Frame/List"]
+layout_mode = 2
+placeholder_text = "GAMES_NAME"
+max_length = 64
+
+[node name="Create" type="HBoxContainer" parent="Shadow/Mask/Frame/List"]
+layout_mode = 2
+
+[node name="Board" type="OptionButton" parent="Shadow/Mask/Frame/List/Create"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+clip_text = true
+fit_to_longest_item = false
+
+[node name="CreateButton" type="Button" parent="Shadow/Mask/Frame/List/Create"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "GAMES_CREATE"
+
+[node name="CreateSeparator" type="HSeparator" parent="Shadow/Mask/Frame/List"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+
 [node name="Join" type="HBoxContainer" parent="Shadow/Mask/Frame/List"]
 layout_mode = 2
 
@@ -76,6 +107,10 @@ placeholder_text = "GAMES_JOIN_CODE"
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "GAMES_JOIN"
+
+[node name="JoinSeparator" type="HSeparator" parent="Shadow/Mask/Frame/List"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
 
 [node name="Message" type="Label" parent="Shadow/Mask/Frame/List"]
 visible = false
@@ -106,6 +141,7 @@ size_flags_horizontal = 3
 [node name="Cards" type="VBoxContainer" parent="Shadow/Mask/Frame/List/Scroll/Inset"]
 layout_mode = 2
 
+[connection signal="pressed" from="Shadow/Mask/Frame/List/Create/CreateButton" to="." method="_create_game"]
 [connection signal="text_submitted" from="Shadow/Mask/Frame/List/Join/Code" to="." method="_join_game" unbinds=1]
 [connection signal="pressed" from="Shadow/Mask/Frame/List/Join/JoinButton" to="." method="_join_game"]
 [connection signal="pressed" from="Shadow/Mask/Frame/List/Retry" to="." method="_load_games"]

@@ -12,6 +12,13 @@ AUTH_INVALID,Неверная почта или пароль.,Incorrect email or
 AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign-in failed. Try again.
 SUPABASE_INVALID_URL,Игра не запустится. Проверьте протокол в адресе сервера Supabase.,The game cannot start. Check the protocol in the Supabase server URL.
 GAMES_TITLE,Мои игры,My games
+GAMES_CREATE_TITLE,Создать игру,Create a game
+GAMES_NAME,Название игры,Game name
+GAMES_CREATE,Создать,Create
+GAMES_BOARDS_EMPTY,Нет доступных досок,No boards available
+GAMES_BOARDS_FAILED,Доски недоступны,Could not load boards
+GAMES_NAME_INVALID,"В названии можно использовать только русские и английские буквы, цифры и пробелы.","Use only Russian and English letters, digits and spaces in the game name."
+GAMES_CREATE_FAILED,Не удалось создать игру. Попробуйте ещё раз.,Could not create the game. Try again.
 GAMES_JOIN_CODE,Код входа,Join code
 GAMES_JOIN,Войти,Join
 GAMES_CODE_INVALID,Неверный код входа. Проверьте код и попробуйте ещё раз.,Invalid join code. Check the code and try again.
