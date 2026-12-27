@@ -7,22 +7,18 @@ Use Godot 4.8, Docker, Node.js 24 and Make.
 The [Makefile](../Makefile) gives the versions of the Supabase CLI and Deno.
 It runs the two tools with `npx`.
 
-For this procedure, use a client without a saved refresh token or with a session for `admin@example.test`.
-
 1. Start Docker.
 2. From the repository root, run `make start`.
-   This command starts local Supabase and applies pending migrations and seeds.
+   This command starts local Supabase and applies pending migrations and [seeds](../supabase/seeds/).
 3. Open [project.godot](../godot/project.godot) in Godot.
 4. Press F5.
-5. If the sign-in form opens, sign in with `admin@example.test` and the password `pass`.
-6. In **My games**, open **Тестовая игра**. The screen shows the board and your pawn.
+5. If the sign-in form opens, enter a [display name](supabase/architecture.md#user-metadata).
+   Press **Sign in as guest**.
+6. In **My games**, select **Default board**.
+7. Press **Create**. The screen shows the board and your pawn.
+   To start the game, use [`start-game`](game/api.md#edge-functions) as the creator.
 
-The [local account seed](../supabase/seeds/local-users.sql) runs independently of the [shared seeds](../supabase/config.toml).
-It gives the `admin` role to `admin@example.test` if the account does not have this role.
-When you run the seed again, it does not change the credentials, player progress or game state.
-A completed game does not start again.
-
-For anonymous sign-in with local Supabase Auth, only a [display name](supabase/architecture.md#user-metadata) is necessary.
+For anonymous sign-in with local Supabase Auth, only a display name is necessary.
 For `POST /auth/v1/signup`, send `{"data": {"display_name": "Leo"}}` without an email address or a password.
 
 After a change to `auth.enable_anonymous_sign_ins` in [config.toml](../supabase/config.toml), run `npx --yes supabase@3.6.0 stop`.
@@ -78,12 +74,15 @@ godot --headless --path godot --export-release HTML5
 For this test, use a local client with no saved refresh token.
 Make sure that local Supabase is in operation.
 
+For the password test, create a local email account with `POST /auth/v1/signup`.
+Include `email`, `password` and `"data": {"display_name": "Leo"}` in the request body.
+
 1. For the Russian UI, run `godot --path godot --language ru`.
    For the English UI, run `godot --path godot --language en`.
-2. Enter `admin@example.test` in the email field.
+2. Enter the email address of the local account.
 3. Try an incorrect password. The client shows a recoverable error.
 4. Close the error message.
-5. Sign in with the password `pass`. The client shows the list of games.
+5. Sign in with the correct password. The client shows the list of games.
 
 For the guest sign-in test, use a local client with no saved refresh token.
 
@@ -96,12 +95,13 @@ For the guest sign-in test, use a local client with no saved refresh token.
 
 Use two local clients with different accounts and the [game API](game/api.md#edge-functions) on local Supabase.
 
-1. With `admin@example.test`, use `create-game` with the `boardId` of **Тестовая игра** from `list-games`.
-2. Open the new game as the creator. Wait until the client shows the board.
-3. On the other client, enter the join code from `create-game` and press **Join**.
+1. On the first client, select **Default board** in **My games**.
+2. Press **Create**. Wait until the client shows the board.
+3. As the creator, get `joinCode` and `id` for the new game from `list-games`.
+   On the other client, enter the join code and press **Join**.
    Wait until this client shows the board.
    The clients do not show the turn label or the game buttons.
-4. With `admin@example.test`, send the game ID from `create-game` to `start-game`.
+4. As the creator, send the game ID to `start-game` in `gameId`.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
    Only the game creator can use **Roll the die** and **Inventory** on turn 0.
 6. As the creator, press **Roll the die**.
@@ -175,13 +175,19 @@ If the artifact is expired, run the full workflow again.
 
 ### Deploy Supabase
 
+Put each new seed in a new SQL file in [`supabase/seeds/`](../supabase/seeds/).
+Local Supabase and the production project use the same files.
+Supabase uses the file path to identify each seed. A change to the contents alone does not run the SQL again.
+
 1. In the [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), set the working directory to the repository root.
-2. Enable production deployment from `main`.
-3. Examine the migrations and Edge Functions in the target project.
-4. Enable email sign-in.
-5. Create each account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
+2. Compare `remotes.production.project_id` in [config.toml](../supabase/config.toml) with the ID of the target project.
+3. Before deployment, examine the Auth settings with `npx --yes supabase@3.6.0 config diff --remote=cethcquprdncalknenlz`.
+4. Enable production deployment from `main`.
+5. Examine the migrations, seeds and Edge Functions in the target project.
+6. For email accounts, enable email sign-in.
+7. Create each email account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
    For `POST /auth/v1/signup`, include `"data": {"display_name": "Leo"}` in the request body.
-6. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
+8. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
    If a permission is missing, run the [role seed](../supabase/seeds/rbac.sql) in the target database.
 
 The role seed does not give the `admin` role to a user.
