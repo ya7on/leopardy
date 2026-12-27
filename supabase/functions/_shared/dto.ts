@@ -1,4 +1,4 @@
-import type { BoardRow, BoardSummaryRow, CurvePoint, Tile } from './repo/boards.ts'
+import type { BoardRow, CurvePoint, Tile } from './repo/boards.ts'
 import type { GameRow } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { ItemKind, ItemRow, TargetMode } from './repo/items.ts'
@@ -19,12 +19,6 @@ export function toBoard(board: BoardRow): Board {
     tiles: board.tiles,
     curve: board.curve,
   }
-}
-
-export type BoardSummary = Pick<Board, 'id' | 'name'>
-
-export function toBoardSummary(board: BoardSummaryRow): BoardSummary {
-  return { id: board.id, name: board.name }
 }
 
 export type Game = {
