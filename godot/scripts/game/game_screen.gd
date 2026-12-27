@@ -12,7 +12,9 @@ const MAX_USER_IDS_PER_REQUEST := 100
 
 @export_category("UI")
 @export var game_ui: CanvasLayer
+@export var start_button: Button
 @export var turn_label: Label
+@export var turn_buttons: VBoxContainer
 @export var roll_button: Button
 @export var inventory_button: Button
 
@@ -117,9 +119,7 @@ func open(game_id: String) -> void:
 	_pawn_followers[player_id].camera.make_current()
 	GameState.game_updated.connect(_on_game_updated)
 
-	game_ui.visible = (
-		not GameState.game.started_at.is_empty() and GameState.game.finished_at.is_empty()
-	)
+	game_ui.visible = GameState.game.finished_at.is_empty()
 	UI.hide_loading()
 	show()
 
@@ -130,12 +130,12 @@ func close() -> void:
 	pass
 
 
-func _roll_dice() -> void:
+func _send_game_request(function_name: String, error_message: String) -> void:
 	UI.show_loading()
-	var result := await Supabase.functions.invoke("roll-dice", {"gameId": GameState.game.id})
+	var result := await Supabase.functions.invoke(function_name, {"gameId": GameState.game.id})
 	UI.hide_loading()
 	if result.error != null:
-		UI.show_error("GAME_ROLL_FAILED")
+		UI.show_error(error_message)
 
 
 func _open_inventory() -> void:
@@ -184,6 +184,14 @@ func _turn_player_id(turn_number: int) -> String:
 
 
 func _update_turn_ui(player_id: String) -> void:
+	var waiting := GameState.game.started_at.is_empty()
+	start_button.visible = waiting and GameState.game.created_by == Supabase.auth.session.user.id
+	turn_buttons.visible = not waiting
+	if waiting:
+		turn_label.visible = not start_button.visible
+		turn_label.text = "GAME_WAITING"
+		return
+
 	var is_my_turn := player_id == _my_player_id
 	var finished := not GameState.game.finished_at.is_empty()
 	turn_label.visible = not finished
@@ -199,8 +207,6 @@ func _set_turn_buttons_disabled(disabled: bool) -> void:
 func _on_game_updated(previous: Game, current: Game) -> void:
 	var player_id := _turn_player_id(current.turn_number)
 	_update_turn_ui(player_id)
-	if previous.started_at.is_empty() and not current.started_at.is_empty():
-		game_ui.visible = current.finished_at.is_empty()
 	if previous.turn_number != current.turn_number:
 		var camera := _pawn_followers[player_id].camera
 		_queue_animation(CameraUtils.transition_to.bind(camera))
