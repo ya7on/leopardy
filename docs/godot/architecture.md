@@ -56,9 +56,11 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 When `GameScreen` opens, it shows `GameUI` only if `finishedAt` is `null`.
-Before the [start](../game/rules.md), the screen compares `Game.createdBy` with the Auth user ID in the session.
+Before the [start](../game/rules.md), all players see the same [join code](../game/api.md#edge-functions) from `Game.joinCode`.
+The screen compares `Game.createdBy` with the Auth user ID in the session.
 Only the creator sees **Start game**. Other players see **Waiting for the game to start**.
-When the screen receives `game.updated` for the start, it shows the turn label and the game buttons for all players.
+When the screen receives `game.updated` for the start, it hides the join code.
+It shows the turn label and the game buttons for all players.
 The turn number stays at 0.
 
 Only the current player can use the **Roll the die** and **Inventory** buttons.
