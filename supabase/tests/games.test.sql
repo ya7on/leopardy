@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(27);
+SELECT plan(30);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -7,6 +7,7 @@ SELECT col_has_default('public', 'inventory', 'id', 'Inventory IDs are generated
 SELECT fk_ok('public', 'inventory', 'player_id', 'public', 'players', 'id');
 SELECT fk_ok('public', 'inventory', 'item_id', 'public', 'items', 'id');
 SELECT col_not_null('public', 'inventory', 'item_id', 'An inventory entry requires a catalog item');
+SELECT fk_ok('public', 'games', 'winner_id', 'public', 'players', 'id');
 
 INSERT INTO public.boards (id, name, tiles, curve)
 VALUES ('40000000-0000-4000-a000-000000000001', 'Shared board', '[{"kind":"bonus"}]', '[
@@ -66,6 +67,10 @@ SELECT is(
   (SELECT turn_number FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
   0, 'A new game starts with zero completed turns'
 );
+SELECT is(
+  (SELECT winner_id FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
+  NULL::UUID, 'A new game has no winner'
+);
 SELECT lives_ok($$UPDATE public.games SET name = 'Я' WHERE id = '10000000-0000-4000-a000-000000000001'$$,
   'A game name can have one character');
 SELECT lives_ok($$
@@ -85,6 +90,10 @@ INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
 
+SELECT lives_ok($$
+  UPDATE public.games SET winner_id = '20000000-0000-4000-a000-000000000001', finished_at = NOW(), updated_at = NOW()
+  WHERE id = '10000000-0000-4000-a000-000000000001'
+$$, 'A player in the game can be the winner');
 SELECT results_eq($$
   SELECT position, coins FROM public.players WHERE user_id = '00000000-0000-4000-a000-000000000001'
 $$, $$VALUES (0, 0), (0, 0)$$, 'Players start at zero in each game');

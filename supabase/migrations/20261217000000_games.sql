@@ -87,6 +87,8 @@ CREATE TABLE public.players (
   UNIQUE (game_id, user_id)
 );
 
+ALTER TABLE public.games ADD COLUMN winner_id UUID REFERENCES public.players (id);
+
 CREATE TABLE public.inventory (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   player_id UUID NOT NULL REFERENCES public.players (id),
