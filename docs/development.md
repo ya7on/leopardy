@@ -93,16 +93,18 @@ For the guest sign-in test, use a local client with no saved refresh token.
 
 #### Manual game start test
 
-Use two local clients with different accounts and the [game API](game/api.md#edge-functions) on local Supabase.
+Use two local clients with different accounts on local Supabase.
 
 1. On the first client, select **Default board** in **My games**.
 2. Press **Create**. Wait until the client shows the board.
-3. As the creator, get `joinCode` for the new game from `list-games`.
+3. Read the join code above **Start game**.
    On the other client, enter the join code and press **Join**.
    Wait until this client shows the board.
-   Only the creator sees **Start game**. The other player sees **Waiting for the game to start**.
+   The other player sees the same code above **Waiting for the game to start**.
+   Only the creator sees **Start game**.
 4. As the creator, press **Start game**.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
+   The clients do not show the join code.
    Only the game creator can use **Roll the die** and **Inventory** on turn 0.
 6. As the creator, press **Roll the die**.
    Make sure that each client shows the pawn of the other player at the start.
@@ -110,12 +112,13 @@ Use two local clients with different accounts and the [game API](game/api.md#edg
 
 #### Manual test for events during board load
 
-Use the two local clients and the local API from the [game start test](#manual-game-start-test).
+Use the two local clients from the [game start test](#manual-game-start-test) and the local [game API](game/api.md#edge-functions).
 For the creator, use a temporary copy of the client.
 
 1. In the copy, insert `await get_tree().create_timer(30.0).timeout` immediately before `GameState.clear()` in [GameScreen.open()](../godot/scripts/game/game_screen.gd).
 2. Create a game and open it as the creator.
-3. During the 30-second interval, join the game on the other client.
+3. During the 30-second interval, get `joinCode` from `list-games` as the creator.
+   Join the game on the other client.
 4. Before the interval ends, call `start-game`, then `roll-dice`, as the creator.
 5. When the board opens, make sure that the creator sees both pawns and **Another player's turn**.
    The creator's pawn is at its new position without a walk animation.

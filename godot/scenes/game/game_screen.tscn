@@ -30,14 +30,15 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "start_button", "turn_label", "turn_buttons", "roll_button", "inventory_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "join_code_label", "start_button", "turn_label", "turn_buttons", "roll_button", "inventory_button")]
 script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
 game_ui = NodePath("GameUI")
-start_button = NodePath("GameUI/StartButton")
-turn_label = NodePath("GameUI/TurnLabel")
+join_code_label = NodePath("GameUI/Header/JoinCodeLabel")
+start_button = NodePath("GameUI/Header/StartButton")
+turn_label = NodePath("GameUI/Header/TurnLabel")
 turn_buttons = NodePath("GameUI/TurnButtons")
 roll_button = NodePath("GameUI/TurnButtons/RollButton")
 inventory_button = NodePath("GameUI/TurnButtons/InventoryButton")
@@ -84,23 +85,31 @@ loop = false
 [node name="GameUI" type="CanvasLayer" parent="."]
 visible = false
 
-[node name="StartButton" type="Button" parent="GameUI"]
+[node name="Header" type="VBoxContainer" parent="GameUI"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_top = 24.0
 offset_bottom = 24.0
 grow_horizontal = 2
+theme_override_constants/separation = 12
+
+[node name="JoinCodeLabel" type="Label" parent="GameUI/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95294118, 0.8627451, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.15294118, 0.10980392, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="GameUI/Header"]
+layout_mode = 2
+size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 text = "GAME_START"
 
-[node name="TurnLabel" type="Label" parent="GameUI"]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_top = 24.0
-offset_bottom = 24.0
-grow_horizontal = 2
+[node name="TurnLabel" type="Label" parent="GameUI/Header"]
+layout_mode = 2
 theme_type_variation = &"Title"
 theme_override_colors/font_color = Color(1, 0.95294118, 0.8627451, 1)
 theme_override_colors/font_outline_color = Color(0.2, 0.15294118, 0.10980392, 1)
@@ -134,7 +143,7 @@ mouse_default_cursor_shape = 2
 text = "GAME_SHOP"
 
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
-[connection signal="pressed" from="GameUI/StartButton" to="." method="_send_game_request" binds=["start-game", "GAME_START_FAILED"]]
+[connection signal="pressed" from="GameUI/Header/StartButton" to="." method="_send_game_request" binds=["start-game", "GAME_START_FAILED"]]
 [connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_send_game_request" binds=["roll-dice", "GAME_ROLL_FAILED"]]
 [connection signal="pressed" from="GameUI/TurnButtons/InventoryButton" to="." method="_open_inventory"]
 [connection signal="pressed" from="GameUI/TurnButtons/ShopButton" to="." method="_open_shop"]

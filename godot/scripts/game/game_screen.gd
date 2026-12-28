@@ -12,6 +12,7 @@ const MAX_USER_IDS_PER_REQUEST := 100
 
 @export_category("UI")
 @export var game_ui: CanvasLayer
+@export var join_code_label: Label
 @export var start_button: Button
 @export var turn_label: Label
 @export var turn_buttons: VBoxContainer
@@ -185,9 +186,11 @@ func _turn_player_id(turn_number: int) -> String:
 
 func _update_turn_ui(player_id: String) -> void:
 	var waiting := GameState.game.started_at.is_empty()
+	join_code_label.visible = waiting
 	start_button.visible = waiting and GameState.game.created_by == Supabase.auth.session.user.id
 	turn_buttons.visible = not waiting
 	if waiting:
+		join_code_label.text = tr("GAME_JOIN_CODE") % GameState.game.join_code
 		turn_label.visible = not start_button.visible
 		turn_label.text = "GAME_WAITING"
 		return
