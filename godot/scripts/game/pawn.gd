@@ -6,7 +6,11 @@ extends Node3D
 @export var shapes: Array[PackedScene]
 @export var colors: Array[Color]
 
+@export_category("UI")
+@export var player_info: Label3D
+
 var player_id: String
+var player_name: String
 
 var _shape: PawnShape
 
@@ -20,6 +24,11 @@ func _ready() -> void:
 	_shape.set_color(colors[color_index])
 	add_child(_shape)
 	idle()
+
+
+## This method sets the name and balance on the label above the pawn.
+func set_coins(coins: int) -> void:
+	player_info.text = player_name + "\n" + tr("GAME_PAWN_COINS") % coins
 
 
 ## This method starts the animation for a pawn that does not move.

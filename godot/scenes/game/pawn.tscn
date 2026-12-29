@@ -3,7 +3,11 @@
 [ext_resource type="Script" path="res://scripts/game/pawn.gd" id="1_pawn"]
 [ext_resource type="PackedScene" path="res://scenes/game/shapes/classic.tscn" id="2_classic"]
 
-[node name="Pawn" type="Node3D"]
+[sub_resource type="CapsuleShape3D" id="Shape_hover"]
+radius = 0.41
+height = 1.72
+
+[node name="Pawn" type="Node3D" node_paths=PackedStringArray("player_info")]
 script = ExtResource("1_pawn")
 shapes = Array[PackedScene]([ExtResource("2_classic")])
 colors = Array[Color]([
@@ -72,3 +76,25 @@ Color(0.564705882, 0.396078431, 0.317647059, 1),
 Color(0.850980392, 0.737254902, 0.556862745, 1),
 Color(0.97254902, 0.976470588, 1, 1)
 ])
+player_info = NodePath("PlayerInfo")
+
+[node name="PlayerInfo" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 1.8, 0)
+pixel_size = 0.00375
+billboard = 1
+modulate = Color(1, 0.95294118, 0.8627451, 1)
+outline_modulate = Color(0.2, 0.15294118, 0.10980392, 1)
+font_size = 42
+outline_size = 9
+vertical_alignment = 2
+
+[node name="HoverArea" type="Area3D" parent="."]
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HoverArea"]
+position = Vector3(0, 0.81, 0)
+shape = SubResource("Shape_hover")
+
+[connection signal="mouse_entered" from="HoverArea" to="PlayerInfo" method="show"]
+[connection signal="mouse_exited" from="HoverArea" to="PlayerInfo" method="hide"]

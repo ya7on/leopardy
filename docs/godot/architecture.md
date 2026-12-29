@@ -197,6 +197,9 @@ Pawns at the same position have the same location on the board.
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
 For a new ID, it calls `GameState.upsert_player()` without a request for the display name.
 
+While the mouse pointer is on a [pawn](../../godot/scenes/game/pawn.tscn), `PlayerInfo` shows the display name and balance above the pawn.
+If the user is missing from `GameState.users`, the label uses **Player** and the player number for the name.
+
 The `PathFollow3D` node turns the pawn on the Y axis along the curve.
 `RemoteTransform3D` sets only the global position of `CameraAnchor`.
 With `top_level` set to `true`, `CameraAnchor` does not turn with the pawn.
@@ -225,7 +228,8 @@ If the balance increases, the coin moves down into the pawn.
 If the balance decreases, the coin moves up out of the pawn.
 The coin makes one turn about its vertical axis in 0.5 seconds.
 Then `GameScreen` removes the coin.
-For the local player, `GameScreen` sets `CoinsLabel` to the balance from the event that started the animation.
+`GameScreen` sets the balance in `PlayerInfo` to the value from the event that started the animation.
+For the local player, it also sets `CoinsLabel` to this value.
 Then it makes the saved camera active again.
 
 ## Camera for each turn
