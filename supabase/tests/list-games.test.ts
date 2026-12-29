@@ -40,10 +40,10 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
       await players.create(db, { gameId: prepared, userId: id })
       await players.create(db, { gameId: active, userId: otherId })
       await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
-        active, { type: 'player_turn', round: 2, player_id: current.id },
+        active, { type: 'player_turn', round: 2, playerId: current.id },
       ])
       await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
-        finished, { type: 'finished', winner_id: winner.id },
+        finished, { type: 'finished', winnerId: winner.id },
       ])
       const response = await list()
       assert.equal(response.status, 200)

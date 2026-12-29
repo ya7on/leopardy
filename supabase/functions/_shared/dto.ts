@@ -1,5 +1,7 @@
+import { z } from 'npm:zod@4.6.7'
+import { InternalServerError } from './error.ts'
 import type { BoardRow, CurvePoint, Tile } from './repo/boards.ts'
-import type { GameRow } from './repo/games.ts'
+import type { GameRow, GameState } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { ItemKind, ItemRow, TargetMode } from './repo/items.ts'
 import type { PlayerRow } from './repo/players.ts'
@@ -21,21 +23,7 @@ export function toBoard(board: BoardRow): Board {
   }
 }
 
-export type GameState =
-  | { type: 'lobby' }
-  | { type: 'player_turn'; round: number; playerId: string }
-  | { type: 'finished'; winnerId: string }
-
-function toGameState(state: GameRow['state']): GameState {
-  switch (state.type) {
-    case 'lobby':
-      return { type: state.type }
-    case 'player_turn':
-      return { type: state.type, round: state.round, playerId: state.player_id }
-    case 'finished':
-      return { type: state.type, winnerId: state.winner_id }
-  }
-}
+const PlayerId = z.uuid()
 
 export type Game = {
   id: string
@@ -50,13 +38,18 @@ export type Game = {
 }
 
 export function toGame(game: GameRow): Game {
+  if (game.state.type !== 'lobby') {
+    const playerId = game.state.type === 'player_turn' ? game.state.playerId : game.state.winnerId
+    if (!PlayerId.safeParse(playerId).success) throw new InternalServerError('Invalid player ID in game state')
+  }
+
   return {
     id: game.id,
     boardId: game.board_id,
     createdBy: game.created_by,
     joinCode: game.join_code,
     name: game.name,
-    state: toGameState(game.state),
+    state: game.state,
     turnNumber: game.turn_number,
     startedAt: game.started_at?.toISOString() ?? null,
     finishedAt: game.finished_at?.toISOString() ?? null,

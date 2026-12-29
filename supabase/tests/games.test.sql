@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(45);
+SELECT plan(44);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -106,34 +106,31 @@ SELECT throws_ok($$UPDATE public.games SET state['round'] = '1' WHERE join_code 
 
 SELECT lives_ok($$
   UPDATE public.games
-  SET started_at = NOW(), state = '{"type":"player_turn","round":1,"player_id":"20000000-0000-4000-a000-000000000001"}'
+  SET started_at = NOW(), state = '{"type":"player_turn","round":1,"playerId":"20000000-0000-4000-a000-000000000001"}'
   WHERE join_code = 'CHK222'
 $$, 'The first round can start with a player turn');
-SELECT throws_ok($$UPDATE public.games SET state = state - 'player_id' WHERE join_code = 'CHK222'$$,
+SELECT throws_ok($$UPDATE public.games SET state = state - 'playerId' WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'A player turn requires a player ID');
-SELECT throws_ok($$UPDATE public.games SET state['player_id'] = '"bad"' WHERE join_code = 'CHK222'$$,
-  '23514', NULL, 'The player ID must be a UUID');
-SELECT throws_ok($$
-  UPDATE public.games SET state['player_id'] = '"00000000-0000-4000-1000-000000000001"' WHERE join_code = 'CHK222'
-$$, '23514', NULL, 'The player ID cannot have an invalid UUID variant');
+SELECT throws_ok($$UPDATE public.games SET state['playerId'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The player ID must be a string');
 SELECT throws_ok($$UPDATE public.games SET state = state - 'round' WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'A player turn requires a round');
 SELECT throws_ok($$UPDATE public.games SET state['round'] = '0' WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'The round number must be positive');
 SELECT throws_ok($$UPDATE public.games SET state['round'] = '1.5' WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'The round number must be an integer');
-SELECT throws_ok($$UPDATE public.games SET state['winner_id'] = state['player_id'] WHERE join_code = 'CHK222'$$,
+SELECT throws_ok($$UPDATE public.games SET state['winnerId'] = state['playerId'] WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'A player turn cannot have a winner ID');
 
 SELECT lives_ok($$
   UPDATE public.games
-  SET finished_at = NOW(), state = '{"type":"finished","winner_id":"20000000-0000-4000-a000-000000000001"}'
+  SET finished_at = NOW(), state = '{"type":"finished","winnerId":"20000000-0000-4000-a000-000000000001"}'
   WHERE join_code = 'CHK222'
 $$, 'A finished game can have a winner ID');
-SELECT throws_ok($$UPDATE public.games SET state = state - 'winner_id' WHERE join_code = 'CHK222'$$,
+SELECT throws_ok($$UPDATE public.games SET state = state - 'winnerId' WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'A finished game requires a winner ID');
-SELECT throws_ok($$UPDATE public.games SET state['winner_id'] = '"bad"' WHERE join_code = 'CHK222'$$,
-  '23514', NULL, 'The winner ID must be a UUID');
+SELECT throws_ok($$UPDATE public.games SET state['winnerId'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The winner ID must be a string');
 SELECT throws_ok($$UPDATE public.games SET state['round'] = '1' WHERE join_code = 'CHK222'$$,
   '23514', NULL, 'The finished state cannot have a round');
 

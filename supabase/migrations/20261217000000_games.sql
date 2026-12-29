@@ -76,26 +76,20 @@ CREATE TABLE public.games (
           "properties": {
             "type": { "const": "player_turn" },
             "round": { "type": "integer", "minimum": 1 },
-            "player_id": { "$ref": "#/$defs/uuid" }
+            "playerId": { "type": "string" }
           },
-          "required": ["type", "round", "player_id"],
+          "required": ["type", "round", "playerId"],
           "additionalProperties": false
         },
         {
           "properties": {
             "type": { "const": "finished" },
-            "winner_id": { "$ref": "#/$defs/uuid" }
+            "winnerId": { "type": "string" }
           },
-          "required": ["type", "winner_id"],
+          "required": ["type", "winnerId"],
           "additionalProperties": false
         }
-      ],
-      "$defs": {
-        "uuid": {
-          "type": "string",
-          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-        }
-      }
+      ]
     }',
     state
   )),

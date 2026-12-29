@@ -5,8 +5,8 @@ type Lobby = { type: 'lobby' }
 
 export type GameState =
   | Lobby
-  | { type: 'player_turn'; round: number; player_id: string }
-  | { type: 'finished'; winner_id: string }
+  | { type: 'player_turn'; round: number; playerId: string }
+  | { type: 'finished'; winnerId: string }
 
 export type GameRow = {
   id: string
