@@ -136,6 +136,7 @@ func open(game_id: String) -> void:
 	for player: Player in GameState.players.values():
 		_create_pawn(player)
 	GameState.player_updated.connect(_on_player_updated)
+	GameState.user_updated.connect(_on_user_updated)
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
 	_update_turn_ui(player_id)
@@ -188,7 +189,10 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 	match event:
 		"player.created":
 			if payload.player.id not in GameState.players:
-				GameState.upsert_player(Player.new(payload.player))
+				var player := Player.new(payload.player)
+				GameState.upsert_player(player)
+				if player.user_id not in GameState.users:
+					_load_user(player.user_id)
 		"player.updated":
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":
@@ -218,6 +222,14 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			var scene := _get_item_scene(item.kind)
 			if scene != null:
 				_queue_animation(_show_item.bind(follower.pawn, scene))
+
+
+func _load_user(user_id: String) -> void:
+	var result := await Supabase.functions.invoke("list-users-by-ids", {"userIds": [user_id]})
+	if result.error != null:
+		return
+	for entry in result.data.users:
+		GameState.upsert_user(User.new(entry))
 
 
 func _get_item_scene(kind: String) -> PackedScene:
@@ -282,6 +294,13 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 		_queue_animation(_animate_coin.bind(follower, previous.coins, current.coins))
 
 
+func _on_user_updated(_previous: User, current: User) -> void:
+	for player: Player in GameState.players.values():
+		if player.user_id == current.id:
+			_pawn_followers[player.id].pawn.set_player_name(current.display_name)
+			return
+
+
 func _queue_animation(animation: Callable) -> void:
 	_animations.append(animation)
 	if _animations.size() > 1:
@@ -298,7 +317,8 @@ func _create_pawn(player: Player) -> void:
 	follower.board_position = player.position
 	var user: User = GameState.users.get(player.user_id)
 	var number := _pawn_followers.size() + 1
-	follower.pawn.player_name = user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
+	var player_name := user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
+	follower.pawn.set_player_name(player_name)
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
 	_update_coins_ui(follower.pawn, player.coins)
