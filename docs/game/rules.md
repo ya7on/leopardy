@@ -20,6 +20,10 @@ Only the current player can roll the die. In the [response from `list-players`](
 The server adds 1 to this value for each completed roll. This includes the last roll of the game.
 In a game with one player, this player has all the turns.
 
+In an active game, only the game creator can use [`skip-turn`](api.md#edge-functions) to complete the current turn without a roll.
+This includes the turn of the game creator.
+The server adds 1 to `turnNumber`. All players keep their positions, coins and inventory.
+
 The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1, 2 or 3.
 It adds this value to the position of the player.
 If the result is more than the finish position, the player stops at the finish.

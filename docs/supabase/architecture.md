@@ -62,10 +62,14 @@ For an update to a user-owned row with only the primary key, all three condition
 For example, [buy-item](../../supabase/functions/buy-item/index.ts) locks the player row for the caller in the specified game.
 Then it uses the player ID to subtract coins and add the item.
 
-For [roll-dice](../../supabase/functions/roll-dice/index.ts) and [use-item](../../supabase/functions/use-item/index.ts),
+For [roll-dice](../../supabase/functions/roll-dice/index.ts), [skip-turn](../../supabase/functions/skip-turn/index.ts) and [use-item](../../supabase/functions/use-item/index.ts),
 the server locks the game before it locks the player.
 Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
+
+For `skip-turn`, the caller must be the creator of the active game.
+The server compares `turnNumber` in the request with `turn_number` in the locked game row.
+If the numbers are equal, the server adds 1 to `turn_number` and sends `game.updated` in the same transaction.
 
 For `join-game`, the server locks the game with the specified join code.
 Then it examines the start time and the membership of the caller.

@@ -55,7 +55,7 @@ export default {
         await realtime.sendGame(tx, {
           gameId: player.game_id,
           event: 'inventory.removed',
-          payload: { inventoryItemId: entry.id, playerId: entry.player_id },
+          payload: { inventoryItemId: entry.id, playerId: entry.player_id, itemId: entry.item_id },
         })
 
         switch (item.kind) {

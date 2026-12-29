@@ -183,7 +183,7 @@ for (const { kind, coins, amount } of [
         const owner = { id: playerId, userId: id, position: 1, coins: 5 + amount }
         const other = { id: otherPlayerId, userId: otherId, position: 0, coins: coins - amount }
         assert.deepEqual(messages.rows, [
-          { event: 'inventory.removed', private: true, payload: { inventoryItemId, playerId } },
+          { event: 'inventory.removed', private: true, payload: { inventoryItemId, playerId, itemId: item.id } },
           ...(amount === 0 ? [] : [
             { event: 'player.updated', private: true, payload: { player: other } },
             { event: 'player.updated', private: true, payload: { player: owner } },
