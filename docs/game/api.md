@@ -148,7 +148,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from a magnet |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each change to `turnNumber` from `roll-dice` or `skip-turn`, also the last roll of the game |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
-| `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId }` | Each `use-item` request that removes a copy |
+| `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
@@ -160,6 +160,7 @@ If the selected player has no coins, the server sends only `inventory.removed`.
 All subscribers to `game:<gameId>` receive the inventory events.
 In `inventory.added`, `inventoryItem.playerId` identifies the player that receives the copy.
 In `inventory.removed`, `playerId` identifies the player that used the copy.
+`inventoryItemId` identifies the copy and `itemId` identifies the catalog item.
 A subscription to `user:<userId>` does not give access to game data.
 
 To get the current game data, the caller must be a player in the specified game.

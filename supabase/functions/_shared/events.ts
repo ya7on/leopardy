@@ -5,4 +5,4 @@ export type BroadcastEvent =
   | { event: 'player.created'; payload: { player: Player } }
   | { event: 'player.updated'; payload: { player: Player } }
   | { event: 'inventory.added'; payload: { inventoryItem: InventoryItem } }
-  | { event: 'inventory.removed'; payload: { inventoryItemId: string; playerId: string } }
+  | { event: 'inventory.removed'; payload: { inventoryItemId: string; playerId: string; itemId: string } }
