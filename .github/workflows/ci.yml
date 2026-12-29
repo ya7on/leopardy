@@ -2,25 +2,19 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   godot:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      WEB_ARTIFACT_NAME: web-${{ github.run_id }}-${{ github.run_attempt }}
-    outputs:
-      artifact_name: ${{ env.WEB_ARTIFACT_NAME }}
     defaults:
       run:
         working-directory: godot
@@ -41,13 +35,6 @@ jobs:
       - run: godot --headless --import
       - run: godot --headless --quit
       - run: mkdir -p build/web && godot --headless --export-release HTML5
-      - uses: actions/upload-artifact@v7
-        if: github.event_name == 'push'
-        with:
-          name: ${{ env.WEB_ARTIFACT_NAME }}
-          path: godot/build/web
-          if-no-files-found: error
-          retention-days: 1
 
   supabase:
     runs-on: ubuntu-latest
@@ -60,24 +47,3 @@ jobs:
         with:
           node-version: 24
       - run: make check
-
-  deploy:
-    if: github.event_name == 'push'
-    needs: [godot, supabase]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: game
-      url: https://${{ vars.ITCH_USERNAME }}.itch.io/${{ vars.ITCH_PROJECT }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.godot.outputs.artifact_name }}
-          path: build/web
-      - uses: remarkablegames/setup-butler@v3
-      - name: Publish to itch.io
-        env:
-          ITCH_USERNAME: ${{ vars.ITCH_USERNAME }}
-          ITCH_PROJECT: ${{ vars.ITCH_PROJECT }}
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler push build/web "$ITCH_USERNAME/$ITCH_PROJECT:html5" --userversion "${GITHUB_SHA::7}" --if-changed
