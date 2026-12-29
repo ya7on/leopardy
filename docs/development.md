@@ -191,7 +191,8 @@ Only one deployment in this queue can be in progress at a time.
 The `deploy` job makes an HTML5 release build from the commit on `main`.
 Then it uses Butler to publish this build to the `html5` channel on itch.io.
 If the build is the same as the last build on this channel, Butler does not upload it again.
-The job uses the first seven characters of the commit SHA for `application/config/version` and the version on itch.io.
+The job writes the first seven characters of the commit SHA to `application/config/version` in `godot/override.cfg`.
+The HTML5 preset includes this file in the build. Butler uses the same version on itch.io.
 
 For a project at `https://username.itch.io/game-slug`, use these settings in the `itch.io` environment on GitHub.
 
