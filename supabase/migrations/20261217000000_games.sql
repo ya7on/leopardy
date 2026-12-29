@@ -93,7 +93,6 @@ CREATE TABLE public.games (
     }',
     state
   )),
-  turn_number INTEGER NOT NULL DEFAULT 0,
   started_at TIMESTAMPTZ CHECK (started_at <= NOW()),
   finished_at TIMESTAMPTZ CHECK (finished_at <= NOW()),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

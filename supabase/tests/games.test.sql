@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(44);
+SELECT plan(43);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -66,10 +66,6 @@ INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state
 SELECT throws_ok($$
   UPDATE public.games SET join_code = 'CHK222' WHERE id = '10000000-0000-4000-a000-000000000002'
 $$, '23505', NULL, 'Two games cannot have the same join code');
-SELECT is(
-  (SELECT turn_number FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
-  0, 'A new game starts with zero completed turns'
-);
 SELECT lives_ok($$UPDATE public.games SET name = 'Я' WHERE id = '10000000-0000-4000-a000-000000000001'$$,
   'A game name can have one character');
 SELECT lives_ok($$

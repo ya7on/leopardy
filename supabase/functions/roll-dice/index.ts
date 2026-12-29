@@ -108,7 +108,6 @@ export default {
         const updatedGame = await games.update(tx, {
           ...game,
           state,
-          turn_number: game.turn_number + 1,
           started: false,
           finished,
         })

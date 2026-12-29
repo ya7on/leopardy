@@ -28,7 +28,6 @@ export type Game = {
   joinCode: string
   name: string | null
   state: GameState
-  turnNumber: number
   startedAt: string | null
   finishedAt: string | null
 }
@@ -41,7 +40,6 @@ export function toGame(game: GameRow): Game {
     joinCode: game.join_code,
     name: game.name,
     state: game.state,
-    turnNumber: game.turn_number,
     startedAt: game.started_at?.toISOString() ?? null,
     finishedAt: game.finished_at?.toISOString() ?? null,
   }

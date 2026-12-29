@@ -8,7 +8,6 @@ const path = '/functions/v1/roll-dice'
 async function gameUpdate(gameId: string, token: string, playerId: string, round: number): Promise<BroadcastEvent> {
   const response = await request('/functions/v1/get-game', { gameId }, token)
   assert.equal(response.status, 200)
-  assert.equal(response.body.game.turnNumber, 1)
   assert.deepEqual(response.body.game.state, { type: 'player_turn', round, playerId })
   assert.ok(response.body.game.startedAt)
   assert.equal(response.body.game.finishedAt, null)
@@ -22,14 +21,14 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
   assert.equal((await request(path, { gameId })).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
-    async function assertState(turnNumber: number, position: number, coins: number) {
+    async function assertState(round: number, position: number, coins: number) {
       const { rows } = await db.query(`
-        SELECT g.turn_number, p.position, p.coins
+        SELECT g.state, p.position, p.coins
         FROM public.players AS p
         JOIN public.games AS g ON g.id = p.game_id
         WHERE p.id = $1
       `, [playerId])
-      assert.deepEqual(rows, [{ turn_number: turnNumber, position, coins }])
+      assert.deepEqual(rows, [{ state: { type: 'player_turn', round, playerId }, position, coins }])
     }
     const roll = () => request(path, {
       gameId, userId: otherId, playerId: crypto.randomUUID(), min: 99, max: 99, value: 99,
@@ -67,23 +66,22 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
         gameId, { type: 'player_turn', round: 1, playerId },
       ])
       assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
-      await assertState(0, 7, 12)
+      await assertState(1, 7, 12)
       await assertBroadcasts(db, `game:${gameId}`)
 
-      // The turn counter overflows after the call to realtime.sendGame for player.updated. The transaction rolls back.
-      const maxTurn = 2_147_483_647
-      await db.query('UPDATE public.games SET turn_number = $2 WHERE id = $1', [gameId, maxTurn])
+      const maxCoins = 2_147_483_647
+      await db.query('UPDATE public.players SET coins = $2 WHERE id = $1', [playerId, maxCoins])
       assert.equal((await roll()).status, 500)
-      await assertState(maxTurn, 7, 12)
+      await assertState(1, 7, maxCoins)
       await assertBroadcasts(db, `game:${gameId}`)
 
-      await db.query('UPDATE public.games SET turn_number = 0 WHERE id = $1', [gameId])
+      await db.query('UPDATE public.players SET coins = 12 WHERE id = $1', [playerId])
       const response = await roll()
       assert.equal(response.status, 200)
       const { value, position } = response.body
       assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
       assert.equal(position, 7 + value)
-      await assertState(1, position, 17)
+      await assertState(2, position, 17)
       const { rows } = await db.query('SELECT started_at = $2 AS unchanged FROM public.games WHERE id = $1', [
         gameId, startedAt,
       ])
@@ -97,7 +95,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       const [first, second] = await Promise.all([roll(), roll()])
       assert.equal(first.status, 200)
       assert.equal(second.status, 200)
-      await assertState(3, position + first.body.value + second.body.value, 27)
+      await assertState(4, position + first.body.value + second.body.value, 27)
     } finally {
       await removeGame(db, gameId, boardId, id)
     }
@@ -110,7 +108,7 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       const boardId = crypto.randomUUID()
       const gameId = crypto.randomUUID()
       const [a, b] = [crypto.randomUUID(), crypto.randomUUID()].sort()
-      const roll = (token: string) => request(path, { gameId, playerId: a, userId: first.id, turnNumber: 0 }, token)
+      const roll = (token: string) => request(path, { gameId, playerId: a, userId: first.id }, token)
       await createBoard(db, boardId, ['penalty', 'bonus', 'penalty', 'bonus', 'penalty', 'bonus'])
       try {
         await db.query(`
@@ -142,11 +140,12 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         assert.equal(thirdTurn.status, 200)
 
         const game = await db.query(`
-          SELECT board_id, created_by, join_code, name, turn_number
+          SELECT board_id, created_by, join_code, name, state
           FROM public.games WHERE id = $1
         `, [gameId])
         assert.deepEqual(game.rows, [{
-          board_id: boardId, created_by: first.id, join_code: 'DCE223', name: 'Turns', turn_number: 3,
+          board_id: boardId, created_by: first.id, join_code: 'DCE223', name: 'Turns',
+          state: { type: 'player_turn', round: 2, playerId: b },
         }])
         const players = await db.query('SELECT id, position FROM public.players WHERE game_id = $1 ORDER BY id', [gameId])
         assert.deepEqual(players.rows, [
@@ -186,8 +185,6 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         assert.equal(roll.status, 200)
         assert.equal(denied.status, 403)
         assert.equal((await request(path, { gameId }, other.token)).status, 403, 'The game has ended')
-        const turns = await db.query('SELECT turn_number FROM public.games WHERE id = $1', [gameId])
-        assert.equal(turns.rows[0].turn_number, 1, 'Only the winning roll counts')
         assert.equal(roll.body.position, 6)
         assert.ok(roll.body.value >= 1 && roll.body.value <= 3)
         const saved = await db.query(`
@@ -202,7 +199,6 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         assert.equal(game.status, 200)
         assert.ok(game.body.game.finishedAt)
         assert.deepEqual(game.body.game.state, { type: 'finished', winnerId: winner.playerId })
-        assert.equal(game.body.game.turnNumber, 1)
         await assertBroadcasts(db, `game:${gameId}`,
           { event: 'game.updated', payload: game.body },
           { event: 'player.updated', payload: { player: { id: winner.playerId, userId: winner.id, position: 6, coins: 0 } } },
@@ -278,13 +274,14 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
       assert.equal(roll.status, 200)
       assert.equal(purchase.status, 200)
       const { rows } = await db.query(`
-        SELECT p.position, p.coins, g.turn_number, i.item_id
+        SELECT p.position, p.coins, g.state, i.item_id
         FROM public.players AS p
         JOIN public.games AS g ON g.id = p.game_id
         LEFT JOIN public.inventory AS i ON i.player_id = p.id
         WHERE p.id = $1
       `, [playerId])
-      assert.deepEqual(rows, [{ position: roll.body.value, coins: 10, turn_number: 1, item_id: item.id }])
+      const state = { type: 'player_turn', round: 2, playerId }
+      assert.deepEqual(rows, [{ position: roll.body.value, coins: 10, state, item_id: item.id }])
     } finally {
       await removeGame(db, gameId, boardId, id)
     }

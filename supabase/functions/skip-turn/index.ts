@@ -53,7 +53,6 @@ export default {
           state: next
             ? { ...game.state, playerId: next.id }
             : { type: 'player_turn', round: game.state.round + 1, playerId: participants[0].id },
-          turn_number: game.turn_number + 1,
           started: false,
           finished: false,
         })

@@ -47,7 +47,7 @@ Deno.test('concurrent join-game requests add the caller once and send one privat
       ])
       const game = {
         id: gameId, boardId, createdBy: otherId, joinCode: input.code, name: null,
-        state: { type: 'lobby' }, turnNumber: 0, startedAt: null, finishedAt: null,
+        state: { type: 'lobby' }, startedAt: null, finishedAt: null,
       }
       for (const result of results) {
         assert.equal(result.status, 200)

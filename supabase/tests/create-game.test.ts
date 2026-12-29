@@ -52,7 +52,7 @@ Deno.test('create-game lets a caller without a role create a game as the only pl
         assert.deepEqual(result.body, {
           game: {
             id: gameId, boardId, createdBy: id, joinCode, name: names[index] ?? null,
-            state: { type: 'lobby' }, turnNumber: 0, startedAt: null, finishedAt: null,
+            state: { type: 'lobby' }, startedAt: null, finishedAt: null,
           },
         })
         await assertBroadcasts(db, `game:${gameId}`)

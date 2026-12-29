@@ -25,11 +25,11 @@ Deno.test('get-game requires a session and returns only the requested game for i
     try {
       await db.query(`
         INSERT INTO public.games (
-          id, board_id, created_by, join_code, name, started_at, finished_at, turn_number, state
+          id, board_id, created_by, join_code, name, started_at, finished_at, state
         )
         VALUES
-          ($1, $3, $6, 'GET222', 'Finished', $4, $5, 8, '{"type":"lobby"}'),
-          ($2, $3, $7, 'GET223', NULL, NULL, NULL, DEFAULT, '{"type":"lobby"}')
+          ($1, $3, $6, 'GET222', 'Finished', $4, $5, '{"type":"lobby"}'),
+          ($2, $3, $7, 'GET223', NULL, NULL, NULL, '{"type":"lobby"}')
       `, [gameId, preparedId, boardId, startedAt, finishedAt, otherId, id])
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $2), ($3, $4)
@@ -43,7 +43,7 @@ Deno.test('get-game requires a session and returns only the requested game for i
       assert.deepEqual(prepared.body, {
         game: {
           id: preparedId, boardId, createdBy: id, joinCode: 'GET223', name: null,
-          state: { type: 'lobby' }, turnNumber: 0, startedAt: null, finishedAt: null,
+          state: { type: 'lobby' }, startedAt: null, finishedAt: null,
         },
       })
 
@@ -56,7 +56,7 @@ Deno.test('get-game requires a session and returns only the requested game for i
       assert.deepEqual(finished.body, {
         game: {
           id: gameId, boardId, createdBy: otherId, joinCode: 'GET222', name: 'Finished',
-          state: { type: 'finished', winnerId: winner.id }, turnNumber: 8, startedAt, finishedAt,
+          state: { type: 'finished', winnerId: winner.id }, startedAt, finishedAt,
         },
       })
 

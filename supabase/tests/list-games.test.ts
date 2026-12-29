@@ -22,13 +22,13 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
     try {
       await db.query(`
         INSERT INTO public.games (
-          id, board_id, created_by, join_code, name, created_at, started_at, finished_at, turn_number, state
+          id, board_id, created_by, join_code, name, created_at, started_at, finished_at, state
         )
         VALUES
-          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, DEFAULT, '{"type":"lobby"}'),
-          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, 2, '{"type":"lobby"}'),
-          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, 6, '{"type":"lobby"}'),
-          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, DEFAULT, '{"type":"lobby"}')
+          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, '{"type":"lobby"}'),
+          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, '{"type":"lobby"}'),
+          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, '{"type":"lobby"}'),
+          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, '{"type":"lobby"}')
       `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt, id, otherId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
@@ -51,16 +51,16 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
         games: [
           {
             id: finished, boardId, createdBy: id, joinCode: 'LST224', name: 'Finished',
-            state: { type: 'finished', winnerId: winner.id }, turnNumber: 6, startedAt: finishedStart, finishedAt,
+            state: { type: 'finished', winnerId: winner.id }, startedAt: finishedStart, finishedAt,
           },
           {
             id: active, boardId, createdBy: otherId, joinCode: 'LST223', name: 'Active',
             state: { type: 'player_turn', round: 2, playerId: current.id },
-            turnNumber: 2, startedAt: activeStart, finishedAt: null,
+            startedAt: activeStart, finishedAt: null,
           },
           {
             id: prepared, boardId, createdBy: id, joinCode: 'LST222', name: null,
-            state: { type: 'lobby' }, turnNumber: 0, startedAt: null, finishedAt: null,
+            state: { type: 'lobby' }, startedAt: null, finishedAt: null,
           },
         ],
       })

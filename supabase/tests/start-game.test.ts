@@ -99,8 +99,8 @@ Deno.test('concurrent solo starts give one game.updated and cannot restart an ac
       assert.deepEqual(await games.get(db, { gameId }), active)
 
       await db.query(`
-        UPDATE public.games SET finished_at = NOW(), turn_number = 3, updated_at = NOW() WHERE id = $1
-      `, [gameId])
+        UPDATE public.games SET finished_at = NOW(), state = $2, updated_at = NOW() WHERE id = $1
+      `, [gameId, { type: 'finished', winnerId: player.id }])
       const finished = await games.get(db, { gameId })
       assert.equal((await start()).status, 403)
       assert.deepEqual(await games.get(db, { gameId }), finished)

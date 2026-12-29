@@ -41,7 +41,7 @@ For equal values, the next key gives the sequence.
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, inventoryItem: InventoryItem }` | Updated player and new copy |
 | `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
-| `skip-turn` | `gameId`, `round`, `playerId` | `{ game: Game }` | Game with the state and number of the next turn |
+| `skip-turn` | `gameId`, `round`, `playerId` | `{ game: Game }` | Game with the next player and round in `state` |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
@@ -77,7 +77,7 @@ The server adds the game and the player in one transaction.
 For each new game, `create-game` selects a random join code of six characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`.
 Each game has a different code. All players in the game get the same `Game.joinCode` before, during and after play.
 
-The new game has a `turnNumber` of 0. The server does not start the game.
+`create-game` does not start the game.
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 
 HTTP responses and `game.updated` events use the same format for `Game.state`.
@@ -117,7 +117,7 @@ For [`skip-turn`](../../supabase/functions/skip-turn/index.ts), the caller must 
 The value of `state.type` must be `player_turn`.
 Send `round` and `playerId` from `Game.state` for the turn to skip.
 If either value differs from the current state, the server returns HTTP 403 without changes or events.
-If both values agree, the server sets `Game.state` for the next turn and adds 1 to `Game.turnNumber`.
+If both values agree, the server sets `Game.state` for the next turn.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
@@ -162,7 +162,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from a magnet |
-| `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each change to `turnNumber` from `roll-dice` or `skip-turn`, also the last roll of the game |
+| `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
 
