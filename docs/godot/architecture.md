@@ -158,9 +158,10 @@ The `WorldEnvironment` in `GameScreen` sets the ambient light for the pawn camer
 
 The [Sentry](../../godot/scripts/sentry.gd) autoload starts before the other autoloads.
 If `sentry/url` is empty, the autoload does not register a logger.
-With a URL, the logger ignores warnings and emits `error_logged` for each error.
+With a URL, the logger emits `error_logged` for each error or warning.
 The autoload uses `CONNECT_DEFERRED` to send the report from the main thread.
-It makes only one request for each file name and line number until the game stops.
+The report level is `warning` for warnings and `error` for errors.
+For 60 seconds after each request starts, the autoload ignores events with the same type, file name, line number, `code` and `rationale`.
 The report includes the full error message, the call stack, the platform and the game version.
 Each report includes `extra.code` and `extra.rationale`. The logger sends these values without changes.
 For `message`, the logger uses `rationale` if available. If `rationale` is empty, it uses `code`.

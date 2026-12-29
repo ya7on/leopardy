@@ -1,17 +1,20 @@
 extends Node
-## This node sends Godot error reports to Sentry.
+## This node sends Godot errors and warnings to Sentry.
+
+const REPORT_INTERVAL_MS := 60000
 
 var _logger: SentryLogger
 var _http: Http
 var _url: String
-var _reported: Dictionary[String, bool] = {}
+var _next_report_at: Dictionary[Array, int] = {}
+var _cleanup_at := 0
 
 
 class SentryLogger:
 	extends Logger
 
-	## The logger emits this signal when it receives an error from Godot.
-	signal error_logged(code: String, rationale: String, frames: Array[Dictionary])
+	## The logger emits this signal when it receives an error or a warning from Godot.
+	signal error_logged(error_type: int, code: String, rationale: String, frames: Array[Dictionary])
 
 	func _log_error(
 		function: String,
@@ -23,9 +26,6 @@ class SentryLogger:
 		error_type: int,
 		script_backtraces: Array[ScriptBacktrace]
 	) -> void:
-		if error_type == ERROR_TYPE_WARNING:
-			return
-
 		var frames: Array[Dictionary] = []
 		for trace in script_backtraces:
 			for i in trace.get_frame_count():
@@ -38,7 +38,7 @@ class SentryLogger:
 		if frames.is_empty():
 			frames.append({"filename": file.get_file(), "function": function, "lineno": line})
 		frames.reverse()
-		error_logged.emit(code, rationale, frames)
+		error_logged.emit(error_type, code, rationale, frames)
 
 
 func _ready() -> void:
@@ -58,12 +58,20 @@ func _exit_tree() -> void:
 		OS.remove_logger(_logger)
 
 
-func _send_error(code: String, rationale: String, frames: Array[Dictionary]) -> void:
+func _send_error(
+	error_type: int, code: String, rationale: String, frames: Array[Dictionary]
+) -> void:
 	var frame: Dictionary = frames.back()
-	var key := "%s:%s" % [frame.filename, frame.lineno]
-	if _reported.has(key):
+	var key := [error_type, frame.filename, frame.lineno, code, rationale]
+	var now := Time.get_ticks_msec()
+	if now < _next_report_at.get(key, 0):
 		return
-	_reported[key] = true
+	if now >= _cleanup_at:
+		for previous in _next_report_at.keys():
+			if now >= _next_report_at[previous]:
+				_next_report_at.erase(previous)
+		_cleanup_at = now + REPORT_INTERVAL_MS
+	_next_report_at[key] = now + REPORT_INTERVAL_MS
 
 	var id := Crypto.new().generate_random_bytes(16)
 	id[6] = (id[6] & 0x0f) | 0x40
@@ -74,8 +82,8 @@ func _send_error(code: String, rationale: String, frames: Array[Dictionary]) -> 
 		"timestamp": Time.get_unix_time_from_system(),
 		"release": ProjectSettings.get_setting("application/config/version"),
 		"platform": "other",
-		"level": "error",
-		"message": key if message.is_empty() else message,
+		"level": "warning" if error_type == Logger.ERROR_TYPE_WARNING else "error",
+		"message": "%s:%s" % [frame.filename, frame.lineno] if message.is_empty() else message,
 		"extra": {"code": code, "rationale": rationale},
 		"tags": {"platform": OS.get_name()},
 		"stacktrace": {"frames": frames},
