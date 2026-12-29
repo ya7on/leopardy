@@ -153,6 +153,9 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
 
+For each roll, the server sends `player.updated` first and `game.updated` last.
+If the player gets a gift, the server sends `inventory.added` between these two events.
+
 For a magnet, the server sends `inventory.removed` first.
 If the selected player has coins, the server sends `player.updated` for the selected player and then for the current player.
 If the selected player has no coins, the server sends only `inventory.removed`.

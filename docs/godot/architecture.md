@@ -206,6 +206,16 @@ The default value of `seconds_per_step` is 0.3 seconds for each step.
 If only the balance changes, the pawn does not move.
 The [asset guide](assets.md) gives the models and colors.
 
+When the balance of an existing player changes, `GameScreen` puts one [coin](../../godot/assets/exports/models/coin/coin.glb) animation in the same queue.
+If the position also changes, the pawn moves first.
+At the start of the coin animation, `GameScreen` saves a reference to the active camera.
+Then it selects the camera of the player whose balance changed.
+
+If the balance increases, the coin moves down into the pawn.
+If the balance decreases, the coin moves up out of the pawn.
+The coin makes one turn about its vertical axis in 0.5 seconds.
+Then `GameScreen` removes the coin and makes the saved camera active again.
+
 ## Camera for each turn
 
 At load time, `GameState.players` keeps the player IDs in the sequence from `list-players`.
@@ -218,7 +228,7 @@ When all pawns are on the board, `GameScreen` makes the selected camera active i
 When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
 This method keeps the new game data and emits `game_updated`.
 If the turn number changes after the board opens, `GameScreen` selects the camera for that turn immediately.
-It puts the call to `CameraUtils.transition_to()` with that camera in the queue for pawn movements.
+It puts the call to `CameraUtils.transition_to()` with that camera in the queue for pawn movements and coin animations.
 If the camera is active when the call starts, the method completes immediately.
 
 ## Project files
