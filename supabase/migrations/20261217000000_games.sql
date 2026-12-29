@@ -67,6 +67,38 @@ CREATE TABLE public.games (
   created_by UUID NOT NULL REFERENCES auth.users (id),
   join_code TEXT NOT NULL UNIQUE,
   name TEXT CHECK (CHAR_LENGTH(name) BETWEEN 1 AND 64),
+  state JSONB NOT NULL DEFAULT '{"type":"lobby"}' CHECK (extensions.jsonb_matches_schema(
+    '{
+      "type": "object",
+      "oneOf": [
+        { "const": { "type": "lobby" } },
+        {
+          "properties": {
+            "type": { "const": "player_turn" },
+            "round": { "type": "integer", "minimum": 1 },
+            "player_id": { "$ref": "#/$defs/uuid" }
+          },
+          "required": ["type", "round", "player_id"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "finished" },
+            "winner_id": { "$ref": "#/$defs/uuid" }
+          },
+          "required": ["type", "winner_id"],
+          "additionalProperties": false
+        }
+      ],
+      "$defs": {
+        "uuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+        }
+      }
+    }',
+    state
+  )),
   turn_number INTEGER NOT NULL DEFAULT 0,
   started_at TIMESTAMPTZ CHECK (started_at <= NOW()),
   finished_at TIMESTAMPTZ CHECK (finished_at <= NOW()),

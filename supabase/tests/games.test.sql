@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(27);
+SELECT plan(45);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -56,7 +56,7 @@ $$, '23514', NULL, 'A game cannot finish before it starts');
 
 INSERT INTO public.games (id, board_id, created_by, join_code, started_at) VALUES
   ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-a000-000000000001', 'CHK222', NOW()),
+   '00000000-0000-4000-a000-000000000001', 'CHK222', NULL),
   ('10000000-0000-4000-a000-000000000002', '40000000-0000-4000-a000-000000000001',
    '00000000-0000-4000-a000-000000000001', 'CHK223', NOW() - INTERVAL '1 hour');
 SELECT throws_ok($$
@@ -84,6 +84,54 @@ SELECT throws_ok($$DELETE FROM public.boards WHERE id = '40000000-0000-4000-a000
 INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
+
+SELECT is(
+  (SELECT state FROM public.games WHERE join_code = 'CHK222'),
+  '{"type":"lobby"}'::JSONB, 'A new game has the lobby state'
+);
+SELECT throws_ok($$UPDATE public.games SET state = NULL WHERE join_code = 'CHK222'$$,
+  '23502', NULL, 'A game requires a state');
+SELECT throws_ok($$UPDATE public.games SET state = 'null' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The game state cannot be JSON null');
+SELECT throws_ok($$UPDATE public.games SET state = '{}' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The game state requires a type');
+SELECT throws_ok($$UPDATE public.games SET state = '{"type":"unknown"}' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The game state cannot have an unknown type');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The lobby state cannot have a round');
+
+SELECT lives_ok($$
+  UPDATE public.games
+  SET started_at = NOW(), state = '{"type":"player_turn","round":1,"player_id":"20000000-0000-4000-a000-000000000001"}'
+  WHERE join_code = 'CHK222'
+$$, 'The first round can start with a player turn');
+SELECT throws_ok($$UPDATE public.games SET state = state - 'player_id' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A player turn requires a player ID');
+SELECT throws_ok($$UPDATE public.games SET state['player_id'] = '"bad"' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The player ID must be a UUID');
+SELECT throws_ok($$
+  UPDATE public.games SET state['player_id'] = '"00000000-0000-4000-1000-000000000001"' WHERE join_code = 'CHK222'
+$$, '23514', NULL, 'The player ID cannot have an invalid UUID variant');
+SELECT throws_ok($$UPDATE public.games SET state = state - 'round' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A player turn requires a round');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '0' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The round number must be positive');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '1.5' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The round number must be an integer');
+SELECT throws_ok($$UPDATE public.games SET state['winner_id'] = state['player_id'] WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A player turn cannot have a winner ID');
+
+SELECT lives_ok($$
+  UPDATE public.games
+  SET finished_at = NOW(), state = '{"type":"finished","winner_id":"20000000-0000-4000-a000-000000000001"}'
+  WHERE join_code = 'CHK222'
+$$, 'A finished game can have a winner ID');
+SELECT throws_ok($$UPDATE public.games SET state = state - 'winner_id' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A finished game requires a winner ID');
+SELECT throws_ok($$UPDATE public.games SET state['winner_id'] = '"bad"' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The winner ID must be a UUID');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The finished state cannot have a round');
 
 SELECT results_eq($$
   SELECT position, coins FROM public.players WHERE user_id = '00000000-0000-4000-a000-000000000001'
