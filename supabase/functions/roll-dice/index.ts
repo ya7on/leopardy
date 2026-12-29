@@ -60,6 +60,7 @@ export default {
         const finished = position === finish
         const tile = finished ? null : board.tiles[position - 1]
         let coins = player.coins
+        let gift: inventory.InventoryEntryRow | null = null
 
         switch (tile?.kind) {
           case 'bonus': {
@@ -74,12 +75,7 @@ export default {
             const item = await items.findRandomDrop(tx)
             if (!item) break
 
-            const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
-            await realtime.sendGame(tx, {
-              gameId: player.game_id,
-              event: 'inventory.added',
-              payload: { inventoryItem: toInventoryItem(entry) },
-            })
+            gift = await inventory.create(tx, { playerId: player.id, itemId: item.id })
             break
           }
         }
@@ -90,6 +86,14 @@ export default {
           event: 'player.updated',
           payload: { player: toPlayer(updated) },
         })
+
+        if (gift) {
+          await realtime.sendGame(tx, {
+            gameId: player.game_id,
+            event: 'inventory.added',
+            payload: { inventoryItem: toInventoryItem(gift) },
+          })
+        }
 
         const updatedGame = await games.update(tx, {
           ...game,
