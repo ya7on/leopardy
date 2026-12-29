@@ -193,12 +193,15 @@ If the server gives no data for this ID, `GameState.users.get(player.user_id)` r
 The player stays in the game.
 
 For each player in `GameState.players`, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
-Then it connects `_on_player_updated()` to `GameState.player_updated` to make or move pawns for subsequent events.
+The `PawnFollower` scene sets the scale of the `Pawn` node to 0.4 on each axis.
+Then `GameScreen` connects `_on_player_updated()` to `GameState.player_updated` to make or move pawns for subsequent events.
 
-At each board position, `GameScreen` selects a layout and a scale for the number of pawns.
+At each board position, `GameScreen` selects a layout for the number of pawns.
 The layouts use a 3 × 3 grid. One pawn uses the center.
-The screen calls `PawnFollower.place()` in player sequence to set the grid position and scale of each pawn.
 After the ninth pawn, the screen uses the same nine positions again.
+
+The screen calls `PawnFollower.place()` in player sequence to set the grid position of each pawn.
+This method turns the grid offset 18° around the Y axis.
 When the screen adds a pawn, it immediately sets the layout at that board position.
 
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.

@@ -112,6 +112,18 @@ Use two local clients with different accounts on local Supabase.
    Make sure that the pawn of the creator is in the center of its tile.
    Only the other player can use **Roll the die** on turn 1.
 
+#### Manual test for pawn scale
+
+Use three local clients with different accounts on local Supabase.
+
+1. Do steps 1 thru 3 of the [game start test](#manual-game-start-test) with two clients.
+2. On the third client, enter the same code and press **Join**.
+3. In the Godot **Remote** scene tree, examine the **Scale** of each `Pawn` node.
+   Make sure that each axis has a value of 0.4.
+4. As the creator, press **Start game**.
+5. Press **Roll the die**.
+6. After the pawn moves, do step 3 again.
+
 #### Manual test for the name of a new player
 
 Use the two local clients from the [game start test](#manual-game-start-test).
