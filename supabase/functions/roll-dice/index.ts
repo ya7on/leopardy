@@ -5,6 +5,7 @@ import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
+import type { BroadcastEvent } from '../_shared/events.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as boards from '../_shared/repo/boards.ts'
@@ -59,8 +60,8 @@ export default {
         const position = Math.min(player.position + value, finish)
         const finished = position === finish
         const tile = finished ? null : board.tiles[position - 1]
+        const events: BroadcastEvent[] = []
         let coins = player.coins
-        let gift: inventory.InventoryEntryRow | null = null
 
         switch (tile?.kind) {
           case 'bonus': {
@@ -75,7 +76,11 @@ export default {
             const item = await items.findRandomDrop(tx)
             if (!item) break
 
-            gift = await inventory.create(tx, { playerId: player.id, itemId: item.id })
+            const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
+            events.push({
+              event: 'inventory.added',
+              payload: { inventoryItem: toInventoryItem(entry) },
+            })
             break
           }
         }
@@ -87,12 +92,8 @@ export default {
           payload: { player: toPlayer(updated) },
         })
 
-        if (gift) {
-          await realtime.sendGame(tx, {
-            gameId: player.game_id,
-            event: 'inventory.added',
-            payload: { inventoryItem: toInventoryItem(gift) },
-          })
+        for (const event of events) {
+          await realtime.sendGame(tx, { gameId: player.game_id, ...event })
         }
 
         const updatedGame = await games.update(tx, {
