@@ -1,0 +1,59 @@
+import { pipeline } from 'npm:@supabase/middleware@1.0.0'
+import { withSupabase } from 'npm:@supabase/server@1.10.0'
+import { z } from 'npm:zod@4.6.7'
+import { getDatabase } from '../_shared/db.ts'
+import { type Game, toGame } from '../_shared/dto.ts'
+import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
+import { withErrors } from '../_shared/middlewares/with-errors.ts'
+import { withMethod } from '../_shared/middlewares/with-method.ts'
+import * as games from '../_shared/repo/games.ts'
+import * as players from '../_shared/repo/players.ts'
+import * as realtime from '../_shared/repo/realtime.ts'
+import { jsonResponse } from '../_shared/response.ts'
+
+const SkipTurnRequest = z.object({
+  gameId: z.uuid(),
+  turnNumber: z.int().nonnegative(),
+})
+
+type SkipTurnResponse = {
+  game: Game
+}
+
+export default {
+  fetch: pipeline(
+    [
+      withSupabase({ auth: 'user', errors: middlewareErrors }),
+      withErrors(),
+      withMethod('POST'),
+    ],
+    async (req, { userClaims }): Promise<Response> => {
+      if (!userClaims) throw new UnauthorizedError()
+
+      const userId = userClaims.id
+      const { gameId, turnNumber } = SkipTurnRequest.parse(await req.json().catch(() => null))
+
+      const result = await getDatabase().transaction<SkipTurnResponse>(async tx => {
+        const game = await games.getForUpdate(tx, { gameId })
+        const player = await players.getByUserIdForUpdate(tx, { gameId: game.id, userId })
+        if (game.created_by !== player.user_id) throw new ForbiddenError('Only the creator can skip a turn')
+        if (game.started_at === null || game.finished_at !== null) {
+          throw new ForbiddenError('Game is not active')
+        }
+        if (game.turn_number !== turnNumber) throw new ForbiddenError('Incorrect turn number')
+
+        const updated = await games.update(tx, {
+          ...game,
+          turn_number: game.turn_number + 1,
+          started: false,
+          finished: false,
+        })
+        const response = { game: toGame(updated) }
+        await realtime.sendGame(tx, { gameId: game.id, event: 'game.updated', payload: response })
+        return response
+      })
+
+      return jsonResponse(result)
+    },
+  ),
+}
