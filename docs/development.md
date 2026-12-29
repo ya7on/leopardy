@@ -38,7 +38,8 @@ Select the checks for the change.
 
 [CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `main` and manual runs.
 The `godot` and `supabase` jobs run independently of each other.
-A new push to `main` cancels a run in progress for a previous push to the same branch.
+GitHub Actions puts runs for pushes to `main` in one queue.
+Only one run in this queue can be in progress at a time.
 For pull requests and manual runs, each workflow run has a different concurrency group.
 These runs do not cancel each other.
 
@@ -154,9 +155,11 @@ Use different origins for debug and release builds. Then the two builds use diff
 
 Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
 
-Only pushes to `main` publish the game to itch.io.
-The `godot` job uploads the HTML5 release to GitHub Actions.
+Only pushes to `main` with changes in `godot/` publish the game to itch.io.
+The `godot` job compares the files in `godot/` before and after the push.
+If there are changes, the job uploads the HTML5 release to GitHub Actions.
 GitHub keeps the artifact for one day.
+
 After the two checks give satisfactory results, the `deploy` job uses Butler to publish this build to the `html5` channel.
 If the build is the same as the last build on this channel, Butler does not upload it again.
 The version on itch.io is the first seven characters of the commit SHA.
@@ -172,10 +175,10 @@ For a project at `https://username.itch.io/game-slug`, use these GitHub Actions 
 On itch.io, set the project type to **HTML**.
 After the first upload, select **Playable in browser** for the [`html5` channel](https://itch.io/docs/butler/pushing.html).
 
-If you run the workflow again for a previous push to `main`, it can cancel a subsequent run.
-It can also publish the build from the previous push to `main`.
+If you run the workflow again for a previous push to `main`, it can publish the build from that push.
 
-To try the deployment again, start the `deploy` job again for the last push to `main`.
+To try the deployment again, select the last push to `main` with changes in `godot/`.
+Start the `deploy` job again for that push.
 If the artifact is expired, run the full workflow again.
 
 ### Deploy Supabase
