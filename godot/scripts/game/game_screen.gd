@@ -20,6 +20,7 @@ const ITEM_RECEIVE_DURATION := 0.5
 
 @export_category("UI")
 @export var game_ui: CanvasLayer
+@export var coins_label: Label
 @export var join_code_label: Label
 @export var start_button: Button
 @export var turn_label: Label
@@ -121,6 +122,7 @@ func open(game_id: String) -> void:
 	_build_board(GameState.board)
 	for player: Player in GameState.players.values():
 		_create_pawn(player)
+		_update_coins_ui(player.id, player.coins)
 	GameState.player_updated.connect(_on_player_updated)
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
@@ -219,6 +221,11 @@ func _turn_player_id(turn_number: int) -> String:
 	return player_ids[turn_number % player_ids.size()]
 
 
+func _update_coins_ui(player_id: String, coins: int) -> void:
+	if player_id == _my_player_id:
+		coins_label.text = str(coins)
+
+
 func _update_turn_ui(player_id: String) -> void:
 	var waiting := GameState.game.started_at.is_empty()
 	join_code_label.visible = waiting
@@ -259,7 +266,7 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 	if previous.position != current.position:
 		_queue_animation(_move_pawn.bind(follower, previous.position, current.position))
 	if previous.coins != current.coins:
-		_queue_animation(_animate_coin.bind(follower, current.coins > previous.coins))
+		_queue_animation(_animate_coin.bind(follower, previous.coins, current.coins))
 
 
 func _queue_animation(animation: Callable) -> void:
@@ -314,10 +321,11 @@ func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 	follower.pawn.idle()
 
 
-func _animate_coin(follower: PawnFollower, gained: bool) -> void:
+func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> void:
 	var previous_camera := get_viewport().get_camera_3d()
 	await CameraUtils.transition_to(follower.camera)
 
+	var gained := coins > previous_coins
 	var inside := follower.pawn.global_position + Vector3.UP * COIN_HEIGHT_INSIDE_PAWN
 	var above := follower.pawn.global_position + Vector3.UP * COIN_HEIGHT_ABOVE_PAWN
 	var coin: Node3D = coin_scene.instantiate()
@@ -330,6 +338,7 @@ func _animate_coin(follower: PawnFollower, gained: bool) -> void:
 	tween.tween_property(coin, "rotation:y", TAU, COIN_DURATION)
 	await tween.finished
 	coin.queue_free()
+	_update_coins_ui(follower.pawn.player_id, coins)
 	await CameraUtils.transition_to(previous_camera)
 
 

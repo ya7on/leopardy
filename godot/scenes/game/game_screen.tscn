@@ -32,7 +32,7 @@ metallic_specular = 0.0
 uv1_scale = Vector3(5.25, 4, 1)
 texture_filter = 0
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "join_code_label", "start_button", "turn_label", "turn_buttons", "roll_button", "inventory_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "coins_label", "join_code_label", "start_button", "turn_label", "turn_buttons", "roll_button", "inventory_button")]
 script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
@@ -40,6 +40,7 @@ pawn_follower_scene = ExtResource("8_follower")
 coin_scene = ExtResource("9_coin")
 magnet_scene = ExtResource("10_magnet")
 game_ui = NodePath("GameUI")
+coins_label = NodePath("GameUI/CoinsLabel")
 join_code_label = NodePath("GameUI/Header/JoinCodeLabel")
 start_button = NodePath("GameUI/Header/StartButton")
 turn_label = NodePath("GameUI/Header/TurnLabel")
@@ -88,6 +89,16 @@ loop = false
 
 [node name="GameUI" type="CanvasLayer" parent="."]
 visible = false
+
+[node name="CoinsLabel" type="Label" parent="GameUI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 24.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(1, 0.768627451, 0, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.15294118, 0.10980392, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
 
 [node name="Header" type="VBoxContainer" parent="GameUI"]
 anchors_preset = 5
