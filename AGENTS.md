@@ -50,6 +50,10 @@ Change only the applicable sections. Keep the scope and the level of detail of t
 - After the checks give satisfactory results, make commits with Conventional Commits.
   Keep only related changes in each commit. Push the commits.
   Open the PR with the “Ready for review” status. Include a summary of the changes and checks.
+- Use the Conventional Commits format for each PR title.
+  Use the issue ID from the task tracker as the scope, for example `feat(LEO-10): implement the banana effect`.
+  Put only the same issue ID on the first line of the PR description.
+  Use the format `PROJECT-NNNN`, for example `LEO-10`.
 - Give the PR link immediately. Do not wait for CI. Do not poll CI.
   Do not set reminders. Do not schedule a new task.
   If you do not receive a CI failure event, do not continue automatically.
