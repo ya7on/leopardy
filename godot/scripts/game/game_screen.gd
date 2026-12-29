@@ -4,11 +4,15 @@ extends Node3D
 ## When the position of a player changes, the screen moves the pawn along the road.
 
 const MAX_USER_IDS_PER_REQUEST := 100
+const COIN_DURATION := 0.5
+const COIN_HEIGHT_INSIDE_PAWN := 1.34
+const COIN_HEIGHT_ABOVE_PAWN := 2.4
 
 @export_category("Board")
 @export var path: Path3D
 @export var tile_scene: PackedScene
 @export var pawn_follower_scene: PackedScene
+@export var coin_scene: PackedScene
 
 @export_category("UI")
 @export var game_ui: CanvasLayer
@@ -218,9 +222,13 @@ func _on_game_updated(previous: Game, current: Game) -> void:
 func _on_player_updated(previous: Player, current: Player) -> void:
 	if previous == null:
 		_create_pawn(current)
-	elif previous.position != current.position:
-		var follower := _pawn_followers[current.id]
+		return
+
+	var follower := _pawn_followers[current.id]
+	if previous.position != current.position:
 		_queue_animation(_move_pawn.bind(follower, previous.position, current.position))
+	if previous.coins != current.coins:
+		_queue_animation(_animate_coin.bind(follower, current.coins > previous.coins))
 
 
 func _queue_animation(animation: Callable) -> void:
@@ -248,6 +256,25 @@ func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 	tween.tween_property(follower, "progress_ratio", ratio, duration)
 	await tween.finished
 	follower.pawn.idle()
+
+
+func _animate_coin(follower: PawnFollower, gained: bool) -> void:
+	var previous_camera := get_viewport().get_camera_3d()
+	await CameraUtils.transition_to(follower.camera)
+
+	var inside := follower.pawn.global_position + Vector3.UP * COIN_HEIGHT_INSIDE_PAWN
+	var above := follower.pawn.global_position + Vector3.UP * COIN_HEIGHT_ABOVE_PAWN
+	var coin: Node3D = coin_scene.instantiate()
+	add_child(coin)
+	coin.global_position = above if gained else inside
+	coin.rotation.x = PI / 2.0
+
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(coin, "global_position", inside if gained else above, COIN_DURATION)
+	tween.tween_property(coin, "rotation:y", TAU, COIN_DURATION)
+	await tween.finished
+	coin.queue_free()
+	await CameraUtils.transition_to(previous_camera)
 
 
 func _place_on_path(follower: PathFollow3D, board_position: int) -> void:
