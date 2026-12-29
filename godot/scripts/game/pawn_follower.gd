@@ -5,3 +5,5 @@ extends PathFollow3D
 @export_category("Nodes")
 @export var pawn: Pawn
 @export var camera: Camera3D
+
+var board_position: int

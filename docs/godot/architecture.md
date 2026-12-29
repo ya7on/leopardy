@@ -189,7 +189,11 @@ The player stays in the game.
 
 For each player in `GameState.players`, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
 Then it connects `_on_player_updated()` to `GameState.player_updated` to make or move pawns for subsequent events.
-Pawns at the same position have the same location on the board.
+
+If only one pawn is at a board position, `GameScreen` puts it in the center.
+For two or more pawns, it uses the player sequence to put them at equal intervals around the center.
+It adjusts the local position and scale of each pawn to keep the pawns apart in the camera view.
+When the screen adds a player at the start, the pawns there move to their new locations in 0.2 seconds.
 
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
 For a new ID, it calls `GameState.upsert_player()` without a request for the display name.
@@ -197,7 +201,7 @@ For a new ID, it calls `GameState.upsert_player()` without a request for the dis
 The `PathFollow3D` node turns the pawn on the Y axis along the curve.
 `RemoteTransform3D` sets only the global position of `CameraAnchor`.
 With `top_level` set to `true`, `CameraAnchor` does not turn with the pawn.
-Its `Camera3D` keeps the same offset from the pawn and points down at it.
+Its `Camera3D` keeps the same offset from the path and points down at the board.
 
 Each pawn starts with the `idle` animation.
 [PawnShape](../../godot/scripts/game/pawn_shape.gd) sets the loop mode to `LOOP_LINEAR` for `idle` and `walk` in the `AnimationPlayer` of the model.
@@ -206,7 +210,9 @@ When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()
 This method keeps the new player data and emits `player_updated`.
 If the position changes after the board opens, `GameScreen` puts the pawn movement in a FIFO queue for all players.
 At the start of each movement, `GameScreen` calls `Pawn.walk()`.
-It uses a `Tween` to move the pawn along the curve.
+It sets `PawnFollower.board_position` to the destination for this movement.
+It uses this value for the layout because `GameState.players` can contain data for a subsequent movement.
+The same `Tween` moves the pawn along the curve and adjusts the pawns at the two board positions.
 When the `Tween` stops, `GameScreen` calls `Pawn.idle()`.
 It completes each movement before it starts the next movement.
 The default value of `seconds_per_step` is 0.3 seconds for each step.
