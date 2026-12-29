@@ -86,12 +86,28 @@ For each [catalog item](../../godot/scripts/models/item.gd), `GameState.upsert_i
 For each [copy](../../godot/scripts/models/inventory_item.gd), `GameState.upsert_inventory_item()` puts the copy in `GameState.inventory` and emits `inventory_item_updated`.
 The key for each copy is its own ID.
 
-`GameScreen` ignores [inventory events](../game/api.md#private-broadcasts) for other players.
+`GameScreen` uses [inventory events](../game/api.md#private-broadcasts) to update only the inventory of the local player.
 For `inventory.added`, it compares `inventoryItem.playerId` with `_my_player_id`.
 If the IDs agree, it calls `GameState.upsert_inventory_item()` with the copy.
 For `inventory.removed`, it compares `playerId` with `_my_player_id`.
 If the IDs agree, it calls `GameState.remove_inventory_item()` with `inventoryItemId`.
 If the method removes a copy, it emits `inventory_item_updated` with the removed copy and `null`.
+
+For `inventory.added` and `inventory.removed`, `GameScreen` uses `playerId` to get the pawn and `itemId` to get the catalog item.
+For `inventory.added`, these IDs are in `inventoryItem`.
+If the pawn and the item are available, `_get_item_scene()` selects a scene for the item type.
+Only the magnet has a scene.
+`GameScreen` puts the magnet animation in the queue for pawn movements and camera changes.
+
+For `inventory.added`, `_receive_item()` puts the magnet above the pawn of the player who gets it.
+In 0.5 seconds, a `Tween` moves the magnet down into the pawn and decreases its `scale` to 0.
+The magnet does not turn and the active camera does not change.
+Then `_receive_item()` removes the model.
+
+For `inventory.removed`, `_show_item()` puts the model above the pawn of the player who used the magnet.
+A `Tween` increases the `scale` of the model from 0 to 1 in 0.3 seconds.
+After 0.7 seconds, the `Tween` decreases the `scale` to 0 in 0.3 seconds.
+Then `_show_item()` removes the model.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
 [InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
