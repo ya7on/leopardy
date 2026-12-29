@@ -7,6 +7,7 @@ const MAX_USER_IDS_PER_REQUEST := 100
 const COIN_DURATION := 0.5
 const COIN_HEIGHT_INSIDE_PAWN := 1.34
 const COIN_HEIGHT_ABOVE_PAWN := 2.4
+const ITEM_RECEIVE_DURATION := 0.5
 
 @export_category("Board")
 @export var path: Path3D
@@ -179,8 +180,18 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 		"game.updated":
 			GameState.update_game(Game.new(payload.game))
 		"inventory.added":
-			if payload.inventoryItem.playerId == _my_player_id:
-				GameState.upsert_inventory_item(InventoryItem.new(payload.inventoryItem))
+			var entry: Dictionary = payload.inventoryItem
+			if entry.playerId == _my_player_id:
+				GameState.upsert_inventory_item(InventoryItem.new(entry))
+
+			var follower: PawnFollower = _pawn_followers.get(entry.playerId)
+			var item: Item = GameState.items.get(entry.itemId)
+			if follower == null or item == null:
+				return
+
+			var scene := _get_item_scene(item.kind)
+			if scene != null:
+				_queue_animation(_receive_item.bind(follower.pawn, scene))
 		"inventory.removed":
 			if payload.playerId == _my_player_id:
 				GameState.remove_inventory_item(payload.inventoryItemId)
@@ -266,6 +277,18 @@ func _create_pawn(player: Player) -> void:
 	follower.pawn.player_id = player.id
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
+
+
+func _receive_item(pawn: Pawn, scene: PackedScene) -> void:
+	var model: Node3D = scene.instantiate()
+	add_child(model)
+	model.global_position = pawn.global_position + Vector3.UP * 2.0
+	var inside := pawn.global_position + Vector3.UP * 1.34
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(model, "global_position", inside, ITEM_RECEIVE_DURATION)
+	tween.tween_property(model, "scale", Vector3.ZERO, ITEM_RECEIVE_DURATION)
+	await tween.finished
+	model.queue_free()
 
 
 func _show_item(pawn: Pawn, scene: PackedScene) -> void:
