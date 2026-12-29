@@ -272,7 +272,7 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 
 	var follower := _pawn_followers[current.id]
 	if previous.position != current.position:
-		_queue_animation(_move_pawn.bind(follower, previous.position, current.position))
+		_queue_animation(_move_pawn.bind(follower, current.position))
 	if previous.coins != current.coins:
 		_queue_animation(_animate_coin.bind(follower, current.coins > previous.coins))
 
@@ -339,7 +339,8 @@ func _show_item(pawn: Pawn, scene: PackedScene) -> void:
 	model.queue_free()
 
 
-func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
+func _move_pawn(follower: PawnFollower, target: int) -> void:
+	var start := follower.board_position
 	var duration := absi(target - start) * seconds_per_step
 	var ratio := float(target) / (GameState.board.tiles.size() + 1)
 	follower.pawn.walk()
