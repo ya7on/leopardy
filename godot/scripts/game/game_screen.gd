@@ -4,10 +4,21 @@ extends Node3D
 ## When the position of a player changes, the screen moves the pawn along the road.
 
 const MAX_USER_IDS_PER_REQUEST := 100
-const TILE_RADIUS := 0.9
+const PAWN_LAYOUTS := [
+	[],
+	[4],
+	[3, 5],
+	[1, 6, 8],
+	[0, 2, 6, 8],
+	[0, 2, 4, 6, 8],
+	[0, 2, 3, 5, 6, 8],
+	[0, 2, 3, 4, 5, 6, 8],
+	[0, 1, 2, 3, 5, 6, 7, 8],
+	[0, 1, 2, 3, 4, 5, 6, 7, 8],
+]
+const PAWN_SCALES := [0.0, 1.0, 1.0, 0.5, 0.4, 0.4, 0.2, 0.2, 0.2, 0.2]
+const PAWN_SPACING := 0.5
 const TILE_HEIGHT := 0.22
-const PAWN_RADIUS_WITH_GAP := 0.44
-const PAWN_VIEW_RADIUS := 1.25
 const PAWN_HEAD_HEIGHT := 1.34
 const LAYOUT_DURATION := 0.2
 const COIN_DURATION := 0.5
@@ -288,26 +299,19 @@ func _create_pawn(player: Player, tween: Tween = null) -> void:
 
 func _arrange_pawns(board_position: int, tween: Tween, arriving: PawnFollower = null) -> void:
 	var pawns: Array[Pawn] = []
-	var yaw := 0.0
+	var grid := Basis.IDENTITY
 	for follower: PawnFollower in _pawn_followers.values():
 		if follower.board_position == board_position:
 			pawns.append(follower.pawn)
 			if follower != arriving:
-				yaw = follower.rotation.y
+				grid = follower.basis.inverse()
 
-	var count := pawns.size()
-	var radius := 0.0
-	var factor := 1.0
-	if count > 1:
-		var clearance := PAWN_RADIUS_WITH_GAP if count == 2 else PAWN_VIEW_RADIUS
-		var spacing := clearance / sin(PI / count)
-		factor = minf(1.0, TILE_RADIUS / (spacing + PAWN_RADIUS_WITH_GAP))
-		radius = TILE_RADIUS - PAWN_RADIUS_WITH_GAP * factor
-
-	var phase := PI / (2.0 * count) if count > 2 else 0.0
-	for index in count:
-		var angle := TAU * index / count + phase - yaw
-		var offset := Vector3.RIGHT.rotated(Vector3.UP, angle) * radius
+	var count := mini(pawns.size(), PAWN_LAYOUTS.size() - 1)
+	var slots: Array = PAWN_LAYOUTS[count]
+	var factor: float = PAWN_SCALES[count]
+	for index in pawns.size():
+		var slot: int = slots[index % slots.size()]
+		var offset := grid * Vector3(slot % 3 - 1, 0, floori(slot / 3.0) - 1) * PAWN_SPACING
 		offset.y = TILE_HEIGHT * (1.0 - factor)
 		var pawn := pawns[index]
 		if tween == null:

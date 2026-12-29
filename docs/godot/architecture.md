@@ -190,9 +190,10 @@ The player stays in the game.
 For each player in `GameState.players`, `GameScreen` puts a [PawnFollower](../../godot/scenes/game/pawn_follower.tscn) at the position of the player.
 Then it connects `_on_player_updated()` to `GameState.player_updated` to make or move pawns for subsequent events.
 
-If only one pawn is at a board position, `GameScreen` puts it in the center.
-For two or more pawns, it uses the player sequence to put them at equal intervals around the center.
-It adjusts the local position and scale of each pawn to keep the pawns apart in the camera view.
+At each board position, `GameScreen` selects a layout and a scale for the number of pawns.
+The layouts use a 3 × 3 grid. One pawn uses the center.
+The screen puts the pawns in the specified grid positions in player sequence.
+After the ninth pawn, the screen uses the same nine positions again.
 When the screen adds a player at the start, the pawns there move to their new locations in 0.2 seconds.
 
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
