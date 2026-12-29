@@ -39,8 +39,8 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
     await createBoard(db, boardId, Array<TileKind>(17).fill('bonus'))
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code)
-        VALUES ($1, $2, $3, 'DCE222')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'DCE222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, otherId])
       assert.equal((await roll()).status, 404, 'The caller cannot roll for someone else')
@@ -109,8 +109,8 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       await createBoard(db, boardId, ['penalty', 'bonus', 'penalty', 'bonus', 'penalty', 'bonus'])
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at)
-          VALUES ($1, $2, $3, 'DCE223', 'Turns', NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at, state)
+          VALUES ($1, $2, $3, 'DCE223', 'Turns', NOW(), '{"type":"lobby"}')
         `, [gameId, boardId, first.id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, created_at)
@@ -163,8 +163,8 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
       await createBoard(db, boardId, ['gift', 'bonus', 'bonus', 'bonus', 'bonus'])
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-          VALUES ($1, $2, $3, 'DCE224', NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'DCE224', NOW(), '{"type":"lobby"}')
         `, [gameId, boardId, first.id])
         for (const { id, playerId } of players) {
           await db.query(`
@@ -223,8 +223,8 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
       await createBoard(db, boardId, Array<TileKind>(10).fill(kind))
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-          VALUES ($1, $2, $3, 'DCE225', NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'DCE225', NOW(), '{"type":"lobby"}')
         `, [gameId, boardId, id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins)
@@ -256,8 +256,8 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
     await createBoard(db, boardId, ['bonus', 'bonus', 'bonus'])
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-        VALUES ($1, $2, $3, 'DCE226', NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'DCE226', NOW(), '{"type":"lobby"}')
       `, [gameId, boardId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)
@@ -298,8 +298,8 @@ Deno.test('roll-dice sends inventory.added between player.updated and game.updat
         await createBoard(db, boardId, ['gift', 'gift', 'gift'])
         try {
           await db.query(`
-            INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-            VALUES ($1, $2, $3, 'DCE227', NOW())
+            INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+            VALUES ($1, $2, $3, 'DCE227', NOW(), '{"type":"lobby"}')
           `, [gameId, boardId, id])
           await db.query(`
             INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 7)

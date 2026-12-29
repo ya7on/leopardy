@@ -55,7 +55,7 @@ export default {
         const board = await boards.get(tx, { boardId })
         for (let attempt = 0; attempt < MAX_JOIN_CODE_ATTEMPTS; attempt++) {
           const game = await games.tryCreate(tx, {
-            boardId: board.id, createdBy: userId, joinCode: generateJoinCode(), name,
+            boardId: board.id, createdBy: userId, joinCode: generateJoinCode(), name, state: { type: 'lobby' },
           })
           if (!game) continue
 

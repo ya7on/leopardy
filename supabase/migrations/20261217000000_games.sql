@@ -67,7 +67,7 @@ CREATE TABLE public.games (
   created_by UUID NOT NULL REFERENCES auth.users (id),
   join_code TEXT NOT NULL UNIQUE,
   name TEXT CHECK (CHAR_LENGTH(name) BETWEEN 1 AND 64),
-  state JSONB NOT NULL DEFAULT '{"type":"lobby"}' CHECK (extensions.jsonb_matches_schema(
+  state JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
     '{
       "type": "object",
       "oneOf": [

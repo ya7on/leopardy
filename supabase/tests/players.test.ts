@@ -12,8 +12,8 @@ Deno.test('player queries keep turn order and limit row locks to the specified g
       const otherGameId = crypto.randomUUID()
       await createBoard(tx, boardId)
       await tx.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code)
-        VALUES ($1, $3, $4, 'PLY222'), ($2, $3, $4, 'PLY223')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $3, $4, 'PLY222', '{"type":"lobby"}'), ($2, $3, $4, 'PLY223', '{"type":"lobby"}')
       `, [gameId, otherGameId, boardId, id])
       const { rows: [first, second, third] } = await tx.query<players.PlayerRow>(`
         INSERT INTO public.players (game_id, user_id, created_at)

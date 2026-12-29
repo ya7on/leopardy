@@ -1,8 +1,10 @@
 import type { QueryExecutor } from '../db.ts'
 import { InternalServerError, NotFoundError } from '../error.ts'
 
+type Lobby = { type: 'lobby' }
+
 export type GameState =
-  | { type: 'lobby' }
+  | Lobby
   | { type: 'player_turn'; round: number; player_id: string }
   | { type: 'finished'; winner_id: string }
 
@@ -56,18 +58,18 @@ export async function getByJoinCodeForUpdate(db: QueryExecutor, { joinCode }: Ge
   return rows[0]
 }
 
-type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null }
+type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null; state: Lobby }
 
 export async function tryCreate(
   db: QueryExecutor,
-  { boardId, createdBy, joinCode, name }: CreateInput,
+  { boardId, createdBy, joinCode, name, state }: CreateInput,
 ): Promise<GameRow | null> {
   const { rows } = await db.query<GameRow>(`
-    INSERT INTO public.games (board_id, created_by, join_code, name)
-    VALUES ($1, $2, $3, $4)
+    INSERT INTO public.games (board_id, created_by, join_code, name, state)
+    VALUES ($1, $2, $3, $4, $5)
     ON CONFLICT (join_code) DO NOTHING
     RETURNING *
-  `, [boardId, createdBy, joinCode, name])
+  `, [boardId, createdBy, joinCode, name, state])
   return rows[0] ?? null
 }
 

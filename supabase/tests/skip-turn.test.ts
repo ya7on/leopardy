@@ -34,8 +34,8 @@ Deno.test('skip-turn requires membership, an active game and the current turn nu
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code)
-        VALUES ($1, $2, $3, 'SKP222')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'SKP222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
       assert.equal((await skip(0)).status, 404, 'The creator must be a player')
       await players.create(db, { gameId, userId: id })
@@ -65,8 +65,8 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, turn_number)
-          VALUES ($1, $2, $3, 'SKP223', NOW(), 1)
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, turn_number, state)
+          VALUES ($1, $2, $3, 'SKP223', NOW(), 1, '{"type":"lobby"}')
         `, [gameId, boardId, creator.id])
         await players.create(db, { gameId, userId: creator.id })
         const guestPlayer = await players.create(db, { gameId, userId: guest.id })
@@ -102,8 +102,8 @@ Deno.test('a rollback cancels the turn change and the game.updated event', async
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-        VALUES ($1, $2, $3, 'SKP224', NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'SKP224', NOW(), '{"type":"lobby"}')
       `, [gameId, boardId, id])
       await players.create(db, { gameId, userId: id })
       const rollback = new Error('Roll back the turn change')

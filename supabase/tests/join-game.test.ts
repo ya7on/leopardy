@@ -34,7 +34,8 @@ Deno.test('concurrent join-game requests add the caller once and send one privat
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code) VALUES ($1, $2, $3, $4)
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, $4, '{"type":"lobby"}')
       `, [gameId, boardId, otherId, input.code])
       const creator = await players.create(db, { gameId, userId: otherId })
       const get = () => request('/functions/v1/get-game', { gameId }, token)
@@ -97,7 +98,8 @@ Deno.test('a rollback cancels both the new player and player.created, and a late
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code) VALUES ($1, $2, $3, $4)
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, $4, '{"type":"lobby"}')
       `, [gameId, boardId, otherId, input.code])
       await players.create(db, { gameId, userId: otherId })
       const rollback = new Error('Roll back the new player')

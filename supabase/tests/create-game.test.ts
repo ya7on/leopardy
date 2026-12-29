@@ -39,7 +39,7 @@ Deno.test('create-game lets a caller without a role create a game as the only pl
       const names = [undefined, null, 'Я', 'Leo Ёжик ёлка 09', 'Я'.repeat(64)]
       const results = await Promise.all(names.map(name => request(path, name === undefined ? { boardId } : {
         boardId, name: name === null ? null : `  ${name}  `, joinCode: 'ignored',
-        createdBy: otherId, userId: otherId, startedAt: 'now',
+        createdBy: otherId, userId: otherId, startedAt: 'now', state: { type: 'finished', winnerId: otherId },
       }, token)))
       const gameIds = new Set<string>()
       const joinCodes = new Set<string>()
@@ -80,7 +80,7 @@ Deno.test('a join code conflict allows another insert in the same transaction', 
     const boardId = crypto.randomUUID()
     await createBoard(db, boardId)
     try {
-      const input = { boardId, createdBy: id, name: null, joinCode: 'ABCD23' }
+      const input = { boardId, createdBy: id, name: null, joinCode: 'ABCD23', state: { type: 'lobby' } } as const
       await db.transaction(async tx => {
         assert.ok(await games.tryCreate(tx, input))
         assert.equal(await games.tryCreate(tx, input), null)
@@ -103,7 +103,9 @@ Deno.test('a failed player insert rolls back the new game', async () => {
     await createBoard(db, boardId)
     try {
       await assert.rejects(db.transaction(async tx => {
-        const game = await games.tryCreate(tx, { boardId, createdBy: id, joinCode: 'ABC234', name: null })
+        const game = await games.tryCreate(tx, {
+          boardId, createdBy: id, joinCode: 'ABC234', name: null, state: { type: 'lobby' },
+        })
         assert.ok(game)
         await players.create(tx, { gameId: game.id, userId: crypto.randomUUID() })
       }), { code: '23503' })

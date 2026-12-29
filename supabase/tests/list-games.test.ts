@@ -21,12 +21,14 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, name, created_at, started_at, finished_at, turn_number)
+        INSERT INTO public.games (
+          id, board_id, created_by, join_code, name, created_at, started_at, finished_at, turn_number, state
+        )
         VALUES
-          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, DEFAULT),
-          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, 2),
-          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, 6),
-          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, DEFAULT)
+          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, DEFAULT, '{"type":"lobby"}'),
+          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, 2, '{"type":"lobby"}'),
+          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, 6, '{"type":"lobby"}'),
+          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, DEFAULT, '{"type":"lobby"}')
       `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt, id, otherId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)

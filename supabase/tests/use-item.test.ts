@@ -37,8 +37,8 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code)
-        VALUES ($1, $3, $4, 'USE222'), ($2, $3, $5, 'USE223')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $3, $4, 'USE222', '{"type":"lobby"}'), ($2, $3, $5, 'USE223', '{"type":"lobby"}')
       `, [gameId, otherGameId, boardId, otherId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $5, $6)
@@ -100,8 +100,8 @@ Deno.test('a failed credit restores the magnet and both balances and cancels the
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-        VALUES ($1, $2, $3, 'USE224', NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'USE224', NOW(), '{"type":"lobby"}')
       `, [gameId, boardId, id])
       const maxCoins = 2_147_483_647
       await db.query(`
@@ -143,8 +143,8 @@ for (const { kind, coins, amount } of [
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-          VALUES ($1, $2, $3, 'USE225', NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'USE225', NOW(), '{"type":"lobby"}')
         `, [gameId, boardId, id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins)
@@ -209,8 +209,8 @@ Deno.test('a magnet and a concurrent purchase by the target preserve both change
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-          VALUES ($1, $2, $3, 'USE226', NOW())
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'USE226', NOW(), '{"type":"lobby"}')
         `, [gameId, boardId, first.id])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, coins)

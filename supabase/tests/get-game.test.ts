@@ -24,10 +24,12 @@ Deno.test('get-game requires a session and returns only the requested game for i
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at, finished_at, turn_number)
+        INSERT INTO public.games (
+          id, board_id, created_by, join_code, name, started_at, finished_at, turn_number, state
+        )
         VALUES
-          ($1, $3, $6, 'GET222', 'Finished', $4, $5, 8),
-          ($2, $3, $7, 'GET223', NULL, NULL, NULL, DEFAULT)
+          ($1, $3, $6, 'GET222', 'Finished', $4, $5, 8, '{"type":"lobby"}'),
+          ($2, $3, $7, 'GET223', NULL, NULL, NULL, DEFAULT, '{"type":"lobby"}')
       `, [gameId, preparedId, boardId, startedAt, finishedAt, otherId, id])
       await db.query(`
         INSERT INTO public.players (game_id, user_id) VALUES ($1, $2), ($3, $4)

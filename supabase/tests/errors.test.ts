@@ -81,8 +81,8 @@ Deno.test('players.getByUserIdForUpdate cannot select another user’s player', 
     await db.query('INSERT INTO auth.users (id, raw_user_meta_data) VALUES ($1, $2)', [owner, { display_name: 'Leo' }])
     await createBoard(db, boardId)
     await db.query(`
-      INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-      VALUES ($1, $2, $3, 'ERR222', NOW())
+      INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+      VALUES ($1, $2, $3, 'ERR222', NOW(), '{"type":"lobby"}')
     `, [gameId, boardId, owner])
     await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, owner])
     await players.getByUserIdForUpdate(db, { userId: crypto.randomUUID(), gameId })

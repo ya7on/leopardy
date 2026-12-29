@@ -26,7 +26,8 @@ Deno.test('start-game requires a session and hides games from callers without me
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code) VALUES ($1, $2, $3, 'STA222')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'STA222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
       await players.create(db, { gameId, userId: otherId })
       const hidden = await start()
