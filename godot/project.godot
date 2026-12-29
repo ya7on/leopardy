@@ -11,16 +11,22 @@ config_version=5
 [application]
 
 config/name="Leopardy"
+config/version="local"
 boot_splash/show_image=false
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
 
+Sentry="*res://scripts/sentry.gd"
 GameState="*res://scripts/game/game_state.gd"
 Supabase="*res://scripts/supabase/supabase.gd"
 UI="*res://scenes/ui/ui.tscn"
 CameraUtils="*res://scripts/utils/camera.gd"
+
+[debug]
+
+settings/gdscript/always_track_call_stacks=true
 
 [display]
 
@@ -50,11 +56,16 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
 
+[sentry]
+
+url=""
+url.debug=""
+
 [supabase]
 
 allow_http=false
 allow_http.debug=true
-url="https://cethcquprdncalknenlz.supabase.co"
+url=""
 url.debug="http://127.0.0.1:54321"
-publishable_key="sb_publishable_ll9i7wp7jqxaSNeZR-QYDQ_bNbSBZPY"
+publishable_key=""
 publishable_key.debug="sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH"

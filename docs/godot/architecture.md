@@ -153,6 +153,28 @@ The `transition_to(target)` method of the [CameraUtils](../../godot/scripts/util
 It uses a temporary camera for 0.5 seconds.
 The `WorldEnvironment` in `GameScreen` sets the ambient light for the pawn cameras and the temporary camera.
 
+## Error reports
+
+The [Sentry](../../godot/scripts/sentry.gd) autoload starts before the other autoloads.
+If `sentry/url` is empty, the autoload does not register a logger.
+With a URL, the logger emits `error_logged` for each error or warning.
+The autoload uses `CONNECT_DEFERRED` to send the report from the main thread.
+The report level is `warning` for warnings and `error` for errors.
+For 60 seconds after each request starts, the autoload ignores events with the same type, file name, line number, `code` and `rationale`.
+The report includes the full error message, the call stack, the platform and the game version.
+Each report includes `extra.code` and `extra.rationale`. The logger sends these values without changes.
+For `message`, the logger uses `rationale` if available. If `rationale` is empty, it uses `code`.
+If the two fields are empty, the logger uses the file name and line number.
+Do not put tokens or personal data in error messages.
+
+For a fatal error, [ProcessHelpers](../../godot/scripts/utils/process_helpers.gd) shows a localized alert.
+When the user closes the alert, `ProcessHelpers` calls `Sentry.fatal()` directly.
+The report level is `fatal`. The message and `extra.code` contain the translation key.
+The 60-second limit does not apply to these reports.
+The client waits a maximum of 2 seconds for the HTTP response.
+If `sentry/url` is empty, the client skips the request.
+In all cases, the client calls `SceneTree.quit(1)`.
+
 ## Session
 
 The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.
