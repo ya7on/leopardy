@@ -168,6 +168,14 @@ For `message`, the logger uses `rationale` if available. If `rationale` is empty
 If the two fields are empty, the logger uses the file name and line number.
 Do not put tokens or personal data in error messages.
 
+For a fatal error, [ProcessHelpers](../../godot/scripts/utils/process_helpers.gd) shows a localized alert.
+When the user closes the alert, `ProcessHelpers` calls `Sentry.fatal()` directly.
+The report level is `fatal`. The message and `extra.code` contain the translation key.
+The 60-second limit does not apply to these reports.
+The client waits a maximum of 2 seconds for the HTTP response.
+If `sentry/url` is empty, the client skips the request.
+In all cases, the client calls `SceneTree.quit(1)`.
+
 ## Session
 
 The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.

@@ -70,6 +70,19 @@ mkdir -p godot/build/web
 godot --headless --path godot --export-release HTML5
 ```
 
+#### Manual test for fatal error reports
+
+1. In a local [release build](#deployment), set `sentry/url` to a local mock server URL.
+   Set `supabase/url` to an empty string to cause a startup error.
+2. Start the Web build. Close the alert.
+   Make sure that the server receives one report with level `fatal` and message `SUPABASE_INVALID_URL`.
+   Make sure that the call stack includes `supabase.gd`.
+3. Send HTTP 200 after 0.5 seconds. Make sure that the client stops after the response.
+4. Start the build again. Close the alert and delay the response for 5 seconds.
+   Make sure that the client stops approximately 2 seconds after you close the alert.
+5. Make a new release build with an empty `sentry/url`. Start the build and close the alert.
+   Make sure that the client sends no request to the mock server.
+
 #### Manual sign-in test
 
 For this test, use a local client with no saved refresh token.

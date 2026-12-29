@@ -2,6 +2,7 @@ extends Node
 ## This node sends Godot errors and warnings to Sentry.
 
 const REPORT_INTERVAL_MS := 60000
+const FATAL_TIMEOUT_SECONDS := 2.0
 
 var _logger: SentryLogger
 var _http: Http
@@ -26,6 +27,13 @@ class SentryLogger:
 		error_type: int,
 		script_backtraces: Array[ScriptBacktrace]
 	) -> void:
+		var frames := get_frames(script_backtraces)
+		if frames.is_empty():
+			frames.append({"filename": file.get_file(), "function": function, "lineno": line})
+		error_logged.emit(error_type, code, rationale, frames)
+
+	## The first frame in the list is the oldest frame in the call stack.
+	func get_frames(script_backtraces: Array[ScriptBacktrace]) -> Array[Dictionary]:
 		var frames: Array[Dictionary] = []
 		for trace in script_backtraces:
 			for i in trace.get_frame_count():
@@ -35,10 +43,8 @@ class SentryLogger:
 					"lineno": trace.get_frame_line(i),
 				}
 				frames.append(frame)
-		if frames.is_empty():
-			frames.append({"filename": file.get_file(), "function": function, "lineno": line})
 		frames.reverse()
-		error_logged.emit(error_type, code, rationale, frames)
+		return frames
 
 
 func _ready() -> void:
@@ -58,6 +64,15 @@ func _exit_tree() -> void:
 		OS.remove_logger(_logger)
 
 
+## The client waits a maximum of 2 seconds for the response before it stops.
+func fatal(message: String) -> void:
+	if not _logger:
+		return
+
+	var frames := _logger.get_frames(Engine.capture_script_backtraces())
+	await _send_report("fatal", message, "", frames, FATAL_TIMEOUT_SECONDS)
+
+
 func _send_error(
 	error_type: int, code: String, rationale: String, frames: Array[Dictionary]
 ) -> void:
@@ -73,21 +88,36 @@ func _send_error(
 		_cleanup_at = now + REPORT_INTERVAL_MS
 	_next_report_at[key] = now + REPORT_INTERVAL_MS
 
+	var level := "warning" if error_type == Logger.ERROR_TYPE_WARNING else "error"
+	await _send_report(level, code, rationale, frames)
+
+
+func _send_report(
+	level: String,
+	code: String,
+	rationale: String,
+	frames: Array[Dictionary],
+	timeout_seconds: float = Http.DEFAULT_TIMEOUT_SECONDS
+) -> void:
 	var id := Crypto.new().generate_random_bytes(16)
 	id[6] = (id[6] & 0x0f) | 0x40
 	id[8] = (id[8] & 0x3f) | 0x80
 	var message := code if rationale.is_empty() else rationale
+	if message.is_empty() and not frames.is_empty():
+		var frame: Dictionary = frames.back()
+		message = "%s:%s" % [frame.filename, frame.lineno]
 	var event := {
 		"event_id": id.hex_encode(),
 		"timestamp": Time.get_unix_time_from_system(),
 		"release": ProjectSettings.get_setting("application/config/version"),
 		"platform": "other",
-		"level": "warning" if error_type == Logger.ERROR_TYPE_WARNING else "error",
-		"message": "%s:%s" % [frame.filename, frame.lineno] if message.is_empty() else message,
+		"level": level,
+		"message": message,
 		"extra": {"code": code, "rationale": rationale},
 		"tags": {"platform": OS.get_name()},
-		"stacktrace": {"frames": frames},
 	}
+	if not frames.is_empty():
+		event["stacktrace"] = {"frames": frames}
 	var envelope := [
 		JSON.stringify({"event_id": event.event_id}),
 		JSON.stringify({"type": "event"}),
@@ -95,4 +125,4 @@ func _send_error(
 	]
 	var body := "\n".join(envelope) + "\n"
 	var headers := PackedStringArray(["Content-Type: text/plain"])
-	await _http.request(_url, HTTPClient.METHOD_POST, headers, body)
+	await _http.request(_url, HTTPClient.METHOD_POST, headers, body, timeout_seconds)
