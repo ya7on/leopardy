@@ -10,6 +10,8 @@ signal player_selected(player_id: String)
 @export var players: VBoxContainer
 @export var message_label: Label
 
+var _cards: Dictionary[String, Button] = {}
+
 
 func _ready() -> void:
 	var number := 0
@@ -23,5 +25,12 @@ func _ready() -> void:
 		card.text = user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
 		card.pressed.connect(func() -> void: player_selected.emit(player.id))
 		players.add_child(card)
+		_cards[player.user_id] = card
 
 	message_label.visible = GameState.players.size() == 1
+	GameState.user_updated.connect(_on_user_updated)
+
+
+func _on_user_updated(_previous: User, current: User) -> void:
+	if current.id in _cards:
+		_cards[current.id].text = current.display_name

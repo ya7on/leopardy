@@ -113,6 +113,21 @@ Use two local clients with different accounts on local Supabase.
    Make sure that the pawn of the creator is in the center of its tile.
    Only the other player can use **Roll the die** on turn 1.
 
+#### Manual test for the name of a new player
+
+Use the two local clients from the [game start test](#manual-game-start-test).
+For the creator, use a temporary copy of the client.
+
+1. In the copy, put `await get_tree().create_timer(30.0).timeout` at the start of [GameScreen._load_user()](../godot/scripts/game/game_screen.gd).
+2. Do steps 1 thru 3 of the [game start test](#manual-game-start-test).
+   The 30-second interval starts when the creator's client receives `player.created`.
+3. During this interval, press **Start game** as the creator.
+4. Press **Roll the die** to move the creator's pawn to a tile.
+5. On the creator's client, put the pointer on the pawn at the start.
+   Make sure that the label shows **Player #2** or **Игрок №2** and a balance of 0.
+6. Keep the pointer on the pawn until the client gets the response.
+   Make sure that the label shows the other player's name and a balance of 0.
+
 #### Manual test for events during board load
 
 Use the two local clients from the [game start test](#manual-game-start-test) and the local [game API](game/api.md#edge-functions).
