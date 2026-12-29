@@ -137,12 +137,11 @@ func open(game_id: String) -> void:
 	GameState.player_updated.connect(_on_player_updated)
 	GameState.user_updated.connect(_on_user_updated)
 
-	var player_id := _turn_player_id(GameState.game.turn_number)
-	_update_turn_ui(player_id)
-	_pawn_followers[player_id].camera.make_current()
+	_update_turn_ui(GameState.game)
+	_pawn_followers[_camera_player_id(GameState.game)].camera.make_current()
 	GameState.game_updated.connect(_on_game_updated)
 
-	game_ui.visible = GameState.game.finished_at.is_empty()
+	game_ui.visible = GameState.game.state.type != "finished"
 	UI.hide_loading()
 	show()
 
@@ -239,9 +238,12 @@ func _get_item_scene(kind: String) -> PackedScene:
 			return null
 
 
-func _turn_player_id(turn_number: int) -> String:
-	var player_ids := GameState.players.keys()
-	return player_ids[turn_number % player_ids.size()]
+func _camera_player_id(game: Game) -> String:
+	if game.state.type == "lobby":
+		return GameState.players.keys()[0]
+	if game.state.type == "finished":
+		return game.state.winnerId
+	return game.state.playerId
 
 
 func _update_coins_ui(pawn: Pawn, coins: int) -> void:
@@ -250,22 +252,22 @@ func _update_coins_ui(pawn: Pawn, coins: int) -> void:
 		coins_label.text = str(coins)
 
 
-func _update_turn_ui(player_id: String) -> void:
-	var waiting := GameState.game.started_at.is_empty()
+func _update_turn_ui(game: Game) -> void:
+	var waiting: bool = game.state.type == "lobby"
 	join_code_label.visible = waiting
-	start_button.visible = waiting and GameState.game.created_by == Supabase.auth.session.user.id
+	start_button.visible = waiting and game.created_by == Supabase.auth.session.user.id
 	turn_buttons.visible = not waiting
 	if waiting:
-		join_code_label.text = tr("GAME_JOIN_CODE") % GameState.game.join_code
+		join_code_label.text = tr("GAME_JOIN_CODE") % game.join_code
 		turn_label.visible = not start_button.visible
 		turn_label.text = "GAME_WAITING"
 		return
 
-	var is_my_turn := player_id == _my_player_id
-	var finished := not GameState.game.finished_at.is_empty()
+	var finished: bool = game.state.type == "finished"
+	var is_my_turn: bool = not finished and game.state.playerId == _my_player_id
 	turn_label.visible = not finished
 	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
-	_set_turn_buttons_disabled(finished or not is_my_turn)
+	_set_turn_buttons_disabled(not is_my_turn)
 
 
 func _set_turn_buttons_disabled(disabled: bool) -> void:
@@ -274,9 +276,9 @@ func _set_turn_buttons_disabled(disabled: bool) -> void:
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
-	var player_id := _turn_player_id(current.turn_number)
-	_update_turn_ui(player_id)
-	if previous.turn_number != current.turn_number:
+	_update_turn_ui(current)
+	var player_id := _camera_player_id(current)
+	if _camera_player_id(previous) != player_id:
 		var camera := _pawn_followers[player_id].camera
 		_queue_animation(CameraUtils.transition_to.bind(camera))
 
