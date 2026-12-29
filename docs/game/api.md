@@ -60,6 +60,11 @@ Each `use-item` request must include a `target` object.
 For `{ "mode": "self" }`, the object must not include `playerId`.
 For `{ "mode": "other_player", "playerId": "<uuid>" }`, `playerId` is the `Player.id` of the selected player.
 
+For a [magnet](rules.md#purchases-and-gifts), the selected player must be a different player in the same game.
+The server returns HTTP 400 for `self` or the ID of the current player.
+If the UUID does not identify a player in this game, the server returns HTTP 404.
+For these errors, the player keeps the magnet and the server sends no events.
+
 For [`create-game`](../../supabase/functions/create-game/index.ts), `name` is optional.
 If `name` is missing or `null`, the server sets `Game.name` to `null`.
 If `name` has a different value, it must be a string.
@@ -132,13 +137,17 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
-| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase |
+| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from a magnet |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll, also the last roll of the game |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId }` | Each `use-item` request that removes a copy |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
+
+For a magnet, the server sends `inventory.removed` first.
+If the selected player has coins, the server sends `player.updated` for the selected player and then for the current player.
+If the selected player has no coins, the server sends only `inventory.removed`.
 
 All subscribers to `game:<gameId>` receive the inventory events.
 In `inventory.added`, `inventoryItem.playerId` identifies the player that receives the copy.
