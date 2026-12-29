@@ -58,7 +58,7 @@ anti_aliasing/quality/msaa_3d=2
 
 [sentry]
 
-url=""
+url="https://o4512634547273728.ingest.de.sentry.io/api/4512634554155088/envelope/?sentry_key=069d830b92f51fbdc43faa890cdbda36&sentry_version=7"
 url.debug=""
 
 [supabase]
