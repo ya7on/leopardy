@@ -17,11 +17,8 @@ jobs:
   godot:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      WEB_ARTIFACT_NAME: web-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
-      artifact_name: ${{ env.WEB_ARTIFACT_NAME }}
-      changed: ${{ steps.changes.outputs.changed }}
+      artifact_id: ${{ steps.web.outputs.artifact-id }}
     defaults:
       run:
         working-directory: godot
@@ -43,20 +40,20 @@ jobs:
       - run: godot --headless --import
       - run: godot --headless --quit
       - run: mkdir -p build/web && godot --headless --export-release HTML5
-      - name: Check for changes in godot/
+      - uses: dorny/paths-filter@v4
         id: changes
         if: github.event_name == 'push'
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- .)
-          if [ -n "$files" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/upload-artifact@v7
-        if: steps.changes.outputs.changed == 'true'
         with:
-          name: ${{ env.WEB_ARTIFACT_NAME }}
+          base: ${{ github.event.before }}
+          ref: ${{ github.sha }}
+          filters: |
+            godot:
+              - 'godot/**'
+      - uses: actions/upload-artifact@v7
+        id: web
+        if: steps.changes.outputs.godot == 'true'
+        with:
+          name: web-${{ github.run_attempt }}
           path: godot/build/web
           if-no-files-found: error
           retention-days: 1
@@ -74,7 +71,7 @@ jobs:
       - run: make check
 
   deploy:
-    if: github.event_name == 'push' && needs.godot.outputs.changed == 'true'
+    if: needs.godot.outputs.artifact_id
     needs: [godot, supabase]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -84,7 +81,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.godot.outputs.artifact_name }}
+          artifact-ids: ${{ needs.godot.outputs.artifact_id }}
           path: build/web
       - uses: remarkablegames/setup-butler@v3
       - name: Publish to itch.io
