@@ -25,7 +25,7 @@ After a change to `auth.enable_anonymous_sign_ins` in [config.toml](../supabase/
 Then run `make start`.
 
 F5 and debug exports use the `.debug` settings for local Supabase at `http://127.0.0.1:54321`.
-Release exports use the hosted project with HTTPS.
+The itch.io build uses the hosted Supabase project with HTTPS.
 Users can read the exported settings.
 
 Keep secret keys and service role keys out of the client.
@@ -180,19 +180,21 @@ Use different origins for debug and release builds. Then the two builds use diff
 
 ## Deployment
 
-Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
-For error reports, set `sentry/url` to the Sentry envelope URL with the public key.
-Keep `sentry/url.debug` empty to disable reports in debug builds.
+For a local release build, make `godot/override.cfg` with the settings for the target project.
+Set `url` and `publishable_key` in the `[supabase]` section.
+For error reports, set `url` in the `[sentry]` section to the Sentry envelope URL.
+Git ignores this file. The HTML5 preset includes it in the build.
 
 The [Itch Deploy workflow](../.github/workflows/itch-deploy.yml) runs only for pushes to `main` with changes in `godot/`.
 GitHub Actions puts deployments to itch.io in the `itch-deploy` queue.
 Only one deployment in this queue can be in progress at a time.
 
-The `deploy` job makes an HTML5 release build from the commit on `main`.
+The `deploy` job writes the public Sentry and Supabase settings to `godot/override.cfg`.
+If one of the three variables is missing or empty, the job stops before export.
+The job uses the first seven characters of the commit SHA for `application/config/version` and the version on itch.io.
+It makes an HTML5 release build from the commit on `main`.
 Then it uses Butler to publish this build to the `html5` channel on itch.io.
 If the build is the same as the last build on this channel, Butler does not upload it again.
-The job writes the first seven characters of the commit SHA to `application/config/version` in `godot/override.cfg`.
-The HTML5 preset includes this file in the build. Butler uses the same version on itch.io.
 
 For a project at `https://username.itch.io/game-slug`, use these settings in the `itch.io` environment on GitHub.
 
@@ -200,6 +202,9 @@ For a project at `https://username.itch.io/game-slug`, use these settings in the
 | --- | --- | --- |
 | `ITCH_USERNAME` | Variable | `username` |
 | `ITCH_PROJECT` | Variable | `game-slug` |
+| `SENTRY_ENVELOPE_URL` | Variable | Sentry envelope URL with the public key |
+| `SUPABASE_URL` | Variable | HTTPS URL of the Supabase project |
+| `SUPABASE_PUBLISHABLE_KEY` | Variable | Publishable key of the Supabase project |
 | `BUTLER_API_KEY` | Secret | Your itch.io API key |
 
 On itch.io, set the project type to **HTML**.

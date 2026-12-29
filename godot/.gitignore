@@ -1,6 +1,7 @@
 # Ignore rules for Godot 4+
 .godot/
 /build/
+/override.cfg
 
 # macOS
 .DS_Store

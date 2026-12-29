@@ -32,11 +32,22 @@ jobs:
           version: "4.8.0"
           use-dotnet: false
           include-templates: true
-      - name: Set the game version
+      - name: Write release settings
+        env:
+          SENTRY_ENVELOPE_URL: ${{ vars.SENTRY_ENVELOPE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           cat > override.cfg <<EOF
           [application]
           config/version="${GITHUB_SHA::7}"
+
+          [sentry]
+          url="${SENTRY_ENVELOPE_URL:?}"
+
+          [supabase]
+          url="${SUPABASE_URL:?}"
+          publishable_key="${SUPABASE_PUBLISHABLE_KEY:?}"
           EOF
       - run: godot --headless --import
       - run: mkdir -p build/web && godot --headless --export-release HTML5
