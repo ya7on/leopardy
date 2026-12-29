@@ -162,8 +162,10 @@ With a URL, the logger ignores warnings and emits `error_logged` for each error.
 The autoload uses `CONNECT_DEFERRED` to send the report from the main thread.
 It makes only one request for each file name and line number until the game stops.
 The report includes the full error message, the call stack, the platform and the game version.
-The logger uses `rationale` if available. If `rationale` is empty, it uses `code`.
-The logger sends the message without changes. Do not put tokens or personal data in error messages.
+Each report includes `extra.code` and `extra.rationale`. The logger sends these values without changes.
+For `message`, the logger uses `rationale` if available. If `rationale` is empty, it uses `code`.
+If the two fields are empty, the logger uses the file name and line number.
+Do not put tokens or personal data in error messages.
 
 ## Session
 

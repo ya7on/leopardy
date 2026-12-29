@@ -11,7 +11,7 @@ class SentryLogger:
 	extends Logger
 
 	## The logger emits this signal when it receives an error from Godot.
-	signal error_logged(message: String, frames: Array[Dictionary])
+	signal error_logged(code: String, rationale: String, frames: Array[Dictionary])
 
 	func _log_error(
 		function: String,
@@ -38,7 +38,7 @@ class SentryLogger:
 		if frames.is_empty():
 			frames.append({"filename": file.get_file(), "function": function, "lineno": line})
 		frames.reverse()
-		error_logged.emit(code if rationale.is_empty() else rationale, frames)
+		error_logged.emit(code, rationale, frames)
 
 
 func _ready() -> void:
@@ -58,7 +58,7 @@ func _exit_tree() -> void:
 		OS.remove_logger(_logger)
 
 
-func _send_error(message: String, frames: Array[Dictionary]) -> void:
+func _send_error(code: String, rationale: String, frames: Array[Dictionary]) -> void:
 	var frame: Dictionary = frames.back()
 	var key := "%s:%s" % [frame.filename, frame.lineno]
 	if _reported.has(key):
@@ -68,6 +68,7 @@ func _send_error(message: String, frames: Array[Dictionary]) -> void:
 	var id := Crypto.new().generate_random_bytes(16)
 	id[6] = (id[6] & 0x0f) | 0x40
 	id[8] = (id[8] & 0x3f) | 0x80
+	var message := code if rationale.is_empty() else rationale
 	var event := {
 		"event_id": id.hex_encode(),
 		"timestamp": Time.get_unix_time_from_system(),
@@ -75,6 +76,7 @@ func _send_error(message: String, frames: Array[Dictionary]) -> void:
 		"platform": "other",
 		"level": "error",
 		"message": key if message.is_empty() else message,
+		"extra": {"code": code, "rationale": rationale},
 		"tags": {"platform": OS.get_name()},
 		"stacktrace": {"frames": frames},
 	}
