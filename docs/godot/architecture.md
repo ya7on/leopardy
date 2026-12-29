@@ -53,7 +53,8 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    Then it connects `_on_broadcast_received()` to `broadcast_received` for subsequent events.
    The screen makes the field and selects the camera and turn controls from this state.
    After a network failure, the client does not get the players again.
-   If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
+   If a request for the initial game data returns an error, the client shows a localized alert.
+   Then the process stops with status 1.
 
 When `GameScreen` opens, it shows `GameUI` only if `finishedAt` is `null`.
 In the top left corner, `CoinsLabel` shows the balance of the local player.
@@ -126,6 +127,7 @@ It shows [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn)
 For each player with a user in `GameState.users`, it shows `display_name`.
 If the name is missing, it shows **Player** and the number.
 The first player in the game has number 1.
+When `GameState` emits `user_updated`, the view sets the text on the button for that user to the display name.
 If there are no other players, the window shows a message.
 
 When the user selects a player, `PlayerSelectionView` emits `player_selected` with the player ID.
@@ -195,10 +197,15 @@ Then it connects `_on_player_updated()` to `GameState.player_updated` to make or
 Pawns at the same position have the same location on the board.
 
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
-For a new ID, it calls `GameState.upsert_player()` without a request for the display name.
+For a new ID, it calls `GameState.upsert_player()` immediately.
+If the user is missing from `GameState.users`, the screen calls `list-users-by-ids` with the Auth user ID.
+The screen can receive other events before the response.
+If the request returns an error or no user, the client continues to show the player number.
 
 While the mouse pointer is on a [pawn](../../godot/scenes/game/pawn.tscn), `PlayerInfo` shows the display name and balance above the pawn.
 If the user is missing from `GameState.users`, the label uses **Player** and the player number for the name.
+When `GameState` emits `user_updated`, `GameScreen` sets the name on the label for that user.
+This change has no effect on the balance that the label shows during a coin animation.
 
 The `PathFollow3D` node turns the pawn on the Y axis along the curve.
 `RemoteTransform3D` sets only the global position of `CameraAnchor`.

@@ -10,9 +10,10 @@ extends Node3D
 @export var player_info: Label3D
 
 var player_id: String
-var player_name: String
 
 var _shape: PawnShape
+var _player_name: String
+var _coins: int
 
 
 func _ready() -> void:
@@ -26,9 +27,16 @@ func _ready() -> void:
 	idle()
 
 
-## This method sets the name and balance on the label above the pawn.
+## This method changes the name on the label and keeps the balance.
+func set_player_name(player_name: String) -> void:
+	_player_name = player_name
+	_update_player_info()
+
+
+## This method changes the balance on the label and keeps the name.
 func set_coins(coins: int) -> void:
-	player_info.text = player_name + "\n" + tr("GAME_PAWN_COINS") % coins
+	_coins = coins
+	_update_player_info()
 
 
 ## This method starts the animation for a pawn that does not move.
@@ -39,3 +47,7 @@ func idle() -> void:
 ## This method starts the animation for a pawn that moves along the road.
 func walk() -> void:
 	_shape.play(&"walk")
+
+
+func _update_player_info() -> void:
+	player_info.text = _player_name + "\n" + tr("GAME_PAWN_COINS") % _coins
