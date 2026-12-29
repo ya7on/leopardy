@@ -80,6 +80,19 @@ Each game has a different code. All players in the game get the same `Game.joinC
 The new game has a `turnNumber` of 0. The server does not start the game.
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
 
+HTTP responses and `game.updated` events use the same format for `Game.state`.
+The fields `playerId` and `winnerId` give the `Player.id` in this game.
+
+| `state.type` | Other fields |
+| --- | --- |
+| `lobby` | None |
+| `player_turn` | `round` (an integer of 1 or more) and `playerId` |
+| `finished` | `winnerId` |
+
+In this version, the server sets `state` to `{"type":"lobby"}` for a new game.
+The server does not change this field when the game starts, a turn ends or the game finishes.
+The [turn rules](rules.md#turns-and-movement) still use `turnNumber`.
+
 For [`join-game`](../../supabase/functions/join-game/index.ts), the request must contain only `kind` and `code`.
 For example, `{ "kind": "code", "code": "ABC234" }` gives the join code `ABC234`.
 The only permitted value of `kind` is `"code"`.

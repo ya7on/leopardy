@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import * as players from '../functions/_shared/repo/players.ts'
 import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-games'
@@ -32,24 +33,32 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
       assert.equal(empty.status, 200)
       assert.deepEqual(empty.body, { games: [] })
 
-      await db.query(`
-        INSERT INTO public.players (game_id, user_id) VALUES ($1, $4), ($2, $4), ($3, $4), ($1, $5)
-      `, [active, prepared, finished, id, otherId])
+      const current = await players.create(db, { gameId: active, userId: id })
+      const winner = await players.create(db, { gameId: finished, userId: id })
+      await players.create(db, { gameId: prepared, userId: id })
+      await players.create(db, { gameId: active, userId: otherId })
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        active, { type: 'player_turn', round: 2, player_id: current.id },
+      ])
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        finished, { type: 'finished', winner_id: winner.id },
+      ])
       const response = await list()
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         games: [
           {
             id: finished, boardId, createdBy: id, joinCode: 'LST224', name: 'Finished',
-            turnNumber: 6, startedAt: finishedStart, finishedAt,
+            state: { type: 'finished', winnerId: winner.id }, turnNumber: 6, startedAt: finishedStart, finishedAt,
           },
           {
             id: active, boardId, createdBy: otherId, joinCode: 'LST223', name: 'Active',
+            state: { type: 'player_turn', round: 2, playerId: current.id },
             turnNumber: 2, startedAt: activeStart, finishedAt: null,
           },
           {
             id: prepared, boardId, createdBy: id, joinCode: 'LST222', name: null,
-            turnNumber: 0, startedAt: null, finishedAt: null,
+            state: { type: 'lobby' }, turnNumber: 0, startedAt: null, finishedAt: null,
           },
         ],
       })

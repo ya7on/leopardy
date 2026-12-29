@@ -21,12 +21,29 @@ export function toBoard(board: BoardRow): Board {
   }
 }
 
+export type GameState =
+  | { type: 'lobby' }
+  | { type: 'player_turn'; round: number; playerId: string }
+  | { type: 'finished'; winnerId: string }
+
+function toGameState(state: GameRow['state']): GameState {
+  switch (state.type) {
+    case 'lobby':
+      return { type: state.type }
+    case 'player_turn':
+      return { type: state.type, round: state.round, playerId: state.player_id }
+    case 'finished':
+      return { type: state.type, winnerId: state.winner_id }
+  }
+}
+
 export type Game = {
   id: string
   boardId: string
   createdBy: string
   joinCode: string
   name: string | null
+  state: GameState
   turnNumber: number
   startedAt: string | null
   finishedAt: string | null
@@ -39,6 +56,7 @@ export function toGame(game: GameRow): Game {
     createdBy: game.created_by,
     joinCode: game.join_code,
     name: game.name,
+    state: toGameState(game.state),
     turnNumber: game.turn_number,
     startedAt: game.started_at?.toISOString() ?? null,
     finishedAt: game.finished_at?.toISOString() ?? null,

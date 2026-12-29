@@ -1,12 +1,18 @@
 import type { QueryExecutor } from '../db.ts'
 import { InternalServerError, NotFoundError } from '../error.ts'
 
+export type GameState =
+  | { type: 'lobby' }
+  | { type: 'player_turn'; round: number; player_id: string }
+  | { type: 'finished'; winner_id: string }
+
 export type GameRow = {
   id: string
   board_id: string
   created_by: string
   join_code: string
   name: string | null
+  state: GameState
   turn_number: number
   started_at: Date | null
   finished_at: Date | null

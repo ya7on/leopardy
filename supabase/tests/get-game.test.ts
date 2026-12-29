@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import * as players from '../functions/_shared/repo/players.ts'
 import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/get-game'
@@ -40,17 +41,20 @@ Deno.test('get-game requires a session and returns only the requested game for i
       assert.deepEqual(prepared.body, {
         game: {
           id: preparedId, boardId, createdBy: id, joinCode: 'GET223', name: null,
-          turnNumber: 0, startedAt: null, finishedAt: null,
+          state: { type: 'lobby' }, turnNumber: 0, startedAt: null, finishedAt: null,
         },
       })
 
-      await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [gameId, id])
+      const winner = await players.create(db, { gameId, userId: id })
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'finished', winner_id: winner.id },
+      ])
       const finished = await get()
       assert.equal(finished.status, 200)
       assert.deepEqual(finished.body, {
         game: {
           id: gameId, boardId, createdBy: otherId, joinCode: 'GET222', name: 'Finished',
-          turnNumber: 8, startedAt, finishedAt,
+          state: { type: 'finished', winnerId: winner.id }, turnNumber: 8, startedAt, finishedAt,
         },
       })
 
