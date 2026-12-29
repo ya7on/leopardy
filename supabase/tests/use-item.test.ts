@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import * as inventory from '../functions/_shared/repo/inventory.ts'
-import * as realtime from '../functions/_shared/repo/realtime.ts'
 import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/use-item'
@@ -70,6 +69,17 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
         playerId, otherPlayerId, secondGamePlayerId,
       ])
       assert.deepEqual(copies.rows.map(row => row.id).sort(), [inventoryItemId, otherCopy, secondGameCopy].sort())
+
+      const { rows: [magnet] } = await db.query("SELECT id FROM public.items WHERE kind = 'magnet'")
+      const copy = await inventory.create(db, { playerId, itemId: magnet.id })
+      const useMagnet = (playerId: string) => request(path, {
+        gameId, inventoryItemId: copy.id, target: { mode: 'other_player', playerId },
+      }, token)
+      assert.equal((await use(copy.id)).status, 400)
+      assert.equal((await useMagnet(playerId)).status, 400)
+      assert.equal((await useMagnet(crypto.randomUUID())).status, 404)
+      assert.equal((await useMagnet(secondGamePlayerId)).status, 404)
+      assert.equal((await db.query('SELECT id FROM public.inventory WHERE id = $1', [copy.id])).rowCount, 1)
       await assertBroadcasts(db, `game:${gameId}`)
       await assertBroadcasts(db, `user:${id}`)
       await assertBroadcasts(db, `user:${otherId}`)
@@ -82,29 +92,30 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
   })
 })
 
-Deno.test('a rollback restores the copy and cancels inventory.removed', async () => {
-  await withUsers(async (db, { id }) => {
+Deno.test('a failed credit restores the magnet and both balances and cancels the broadcasts', async () => {
+  await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
-    const playerId = crypto.randomUUID()
+    const [playerId, otherPlayerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
     await createBoard(db, boardId)
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
         VALUES ($1, $2, $3, 'USE224', NOW())
       `, [gameId, boardId, id])
-      await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
-      const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
-      const copy = await inventory.create(db, { playerId, itemId: banana.id })
-      const rollback = new Error('Roll back the removal')
-      await assert.rejects(db.transaction(async tx => {
-        const removed = await inventory.remove(tx, { playerId, inventoryItemId: copy.id })
-        await realtime.sendGame(tx, {
-          gameId, event: 'inventory.removed', payload: { inventoryItemId: removed.id, playerId },
-        })
-        assert.deepEqual(await inventory.list(tx, { playerIds: [playerId] }), [])
-        throw rollback
-      }), error => error === rollback)
+      const maxCoins = 2_147_483_647
+      await db.query(`
+        INSERT INTO public.players (id, game_id, user_id, coins)
+        VALUES ($1, $2, $3, $4), ($5, $2, $6, 5)
+      `, [playerId, gameId, id, maxCoins, otherPlayerId, otherId])
+      const { rows: [magnet] } = await db.query("SELECT id FROM public.items WHERE kind = 'magnet'")
+      const copy = await inventory.create(db, { playerId, itemId: magnet.id })
+      const response = await request(path, {
+        gameId, inventoryItemId: copy.id, target: { mode: 'other_player', playerId: otherPlayerId },
+      }, token)
+      assert.equal(response.status, 500)
+      const balances = await db.query('SELECT coins FROM public.players WHERE game_id = $1 ORDER BY id', [gameId])
+      assert.deepEqual(balances.rows, [{ coins: maxCoins }, { coins: 5 }])
       assert.deepEqual(await inventory.list(db, { playerIds: [playerId] }), [copy])
       await assertBroadcasts(db, `game:${gameId}`)
       await assertBroadcasts(db, `user:${id}`)
@@ -114,12 +125,18 @@ Deno.test('a rollback restores the copy and cancels inventory.removed', async ()
   })
 })
 
-for (const kind of ['banana', 'magnet']) {
-  Deno.test(`use-item removes the selected ${kind} once and broadcasts the copy and player IDs to the game`, async () => {
+for (const { kind, coins, amount } of [
+  { kind: 'banana', coins: 15, amount: 0 },
+  { kind: 'magnet', coins: 0, amount: 0 },
+  { kind: 'magnet', coins: 3, amount: 3 },
+  { kind: 'magnet', coins: 5, amount: 5 },
+  { kind: 'magnet', coins: 15, amount: 5 },
+]) {
+  Deno.test(`use-item consumes one ${kind} and takes ${amount} of ${coins} coins once`, async () => {
     await withUsers(async (db, { id, token, otherId }) => {
       const boardId = crypto.randomUUID()
       const gameId = crypto.randomUUID()
-      const playerId = crypto.randomUUID()
+      const [playerId, otherPlayerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
       const inventoryItemId = crypto.randomUUID()
       const remainingId = crypto.randomUUID()
       const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
@@ -130,13 +147,14 @@ for (const kind of ['banana', 'magnet']) {
           VALUES ($1, $2, $3, 'USE225', NOW())
         `, [gameId, boardId, id])
         await db.query(`
-          INSERT INTO public.players (id, game_id, user_id, position, coins) VALUES ($1, $2, $3, 1, 5)
-        `, [playerId, gameId, id])
+          INSERT INTO public.players (id, game_id, user_id, position, coins)
+          VALUES ($1, $2, $3, 1, 5), ($4, $2, $5, 0, $6)
+        `, [playerId, gameId, id, otherPlayerId, otherId, coins])
         await db.query(`
           INSERT INTO public.inventory (id, player_id, item_id) VALUES ($1, $3, $4), ($2, $3, $4)
         `, [remainingId, inventoryItemId, playerId, item.id])
 
-        const target = { mode: 'other_player', playerId: crypto.randomUUID() }
+        const target = { mode: 'other_player', playerId: otherPlayerId }
         const use = () => request(path, { gameId, inventoryItemId, target }, token)
         const responses = await Promise.all([use(), use()])
         responses.sort((a, b) => a.status - b.status)
@@ -147,13 +165,30 @@ for (const kind of ['banana', 'magnet']) {
           SELECT g.turn_number, p.position, p.coins, i.id
           FROM public.players AS p
           JOIN public.games AS g ON g.id = p.game_id
-          JOIN public.inventory AS i ON i.player_id = p.id
-          WHERE p.id = $1
-        `, [playerId])
-        assert.deepEqual(saved.rows, [{ turn_number: 0, position: 1, coins: 5, id: remainingId }])
-        await assertBroadcasts(db, `game:${gameId}`, {
-          event: 'inventory.removed', payload: { inventoryItemId, playerId },
-        })
+          LEFT JOIN public.inventory AS i ON i.player_id = p.id
+          WHERE p.game_id = $1 ORDER BY p.id
+        `, [gameId])
+        assert.deepEqual(saved.rows, [
+          { turn_number: 0, position: 1, coins: 5 + amount, id: remainingId },
+          { turn_number: 0, position: 0, coins: coins - amount, id: null },
+        ])
+
+        // In one transaction, cmin gives the command sequence for the inserts.
+        const messages = await db.query(`
+          SELECT event, private, payload - 'id' AS payload
+          FROM realtime.messages
+          WHERE topic = $1 AND extension = 'broadcast'
+          ORDER BY cmin::TEXT::INTEGER
+        `, [`game:${gameId}`])
+        const owner = { id: playerId, userId: id, position: 1, coins: 5 + amount }
+        const other = { id: otherPlayerId, userId: otherId, position: 0, coins: coins - amount }
+        assert.deepEqual(messages.rows, [
+          { event: 'inventory.removed', private: true, payload: { inventoryItemId, playerId } },
+          ...(amount === 0 ? [] : [
+            { event: 'player.updated', private: true, payload: { player: other } },
+            { event: 'player.updated', private: true, payload: { player: owner } },
+          ]),
+        ])
         await assertBroadcasts(db, `user:${id}`)
         await assertBroadcasts(db, `user:${otherId}`)
       } finally {
@@ -162,3 +197,42 @@ for (const kind of ['banana', 'magnet']) {
     })
   })
 }
+
+Deno.test('a magnet and a concurrent purchase by the target preserve both changes', async () => {
+  await withUsers(async (db, first) => {
+    await withUsers(async (_, second) => {
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      const [playerId, otherPlayerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
+      const { rows: [magnet] } = await db.query("SELECT id FROM public.items WHERE kind = 'magnet'")
+      const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
+      await createBoard(db, boardId)
+      try {
+        await db.query(`
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+          VALUES ($1, $2, $3, 'USE226', NOW())
+        `, [gameId, boardId, first.id])
+        await db.query(`
+          INSERT INTO public.players (id, game_id, user_id, coins)
+          VALUES ($1, $2, $3, 0), ($4, $2, $5, 10)
+        `, [playerId, gameId, first.id, otherPlayerId, second.id])
+        const copy = await inventory.create(db, { playerId, itemId: magnet.id })
+        const target = { mode: 'other_player', playerId: otherPlayerId }
+        const [use, purchase] = await Promise.all([
+          request(path, { gameId, inventoryItemId: copy.id, target }, first.token),
+          request('/functions/v1/buy-item', { gameId, itemId: banana.id }, second.token),
+        ])
+        assert.equal(use.status, 200)
+        assert.equal(purchase.status, 200)
+        const saved = await db.query(`
+          SELECT p.coins, i.item_id FROM public.players AS p
+          LEFT JOIN public.inventory AS i ON i.player_id = p.id
+          WHERE p.game_id = $1 ORDER BY p.id
+        `, [gameId])
+        assert.deepEqual(saved.rows, [{ coins: 5, item_id: null }, { coins: 0, item_id: banana.id }])
+      } finally {
+        await removeGame(db, gameId, boardId, first.id)
+      }
+    })
+  })
+})

@@ -63,8 +63,14 @@ Each copy has a different `id`. All copies of the same catalog item have the sam
 
 In an active game, only the current player can [use an item](../../supabase/functions/use-item/index.ts).
 The server removes the selected copy from the inventory of this player in this game.
-The player keeps the turn, position and balance.
-The banana and the magnet have no other effect.
+The current player keeps the turn. All players keep their positions.
+The banana has no other effect.
+
+For a magnet, the current player must select a different player in the same game.
+If the selected player has 5 coins or more, the server subtracts 5 coins from that balance.
+If the selected player has less than 5 coins, the server subtracts all the coins.
+It adds the same number of coins to the balance of the current player.
+If the selected player has no coins, the server removes the magnet and both balances stay the same.
 
 The game keeps no history of rolls. A second request can cause one more purchase or use one more turn.
 

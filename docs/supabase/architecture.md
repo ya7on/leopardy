@@ -46,6 +46,7 @@ Row-level security does not always prevent access from server connections.
 
 1. Get the ID of the caller from the verified `userClaims.id`. Do not use an owner ID from the request body.
 2. In SQL, use the `user_id` of the caller as the filter for reads and updates of user-owned rows.
+   The [magnet](#magnet) has a different rule for the selected player.
 3. Get IDs for related reads, writes and broadcasts from these results.
 
 ### Updates with a primary key
@@ -54,7 +55,7 @@ For an update to a user-owned row with only the primary key, all three condition
 
 | Condition | Requirement |
 | --- | --- |
-| User filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller as the filter. |
+| ID filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller. For the [target of a magnet](#magnet), the query used the game ID and the player ID. |
 | Lock | The query locked the row in the same transaction. |
 | Key | The update uses the primary key from this query. |
 
@@ -81,6 +82,18 @@ It uses the copy ID from the request and the player ID from the locked row.
 The [schema](../../supabase/migrations/20261217000000_games.sql) sets only the initial timestamp.
 
 If a row has an `updated_at` field, set its value in each `UPDATE` statement.
+
+### Magnet
+
+For a magnet, `use-item` can also change the balance of a different player in the same game.
+For the current player, the server calls [`players.getByUserIdForUpdate`](../../supabase/functions/_shared/repo/players.ts) with the user ID from the verified session.
+For the selected player, the server calls `players.getForUpdate` with `target.playerId`.
+Both queries also use the ID of the locked game as a filter.
+The server rejects the request if the two player IDs are the same.
+
+The server calculates the number of coins from the locked row of the selected player.
+If this number is positive, the server calls `players.update` for the selected player and then for the current player.
+Each call uses the ID and position from the applicable locked row.
 
 ## Database and errors
 

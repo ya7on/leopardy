@@ -37,7 +37,7 @@ export default {
       const { gameId, itemId } = BuyItemRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<BuyItemResponse>(async tx => {
-        const player = await players.getForUpdate(tx, { userId, gameId })
+        const player = await players.getByUserIdForUpdate(tx, { userId, gameId })
         const game = await games.get(tx, { gameId: player.game_id })
         if (game.started_at === null || game.finished_at !== null) {
           throw new ForbiddenError('Game is not active')
