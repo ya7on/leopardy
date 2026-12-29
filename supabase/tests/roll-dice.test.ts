@@ -5,10 +5,11 @@ import { assertBroadcasts, createBoard, removeGame, request, withUsers } from '.
 
 const path = '/functions/v1/roll-dice'
 
-async function gameUpdate(gameId: string, token: string): Promise<BroadcastEvent> {
+async function gameUpdate(gameId: string, token: string, playerId: string, round: number): Promise<BroadcastEvent> {
   const response = await request('/functions/v1/get-game', { gameId }, token)
   assert.equal(response.status, 200)
   assert.equal(response.body.game.turnNumber, 1)
+  assert.deepEqual(response.body.game.state, { type: 'player_turn', round, playerId })
   assert.ok(response.body.game.startedAt)
   assert.equal(response.body.game.finishedAt, null)
   return { event: 'game.updated', payload: response.body }
@@ -61,6 +62,10 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       assert.equal(finished.body.code, 'FORBIDDEN')
 
       await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
+      assert.equal((await roll()).status, 403, 'A start time alone does not allow a roll in the lobby')
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 1, playerId },
+      ])
       assert.equal((await request(path, { gameId }, token, 'PUT')).status, 400)
       await assertState(0, 7, 12)
       await assertBroadcasts(db, `game:${gameId}`)
@@ -83,7 +88,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
         gameId, startedAt,
       ])
       assert.equal(rows[0].unchanged, true)
-      await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
+      await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token, playerId, 2), {
         event: 'player.updated', payload: { player: { id: playerId, userId: id, position, coins: 17 } },
       })
       await assertBroadcasts(db, `user:${id}`)
@@ -110,8 +115,8 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       try {
         await db.query(`
           INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at, state)
-          VALUES ($1, $2, $3, 'DCE223', 'Turns', NOW(), '{"type":"lobby"}')
-        `, [gameId, boardId, first.id])
+          VALUES ($1, $2, $3, 'DCE223', 'Turns', NOW(), $4)
+        `, [gameId, boardId, first.id, { type: 'player_turn', round: 1, playerId: a }])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, created_at)
           VALUES ($1, $3, $4, NOW()), ($2, $3, $5, NOW())
@@ -126,11 +131,13 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         assert.deepEqual(attempts.map(r => r.status).sort(), [200, 403])
         const position = attempts.find(r => r.status === 200)!.body.position
         const coins = position === 2 ? 5 : 0
-        await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, second.token), {
+        await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, second.token, b, 1), {
           event: 'player.updated', payload: { player: { id: a, userId: first.id, position, coins } },
         })
         const secondTurn = await roll(second.token)
         assert.equal(secondTurn.status, 200)
+        const nextRound = await request('/functions/v1/get-game', { gameId }, first.token)
+        assert.deepEqual(nextRound.body.game.state, { type: 'player_turn', round: 2, playerId: a })
         const thirdTurn = await roll(first.token)
         assert.equal(thirdTurn.status, 200)
 
@@ -164,8 +171,8 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
       try {
         await db.query(`
           INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-          VALUES ($1, $2, $3, 'DCE224', NOW(), '{"type":"lobby"}')
-        `, [gameId, boardId, first.id])
+          VALUES ($1, $2, $3, 'DCE224', NOW(), $4)
+        `, [gameId, boardId, first.id, { type: 'player_turn', round: 1, playerId: players[1].playerId }])
         for (const { id, playerId } of players) {
           await db.query(`
             INSERT INTO public.players (id, game_id, user_id, position) VALUES ($1, $2, $3, 5)
@@ -175,7 +182,7 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         const results = await Promise.all(players.map(async player => ({
           player, response: await request(path, { gameId }, player.token),
         })))
-        const [{ player: winner, response: roll }, { player: other, response: denied }] = results
+        const [{ player: other, response: denied }, { player: winner, response: roll }] = results
         assert.equal(roll.status, 200)
         assert.equal(denied.status, 403)
         assert.equal((await request(path, { gameId }, other.token)).status, 403, 'The game has ended')
@@ -194,6 +201,7 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         const game = await request('/functions/v1/get-game', { gameId }, other.token)
         assert.equal(game.status, 200)
         assert.ok(game.body.game.finishedAt)
+        assert.deepEqual(game.body.game.state, { type: 'finished', winnerId: winner.playerId })
         assert.equal(game.body.game.turnNumber, 1)
         await assertBroadcasts(db, `game:${gameId}`,
           { event: 'game.updated', payload: game.body },
@@ -224,8 +232,8 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
       try {
         await db.query(`
           INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-          VALUES ($1, $2, $3, 'DCE225', NOW(), '{"type":"lobby"}')
-        `, [gameId, boardId, id])
+          VALUES ($1, $2, $3, 'DCE225', NOW(), $4)
+        `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins)
           VALUES ($1, $2, $3, 7, $4)
@@ -236,7 +244,7 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
         const saved = await db.query('SELECT position, coins FROM public.players WHERE id = $1', [playerId])
         const { position } = response.body
         assert.deepEqual(saved.rows, [{ position, coins: coins + amount }], `${kind} with ${coins} coins`)
-        await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token), {
+        await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token, playerId, 2), {
           event: 'player.updated', payload: { player: { id: playerId, userId: id, position, coins: coins + amount } },
         })
         await assertBroadcasts(db, `user:${id}`)
@@ -257,8 +265,8 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-        VALUES ($1, $2, $3, 'DCE226', NOW(), '{"type":"lobby"}')
-      `, [gameId, boardId, id])
+        VALUES ($1, $2, $3, 'DCE226', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)
       `, [playerId, gameId, id])
@@ -299,8 +307,8 @@ Deno.test('roll-dice sends inventory.added between player.updated and game.updat
         try {
           await db.query(`
             INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-            VALUES ($1, $2, $3, 'DCE227', NOW(), '{"type":"lobby"}')
-          `, [gameId, boardId, id])
+            VALUES ($1, $2, $3, 'DCE227', NOW(), $4)
+          `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
           await db.query(`
             INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 7)
           `, [playerId, gameId, id])
@@ -324,7 +332,7 @@ Deno.test('roll-dice sends inventory.added between player.updated and game.updat
             const inventoryItem = { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() }
             messages.push({ event: 'inventory.added', payload: { inventoryItem } })
           }
-          messages.push(await gameUpdate(gameId, token))
+          messages.push(await gameUpdate(gameId, token, playerId, 2))
 
           const { rows } = await db.query(`
             SELECT event, private, payload - 'id' AS payload

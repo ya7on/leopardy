@@ -16,14 +16,14 @@ The game is active when `startedAt` is not `null` and `finishedAt` is `null`.
 ## Turns and movement
 
 The game starts with round 1 and a `turnNumber` of 0.
-Only the current player can roll the die. In the [response from `list-players`](api.md), the index of this player is
-`turnNumber % players.length`.
-The server adds 1 to `turnNumber` for each completed roll. This includes the last roll of the game.
-In a game with one player, this player has all the turns.
+Only the player with the ID in `state.playerId` can roll the die when `state.type` is `player_turn`.
+If the player does not win, the next player in the [response from `list-players`](api.md) gets the turn.
+After the last player, the player at index 0 starts the next round.
+This rule also applies to a game with one player.
 
-In an active game, only the game creator can use [`skip-turn`](api.md#edge-functions) to complete the current turn without a roll.
-This includes the turn of the game creator.
-The server adds 1 to `turnNumber`. All players keep their positions, coins and inventory.
+The server adds 1 to `turnNumber` for each completed roll. This includes the last roll of the game.
+In an active game, only the game creator can use [`skip-turn`](api.md#edge-functions) to increase `turnNumber` by 1 without a roll.
+In this version, a skip does not change `state`. All players keep their positions, coins and inventory.
 
 The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1, 2 or 3.
 It adds this value to the position of the player.

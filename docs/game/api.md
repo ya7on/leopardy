@@ -92,8 +92,9 @@ The fields `playerId` and `winnerId` give the `Player.id` in this game.
 For a new game, `create-game` sets `state` to `{"type":"lobby"}`.
 At the start, `start-game` sets `state.type` to `player_turn` and `state.round` to 1.
 The value of `state.playerId` is the ID of the player at index 0 in the response from `list-players`.
-In this version, `roll-dice` and `skip-turn` do not change `state`.
-The [turn rules](rules.md#turns-and-movement) still use `turnNumber`.
+After a [roll](rules.md#turns-and-movement), `game.updated` gives the next turn in `state`.
+For a winning roll, `state.type` is `finished` and `state.winnerId` gives the ID of the winner.
+In this version, `skip-turn` changes only `turnNumber`. It does not change the player who can roll.
 
 For [`join-game`](../../supabase/functions/join-game/index.ts), the request must contain only `kind` and `code`.
 For example, `{ "kind": "code", "code": "ABC234" }` gives the join code `ABC234`.
