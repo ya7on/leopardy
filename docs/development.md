@@ -36,12 +36,10 @@ Run commands from the repository root.
 For Supabase checks and the manual Godot tests, start Docker.
 Select the checks for the change.
 
-[CI](../.github/workflows/ci.yml) runs for pull requests, pushes to `main` and manual runs.
+[CI](../.github/workflows/ci.yml) runs for pull requests and manual runs.
 The `godot` and `supabase` jobs run independently of each other.
-GitHub Actions puts runs for pushes to `main` in one queue.
-Only one run in this queue can be in progress at a time.
-For pull requests and manual runs, each workflow run has a different concurrency group.
-These runs do not cancel each other.
+Before a merge into `main`, the pull request branch must include all changes from `main`.
+The two checks must give satisfactory results.
 
 ### Supabase
 
@@ -170,12 +168,12 @@ Use different origins for debug and release builds. Then the two builds use diff
 
 Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
 
-Only pushes to `main` with changes in `godot/` publish the game to itch.io.
-The `godot` job compares the files in `godot/` before and after the push.
-If there are changes, the job uploads the HTML5 release to GitHub Actions.
-GitHub keeps the artifact for one day.
+The [Deploy workflow](../.github/workflows/deploy.yml) runs only for pushes to `main` with changes in `godot/`.
+GitHub Actions puts the deployments in one queue.
+Only one deployment can be in progress at a time.
 
-After the two checks give satisfactory results, the `deploy` job uses Butler to publish this build to the `html5` channel.
+The `deploy` job makes an HTML5 release build from the commit on `main`.
+Then it uses Butler to publish this build to the `html5` channel on itch.io.
 If the build is the same as the last build on this channel, Butler does not upload it again.
 The version on itch.io is the first seven characters of the commit SHA.
 
@@ -190,11 +188,10 @@ For a project at `https://username.itch.io/game-slug`, use these GitHub Actions 
 On itch.io, set the project type to **HTML**.
 After the first upload, select **Playable in browser** for the [`html5` channel](https://itch.io/docs/butler/pushing.html).
 
-If you run the workflow again for a previous push to `main`, it can publish the build from that push.
+If you run the Deploy workflow again for a previous push, it can publish the game from that commit.
 
 To try the deployment again, select the last push to `main` with changes in `godot/`.
-Start the `deploy` job again for that push.
-If the artifact is expired, run the full workflow again.
+Run the Deploy workflow again for that push.
 
 ### Deploy Supabase
 
