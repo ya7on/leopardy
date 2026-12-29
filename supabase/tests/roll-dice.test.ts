@@ -283,7 +283,7 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
   })
 })
 
-Deno.test('roll-dice broadcasts inventory.added to the game only when the player gets a gift', async () => {
+Deno.test('roll-dice sends inventory.added between player.updated and game.updated only for a gift', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
     const magnet = catalog.find(item => item.kind === 'magnet')
@@ -316,15 +316,23 @@ Deno.test('roll-dice broadcasts inventory.added to the game only when the player
             SELECT id, item_id, created_at FROM public.inventory WHERE player_id = $1
           `, [playerId])
           assert.deepEqual(inventory.rows.map(row => row.item_id), reward ? [reward] : [])
-          const messages: BroadcastEvent[] = [await gameUpdate(gameId, token)]
+          const messages: BroadcastEvent[] = [{
+            event: 'player.updated', payload: { player: { id: playerId, userId: id, position: value, coins: 7 } },
+          }]
           if (reward) {
             const entry = inventory.rows[0]
             const inventoryItem = { id: entry.id, playerId, itemId: reward, createdAt: entry.created_at.toISOString() }
             messages.push({ event: 'inventory.added', payload: { inventoryItem } })
           }
-          await assertBroadcasts(db, `game:${gameId}`, ...messages, {
-            event: 'player.updated', payload: { player: { id: playerId, userId: id, position: value, coins: 7 } },
-          })
+          messages.push(await gameUpdate(gameId, token))
+
+          const { rows } = await db.query(`
+            SELECT event, private, payload - 'id' AS payload
+            FROM realtime.messages
+            WHERE topic = $1 AND extension = 'broadcast'
+            ORDER BY cmin::TEXT::INTEGER
+          `, [`game:${gameId}`])
+          assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
           await assertBroadcasts(db, `user:${id}`)
           await assertBroadcasts(db, `user:${otherId}`)
         } finally {
