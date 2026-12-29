@@ -38,6 +38,8 @@ Select the checks for the change.
 
 [CI](../.github/workflows/ci.yml) runs for pull requests and manual runs.
 The `godot` and `supabase` jobs run independently of each other.
+A new CI run for a pull request cancels the previous run for the same pull request.
+It does not cancel manual runs or runs for other pull requests.
 Before a merge into `main`, the pull request branch must include all changes from `main`.
 The two checks must give satisfactory results.
 
@@ -180,30 +182,30 @@ Use different origins for debug and release builds. Then the two builds use diff
 
 Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
 
-The [Deploy workflow](../.github/workflows/deploy.yml) runs only for pushes to `main` with changes in `godot/`.
-GitHub Actions puts the deployments in one queue.
-Only one deployment can be in progress at a time.
+The [Itch Deploy workflow](../.github/workflows/itch-deploy.yml) runs only for pushes to `main` with changes in `godot/`.
+GitHub Actions puts deployments to itch.io in the `itch-deploy` queue.
+Only one deployment in this queue can be in progress at a time.
 
 The `deploy` job makes an HTML5 release build from the commit on `main`.
 Then it uses Butler to publish this build to the `html5` channel on itch.io.
 If the build is the same as the last build on this channel, Butler does not upload it again.
 The version on itch.io is the first seven characters of the commit SHA.
 
-For a project at `https://username.itch.io/game-slug`, use these GitHub Actions settings.
+For a project at `https://username.itch.io/game-slug`, use these settings in the `itch.io` environment on GitHub.
 
-| Name | Location | Value |
+| Name | Type | Value |
 | --- | --- | --- |
-| `ITCH_USERNAME` | Repository variable | `username` |
-| `ITCH_PROJECT` | Repository variable | `game-slug` |
-| `BUTLER_API_KEY` | Secret in the `game` environment | Your itch.io API key |
+| `ITCH_USERNAME` | Variable | `username` |
+| `ITCH_PROJECT` | Variable | `game-slug` |
+| `BUTLER_API_KEY` | Secret | Your itch.io API key |
 
 On itch.io, set the project type to **HTML**.
 After the first upload, select **Playable in browser** for the [`html5` channel](https://itch.io/docs/butler/pushing.html).
 
-If you run the Deploy workflow again for a previous push, it can publish the game from that commit.
+If you run the Itch Deploy workflow again for a previous push, it can publish the game from that commit.
 
 To try the deployment again, select the last push to `main` with changes in `godot/`.
-Run the Deploy workflow again for that push.
+Run the Itch Deploy workflow again for that push.
 
 ### Deploy Supabase
 
