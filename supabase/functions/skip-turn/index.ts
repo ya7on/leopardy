@@ -37,20 +37,20 @@ export default {
         const game = await games.getForUpdate(tx, { gameId })
         const player = await players.getByUserIdForUpdate(tx, { gameId: game.id, userId })
         if (game.created_by !== player.user_id) throw new ForbiddenError('Only the creator can skip a turn')
-        const { state } = game
-        if (game.started_at === null || game.finished_at !== null || state.type !== 'player_turn') {
+        if (game.started_at === null || game.finished_at !== null || game.state.type !== 'player_turn') {
           throw new ForbiddenError('Game is not active')
         }
         if (game.turn_number !== turnNumber) throw new ForbiddenError('Incorrect turn number')
 
         const participants = await players.list(tx, { gameIds: [game.id] })
-        const current = participants.findIndex(p => p.id === state.playerId)
+        const playerId = game.state.playerId
+        const current = participants.findIndex(p => p.id === playerId)
         const next = participants[current + 1]
         const updated = await games.update(tx, {
           ...game,
           state: next
-            ? { ...state, playerId: next.id }
-            : { type: 'player_turn', round: state.round + 1, playerId: participants[0].id },
+            ? { ...game.state, playerId: next.id }
+            : { type: 'player_turn', round: game.state.round + 1, playerId: participants[0].id },
           turn_number: game.turn_number + 1,
           started: false,
           finished: false,
