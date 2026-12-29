@@ -8,6 +8,7 @@
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn_follower.tscn" id="8_follower"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/magnet/magnet.glb" id="9_magnet"]
 
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
@@ -35,6 +36,7 @@ script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
+magnet_scene = ExtResource("9_magnet")
 game_ui = NodePath("GameUI")
 join_code_label = NodePath("GameUI/Header/JoinCodeLabel")
 start_button = NodePath("GameUI/Header/StartButton")

@@ -10,6 +10,9 @@ const MAX_USER_IDS_PER_REQUEST := 100
 @export var tile_scene: PackedScene
 @export var pawn_follower_scene: PackedScene
 
+@export_category("Items")
+@export var magnet_scene: PackedScene
+
 @export_category("UI")
 @export var game_ui: CanvasLayer
 @export var join_code_label: Label
@@ -178,6 +181,23 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			if payload.playerId == _my_player_id:
 				GameState.remove_inventory_item(payload.inventoryItemId)
 
+			var follower: PawnFollower = _pawn_followers.get(payload.playerId)
+			var item: Item = GameState.items.get(payload.get("itemId", ""))
+			if follower == null or item == null:
+				return
+
+			var scene := _get_item_scene(item.kind)
+			if scene != null:
+				_queue_animation(_show_item.bind(follower.pawn, scene))
+
+
+func _get_item_scene(kind: String) -> PackedScene:
+	match kind:
+		"magnet":
+			return magnet_scene
+		_:
+			return null
+
 
 func _turn_player_id(turn_number: int) -> String:
 	var player_ids := GameState.players.keys()
@@ -238,6 +258,19 @@ func _create_pawn(player: Player) -> void:
 	follower.pawn.player_id = player.id
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
+
+
+func _show_item(pawn: Pawn, scene: PackedScene) -> void:
+	var model: Node3D = scene.instantiate()
+	add_child(model)
+	model.global_position = pawn.global_position + Vector3.UP * 2.0
+	model.scale = Vector3.ZERO
+	var tween := create_tween()
+	tween.tween_property(model, "scale", Vector3.ONE, 0.3)
+	tween.tween_interval(0.7)
+	tween.tween_property(model, "scale", Vector3.ZERO, 0.3)
+	await tween.finished
+	model.queue_free()
 
 
 func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
