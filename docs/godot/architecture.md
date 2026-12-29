@@ -154,6 +154,16 @@ The `transition_to(target)` method of the [CameraUtils](../../godot/scripts/util
 It uses a temporary camera for 0.5 seconds.
 The `WorldEnvironment` in `GameScreen` sets the ambient light for the pawn cameras and the temporary camera.
 
+## Error reports
+
+The [Sentry](../../godot/scripts/sentry.gd) autoload starts before the other autoloads.
+If `sentry/url` is empty, the autoload does not register a logger.
+With a URL, the logger ignores warnings and emits `error_logged` for each error.
+The autoload uses `CONNECT_DEFERRED` to send the report from the main thread.
+It makes only one request for each file name and line number until the game stops.
+The report includes the call stack, the platform and the game version.
+It does not include the error text or the values of variables.
+
 ## Session
 
 The [Supabase](../../godot/scripts/supabase/supabase.gd) autoload keeps one [session](../../godot/scripts/supabase/auth.gd) in memory for all screens.

@@ -181,6 +181,8 @@ Use different origins for debug and release builds. Then the two builds use diff
 ## Deployment
 
 Before you make a release build, compare `supabase/url` and `supabase/publishable_key` in `project.godot` with the target project settings.
+For error reports, set `sentry/url` to the Sentry envelope URL with the public key.
+Keep `sentry/url.debug` empty to disable reports in debug builds.
 
 The [Itch Deploy workflow](../.github/workflows/itch-deploy.yml) runs only for pushes to `main` with changes in `godot/`.
 GitHub Actions puts deployments to itch.io in the `itch-deploy` queue.
@@ -189,7 +191,7 @@ Only one deployment in this queue can be in progress at a time.
 The `deploy` job makes an HTML5 release build from the commit on `main`.
 Then it uses Butler to publish this build to the `html5` channel on itch.io.
 If the build is the same as the last build on this channel, Butler does not upload it again.
-The version on itch.io is the first seven characters of the commit SHA.
+The job uses the first seven characters of the commit SHA for `application/config/version` and the version on itch.io.
 
 For a project at `https://username.itch.io/game-slug`, use these settings in the `itch.io` environment on GitHub.
 

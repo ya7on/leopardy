@@ -32,6 +32,8 @@ jobs:
           version: "4.8.0"
           use-dotnet: false
           include-templates: true
+      - name: Set the game version
+        run: sed -i "s|^config/version=.*|config/version=\"${GITHUB_SHA::7}\"|" project.godot
       - run: godot --headless --import
       - run: mkdir -p build/web && godot --headless --export-release HTML5
       - uses: remarkablegames/setup-butler@v3
