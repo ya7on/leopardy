@@ -23,7 +23,7 @@ This rule also applies to a game with one player.
 
 The server adds 1 to `turnNumber` for each completed roll. This includes the last roll of the game.
 In an active game, only the game creator can use [`skip-turn`](api.md#edge-functions) to increase `turnNumber` by 1 without a roll.
-In this version, a skip does not change `state`. All players keep their positions, coins and inventory.
+The same rules for the next player and round apply to a skip. All players keep their positions, coins and inventory.
 
 The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1, 2 or 3.
 It adds this value to the position of the player.

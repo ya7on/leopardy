@@ -41,7 +41,7 @@ For equal values, the next key gives the sequence.
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, inventoryItem: InventoryItem }` | Updated player and new copy |
 | `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
-| `skip-turn` | `gameId`, `turnNumber` | `{ game: Game }` | Game with the next turn number |
+| `skip-turn` | `gameId`, `turnNumber` | `{ game: Game }` | Game with the state and number of the next turn |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
@@ -92,9 +92,8 @@ The fields `playerId` and `winnerId` give the `Player.id` in this game.
 For a new game, `create-game` sets `state` to `{"type":"lobby"}`.
 At the start, `start-game` sets `state.type` to `player_turn` and `state.round` to 1.
 The value of `state.playerId` is the ID of the player at index 0 in the response from `list-players`.
-After a [roll](rules.md#turns-and-movement), `game.updated` gives the next turn in `state`.
+After a [roll or skip](rules.md#turns-and-movement), `game.updated` gives the next turn in `state`.
 For a winning roll, `state.type` is `finished` and `state.winnerId` gives the ID of the winner.
-In this version, `skip-turn` changes only `turnNumber`. It does not change the player who can roll.
 
 For [`join-game`](../../supabase/functions/join-game/index.ts), the request must contain only `kind` and `code`.
 For example, `{ "kind": "code", "code": "ABC234" }` gives the join code `ABC234`.
@@ -115,9 +114,10 @@ The response and the `game.updated` event contain the same game with the start t
 During and after play, a second request gives HTTP 403 without changes or events.
 
 For [`skip-turn`](../../supabase/functions/skip-turn/index.ts), the caller must be the game creator and the game must be [active](rules.md).
+The value of `state.type` must be `player_turn`.
 The value of `turnNumber` must be an integer of 0 or more.
 If this value is different from `Game.turnNumber`, the server returns HTTP 403 without changes or events.
-If the values are equal, the server adds 1 to `Game.turnNumber`.
+If the values are equal, the server sets `Game.state` for the next turn and adds 1 to `Game.turnNumber`.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.

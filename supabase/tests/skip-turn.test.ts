@@ -38,13 +38,18 @@ Deno.test('skip-turn requires membership, an active game and the current turn nu
         VALUES ($1, $2, $3, 'SKP222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
       assert.equal((await skip(0)).status, 404, 'The creator must be a player')
-      await players.create(db, { gameId, userId: id })
+      const player = await players.create(db, { gameId, userId: id })
       assert.equal((await skip(0)).status, 403, 'The game has not started')
       await db.query('UPDATE public.games SET started_at = NOW() WHERE id = $1', [gameId])
+      assert.equal((await skip(0)).status, 403, 'The game is still in the lobby')
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 1, playerId: player.id },
+      ])
       assert.equal((await skip(1)).status, 403, 'The turn number is too high')
       const skipped = await skip(0)
       assert.equal(skipped.status, 200)
       assert.equal(skipped.body.game.turnNumber, 1)
+      assert.deepEqual(skipped.body.game.state, { type: 'player_turn', round: 2, playerId: player.id })
       assert.equal((await skip(0)).status, 403, 'The turn is over')
       await db.query('UPDATE public.games SET finished_at = NOW() WHERE id = $1', [gameId])
       assert.equal((await skip(1)).status, 403, 'The game has finished')
@@ -68,8 +73,11 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
           INSERT INTO public.games (id, board_id, created_by, join_code, started_at, turn_number, state)
           VALUES ($1, $2, $3, 'SKP223', NOW(), 1, '{"type":"lobby"}')
         `, [gameId, boardId, creator.id])
-        await players.create(db, { gameId, userId: creator.id })
+        const owner = await players.create(db, { gameId, userId: creator.id })
         const guestPlayer = await players.create(db, { gameId, userId: guest.id })
+        await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+          gameId, { type: 'player_turn', round: 1, playerId: guestPlayer.id },
+        ])
         const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
         const copy = await inventory.create(db, { playerId: guestPlayer.id, itemId: banana.id })
         const game = await games.get(db, { gameId })
@@ -83,11 +91,16 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
         const results = await Promise.all([skip(), skip()])
         assert.deepEqual(results.map(r => r.status).sort(), [200, 403])
         const skipped = results.find(r => r.status === 200)!.body
-        assert.deepEqual(skipped, { game: { ...toGame(game), turnNumber: 2 } })
+        const state: games.GameState = { type: 'player_turn', round: 2, playerId: owner.id }
+        assert.deepEqual(skipped, { game: { ...toGame(game), state, turnNumber: 2 } })
         assert.deepEqual((await request('/functions/v1/get-game', { gameId }, guest.token)).body, skipped)
         assert.deepEqual(await players.list(db, { gameIds: [gameId] }), participants)
         assert.deepEqual(await inventory.list(db, { playerIds }), [copy])
         await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: skipped })
+
+        const next = await request(path, { gameId, turnNumber: 2 }, creator.token)
+        assert.equal(next.status, 200)
+        assert.deepEqual(next.body.game.state, { type: 'player_turn', round: 2, playerId: guestPlayer.id })
       } finally {
         await removeGame(db, gameId, boardId, creator.id)
       }
