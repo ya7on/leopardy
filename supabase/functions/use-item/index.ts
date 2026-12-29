@@ -42,13 +42,10 @@ export default {
       const result = await getDatabase().transaction<UseItemResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
         const player = await players.getByUserIdForUpdate(tx, { userId, gameId: game.id })
-        if (game.started_at === null || game.finished_at !== null) {
+        if (game.started_at === null || game.finished_at !== null || game.state.type !== 'player_turn') {
           throw new ForbiddenError('Game is not active')
         }
-
-        const participants = await players.list(tx, { gameIds: [player.game_id] })
-        const current = participants[game.turn_number % participants.length]
-        if (current?.id !== player.id) throw new ForbiddenError('Not your turn')
+        if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
         const entry = await inventory.remove(tx, { playerId: player.id, inventoryItemId })
         const item = await items.get(tx, { itemId: entry.item_id })
