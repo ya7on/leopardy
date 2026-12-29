@@ -56,6 +56,9 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    If one of these requests returns an error, the client shows a localized alert. Then the process stops with status 1.
 
 When `GameScreen` opens, it shows `GameUI` only if `finishedAt` is `null`.
+In the top left corner, `CoinsLabel` shows the balance of the local player.
+`GameScreen` sets the initial value after it uses the events in the queue to update `GameState`.
+
 Before the [start](../game/rules.md), all players see the same [join code](../game/api.md#edge-functions) from `Game.joinCode`.
 The screen compares `Game.createdBy` with the Auth user ID in the session.
 Only the creator sees **Start game**. Other players see **Waiting for the game to start**.
@@ -221,7 +224,9 @@ Then it selects the camera of the player whose balance changed.
 If the balance increases, the coin moves down into the pawn.
 If the balance decreases, the coin moves up out of the pawn.
 The coin makes one turn about its vertical axis in 0.5 seconds.
-Then `GameScreen` removes the coin and makes the saved camera active again.
+Then `GameScreen` removes the coin.
+For the local player, `GameScreen` sets `CoinsLabel` to the balance from the event that started the animation.
+Then it makes the saved camera active again.
 
 ## Camera for each turn
 
