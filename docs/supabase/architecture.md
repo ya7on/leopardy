@@ -68,8 +68,8 @@ Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
 
 For `skip-turn`, the caller must be the creator of the active game.
-The server compares `turnNumber` in the request with `turn_number` in the locked game row.
-If the numbers are equal, the server adds 1 to `turn_number` and sends `game.updated` in the same transaction.
+The server compares `round` and `playerId` in the request with the values in `state` in the locked game row.
+If both values agree, the server sets the next turn and sends `game.updated` in the same transaction.
 
 For `join-game`, the server locks the game with the specified join code.
 Then it examines the start time and the membership of the caller.

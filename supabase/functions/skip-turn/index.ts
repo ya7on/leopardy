@@ -13,7 +13,8 @@ import { jsonResponse } from '../_shared/response.ts'
 
 const SkipTurnRequest = z.object({
   gameId: z.uuid(),
-  turnNumber: z.int().nonnegative(),
+  round: z.int().positive(),
+  playerId: z.uuid(),
 })
 
 type SkipTurnResponse = {
@@ -31,7 +32,7 @@ export default {
       if (!userClaims) throw new UnauthorizedError()
 
       const userId = userClaims.id
-      const { gameId, turnNumber } = SkipTurnRequest.parse(await req.json().catch(() => null))
+      const { gameId, round, playerId } = SkipTurnRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<SkipTurnResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
@@ -40,10 +41,11 @@ export default {
         if (game.started_at === null || game.finished_at !== null || game.state.type !== 'player_turn') {
           throw new ForbiddenError('Game is not active')
         }
-        if (game.turn_number !== turnNumber) throw new ForbiddenError('Incorrect turn number')
+        if (game.state.round !== round || game.state.playerId !== playerId) {
+          throw new ForbiddenError('Incorrect turn')
+        }
 
         const participants = await players.list(tx, { gameIds: [game.id] })
-        const playerId = game.state.playerId
         const current = participants.findIndex(p => p.id === playerId)
         const next = participants[current + 1]
         const updated = await games.update(tx, {

@@ -41,7 +41,7 @@ For equal values, the next key gives the sequence.
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, inventoryItem: InventoryItem }` | Updated player and new copy |
 | `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
-| `skip-turn` | `gameId`, `turnNumber` | `{ game: Game }` | Game with the state and number of the next turn |
+| `skip-turn` | `gameId`, `round`, `playerId` | `{ game: Game }` | Game with the state and number of the next turn |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
@@ -115,9 +115,9 @@ During and after play, a second request gives HTTP 403 without changes or events
 
 For [`skip-turn`](../../supabase/functions/skip-turn/index.ts), the caller must be the game creator and the game must be [active](rules.md).
 The value of `state.type` must be `player_turn`.
-The value of `turnNumber` must be an integer of 0 or more.
-If this value is different from `Game.turnNumber`, the server returns HTTP 403 without changes or events.
-If the values are equal, the server sets `Game.state` for the next turn and adds 1 to `Game.turnNumber`.
+Send `round` and `playerId` from `Game.state` for the turn to skip.
+If either value differs from the current state, the server returns HTTP 403 without changes or events.
+If both values agree, the server sets `Game.state` for the next turn and adds 1 to `Game.turnNumber`.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
@@ -142,7 +142,7 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
 | 403 | `FORBIDDEN` | `start-game` from a player other than the creator, or `start-game` or `join-game` after the start |
-| 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect turn number |
+| 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect round or player ID |
 | 403 | `FORBIDDEN` | Game not active for a roll, purchase or item use, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
