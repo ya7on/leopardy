@@ -135,7 +135,6 @@ func open(game_id: String) -> void:
 	_build_board(GameState.board)
 	for player: Player in GameState.players.values():
 		_create_pawn(player)
-		_update_coins_ui(player.id, player.coins)
 	GameState.player_updated.connect(_on_player_updated)
 
 	var player_id := _turn_player_id(GameState.game.turn_number)
@@ -234,8 +233,9 @@ func _turn_player_id(turn_number: int) -> String:
 	return player_ids[turn_number % player_ids.size()]
 
 
-func _update_coins_ui(player_id: String, coins: int) -> void:
-	if player_id == _my_player_id:
+func _update_coins_ui(pawn: Pawn, coins: int) -> void:
+	pawn.set_coins(coins)
+	if pawn.player_id == _my_player_id:
 		coins_label.text = str(coins)
 
 
@@ -296,8 +296,12 @@ func _create_pawn(player: Player) -> void:
 	var follower: PawnFollower = pawn_follower_scene.instantiate()
 	follower.pawn.player_id = player.id
 	follower.board_position = player.position
+	var user: User = GameState.users.get(player.user_id)
+	var number := _pawn_followers.size() + 1
+	follower.pawn.player_name = user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
+	_update_coins_ui(follower.pawn, player.coins)
 	_arrange_pawns(player.position)
 
 
@@ -369,7 +373,7 @@ func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> v
 	tween.tween_property(coin, "rotation:y", TAU, COIN_DURATION)
 	await tween.finished
 	coin.queue_free()
-	_update_coins_ui(follower.pawn.player_id, coins)
+	_update_coins_ui(follower.pawn, coins)
 	await CameraUtils.transition_to(previous_camera)
 
 

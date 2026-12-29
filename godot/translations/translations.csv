@@ -30,6 +30,7 @@ GAMES_FAILED,Не удалось загрузить игры.,Could not load gam
 GAMES_UNNAMED,Без названия,Untitled
 GAME_LOAD_FAILED,Не удалось загрузить игру.,Could not load the game.
 GAME_JOIN_CODE,Код игры: %s,Join code: %s
+GAME_PAWN_COINS,Монеты: %d,Coins: %d
 GAME_START,Старт игры,Start game
 GAME_START_FAILED,Не удалось начать игру.,Could not start the game.
 GAME_WAITING,Ожидаем начала игры,Waiting for the game to start
