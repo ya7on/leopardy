@@ -194,7 +194,7 @@ At each board position, `GameScreen` selects a layout and a scale for the number
 The layouts use a 3 × 3 grid. One pawn uses the center.
 The screen puts the pawns in the specified grid positions in player sequence.
 After the ninth pawn, the screen uses the same nine positions again.
-When the screen adds a player at the start, the pawns there move to their new locations in 0.2 seconds.
+When the screen adds a pawn, it immediately sets the layout at that board position.
 
 When `GameScreen` receives `player.created`, it ignores the event if the player ID is in `GameState.players`.
 For a new ID, it calls `GameState.upsert_player()` without a request for the display name.
@@ -211,10 +211,9 @@ When `GameScreen` receives `player.updated`, it calls `GameState.upsert_player()
 This method keeps the new player data and emits `player_updated`.
 If the position changes after the board opens, `GameScreen` puts the pawn movement in a FIFO queue for all players.
 At the start of each movement, `GameScreen` calls `Pawn.walk()`.
-It sets `PawnFollower.board_position` to the destination for this movement.
-It uses this value for the layout because `GameState.players` can contain data for a subsequent movement.
-The same `Tween` moves the pawn along the curve and adjusts the pawns at the two board positions.
-When the `Tween` stops, `GameScreen` calls `Pawn.idle()`.
+It uses a `Tween` to move the pawn along the curve.
+When the `Tween` stops, `GameScreen` calls `Pawn.idle()` and sets `PawnFollower.board_position` to the destination.
+Then it immediately updates the layout at the previous position and the destination.
 It completes each movement before it starts the next movement.
 The default value of `seconds_per_step` is 0.3 seconds for each step.
 If only the balance changes, the pawn does not move.

@@ -20,7 +20,6 @@ const PAWN_SCALES := [0.0, 1.0, 1.0, 0.5, 0.4, 0.4, 0.2, 0.2, 0.2, 0.2]
 const PAWN_SPACING := 0.5
 const TILE_HEIGHT := 0.22
 const PAWN_HEAD_HEIGHT := 1.34
-const LAYOUT_DURATION := 0.2
 const COIN_DURATION := 0.5
 const COIN_HEIGHT_ABOVE_PAWN := 2.4
 const ITEM_RECEIVE_DURATION := 0.5
@@ -268,7 +267,7 @@ func _on_game_updated(previous: Game, current: Game) -> void:
 
 func _on_player_updated(previous: Player, current: Player) -> void:
 	if previous == null:
-		_create_pawn(current, create_tween().set_parallel(true))
+		_create_pawn(current)
 		return
 
 	var follower := _pawn_followers[current.id]
@@ -288,38 +287,31 @@ func _queue_animation(animation: Callable) -> void:
 		_animations.pop_front()
 
 
-func _create_pawn(player: Player, tween: Tween = null) -> void:
+func _create_pawn(player: Player) -> void:
 	var follower: PawnFollower = pawn_follower_scene.instantiate()
 	follower.pawn.player_id = player.id
 	follower.board_position = player.position
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
-	_arrange_pawns(player.position, tween)
+	_arrange_pawns(player.position)
 
 
-func _arrange_pawns(board_position: int, tween: Tween, arriving: PawnFollower = null) -> void:
-	var pawns: Array[Pawn] = []
-	var grid := Basis.IDENTITY
+func _arrange_pawns(board_position: int) -> void:
+	var followers: Array[PawnFollower] = []
 	for follower: PawnFollower in _pawn_followers.values():
 		if follower.board_position == board_position:
-			pawns.append(follower.pawn)
-			if follower != arriving:
-				grid = follower.basis.inverse()
+			followers.append(follower)
 
-	var count := mini(pawns.size(), PAWN_LAYOUTS.size() - 1)
+	var count := mini(followers.size(), PAWN_LAYOUTS.size() - 1)
 	var slots: Array = PAWN_LAYOUTS[count]
 	var factor: float = PAWN_SCALES[count]
-	for index in pawns.size():
+	for index in followers.size():
+		var follower := followers[index]
 		var slot: int = slots[index % slots.size()]
-		var offset := grid * Vector3(slot % 3 - 1, 0, floori(slot / 3.0) - 1) * PAWN_SPACING
+		var offset := Vector3(slot % 3 - 1, 0, floori(slot / 3.0) - 1) * PAWN_SPACING
 		offset.y = TILE_HEIGHT * (1.0 - factor)
-		var pawn := pawns[index]
-		if tween == null:
-			pawn.position = offset
-			pawn.scale = Vector3.ONE * factor
-		else:
-			tween.tween_property(pawn, "position", offset, LAYOUT_DURATION)
-			tween.tween_property(pawn, "scale", Vector3.ONE * factor, LAYOUT_DURATION)
+		follower.pawn.global_position = follower.global_position + offset
+		follower.pawn.scale = Vector3.ONE * factor
 
 
 func _receive_item(pawn: Pawn, scene: PackedScene) -> void:
@@ -351,13 +343,13 @@ func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 	var duration := absi(target - start) * seconds_per_step
 	var ratio := float(target) / (GameState.board.tiles.size() + 1)
 	follower.pawn.walk()
-	var tween := create_tween().set_parallel(true)
-	follower.board_position = target
-	_arrange_pawns(start, tween)
-	_arrange_pawns(target, tween, follower)
+	var tween := create_tween()
 	tween.tween_property(follower, "progress_ratio", ratio, duration)
 	await tween.finished
 	follower.pawn.idle()
+	follower.board_position = target
+	_arrange_pawns(start)
+	_arrange_pawns(target)
 
 
 func _animate_coin(follower: PawnFollower, gained: bool) -> void:
