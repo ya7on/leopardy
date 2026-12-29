@@ -68,6 +68,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+[functions.skip-turn]
+enabled = true
+verify_jwt = true
+
 [functions.buy-item]
 enabled = true
 verify_jwt = true

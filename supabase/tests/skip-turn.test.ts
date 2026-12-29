@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { toGame } from '../functions/_shared/dto.ts'
+import * as games from '../functions/_shared/repo/games.ts'
+import * as inventory from '../functions/_shared/repo/inventory.ts'
+import * as players from '../functions/_shared/repo/players.ts'
+import * as realtime from '../functions/_shared/repo/realtime.ts'
+import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
+
+const path = '/functions/v1/skip-turn'
+
+Deno.test('skip-turn requires a session, a game ID and a nonnegative integer turn number', async () => {
+  const gameId = crypto.randomUUID()
+  const body = { gameId, turnNumber: 0 }
+  assert.equal((await request(path, body)).status, 401)
+  await withUsers(async (_, { token }) => {
+    assert.equal((await request(path, body, token, 'PUT')).status, 400)
+    for (const invalid of [
+      { turnNumber: 0 }, { gameId: 'bad', turnNumber: 0 }, { gameId },
+      { gameId, turnNumber: -1 }, { gameId, turnNumber: 0.5 }, { gameId, turnNumber: '0' },
+    ]) {
+      const response = await request(path, invalid, token)
+      assert.equal(response.status, 400)
+      assert.equal(response.body.code, 'BAD_REQUEST')
+    }
+    assert.equal((await request(path, body, token)).status, 404)
+  })
+})
+
+Deno.test('skip-turn requires membership, an active game and the current turn number', async () => {
+  await withUsers(async (db, { id, token }) => {
+    const gameId = crypto.randomUUID()
+    const boardId = crypto.randomUUID()
+    const skip = (turnNumber: number) => request(path, { gameId, turnNumber }, token)
+    await createBoard(db, boardId)
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code)
+        VALUES ($1, $2, $3, 'SKP222')
+      `, [gameId, boardId, id])
+      assert.equal((await skip(0)).status, 404, 'The creator must be a player')
+      await players.create(db, { gameId, userId: id })
+      assert.equal((await skip(0)).status, 403, 'The game has not started')
+      await db.query('UPDATE public.games SET started_at = NOW() WHERE id = $1', [gameId])
+      assert.equal((await skip(1)).status, 403, 'The turn number is too high')
+      const skipped = await skip(0)
+      assert.equal(skipped.status, 200)
+      assert.equal(skipped.body.game.turnNumber, 1)
+      assert.equal((await skip(0)).status, 403, 'The turn is over')
+      await db.query('UPDATE public.games SET finished_at = NOW() WHERE id = $1', [gameId])
+      assert.equal((await skip(1)).status, 403, 'The game has finished')
+      assert.equal((await games.get(db, { gameId })).turn_number, 1)
+      await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: skipped.body })
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
+Deno.test('only the creator can skip a guest turn and concurrent skips advance it once', async () => {
+  await withUsers(async (db, creator) => {
+    await withUsers(async (_, guest) => {
+      const gameId = crypto.randomUUID()
+      const boardId = crypto.randomUUID()
+      const body = { gameId, turnNumber: 1 }
+      await createBoard(db, boardId)
+      try {
+        await db.query(`
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, turn_number)
+          VALUES ($1, $2, $3, 'SKP223', NOW(), 1)
+        `, [gameId, boardId, creator.id])
+        await players.create(db, { gameId, userId: creator.id })
+        const guestPlayer = await players.create(db, { gameId, userId: guest.id })
+        const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
+        const copy = await inventory.create(db, { playerId: guestPlayer.id, itemId: banana.id })
+        const game = await games.get(db, { gameId })
+        const participants = await players.list(db, { gameIds: [gameId] })
+        const playerIds = participants.map(player => player.id)
+
+        const denied = await request(path, { ...body, userId: creator.id }, guest.token)
+        assert.equal(denied.status, 403)
+        assert.equal(denied.body.code, 'FORBIDDEN')
+        const skip = () => request(path, body, creator.token)
+        const results = await Promise.all([skip(), skip()])
+        assert.deepEqual(results.map(r => r.status).sort(), [200, 403])
+        const skipped = results.find(r => r.status === 200)!.body
+        assert.deepEqual(skipped, { game: { ...toGame(game), turnNumber: 2 } })
+        assert.deepEqual((await request('/functions/v1/get-game', { gameId }, guest.token)).body, skipped)
+        assert.deepEqual(await players.list(db, { gameIds: [gameId] }), participants)
+        assert.deepEqual(await inventory.list(db, { playerIds }), [copy])
+        await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: skipped })
+      } finally {
+        await removeGame(db, gameId, boardId, creator.id)
+      }
+    })
+  })
+})
+
+Deno.test('a rollback cancels the turn change and the game.updated event', async () => {
+  await withUsers(async (db, { id }) => {
+    const gameId = crypto.randomUUID()
+    const boardId = crypto.randomUUID()
+    await createBoard(db, boardId)
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
+        VALUES ($1, $2, $3, 'SKP224', NOW())
+      `, [gameId, boardId, id])
+      await players.create(db, { gameId, userId: id })
+      const rollback = new Error('Roll back the turn change')
+      await assert.rejects(db.transaction(async tx => {
+        const game = await games.getForUpdate(tx, { gameId })
+        const updated = await games.update(tx, { ...game, turn_number: 1, started: false, finished: false })
+        await realtime.sendGame(tx, { gameId, event: 'game.updated', payload: { game: toGame(updated) } })
+        throw rollback
+      }), error => error === rollback)
+      assert.equal((await games.get(db, { gameId })).turn_number, 0)
+      await assertBroadcasts(db, `game:${gameId}`)
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
