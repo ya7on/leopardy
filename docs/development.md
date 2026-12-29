@@ -101,13 +101,15 @@ Use two local clients with different accounts on local Supabase.
    On the other client, enter the join code and press **Join**.
    Wait until this client shows the board.
    The other player sees the same code above **Waiting for the game to start**.
+   Make sure that each client shows the two pawns side by side on the start platform.
    Only the creator sees **Start game**.
 4. As the creator, press **Start game**.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
    The clients do not show the join code.
    Only the game creator can use **Roll the die** and **Inventory** on turn 0.
 6. As the creator, press **Roll the die**.
-   Make sure that each client shows the pawn of the other player at the start.
+   Make sure that each client shows the other player's pawn in the center of the start platform.
+   Make sure that the pawn of the creator is in the center of its tile.
    Only the other player can use **Roll the die** on turn 1.
 
 #### Manual test for events during board load

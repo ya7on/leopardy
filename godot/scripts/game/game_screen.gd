@@ -4,8 +4,21 @@ extends Node3D
 ## When the position of a player changes, the screen moves the pawn along the road.
 
 const MAX_USER_IDS_PER_REQUEST := 100
+const PAWN_LAYOUTS := [
+	[],
+	[4],
+	[3, 5],
+	[1, 6, 8],
+	[0, 2, 6, 8],
+	[0, 2, 4, 6, 8],
+	[0, 2, 3, 5, 6, 8],
+	[0, 2, 3, 4, 5, 6, 8],
+	[0, 1, 2, 3, 5, 6, 7, 8],
+	[0, 1, 2, 3, 4, 5, 6, 7, 8],
+]
+const PAWN_SCALES := [0.0, 1.0, 1.0, 0.5, 0.4, 0.4, 0.2, 0.2, 0.2, 0.2]
+const PAWN_HEAD_HEIGHT := 1.34
 const COIN_DURATION := 0.5
-const COIN_HEIGHT_INSIDE_PAWN := 1.34
 const COIN_HEIGHT_ABOVE_PAWN := 2.4
 const ITEM_RECEIVE_DURATION := 0.5
 
@@ -264,7 +277,7 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 
 	var follower := _pawn_followers[current.id]
 	if previous.position != current.position:
-		_queue_animation(_move_pawn.bind(follower, previous.position, current.position))
+		_queue_animation(_move_pawn.bind(follower, current.position))
 	if previous.coins != current.coins:
 		_queue_animation(_animate_coin.bind(follower, previous.coins, current.coins))
 
@@ -282,19 +295,33 @@ func _queue_animation(animation: Callable) -> void:
 func _create_pawn(player: Player) -> void:
 	var follower: PawnFollower = pawn_follower_scene.instantiate()
 	follower.pawn.player_id = player.id
+	follower.board_position = player.position
 	var user: User = GameState.users.get(player.user_id)
 	var number := _pawn_followers.size() + 1
 	follower.pawn.player_name = user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
 	_update_coins_ui(follower.pawn, player.coins)
+	_arrange_pawns(player.position)
+
+
+func _arrange_pawns(board_position: int) -> void:
+	var followers: Array[PawnFollower] = []
+	for follower: PawnFollower in _pawn_followers.values():
+		if follower.board_position == board_position:
+			followers.append(follower)
+
+	var count := mini(followers.size(), PAWN_LAYOUTS.size() - 1)
+	var slots: Array = PAWN_LAYOUTS[count]
+	for index in followers.size():
+		followers[index].place(slots[index % slots.size()], PAWN_SCALES[count])
 
 
 func _receive_item(pawn: Pawn, scene: PackedScene) -> void:
 	var model: Node3D = scene.instantiate()
 	add_child(model)
 	model.global_position = pawn.global_position + Vector3.UP * 2.0
-	var inside := pawn.global_position + Vector3.UP * 1.34
+	var inside := pawn.to_global(Vector3.UP * PAWN_HEAD_HEIGHT)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(model, "global_position", inside, ITEM_RECEIVE_DURATION)
 	tween.tween_property(model, "scale", Vector3.ZERO, ITEM_RECEIVE_DURATION)
@@ -315,7 +342,8 @@ func _show_item(pawn: Pawn, scene: PackedScene) -> void:
 	model.queue_free()
 
 
-func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
+func _move_pawn(follower: PawnFollower, target: int) -> void:
+	var start := follower.board_position
 	var duration := absi(target - start) * seconds_per_step
 	var ratio := float(target) / (GameState.board.tiles.size() + 1)
 	follower.pawn.walk()
@@ -323,6 +351,9 @@ func _move_pawn(follower: PawnFollower, start: int, target: int) -> void:
 	tween.tween_property(follower, "progress_ratio", ratio, duration)
 	await tween.finished
 	follower.pawn.idle()
+	follower.board_position = target
+	_arrange_pawns(start)
+	_arrange_pawns(target)
 
 
 func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> void:
@@ -330,7 +361,7 @@ func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> v
 	await CameraUtils.transition_to(follower.camera)
 
 	var gained := coins > previous_coins
-	var inside := follower.pawn.global_position + Vector3.UP * COIN_HEIGHT_INSIDE_PAWN
+	var inside := follower.pawn.to_global(Vector3.UP * PAWN_HEAD_HEIGHT)
 	var above := follower.pawn.global_position + Vector3.UP * COIN_HEIGHT_ABOVE_PAWN
 	var coin: Node3D = coin_scene.instantiate()
 	add_child(coin)
