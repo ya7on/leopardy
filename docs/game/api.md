@@ -82,7 +82,6 @@ Before the game starts, `Game.startedAt` is `null`. After the start, it gives th
 
 HTTP responses and `game.updated` events use the same format for `Game.state`.
 The fields `playerId` and `winnerId` give the `Player.id` in this game.
-If the ID in `games.state` has an incorrect UUID format, the server gives HTTP 500.
 
 | `state.type` | Other fields |
 | --- | --- |

@@ -1,10 +1,8 @@
 import type { QueryExecutor } from '../db.ts'
 import { InternalServerError, NotFoundError } from '../error.ts'
 
-type Lobby = { type: 'lobby' }
-
 export type GameState =
-  | Lobby
+  | { type: 'lobby' }
   | { type: 'player_turn'; round: number; playerId: string }
   | { type: 'finished'; winnerId: string }
 
@@ -58,7 +56,7 @@ export async function getByJoinCodeForUpdate(db: QueryExecutor, { joinCode }: Ge
   return rows[0]
 }
 
-type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null; state: Lobby }
+type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null; state: GameState }
 
 export async function tryCreate(
   db: QueryExecutor,

@@ -1,5 +1,3 @@
-import { z } from 'npm:zod@4.6.7'
-import { InternalServerError } from './error.ts'
 import type { BoardRow, CurvePoint, Tile } from './repo/boards.ts'
 import type { GameRow, GameState } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
@@ -23,8 +21,6 @@ export function toBoard(board: BoardRow): Board {
   }
 }
 
-const PlayerId = z.uuid()
-
 export type Game = {
   id: string
   boardId: string
@@ -38,11 +34,6 @@ export type Game = {
 }
 
 export function toGame(game: GameRow): Game {
-  if (game.state.type !== 'lobby') {
-    const playerId = game.state.type === 'player_turn' ? game.state.playerId : game.state.winnerId
-    if (!PlayerId.safeParse(playerId).success) throw new InternalServerError('Invalid player ID in game state')
-  }
-
   return {
     id: game.id,
     boardId: game.board_id,
