@@ -38,7 +38,13 @@ export default {
         if (game.created_by !== player.user_id) throw new ForbiddenError('Only the creator can start the game')
         if (game.started_at !== null) throw new ForbiddenError('Game has started')
 
-        const updated = await games.update(tx, { ...game, started: true, finished: false })
+        const [first] = await players.list(tx, { gameIds: [game.id] })
+        const updated = await games.update(tx, {
+          ...game,
+          state: { type: 'player_turn', round: 1, playerId: first.id },
+          started: true,
+          finished: false,
+        })
         const response = { game: toGame(updated) }
         await realtime.sendGame(tx, { gameId: game.id, event: 'game.updated', payload: response })
         return response

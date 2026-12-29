@@ -32,7 +32,7 @@ For equal values, the next key gives the sequence.
 | `list-boards` | None | `{ boards: Board[] }` | All boards. Sort keys are `name ASC`, then `id ASC` |
 | `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
 | `join-game` | `kind`, `code` | `{ game: Game }` | Game with the specified join code |
-| `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` |
+| `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` and the current turn in `state` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -89,8 +89,10 @@ The fields `playerId` and `winnerId` give the `Player.id` in this game.
 | `player_turn` | `round` (an integer of 1 or more) and `playerId` |
 | `finished` | `winnerId` |
 
-In this version, the server sets `state` to `{"type":"lobby"}` for a new game.
-The server does not change this field when the game starts, a turn ends or the game finishes.
+For a new game, `create-game` sets `state` to `{"type":"lobby"}`.
+At the start, `start-game` sets `state.type` to `player_turn` and `state.round` to 1.
+The value of `state.playerId` is the ID of the player at index 0 in the response from `list-players`.
+In this version, `roll-dice` and `skip-turn` do not change `state`.
 The [turn rules](rules.md#turns-and-movement) still use `turnNumber`.
 
 For [`join-game`](../../supabase/functions/join-game/index.ts), the request must contain only `kind` and `code`.

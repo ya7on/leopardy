@@ -15,9 +15,10 @@ The game is active when `startedAt` is not `null` and `finishedAt` is `null`.
 
 ## Turns and movement
 
+The game starts with round 1 and a `turnNumber` of 0.
 Only the current player can roll the die. In the [response from `list-players`](api.md), the index of this player is
-`turnNumber % players.length`. The initial value of `turnNumber` is zero.
-The server adds 1 to this value for each completed roll. This includes the last roll of the game.
+`turnNumber % players.length`.
+The server adds 1 to `turnNumber` for each completed roll. This includes the last roll of the game.
 In a game with one player, this player has all the turns.
 
 In an active game, only the game creator can use [`skip-turn`](api.md#edge-functions) to complete the current turn without a roll.
