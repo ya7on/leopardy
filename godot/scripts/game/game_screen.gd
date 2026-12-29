@@ -17,8 +17,6 @@ const PAWN_LAYOUTS := [
 	[0, 1, 2, 3, 4, 5, 6, 7, 8],
 ]
 const PAWN_SCALES := [0.0, 1.0, 1.0, 0.5, 0.4, 0.4, 0.2, 0.2, 0.2, 0.2]
-const PAWN_SPACING := 0.5
-const TILE_HEIGHT := 0.22
 const PAWN_HEAD_HEIGHT := 1.34
 const COIN_DURATION := 0.5
 const COIN_HEIGHT_ABOVE_PAWN := 2.4
@@ -304,14 +302,8 @@ func _arrange_pawns(board_position: int) -> void:
 
 	var count := mini(followers.size(), PAWN_LAYOUTS.size() - 1)
 	var slots: Array = PAWN_LAYOUTS[count]
-	var factor: float = PAWN_SCALES[count]
 	for index in followers.size():
-		var follower := followers[index]
-		var slot: int = slots[index % slots.size()]
-		var offset := Vector3(slot % 3 - 1, 0, floori(slot / 3.0) - 1) * PAWN_SPACING
-		offset.y = TILE_HEIGHT * (1.0 - factor)
-		follower.pawn.global_position = follower.global_position + offset
-		follower.pawn.scale = Vector3.ONE * factor
+		followers[index].place(slots[index % slots.size()], PAWN_SCALES[count])
 
 
 func _receive_item(pawn: Pawn, scene: PackedScene) -> void:

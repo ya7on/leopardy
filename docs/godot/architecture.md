@@ -192,7 +192,7 @@ Then it connects `_on_player_updated()` to `GameState.player_updated` to make or
 
 At each board position, `GameScreen` selects a layout and a scale for the number of pawns.
 The layouts use a 3 × 3 grid. One pawn uses the center.
-The screen puts the pawns in the specified grid positions in player sequence.
+The screen calls `PawnFollower.place()` in player sequence to set the grid position and scale of each pawn.
 After the ninth pawn, the screen uses the same nine positions again.
 When the screen adds a pawn, it immediately sets the layout at that board position.
 
