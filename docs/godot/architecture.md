@@ -161,8 +161,9 @@ If `sentry/url` is empty, the autoload does not register a logger.
 With a URL, the logger ignores warnings and emits `error_logged` for each error.
 The autoload uses `CONNECT_DEFERRED` to send the report from the main thread.
 It makes only one request for each file name and line number until the game stops.
-The report includes the call stack, the platform and the game version.
-It does not include the error text or the values of variables.
+The report includes the full error message, the call stack, the platform and the game version.
+The logger uses `rationale` if available. If `rationale` is empty, it uses `code`.
+The logger sends the message without changes. Do not put tokens or personal data in error messages.
 
 ## Session
 
