@@ -68,8 +68,8 @@ Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
 
 For `skip-turn`, the caller must be the creator of the active game.
-The server compares `turnNumber` in the request with `turn_number` in the locked game row.
-If the numbers are equal, the server adds 1 to `turn_number` and sends `game.updated` in the same transaction.
+The server compares `round` and `playerId` in the request with the values in `state` in the locked game row.
+If both values agree, the server sets the next turn and sends `game.updated` in the same transaction.
 
 For `join-game`, the server locks the game with the specified join code.
 Then it examines the start time and the membership of the caller.
@@ -78,7 +78,7 @@ The server adds the player and sends `player.created` in the same transaction.
 For [start-game](../../supabase/functions/start-game/index.ts), the server locks the same game row as for `join-game`.
 Then it locks the player row for the caller.
 The user ID must be equal to `games.created_by`, and `started_at` must be null.
-The server sets the start time and sends `game.updated` in the same transaction.
+The server sets `started_at` and `state` in one update and sends `game.updated` in the same transaction.
 
 For `use-item`, the [inventory query](../../supabase/functions/_shared/repo/inventory.ts) uses two IDs to remove one copy.
 It uses the copy ID from the request and the player ID from the locked row.

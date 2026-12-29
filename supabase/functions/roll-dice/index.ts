@@ -46,13 +46,10 @@ export default {
       const result = await getDatabase().transaction<RollDiceResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
         const player = await players.getByUserIdForUpdate(tx, { userId, gameId: game.id })
-        if (game.started_at === null || game.finished_at !== null) {
+        if (game.started_at === null || game.finished_at !== null || game.state.type !== 'player_turn') {
           throw new ForbiddenError('Game is not active')
         }
-
-        const participants = await players.list(tx, { gameIds: [player.game_id] })
-        const current = participants[game.turn_number % participants.length]
-        if (current?.id !== player.id) throw new ForbiddenError('Not your turn')
+        if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
         const value = randomInt(MIN_ROLL, MAX_ROLL + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
@@ -96,9 +93,21 @@ export default {
           await realtime.sendGame(tx, { gameId: player.game_id, ...event })
         }
 
+        let state: games.GameState
+        if (finished) {
+          state = { type: 'finished', winnerId: player.id }
+        } else {
+          const participants = await players.list(tx, { gameIds: [game.id] })
+          const current = participants.findIndex(p => p.id === player.id)
+          const next = participants[current + 1]
+          state = next
+            ? { ...game.state, playerId: next.id }
+            : { type: 'player_turn', round: game.state.round + 1, playerId: participants[0].id }
+        }
+
         const updatedGame = await games.update(tx, {
           ...game,
-          turn_number: game.turn_number + 1,
+          state,
           started: false,
           finished,
         })

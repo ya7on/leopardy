@@ -8,15 +8,17 @@ import { assertBroadcasts, createBoard, removeGame, request, withUsers } from '.
 
 const path = '/functions/v1/skip-turn'
 
-Deno.test('skip-turn requires a session, a game ID and a nonnegative integer turn number', async () => {
+Deno.test('skip-turn requires a session, a game ID, a positive integer round and a player ID', async () => {
   const gameId = crypto.randomUUID()
-  const body = { gameId, turnNumber: 0 }
+  const playerId = crypto.randomUUID()
+  const body = { gameId, round: 1, playerId }
   assert.equal((await request(path, body)).status, 401)
   await withUsers(async (_, { token }) => {
     assert.equal((await request(path, body, token, 'PUT')).status, 400)
     for (const invalid of [
-      { turnNumber: 0 }, { gameId: 'bad', turnNumber: 0 }, { gameId },
-      { gameId, turnNumber: -1 }, { gameId, turnNumber: 0.5 }, { gameId, turnNumber: '0' },
+      { round: 1, playerId }, { ...body, gameId: 'bad' }, { gameId },
+      { gameId, playerId }, { ...body, round: 0 }, { ...body, round: 1.5 }, { ...body, round: '1' },
+      { gameId, round: 1 }, { ...body, playerId: 'bad' },
     ]) {
       const response = await request(path, invalid, token)
       assert.equal(response.status, 400)
@@ -26,29 +28,33 @@ Deno.test('skip-turn requires a session, a game ID and a nonnegative integer tur
   })
 })
 
-Deno.test('skip-turn requires membership, an active game and the current turn number', async () => {
+Deno.test('skip-turn requires membership, an active game and the current round', async () => {
   await withUsers(async (db, { id, token }) => {
     const gameId = crypto.randomUUID()
     const boardId = crypto.randomUUID()
-    const skip = (turnNumber: number) => request(path, { gameId, turnNumber }, token)
+    const skip = (round: number, playerId: string) => request(path, { gameId, round, playerId }, token)
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code)
-        VALUES ($1, $2, $3, 'SKP222')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'SKP222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
-      assert.equal((await skip(0)).status, 404, 'The creator must be a player')
-      await players.create(db, { gameId, userId: id })
-      assert.equal((await skip(0)).status, 403, 'The game has not started')
+      assert.equal((await skip(1, crypto.randomUUID())).status, 404, 'The creator must be a player')
+      const player = await players.create(db, { gameId, userId: id })
+      assert.equal((await skip(1, player.id)).status, 403, 'The game has not started')
       await db.query('UPDATE public.games SET started_at = NOW() WHERE id = $1', [gameId])
-      assert.equal((await skip(1)).status, 403, 'The turn number is too high')
-      const skipped = await skip(0)
+      assert.equal((await skip(1, player.id)).status, 403, 'The game is still in the lobby')
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 1, playerId: player.id },
+      ])
+      assert.equal((await skip(2, player.id)).status, 403, 'The round has not started')
+      const skipped = await skip(1, player.id)
       assert.equal(skipped.status, 200)
-      assert.equal(skipped.body.game.turnNumber, 1)
-      assert.equal((await skip(0)).status, 403, 'The turn is over')
+      assert.deepEqual(skipped.body.game.state, { type: 'player_turn', round: 2, playerId: player.id })
+      assert.equal((await skip(1, player.id)).status, 403, 'The turn is over')
       await db.query('UPDATE public.games SET finished_at = NOW() WHERE id = $1', [gameId])
-      assert.equal((await skip(1)).status, 403, 'The game has finished')
-      assert.equal((await games.get(db, { gameId })).turn_number, 1)
+      assert.equal((await skip(2, player.id)).status, 403, 'The game has finished')
+      assert.deepEqual((await games.get(db, { gameId })).state, skipped.body.game.state)
       await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: skipped.body })
     } finally {
       await removeGame(db, gameId, boardId, id)
@@ -61,21 +67,24 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
     await withUsers(async (_, guest) => {
       const gameId = crypto.randomUUID()
       const boardId = crypto.randomUUID()
-      const body = { gameId, turnNumber: 1 }
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, turn_number)
-          VALUES ($1, $2, $3, 'SKP223', NOW(), 1)
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'SKP223', NOW(), '{"type":"lobby"}')
         `, [gameId, boardId, creator.id])
-        await players.create(db, { gameId, userId: creator.id })
+        const owner = await players.create(db, { gameId, userId: creator.id })
         const guestPlayer = await players.create(db, { gameId, userId: guest.id })
+        await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+          gameId, { type: 'player_turn', round: 1, playerId: guestPlayer.id },
+        ])
         const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
         const copy = await inventory.create(db, { playerId: guestPlayer.id, itemId: banana.id })
         const game = await games.get(db, { gameId })
         const participants = await players.list(db, { gameIds: [gameId] })
         const playerIds = participants.map(player => player.id)
 
+        const body = { gameId, round: 1, playerId: guestPlayer.id }
         const denied = await request(path, { ...body, userId: creator.id }, guest.token)
         assert.equal(denied.status, 403)
         assert.equal(denied.body.code, 'FORBIDDEN')
@@ -83,11 +92,18 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
         const results = await Promise.all([skip(), skip()])
         assert.deepEqual(results.map(r => r.status).sort(), [200, 403])
         const skipped = results.find(r => r.status === 200)!.body
-        assert.deepEqual(skipped, { game: { ...toGame(game), turnNumber: 2 } })
+        const state: games.GameState = { type: 'player_turn', round: 2, playerId: owner.id }
+        assert.deepEqual(skipped, { game: { ...toGame(game), state } })
         assert.deepEqual((await request('/functions/v1/get-game', { gameId }, guest.token)).body, skipped)
         assert.deepEqual(await players.list(db, { gameIds: [gameId] }), participants)
         assert.deepEqual(await inventory.list(db, { playerIds }), [copy])
         await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: skipped })
+
+        const nextTurn = { gameId, round: 2, playerId: owner.id }
+        const next = await request(path, nextTurn, creator.token)
+        assert.equal(next.status, 200)
+        assert.deepEqual(next.body.game.state, { type: 'player_turn', round: 2, playerId: guestPlayer.id })
+        assert.equal((await request(path, nextTurn, creator.token)).status, 403, 'The player has changed')
       } finally {
         await removeGame(db, gameId, boardId, creator.id)
       }
@@ -102,18 +118,20 @@ Deno.test('a rollback cancels the turn change and the game.updated event', async
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-        VALUES ($1, $2, $3, 'SKP224', NOW())
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'SKP224', NOW(), '{"type":"lobby"}')
       `, [gameId, boardId, id])
-      await players.create(db, { gameId, userId: id })
+      const player = await players.create(db, { gameId, userId: id })
+      const state: games.GameState = { type: 'player_turn', round: 1, playerId: player.id }
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [gameId, state])
       const rollback = new Error('Roll back the turn change')
       await assert.rejects(db.transaction(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
-        const updated = await games.update(tx, { ...game, turn_number: 1, started: false, finished: false })
+        const updated = await games.update(tx, { ...game, state: { ...state, round: 2 }, started: false, finished: false })
         await realtime.sendGame(tx, { gameId, event: 'game.updated', payload: { game: toGame(updated) } })
         throw rollback
       }), error => error === rollback)
-      assert.equal((await games.get(db, { gameId })).turn_number, 0)
+      assert.deepEqual((await games.get(db, { gameId })).state, state)
       await assertBroadcasts(db, `game:${gameId}`)
     } finally {
       await removeGame(db, gameId, boardId, id)

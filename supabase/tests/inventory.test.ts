@@ -11,7 +11,8 @@ Deno.test('inventory.list filters by player IDs and returns each copy once, olde
       const gameId = crypto.randomUUID()
       await createBoard(tx, boardId)
       await tx.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code) VALUES ($1, $2, $3, 'BAG222')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'BAG222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
       const player = await players.create(tx, { gameId, userId: id })
       const other = await players.create(tx, { gameId, userId: otherId })

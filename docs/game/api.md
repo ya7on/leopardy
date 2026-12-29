@@ -32,7 +32,7 @@ For equal values, the next key gives the sequence.
 | `list-boards` | None | `{ boards: Board[] }` | All boards. Sort keys are `name ASC`, then `id ASC` |
 | `create-game` | `boardId` | `{ game: Game }` | New game on the specified board. The caller is the creator and the only player. |
 | `join-game` | `kind`, `code` | `{ game: Game }` | Game with the specified join code |
-| `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` |
+| `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` and the current turn in `state` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
@@ -41,7 +41,7 @@ For equal values, the next key gives the sequence.
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, inventoryItem: InventoryItem }` | Updated player and new copy |
 | `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
 | `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
-| `skip-turn` | `gameId`, `turnNumber` | `{ game: Game }` | Game with the next turn number |
+| `skip-turn` | `gameId`, `round`, `playerId` | `{ game: Game }` | Game with the next player and round in `state` |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
@@ -77,8 +77,23 @@ The server adds the game and the player in one transaction.
 For each new game, `create-game` selects a random join code of six characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`.
 Each game has a different code. All players in the game get the same `Game.joinCode` before, during and after play.
 
-The new game has a `turnNumber` of 0. The server does not start the game.
+`create-game` does not start the game.
 Before the game starts, `Game.startedAt` is `null`. After the start, it gives the start time.
+
+HTTP responses and `game.updated` events use the same format for `Game.state`.
+The fields `playerId` and `winnerId` give the `Player.id` in this game.
+
+| `state.type` | Other fields |
+| --- | --- |
+| `lobby` | None |
+| `player_turn` | `round` (an integer of 1 or more) and `playerId` |
+| `finished` | `winnerId` |
+
+For a new game, `create-game` sets `state` to `{"type":"lobby"}`.
+At the start, `start-game` sets `state.type` to `player_turn` and `state.round` to 1.
+The value of `state.playerId` is the ID of the player at index 0 in the response from `list-players`.
+After a [roll or skip](rules.md#turns-and-movement), `game.updated` gives the next turn in `state`.
+For a winning roll, `state.type` is `finished` and `state.winnerId` gives the ID of the winner.
 
 For [`join-game`](../../supabase/functions/join-game/index.ts), the request must contain only `kind` and `code`.
 For example, `{ "kind": "code", "code": "ABC234" }` gives the join code `ABC234`.
@@ -99,9 +114,10 @@ The response and the `game.updated` event contain the same game with the start t
 During and after play, a second request gives HTTP 403 without changes or events.
 
 For [`skip-turn`](../../supabase/functions/skip-turn/index.ts), the caller must be the game creator and the game must be [active](rules.md).
-The value of `turnNumber` must be an integer of 0 or more.
-If this value is different from `Game.turnNumber`, the server returns HTTP 403 without changes or events.
-If the values are equal, the server adds 1 to `Game.turnNumber`.
+The value of `state.type` must be `player_turn`.
+Send `round` and `playerId` from `Game.state` for the turn to skip.
+If either value differs from the current state, the server returns HTTP 403 without changes or events.
+If both values agree, the server sets `Game.state` for the next turn.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
@@ -126,7 +142,7 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
 | 403 | `FORBIDDEN` | `start-game` from a player other than the creator, or `start-game` or `join-game` after the start |
-| 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect turn number |
+| 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect round or player ID |
 | 403 | `FORBIDDEN` | Game not active for a roll, purchase or item use, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
@@ -146,7 +162,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
 | `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from a magnet |
-| `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each change to `turnNumber` from `roll-dice` or `skip-turn`, also the last roll of the game |
+| `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
 

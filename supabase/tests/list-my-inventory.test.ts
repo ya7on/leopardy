@@ -26,9 +26,9 @@ Deno.test('list-my-inventory returns only the caller’s copies in the requested
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, finished_at) VALUES
-          ($1, $3, $4, 'BAG222', '2020-01-01T00:00:00Z', '2020-01-03T00:00:00Z'),
-          ($2, $3, $5, 'BAG223', NOW(), NULL)
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, finished_at, state) VALUES
+          ($1, $3, $4, 'BAG222', '2020-01-01T00:00:00Z', '2020-01-03T00:00:00Z', '{"type":"lobby"}'),
+          ($2, $3, $5, 'BAG223', NOW(), NULL, '{"type":"lobby"}')
       `, [gameId, otherGameId, boardId, otherId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $5, $6)

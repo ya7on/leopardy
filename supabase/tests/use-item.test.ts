@@ -37,8 +37,8 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code)
-        VALUES ($1, $3, $4, 'USE222'), ($2, $3, $5, 'USE223')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $3, $4, 'USE222', '{"type":"lobby"}'), ($2, $3, $5, 'USE223', '{"type":"lobby"}')
       `, [gameId, otherGameId, boardId, otherId, id])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $5, $6)
@@ -55,9 +55,15 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
       assert.equal((await use()).status, 403, 'The game has not started')
       await db.query('UPDATE public.games SET started_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
       assert.equal((await use()).status, 403, 'The game has finished')
-      await db.query('UPDATE public.games SET finished_at = NULL, turn_number = 1 WHERE id = $1', [gameId])
+      await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
+      assert.equal((await use()).status, 403, 'The game is still in the lobby')
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 1, playerId: otherPlayerId },
+      ])
       assert.equal((await use()).status, 403, 'Another player has the turn')
-      await db.query('UPDATE public.games SET turn_number = 2 WHERE id = $1', [gameId])
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 2, playerId },
+      ])
       const missing = await use(crypto.randomUUID())
       assert.equal(missing.status, 404)
       for (const copy of [otherCopy, secondGameCopy, banana.id]) {
@@ -100,9 +106,9 @@ Deno.test('a failed credit restores the magnet and both balances and cancels the
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-        VALUES ($1, $2, $3, 'USE224', NOW())
-      `, [gameId, boardId, id])
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'USE224', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
       const maxCoins = 2_147_483_647
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, coins)
@@ -139,13 +145,14 @@ for (const { kind, coins, amount } of [
       const [playerId, otherPlayerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
       const inventoryItemId = crypto.randomUUID()
       const remainingId = crypto.randomUUID()
+      const state = { type: 'player_turn', round: 1, playerId }
       const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-          VALUES ($1, $2, $3, 'USE225', NOW())
-        `, [gameId, boardId, id])
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'USE225', NOW(), $4)
+        `, [gameId, boardId, id, state])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, position, coins)
           VALUES ($1, $2, $3, 1, 5), ($4, $2, $5, 0, $6)
@@ -162,15 +169,15 @@ for (const { kind, coins, amount } of [
         assert.deepEqual(responses[0].body, { inventoryItemId })
         assert.equal(responses[1].body.code, 'NOT_FOUND')
         const saved = await db.query(`
-          SELECT g.turn_number, p.position, p.coins, i.id
+          SELECT g.state, p.position, p.coins, i.id
           FROM public.players AS p
           JOIN public.games AS g ON g.id = p.game_id
           LEFT JOIN public.inventory AS i ON i.player_id = p.id
           WHERE p.game_id = $1 ORDER BY p.id
         `, [gameId])
         assert.deepEqual(saved.rows, [
-          { turn_number: 0, position: 1, coins: 5 + amount, id: remainingId },
-          { turn_number: 0, position: 0, coins: coins - amount, id: null },
+          { state, position: 1, coins: 5 + amount, id: remainingId },
+          { state, position: 0, coins: coins - amount, id: null },
         ])
 
         // In one transaction, cmin gives the command sequence for the inserts.
@@ -209,9 +216,9 @@ Deno.test('a magnet and a concurrent purchase by the target preserve both change
       await createBoard(db, boardId)
       try {
         await db.query(`
-          INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-          VALUES ($1, $2, $3, 'USE226', NOW())
-        `, [gameId, boardId, first.id])
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'USE226', NOW(), $4)
+        `, [gameId, boardId, first.id, { type: 'player_turn', round: 1, playerId }])
         await db.query(`
           INSERT INTO public.players (id, game_id, user_id, coins)
           VALUES ($1, $2, $3, 0), ($4, $2, $5, 10)

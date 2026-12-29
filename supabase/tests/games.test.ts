@@ -9,8 +9,10 @@ Deno.test('games.list filters by game IDs and returns each game once, newest fir
       const boardId = crypto.randomUUID()
       await createBoard(tx, boardId)
       const { rows: [older, newer] } = await tx.query<games.GameRow>(`
-        INSERT INTO public.games (board_id, created_by, join_code, created_at)
-        VALUES ($1, $2, 'LST222', '2020-01-01'), ($1, $2, 'LST223', '2020-01-02')
+        INSERT INTO public.games (board_id, created_by, join_code, created_at, state)
+        VALUES
+          ($1, $2, 'LST222', '2020-01-01', '{"type":"lobby"}'),
+          ($1, $2, 'LST223', '2020-01-02', '{"type":"lobby"}')
         RETURNING *
       `, [boardId, id])
 

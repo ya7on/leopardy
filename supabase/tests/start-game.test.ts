@@ -26,7 +26,8 @@ Deno.test('start-game requires a session and hides games from callers without me
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code) VALUES ($1, $2, $3, 'STA222')
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'STA222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
       await players.create(db, { gameId, userId: otherId })
       const hidden = await start()
@@ -50,7 +51,11 @@ Deno.test('only the creator can start a multiplayer game, even if another player
       try {
         const startAsGuest = () => request(path, { gameId, userId: creator.id, createdBy: guest.id }, guest.token)
         assert.equal((await startAsGuest()).status, 404)
-        await players.create(db, { gameId, userId: guest.id })
+        const { rows: [first] } = await db.query<players.PlayerRow>(`
+          INSERT INTO public.players (game_id, user_id, created_at)
+          VALUES ($1, $2, '2020-01-01')
+          RETURNING *
+        `, [gameId, guest.id])
         assert.equal((await startAsGuest()).status, 403)
         await db.query("INSERT INTO private.user_roles (user_id, role) VALUES ($1, 'admin')", [guest.id])
         const denied = await startAsGuest()
@@ -62,6 +67,7 @@ Deno.test('only the creator can start a multiplayer game, even if another player
         const started = await request(path, { gameId }, creator.token)
         assert.equal(started.status, 200)
         assert.ok(started.body.game.startedAt)
+        assert.deepEqual(started.body.game.state, { type: 'player_turn', round: 1, playerId: first.id })
         assert.deepEqual((await request('/functions/v1/get-game', { gameId }, guest.token)).body, started.body)
         await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: started.body })
       } finally {
@@ -85,13 +91,16 @@ Deno.test('concurrent solo starts give one game.updated and cannot restart an ac
       const active = await games.get(db, { gameId })
       assert.ok(active.started_at)
       assert.deepEqual(active.updated_at, active.started_at)
-      assert.deepEqual(started, { game: { ...created.body.game, startedAt: active.started_at.toISOString() } })
+      const player = await players.getByUserId(db, { gameId, userId: id })
+      const state = { type: 'player_turn', round: 1, playerId: player.id }
+      assert.deepEqual(active.state, state)
+      assert.deepEqual(started, { game: { ...created.body.game, state, startedAt: active.started_at.toISOString() } })
       assert.equal((await start()).status, 403)
       assert.deepEqual(await games.get(db, { gameId }), active)
 
       await db.query(`
-        UPDATE public.games SET finished_at = NOW(), turn_number = 3, updated_at = NOW() WHERE id = $1
-      `, [gameId])
+        UPDATE public.games SET finished_at = NOW(), state = $2, updated_at = NOW() WHERE id = $1
+      `, [gameId, { type: 'finished', winnerId: player.id }])
       const finished = await games.get(db, { gameId })
       assert.equal((await start()).status, 403)
       assert.deepEqual(await games.get(db, { gameId }), finished)
@@ -136,7 +145,7 @@ Deno.test('a concurrent join either enters the lobby before the start or gets 40
   })
 })
 
-Deno.test('a rollback cancels the start time and the game.updated event', async () => {
+Deno.test('a rollback cancels the start time, first turn and game.updated event', async () => {
   await withUsers(async (db, { id, token }) => {
     const boardId = crypto.randomUUID()
     await createBoard(db, boardId)
@@ -146,7 +155,13 @@ Deno.test('a rollback cancels the start time and the game.updated event', async 
       const rollback = new Error('Roll back the start')
       await assert.rejects(db.transaction(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
-        const updated = await games.update(tx, { ...game, started: true, finished: false })
+        const [first] = await players.list(tx, { gameIds: [game.id] })
+        const updated = await games.update(tx, {
+          ...game,
+          state: { type: 'player_turn', round: 1, playerId: first.id },
+          started: true,
+          finished: false,
+        })
         await realtime.sendGame(tx, { gameId, event: 'game.updated', payload: { game: toGame(updated) } })
         throw rollback
       }), error => error === rollback)

@@ -1,5 +1,5 @@
 import type { BoardRow, CurvePoint, Tile } from './repo/boards.ts'
-import type { GameRow } from './repo/games.ts'
+import type { GameRow, GameState } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { ItemKind, ItemRow, TargetMode } from './repo/items.ts'
 import type { PlayerRow } from './repo/players.ts'
@@ -27,7 +27,7 @@ export type Game = {
   createdBy: string
   joinCode: string
   name: string | null
-  turnNumber: number
+  state: GameState
   startedAt: string | null
   finishedAt: string | null
 }
@@ -39,7 +39,7 @@ export function toGame(game: GameRow): Game {
     createdBy: game.created_by,
     joinCode: game.join_code,
     name: game.name,
-    turnNumber: game.turn_number,
+    state: game.state,
     startedAt: game.started_at?.toISOString() ?? null,
     finishedAt: game.finished_at?.toISOString() ?? null,
   }

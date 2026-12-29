@@ -67,7 +67,32 @@ CREATE TABLE public.games (
   created_by UUID NOT NULL REFERENCES auth.users (id),
   join_code TEXT NOT NULL UNIQUE,
   name TEXT CHECK (CHAR_LENGTH(name) BETWEEN 1 AND 64),
-  turn_number INTEGER NOT NULL DEFAULT 0,
+  state JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
+    '{
+      "type": "object",
+      "oneOf": [
+        { "const": { "type": "lobby" } },
+        {
+          "properties": {
+            "type": { "const": "player_turn" },
+            "round": { "type": "integer", "minimum": 1 },
+            "playerId": { "type": "string" }
+          },
+          "required": ["type", "round", "playerId"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "finished" },
+            "winnerId": { "type": "string" }
+          },
+          "required": ["type", "winnerId"],
+          "additionalProperties": false
+        }
+      ]
+    }',
+    state
+  )),
   started_at TIMESTAMPTZ CHECK (started_at <= NOW()),
   finished_at TIMESTAMPTZ CHECK (finished_at <= NOW()),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

@@ -16,8 +16,10 @@ WITH board AS (
   ]')
   RETURNING id
 )
-INSERT INTO public.games (id, board_id, created_by, join_code, started_at)
-SELECT '00000000-0000-4000-a000-000000000010', id, '00000000-0000-4000-a000-000000000001', 'BRD222', NOW() FROM board;
+INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+SELECT '00000000-0000-4000-a000-000000000010', id, '00000000-0000-4000-a000-000000000001',
+       'BRD222', NOW(), '{"type":"lobby"}'
+FROM board;
 INSERT INTO public.players (game_id, user_id) VALUES
   ('00000000-0000-4000-a000-000000000010', '00000000-0000-4000-a000-000000000001'),
   ('00000000-0000-4000-a000-000000000010', '00000000-0000-4000-a000-000000000003');

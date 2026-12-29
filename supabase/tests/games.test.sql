@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(27);
+SELECT plan(43);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -17,55 +17,55 @@ INSERT INTO auth.users (id, raw_user_meta_data)
 VALUES ('00000000-0000-4000-a000-000000000001', '{"display_name":"Leo"}');
 
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001')
+  INSERT INTO public.games (board_id, created_by, state)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', '{"type":"lobby"}')
 $$, '23502', NULL, 'A game requires a join code');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, join_code) VALUES ('40000000-0000-4000-a000-000000000001', 'CHK222')
+  INSERT INTO public.games (board_id, join_code, state)
+  VALUES ('40000000-0000-4000-a000-000000000001', 'CHK222', '{"type":"lobby"}')
 $$, '23502', NULL, 'A game requires a creator');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, join_code)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002', 'CHK222')
+  INSERT INTO public.games (board_id, created_by, join_code, state)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000002', 'CHK222', '{"type":"lobby"}')
 $$, '23503', NULL, 'The game creator must have an Auth account');
 SELECT throws_ok($$
-  INSERT INTO public.games (created_by, join_code) VALUES ('00000000-0000-4000-a000-000000000001', 'CHK222')
+  INSERT INTO public.games (created_by, join_code, state)
+  VALUES ('00000000-0000-4000-a000-000000000001', 'CHK222', '{"type":"lobby"}')
 $$, '23502', NULL, 'A game requires a board');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, join_code, started_at)
-  VALUES ('40000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'CHK222', NOW())
+  INSERT INTO public.games (board_id, created_by, join_code, started_at, state)
+  VALUES ('40000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001', 'CHK222',
+          NOW(), '{"type":"lobby"}')
 $$, '23503', NULL, 'A game must reference an existing board');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, join_code, started_at)
+  INSERT INTO public.games (board_id, created_by, join_code, started_at, state)
   VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
-          NOW() + INTERVAL '1 day')
+          NOW() + INTERVAL '1 day', '{"type":"lobby"}')
 $$, '23514', NULL, 'A game cannot have a future start time');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, join_code, started_at, finished_at)
+  INSERT INTO public.games (board_id, created_by, join_code, started_at, finished_at, state)
   VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
-          NOW(), NOW() + INTERVAL '1 day')
+          NOW(), NOW() + INTERVAL '1 day', '{"type":"lobby"}')
 $$, '23514', NULL, 'A game cannot have a future finish time');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, join_code, finished_at)
-  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222', NOW())
+  INSERT INTO public.games (board_id, created_by, join_code, finished_at, state)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
+          NOW(), '{"type":"lobby"}')
 $$, '23514', NULL, 'A game cannot finish without a start time');
 SELECT throws_ok($$
-  INSERT INTO public.games (board_id, created_by, join_code, started_at, finished_at)
+  INSERT INTO public.games (board_id, created_by, join_code, started_at, finished_at, state)
   VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK222',
-          NOW(), NOW() - INTERVAL '1 second')
+          NOW(), NOW() - INTERVAL '1 second', '{"type":"lobby"}')
 $$, '23514', NULL, 'A game cannot finish before it starts');
 
-INSERT INTO public.games (id, board_id, created_by, join_code, started_at) VALUES
+INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state) VALUES
   ('10000000-0000-4000-a000-000000000001', '40000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-a000-000000000001', 'CHK222', NOW()),
+   '00000000-0000-4000-a000-000000000001', 'CHK222', NULL, '{"type":"lobby"}'),
   ('10000000-0000-4000-a000-000000000002', '40000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-a000-000000000001', 'CHK223', NOW() - INTERVAL '1 hour');
+   '00000000-0000-4000-a000-000000000001', 'CHK223', NOW() - INTERVAL '1 hour', '{"type":"lobby"}');
 SELECT throws_ok($$
   UPDATE public.games SET join_code = 'CHK222' WHERE id = '10000000-0000-4000-a000-000000000002'
 $$, '23505', NULL, 'Two games cannot have the same join code');
-SELECT is(
-  (SELECT turn_number FROM public.games WHERE id = '10000000-0000-4000-a000-000000000001'),
-  0, 'A new game starts with zero completed turns'
-);
 SELECT lives_ok($$UPDATE public.games SET name = 'Я' WHERE id = '10000000-0000-4000-a000-000000000001'$$,
   'A game name can have one character');
 SELECT lives_ok($$
@@ -84,6 +84,51 @@ SELECT throws_ok($$DELETE FROM public.boards WHERE id = '40000000-0000-4000-a000
 INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
+
+SELECT throws_ok($$
+  INSERT INTO public.games (board_id, created_by, join_code)
+  VALUES ('40000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001', 'CHK224')
+$$, '23502', NULL, 'A new game requires an explicit state');
+SELECT throws_ok($$UPDATE public.games SET state = NULL WHERE join_code = 'CHK222'$$,
+  '23502', NULL, 'A game requires a state');
+SELECT throws_ok($$UPDATE public.games SET state = 'null' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The game state cannot be JSON null');
+SELECT throws_ok($$UPDATE public.games SET state = '{}' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The game state requires a type');
+SELECT throws_ok($$UPDATE public.games SET state = '{"type":"unknown"}' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The game state cannot have an unknown type');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The lobby state cannot have a round');
+
+SELECT lives_ok($$
+  UPDATE public.games
+  SET started_at = NOW(), state = '{"type":"player_turn","round":1,"playerId":"20000000-0000-4000-a000-000000000001"}'
+  WHERE join_code = 'CHK222'
+$$, 'The first round can start with a player turn');
+SELECT throws_ok($$UPDATE public.games SET state = state - 'playerId' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A player turn requires a player ID');
+SELECT throws_ok($$UPDATE public.games SET state['playerId'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The player ID must be a string');
+SELECT throws_ok($$UPDATE public.games SET state = state - 'round' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A player turn requires a round');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '0' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The round number must be positive');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '1.5' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The round number must be an integer');
+SELECT throws_ok($$UPDATE public.games SET state['winnerId'] = state['playerId'] WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A player turn cannot have a winner ID');
+
+SELECT lives_ok($$
+  UPDATE public.games
+  SET finished_at = NOW(), state = '{"type":"finished","winnerId":"20000000-0000-4000-a000-000000000001"}'
+  WHERE join_code = 'CHK222'
+$$, 'A finished game can have a winner ID');
+SELECT throws_ok($$UPDATE public.games SET state = state - 'winnerId' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'A finished game requires a winner ID');
+SELECT throws_ok($$UPDATE public.games SET state['winnerId'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The winner ID must be a string');
+SELECT throws_ok($$UPDATE public.games SET state['round'] = '1' WHERE join_code = 'CHK222'$$,
+  '23514', NULL, 'The finished state cannot have a round');
 
 SELECT results_eq($$
   SELECT position, coins FROM public.players WHERE user_id = '00000000-0000-4000-a000-000000000001'

@@ -1,13 +1,18 @@
 import type { QueryExecutor } from '../db.ts'
 import { InternalServerError, NotFoundError } from '../error.ts'
 
+export type GameState =
+  | { type: 'lobby' }
+  | { type: 'player_turn'; round: number; playerId: string }
+  | { type: 'finished'; winnerId: string }
+
 export type GameRow = {
   id: string
   board_id: string
   created_by: string
   join_code: string
   name: string | null
-  turn_number: number
+  state: GameState
   started_at: Date | null
   finished_at: Date | null
   created_at: Date
@@ -50,18 +55,18 @@ export async function getByJoinCodeForUpdate(db: QueryExecutor, { joinCode }: Ge
   return rows[0]
 }
 
-type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null }
+type CreateInput = { boardId: string; createdBy: string; joinCode: string; name: string | null; state: GameState }
 
 export async function tryCreate(
   db: QueryExecutor,
-  { boardId, createdBy, joinCode, name }: CreateInput,
+  { boardId, createdBy, joinCode, name, state }: CreateInput,
 ): Promise<GameRow | null> {
   const { rows } = await db.query<GameRow>(`
-    INSERT INTO public.games (board_id, created_by, join_code, name)
-    VALUES ($1, $2, $3, $4)
+    INSERT INTO public.games (board_id, created_by, join_code, name, state)
+    VALUES ($1, $2, $3, $4, $5)
     ON CONFLICT (join_code) DO NOTHING
     RETURNING *
-  `, [boardId, createdBy, joinCode, name])
+  `, [boardId, createdBy, joinCode, name, state])
   return rows[0] ?? null
 }
 
@@ -69,7 +74,7 @@ type UpdateInput = {
   id: string
   board_id: string
   name: string | null
-  turn_number: number
+  state: GameState
   started: boolean
   finished: boolean
 }
@@ -77,13 +82,13 @@ type UpdateInput = {
 export async function update(db: QueryExecutor, game: UpdateInput): Promise<GameRow> {
   const { rows } = await db.query<GameRow>(`
     UPDATE public.games
-    SET board_id = $2, name = $3, turn_number = $4,
+    SET board_id = $2, name = $3, state = $4,
         started_at = CASE WHEN $5 THEN NOW() ELSE started_at END,
         finished_at = CASE WHEN $6 THEN NOW() ELSE finished_at END,
         updated_at = NOW()
     WHERE id = $1
     RETURNING *
-  `, [game.id, game.board_id, game.name, game.turn_number, game.started, game.finished])
+  `, [game.id, game.board_id, game.name, game.state, game.started, game.finished])
   if (!rows[0]) throw new InternalServerError('Game was not updated')
   return rows[0]
 }

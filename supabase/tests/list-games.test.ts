@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import * as players from '../functions/_shared/repo/players.ts'
 import { createBoard, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/list-games'
@@ -20,36 +21,46 @@ Deno.test('list-games requires a session and lists only the caller’s games acr
     await createBoard(db, boardId)
     try {
       await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, name, created_at, started_at, finished_at, turn_number)
+        INSERT INTO public.games (
+          id, board_id, created_by, join_code, name, created_at, started_at, finished_at, state
+        )
         VALUES
-          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, DEFAULT),
-          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, 2),
-          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, 6),
-          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, DEFAULT)
+          ($2, $5, $9, 'LST222', NULL, '2020-01-01', NULL, NULL, '{"type":"lobby"}'),
+          ($1, $5, $10, 'LST223', 'Active', '2020-01-01', $6, NULL, '{"type":"lobby"}'),
+          ($3, $5, $9, 'LST224', 'Finished', '2020-01-02', $7, $8, '{"type":"lobby"}'),
+          ($4, $5, $10, 'LST225', 'Other', NOW(), NULL, NULL, '{"type":"lobby"}')
       `, [active, prepared, finished, other, boardId, activeStart, finishedStart, finishedAt, id, otherId])
       await db.query('INSERT INTO public.players (game_id, user_id) VALUES ($1, $2)', [other, otherId])
       const empty = await request(path, undefined, token)
       assert.equal(empty.status, 200)
       assert.deepEqual(empty.body, { games: [] })
 
-      await db.query(`
-        INSERT INTO public.players (game_id, user_id) VALUES ($1, $4), ($2, $4), ($3, $4), ($1, $5)
-      `, [active, prepared, finished, id, otherId])
+      const current = await players.create(db, { gameId: active, userId: id })
+      const winner = await players.create(db, { gameId: finished, userId: id })
+      await players.create(db, { gameId: prepared, userId: id })
+      await players.create(db, { gameId: active, userId: otherId })
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        active, { type: 'player_turn', round: 2, playerId: current.id },
+      ])
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        finished, { type: 'finished', winnerId: winner.id },
+      ])
       const response = await list()
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         games: [
           {
             id: finished, boardId, createdBy: id, joinCode: 'LST224', name: 'Finished',
-            turnNumber: 6, startedAt: finishedStart, finishedAt,
+            state: { type: 'finished', winnerId: winner.id }, startedAt: finishedStart, finishedAt,
           },
           {
             id: active, boardId, createdBy: otherId, joinCode: 'LST223', name: 'Active',
-            turnNumber: 2, startedAt: activeStart, finishedAt: null,
+            state: { type: 'player_turn', round: 2, playerId: current.id },
+            startedAt: activeStart, finishedAt: null,
           },
           {
             id: prepared, boardId, createdBy: id, joinCode: 'LST222', name: null,
-            turnNumber: 0, startedAt: null, finishedAt: null,
+            state: { type: 'lobby' }, startedAt: null, finishedAt: null,
           },
         ],
       })
