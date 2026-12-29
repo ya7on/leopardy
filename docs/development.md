@@ -107,11 +107,13 @@ Use two local clients with different accounts on local Supabase.
 4. As the creator, press **Start game**.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
    The clients do not show the join code.
-   Only the game creator can use **Roll the die** and **Inventory** on turn 0.
+   Only the game creator can use **Roll the die** and **Inventory** on the first turn.
 6. As the creator, press **Roll the die**.
    Make sure that each client shows the other player's pawn in the center of the start platform.
    Make sure that the pawn of the creator is in the center of its tile.
-   Only the other player can use **Roll the die** on turn 1.
+   Only the other player can use **Roll the die** and **Inventory** on the next turn.
+   Make sure that both cameras follow the other player.
+7. Continue until one player wins. Make sure that both cameras stay with the winner.
 
 #### Manual test for pawn scale
 

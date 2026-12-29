@@ -56,7 +56,7 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    If a request for the initial game data returns an error, the client shows a localized alert.
    Then the process stops with status 1.
 
-When `GameScreen` opens, it shows `GameUI` only if `finishedAt` is `null`.
+When `GameScreen` opens, it shows `GameUI` only if `state.type` is different from `finished`.
 In the top left corner, `CoinsLabel` shows the balance of the local player.
 `GameScreen` sets the initial value after it uses the events in the queue to update `GameState`.
 
@@ -65,10 +65,9 @@ The screen compares `Game.createdBy` with the Auth user ID in the session.
 Only the creator sees **Start game**. Other players see **Waiting for the game to start**.
 When the screen receives `game.updated` for the start, it hides the join code.
 It shows the turn label and the game buttons for all players.
-The turn number stays at 0.
 
 Only the current player can use the **Roll the die** and **Inventory** buttons.
-The screen compares the current player ID with `_my_player_id` when it opens and after each `game_updated` signal.
+For `player_turn`, the screen compares `state.playerId` with `_my_player_id` at load time and after each `game_updated` signal.
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
@@ -252,14 +251,15 @@ Then it makes the saved camera active again.
 
 At load time, `GameState.players` keeps the player IDs in the sequence from `list-players`.
 Then it adds new IDs in the sequence of the `player.created` events.
-For each [turn](../game/rules.md#turns-and-movement), `GameScreen` selects the player ID at index `turnNumber % players.length`.
-It uses this ID to get the camera from `_pawn_followers`.
-It also uses this index before the start and after the last roll.
+In the lobby, `GameScreen` selects the first player in this sequence.
+For each [turn](../game/rules.md#turns-and-movement), it selects the player with the ID in `state.playerId`.
+After the last roll, it uses `state.winnerId`.
+It uses the selected ID to get the camera from `_pawn_followers`.
 When all pawns are on the board, `GameScreen` makes the selected camera active immediately.
 
 When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
 This method keeps the new game data and emits `game_updated`.
-If the turn number changes after the board opens, `GameScreen` selects the camera for that turn immediately.
+If the selected player changes, `GameScreen` gets the camera for that player.
 It puts the call to `CameraUtils.transition_to()` with that camera in the queue for pawn movements and coin animations.
 If the camera is active when the call starts, the method completes immediately.
 
