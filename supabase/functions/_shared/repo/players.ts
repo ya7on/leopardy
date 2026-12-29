@@ -37,6 +37,19 @@ export async function list(db: QueryExecutor, { gameIds, userIds }: ListInput = 
   return rows
 }
 
+type GetInput = { playerId: string; gameId: string }
+
+export async function getForUpdate(db: QueryExecutor, { playerId, gameId }: GetInput): Promise<PlayerRow> {
+  const { rows } = await db.query<PlayerRow>(`
+    SELECT *
+    FROM public.players
+    WHERE id = $1 AND game_id = $2
+    FOR UPDATE
+  `, [playerId, gameId])
+  if (!rows[0]) throw new NotFoundError('Player not found')
+  return rows[0]
+}
+
 type GetByUserIdInput = { userId: string; gameId: string }
 
 export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
@@ -49,7 +62,7 @@ export async function getByUserId(db: QueryExecutor, { userId, gameId }: GetByUs
   return rows[0]
 }
 
-export async function getForUpdate(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
+export async function getByUserIdForUpdate(db: QueryExecutor, { userId, gameId }: GetByUserIdInput): Promise<PlayerRow> {
   const { rows } = await db.query<PlayerRow>(`
     SELECT *
     FROM public.players

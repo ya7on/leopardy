@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { NotFoundError } from '../functions/_shared/error.ts'
 import * as players from '../functions/_shared/repo/players.ts'
 import { createBoard, withUsers } from './local-supabase.ts'
 
-Deno.test('players.list filters by game and user IDs and keeps turn order', async () => {
+Deno.test('player queries keep turn order and limit row locks to the specified game', async () => {
   await withUsers(async (db, { id, otherId }) => {
     await db.transaction(async tx => {
       await tx.query('SAVEPOINT original_players')
@@ -29,6 +30,12 @@ Deno.test('players.list filters by game and user IDs and keeps turn order', asyn
       assert.deepEqual(await players.list(tx, { userIds: [otherId, id] }), [first, second, third])
       assert.deepEqual(await players.list(tx, { gameIds: [gameId], userIds: [id] }), [first])
       assert.deepEqual(await players.list(tx, { userIds: [] }), [])
+
+      assert.deepEqual(await players.getByUserIdForUpdate(tx, { gameId, userId: id }), first)
+      assert.deepEqual(await players.getByUserIdForUpdate(tx, { gameId: otherGameId, userId: id }), third)
+      assert.deepEqual(await players.getForUpdate(tx, { gameId, playerId: second.id }), second)
+      await assert.rejects(players.getForUpdate(tx, { gameId, playerId: third.id }), NotFoundError)
+      await assert.rejects(players.getForUpdate(tx, { gameId, playerId: otherId }), NotFoundError)
       await tx.query('ROLLBACK TO SAVEPOINT original_players')
     })
   })

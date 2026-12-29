@@ -34,7 +34,7 @@ export default {
 
       const result = await getDatabase().transaction<StartGameResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
-        const player = await players.getForUpdate(tx, { gameId: game.id, userId })
+        const player = await players.getByUserIdForUpdate(tx, { gameId: game.id, userId })
         if (game.created_by !== player.user_id) throw new ForbiddenError('Only the creator can start the game')
         if (game.started_at !== null) throw new ForbiddenError('Game has started')
 

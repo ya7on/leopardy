@@ -3,7 +3,7 @@ import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { toPlayer } from '../_shared/dto.ts'
-import { BadRequestError, ForbiddenError, middlewareErrors, NotFoundError, UnauthorizedError } from '../_shared/error.ts'
+import { BadRequestError, ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import * as games from '../_shared/repo/games.ts'
@@ -41,7 +41,7 @@ export default {
 
       const result = await getDatabase().transaction<UseItemResponse>(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
-        const player = await players.getForUpdate(tx, { userId, gameId: game.id })
+        const player = await players.getByUserIdForUpdate(tx, { userId, gameId: game.id })
         if (game.started_at === null || game.finished_at !== null) {
           throw new ForbiddenError('Game is not active')
         }
@@ -65,11 +65,9 @@ export default {
             break
           case 'magnet': {
             if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
-            const participant = participants.find(p => p.id === target.playerId)
-            if (!participant) throw new NotFoundError('Player not found')
-            if (participant.id === player.id) throw new BadRequestError('Invalid target player')
+            const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
+            if (targetPlayer.id === player.id) throw new BadRequestError('Invalid target player')
 
-            const targetPlayer = await players.getForUpdate(tx, { userId: participant.user_id, gameId: game.id })
             const amount = Math.min(MAGNET_COINS, targetPlayer.coins)
             if (amount === 0) break
 

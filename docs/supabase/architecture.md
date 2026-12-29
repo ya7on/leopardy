@@ -55,7 +55,7 @@ For an update to a user-owned row with only the primary key, all three condition
 
 | Condition | Requirement |
 | --- | --- |
-| User filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller or the [selected player for a magnet](#magnet) as the filter. |
+| ID filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller. For the [target of a magnet](#magnet), the query used the game ID and the player ID. |
 | Lock | The query locked the row in the same transaction. |
 | Key | The update uses the primary key from this query. |
 
@@ -86,11 +86,12 @@ If a row has an `updated_at` field, set its value in each `UPDATE` statement.
 ### Magnet
 
 For a magnet, `use-item` can also change the balance of a different player in the same game.
-After the turn check, the server uses `target.playerId` to find this player in the list of participants for the game.
-It rejects the ID of the current player and IDs that are not in this list.
+For the current player, the server calls [`players.getByUserIdForUpdate`](../../supabase/functions/_shared/repo/players.ts) with the user ID from the verified session.
+For the selected player, the server calls `players.getForUpdate` with `target.playerId`.
+Both queries also use the ID of the locked game as a filter.
+The server rejects the request if the two player IDs are the same.
 
-The server calls [`players.getForUpdate`](../../supabase/functions/_shared/repo/players.ts) with the `user_id` from this list and the ID of the locked game.
-It calculates the number of coins from the locked row of the selected player.
+The server calculates the number of coins from the locked row of the selected player.
 If this number is positive, the server calls `players.update` for the selected player and then for the current player.
 Each call uses the ID and position from the applicable locked row.
 
