@@ -29,7 +29,7 @@ class SentryLogger:
 	) -> void:
 		var frames := get_frames(script_backtraces)
 		if frames.is_empty():
-			frames.append({"filename": file.get_file(), "function": function, "lineno": line})
+			frames.append({"filename": file, "function": function, "lineno": line})
 		error_logged.emit(error_type, code, rationale, frames)
 
 	## The first frame in the list is the oldest frame in the call stack.
@@ -38,7 +38,7 @@ class SentryLogger:
 		for trace in script_backtraces:
 			for i in trace.get_frame_count():
 				var frame := {
-					"filename": trace.get_frame_file(i).get_file(),
+					"filename": trace.get_frame_file(i),
 					"function": trace.get_frame_function(i),
 					"lineno": trace.get_frame_line(i),
 				}

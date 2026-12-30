@@ -78,7 +78,7 @@ godot --headless --path godot --export-release HTML5
    Make sure that the client shows the alert after the response.
 3. Keep the alert open for 3 seconds.
    Before you close it, make sure that the server received one report with level `fatal` and message `SUPABASE_INVALID_URL`.
-   Make sure that the call stack includes `supabase.gd`.
+   Make sure that the call stack includes `res://scripts/supabase/supabase.gd` in the `filename` field.
    Close the alert. Make sure that the client stops.
 4. Set the server to send the response after 5 seconds. Start the build again.
    Make sure that the client shows the alert approximately 2 seconds after the request starts.
