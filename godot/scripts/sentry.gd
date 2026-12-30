@@ -64,7 +64,7 @@ func _exit_tree() -> void:
 		OS.remove_logger(_logger)
 
 
-## The client waits a maximum of 2 seconds for the response before it stops.
+## The client waits a maximum of 2 seconds for the response.
 func fatal(message: String) -> void:
 	if not _logger:
 		return

@@ -74,12 +74,15 @@ godot --headless --path godot --export-release HTML5
 
 1. In a local [release build](#deployment), set `sentry/url` to a local mock server URL.
    Set `supabase/url` to an empty string to cause a startup error.
-2. Start the Web build. Close the alert.
-   Make sure that the server receives one report with level `fatal` and message `SUPABASE_INVALID_URL`.
+2. Set the mock server to send HTTP 200 after 0.5 seconds. Start the Web build.
+   Make sure that the client shows the alert after the response.
+3. Keep the alert open for 3 seconds.
+   Before you close it, make sure that the server received one report with level `fatal` and message `SUPABASE_INVALID_URL`.
    Make sure that the call stack includes `supabase.gd`.
-3. Send HTTP 200 after 0.5 seconds. Make sure that the client stops after the response.
-4. Start the build again. Close the alert and delay the response for 5 seconds.
-   Make sure that the client stops approximately 2 seconds after you close the alert.
+   Close the alert. Make sure that the client stops.
+4. Set the server to send the response after 5 seconds. Start the build again.
+   Make sure that the client shows the alert approximately 2 seconds after the request starts.
+   Close the alert. Make sure that the client stops.
 5. Make a new release build with an empty `sentry/url`. Start the build and close the alert.
    Make sure that the client sends no request to the mock server.
 
