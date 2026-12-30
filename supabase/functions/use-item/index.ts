@@ -6,12 +6,14 @@ import { toPlayer } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
+import { log } from '../_shared/telemetry.ts'
 
 const MAGNET_COINS = 5
 
@@ -32,6 +34,7 @@ export default {
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
+      withTelemetry(),
     ],
     async (req, { userClaims }): Promise<Response> => {
       if (!userClaims) throw new UnauthorizedError()
@@ -79,6 +82,7 @@ export default {
             break
           }
         }
+        log('item_used', { item: item.kind })
         return { inventoryItemId: entry.id }
       })
 
