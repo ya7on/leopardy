@@ -163,6 +163,7 @@ The report level is `warning` for warnings and `error` for errors.
 For 60 seconds after each request starts, the autoload ignores events with the same type, file path, line number, `code` and `rationale`.
 The report includes the full error message, the call stack, the platform and the game version.
 Each frame keeps the full file path from Godot in `filename`, for example `res://scripts/game/game_screen.gd`.
+The logger sets `in_app` to `true` for paths that start with `res://` and to `false` for all other paths.
 Each report includes `extra.code` and `extra.rationale`. The logger sends these values without changes.
 For `message`, the logger uses `rationale` if available. If `rationale` is empty, it uses `code`.
 If the two fields are empty, the logger uses the file path and line number.
