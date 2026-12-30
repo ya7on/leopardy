@@ -29,7 +29,7 @@ class SentryLogger:
 	) -> void:
 		var frames := get_frames(script_backtraces)
 		if frames.is_empty():
-			frames.append({"filename": file, "function": function, "lineno": line})
+			frames.append(_make_frame(file, function, line))
 		error_logged.emit(error_type, code, rationale, frames)
 
 	## The first frame in the list is the oldest frame in the call stack.
@@ -37,14 +37,20 @@ class SentryLogger:
 		var frames: Array[Dictionary] = []
 		for trace in script_backtraces:
 			for i in trace.get_frame_count():
-				var frame := {
-					"filename": trace.get_frame_file(i),
-					"function": trace.get_frame_function(i),
-					"lineno": trace.get_frame_line(i),
-				}
+				var frame := _make_frame(
+					trace.get_frame_file(i), trace.get_frame_function(i), trace.get_frame_line(i)
+				)
 				frames.append(frame)
 		frames.reverse()
 		return frames
+
+	func _make_frame(file: String, function: String, line: int) -> Dictionary:
+		return {
+			"filename": file,
+			"function": function,
+			"lineno": line,
+			"in_app": file.begins_with("res://"),
+		}
 
 
 func _ready() -> void:
