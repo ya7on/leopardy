@@ -252,7 +252,6 @@ Use these settings in the `supabase` environment on GitHub.
 | `SUPABASE_PROJECT_ID` | Variable | ID of the development project |
 | `SUPABASE_CLI_VERSION` | Variable | Supabase CLI version from the [Makefile](../Makefile) |
 | `SUPABASE_ACCESS_TOKEN` | Secret | Supabase access token for the development project only |
-| `SUPABASE_DB_PASSWORD` | Secret | Database password for the development project |
 
 1. In GitHub, give only the `main` branch access to the `supabase` environment.
 2. In the [Supabase GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), turn off **Deploy to production** to prevent two deployments.
