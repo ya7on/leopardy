@@ -8,6 +8,7 @@ import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/
 import type { BroadcastEvent } from '../_shared/events.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
@@ -33,6 +34,7 @@ type RollDiceResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),

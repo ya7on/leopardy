@@ -30,12 +30,12 @@ type UseItemResponse = { inventoryItemId: string }
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
-      withTelemetry(),
     ],
-    async (req, { userClaims, log }): Promise<Response> => {
+    async (req, { userClaims }): Promise<Response> => {
       if (!userClaims) throw new UnauthorizedError()
 
       const userId = userClaims.id
@@ -81,7 +81,6 @@ export default {
             break
           }
         }
-        log.info('item_used', { item: item.kind })
         return { inventoryItemId: entry.id }
       })
 

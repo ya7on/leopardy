@@ -5,10 +5,20 @@ import { flush, Logger } from '../telemetry.ts'
 
 export const withTelemetry = defineMiddleware({
   key: 'log',
-  run: () => async function* () {
+  run: () => async function* (req) {
+    const log = new Logger()
+    const start = performance.now()
+    let status = 500
     try {
-      return yield { log: new Logger() }
+      const response = yield { log }
+      status = response.status
+      return response
     } finally {
+      log.info('http_request', {
+        method: req.method,
+        status,
+        duration_ms: Math.round(performance.now() - start),
+      })
       EdgeRuntime.waitUntil(flush())
     }
   },
