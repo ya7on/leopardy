@@ -8,18 +8,15 @@ export const withTelemetry = defineMiddleware({
   run: () => async function* (req) {
     const log = new Logger()
     const start = performance.now()
-    let status = 500
-    try {
-      const response = yield { log }
-      status = response.status
-      return response
-    } finally {
-      log.info('http_request', {
-        method: req.method,
-        status,
-        duration_ms: Math.round(performance.now() - start),
-      })
-      EdgeRuntime.waitUntil(flush())
-    }
+    const response = yield { log }
+
+    log.info('http_request', {
+      method: req.method,
+      status: response.status,
+      duration_ms: Math.round(performance.now() - start),
+    })
+    EdgeRuntime.waitUntil(flush())
+
+    return response
   },
 })
