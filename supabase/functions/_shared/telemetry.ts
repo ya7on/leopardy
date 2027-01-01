@@ -1,4 +1,4 @@
-import type { Attributes } from 'npm:@opentelemetry/api@1.10.0'
+import { type Attributes, diag, DiagConsoleLogger, DiagLogLevel } from 'npm:@opentelemetry/api@1.10.0'
 import { OTLPLogExporter } from 'npm:@opentelemetry/exporter-logs-otlp-http@0.303.0'
 import { BatchLogRecordProcessor, LoggerProvider, type LogRecordExporter } from 'npm:@opentelemetry/sdk-logs@3.2.0'
 
@@ -7,10 +7,15 @@ function createExporter() {
   const authorization = Deno.env.get('GRAFANA_OTLP_AUTH')
   if (!endpoint || !authorization) return
 
-  return new OTLPLogExporter({
-    url: `${endpoint.replace(/\/$/, '')}/v1/logs`,
-    headers: { Authorization: authorization },
-  })
+  try {
+    diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.ERROR)
+    return new OTLPLogExporter({
+      url: `${endpoint.replace(/\/$/, '')}/v1/logs`,
+      headers: { Authorization: authorization },
+    })
+  } catch {
+    console.warn('Failed to initialize telemetry')
+  }
 }
 
 export function createTelemetry(exporter?: LogRecordExporter) {
