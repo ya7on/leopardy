@@ -14,30 +14,37 @@ password_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Password")
 remember_me = NodePath("Scroll/Shadow/Mask/Frame/Form/RememberMe")
 display_name_input = NodePath("Scroll/Shadow/Mask/Frame/Form/Guest/DisplayName")
 
-[node name="Backdrop" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_type_variation = &"Cardboard"
 
 [node name="Logo" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
+anchor_left = 0.29
+anchor_right = 0.29
+anchor_top = 0.04
+anchor_bottom = 0.04
 grow_horizontal = 2
 theme_type_variation = &"Logo"
 text = "Leopardy"
 
-[node name="Scroll" type="ScrollContainer" parent="."]
-custom_maximum_size = Vector2(500, -1)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+[node name="Guide" type="Label" parent="."]
+anchor_left = 0.29
+anchor_right = 0.29
+anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = 96.0
+offset_top = -82.0
+offset_bottom = -26.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1,0.98,0.84,1)
+theme_override_colors/font_outline_color = Color(0.23,0.13,0.09,1)
+theme_override_constants/outline_size = 9
+text = "TRAIL_GUIDE"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+custom_maximum_size = Vector2(490, -1)
+layout_mode = 1
+anchor_left = 0.58
+anchor_right = 0.97
+anchor_bottom = 1.0
 grow_horizontal = 2
 follow_focus = true
 horizontal_scroll_mode = 0
@@ -49,8 +56,8 @@ size_flags_vertical = 6
 theme_type_variation = &"Shadow"
 
 [node name="Mask" type="PanelContainer" parent="Scroll/Shadow"]
-clip_children = 1
 layout_mode = 2
+clip_children = 1
 theme_type_variation = &"Rounded"
 
 [node name="Frame" type="PanelContainer" parent="Scroll/Shadow/Mask"]
@@ -67,14 +74,23 @@ text = "AUTH_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Form/Title"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -9.0
-offset_bottom = -7.0
+[node name="Guest" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame/Form"]
+layout_mode = 2
+
+[node name="DisplayName" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
+layout_mode = 2
+max_length = 24
+placeholder_text = "AUTH_DISPLAY_NAME"
+
+[node name="GuestButton" type="Button" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Primary"
+text = "AUTH_GUEST"
+
+[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Form"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
 
 [node name="Email" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form"]
 layout_mode = 2
@@ -97,22 +113,6 @@ text = "AUTH_REMEMBER"
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "AUTH_LOGIN"
-
-[node name="Guest" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame/Form"]
-layout_mode = 2
-
-[node name="Separator" type="HSeparator" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
-custom_minimum_size = Vector2(0, 26)
-layout_mode = 2
-
-[node name="DisplayName" type="LineEdit" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
-layout_mode = 2
-placeholder_text = "AUTH_DISPLAY_NAME"
-
-[node name="GuestButton" type="Button" parent="Scroll/Shadow/Mask/Frame/Form/Guest"]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "AUTH_GUEST"
 
 [connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Email" to="." method="_submit" unbinds=1]
 [connection signal="text_submitted" from="Scroll/Shadow/Mask/Frame/Form/Password" to="." method="_submit" unbinds=1]

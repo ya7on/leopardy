@@ -1,0 +1,263 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/game_hud.gd" id="hud"]
+
+[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
+visible = false
+script = ExtResource("hud")
+camera_button = NodePath("Nav/Camera")
+title = NodePath("Status/Info/Title")
+detail = NodePath("Status/Info/Detail")
+balance = NodePath("Wallet/Balance")
+roster_scroll = NodePath("Team/List")
+scores_scroll = NodePath("Result/Paper/Summary/Table")
+roster = NodePath("Team/List/Roster")
+notice = NodePath("Notice")
+dock = NodePath("Dock")
+lobby = NodePath("Dock/Lobby")
+start = NodePath("Dock/Lobby/Start")
+actions = NodePath("Dock/Actions")
+shop = NodePath("Dock/Actions/Shop")
+roll = NodePath("Dock/Actions/Roll")
+inventory = NodePath("Dock/Actions/Inventory")
+skip = NodePath("Skip")
+confirm_timer = NodePath("ConfirmTimer")
+result = NodePath("Result")
+outcome = NodePath("Result/Paper/Summary/Outcome")
+winner = NodePath("Result/Paper/Summary/Winner")
+scores = NodePath("Result/Paper/Summary/Table/Scores")
+
+[node name="Nav" type="HBoxContainer" parent="."]
+anchor_left = 0
+anchor_right = 0
+anchor_top = 0
+anchor_bottom = 0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="Menu" type="Button" parent="Nav"]
+mouse_default_cursor_shape = 2
+text = "GAME_MENU"
+
+[node name="Camera" type="Button" parent="Nav"]
+mouse_default_cursor_shape = 2
+text = "GAME_MAP"
+
+[node name="Status" type="PanelContainer" parent="."]
+theme_type_variation = &"Ink"
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0
+anchor_bottom = 0
+offset_left = 0.0
+offset_top = 18.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 1
+
+[node name="Info" type="VBoxContainer" parent="Status"]
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="Status/Info"]
+theme_override_colors/font_color = Color(1, 0.98, 0.91, 1)
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 1
+custom_maximum_size = Vector2(610, -1)
+custom_minimum_size = Vector2(260, 32)
+text_overrun_behavior = 3
+
+[node name="Detail" type="Label" parent="Status/Info"]
+theme_override_colors/font_color = Color(0.95,0.85,0.61, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Wallet" type="PanelContainer" parent="."]
+theme_type_variation = &"Ink"
+anchor_left = 1
+anchor_right = 1
+anchor_top = 0
+anchor_bottom = 0
+offset_left = -22.0
+offset_top = 22.0
+offset_right = -22.0
+offset_bottom = 22.0
+grow_horizontal = 0
+grow_vertical = 1
+
+[node name="Balance" type="Label" parent="Wallet"]
+theme_override_colors/font_color = Color(1,0.8,0.26, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Team" type="PanelContainer" parent="."]
+theme_type_variation = &"Ink"
+anchor_left = 0
+anchor_right = 0
+anchor_top = 0
+anchor_bottom = 0
+offset_left = 22.0
+offset_top = 108.0
+offset_right = 245.0
+offset_bottom = 108.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="List" type="ScrollContainer" parent="Team"]
+custom_minimum_size = Vector2(223, 0)
+custom_maximum_size = Vector2(258, 342)
+vertical_scroll_mode = 1
+horizontal_scroll_mode = 0
+
+[node name="Roster" type="Label" parent="Team/List"]
+theme_override_colors/font_color = Color(1, 0.98, 0.91, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 0
+theme_override_constants/line_spacing = 9
+size_flags_horizontal = 3
+custom_maximum_size = Vector2(250, -1)
+autowrap_mode = 3
+
+[node name="Notice" type="Label" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 0.0
+offset_top = -158.0
+offset_right = 0.0
+offset_bottom = -115.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1,0.86,0.4, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0.20,0.12,0.08,1)
+theme_override_constants/outline_size = 10
+visible = false
+
+[node name="Dock" type="PanelContainer" parent="."]
+theme_type_variation = &"Ink"
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 0.0
+offset_top = -22.0
+offset_right = 0.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Lobby" type="HBoxContainer" parent="Dock"]
+
+[node name="Copy" type="Button" parent="Dock/Lobby"]
+mouse_default_cursor_shape = 2
+text = "GAME_COPY"
+
+[node name="Start" type="Button" parent="Dock/Lobby"]
+mouse_default_cursor_shape = 2
+text = "GAME_START"
+theme_type_variation = &"Primary"
+
+[node name="Actions" type="HBoxContainer" parent="Dock"]
+
+[node name="Shop" type="Button" parent="Dock/Actions"]
+mouse_default_cursor_shape = 2
+text = "GAME_SHOP"
+
+[node name="Roll" type="Button" parent="Dock/Actions"]
+mouse_default_cursor_shape = 2
+text = "GAME_ROLL"
+theme_type_variation = &"Primary"
+
+[node name="Inventory" type="Button" parent="Dock/Actions"]
+mouse_default_cursor_shape = 2
+text = "GAME_INVENTORY"
+
+[node name="Skip" type="Button" parent="."]
+mouse_default_cursor_shape = 2
+text = "GAME_SKIP"
+anchor_left = 1
+anchor_right = 1
+anchor_top = 0
+anchor_bottom = 0
+offset_left = -22.0
+offset_top = 100.0
+offset_right = -22.0
+offset_bottom = 100.0
+grow_horizontal = 0
+grow_vertical = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="ConfirmTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[node name="Result" type="Panel" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Paper" type="PanelContainer" parent="Result"]
+theme_type_variation = &"CreamPaper"
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -256.0
+offset_top = 0.0
+offset_right = 256.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Summary" type="VBoxContainer" parent="Result/Paper"]
+
+[node name="Outcome" type="Label" parent="Result/Paper/Summary"]
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 44
+
+[node name="Winner" type="Label" parent="Result/Paper/Summary"]
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 29
+
+[node name="Line" type="HSeparator" parent="Result/Paper/Summary"]
+
+[node name="Table" type="ScrollContainer" parent="Result/Paper/Summary"]
+custom_maximum_size = Vector2(-1, 250)
+vertical_scroll_mode = 1
+horizontal_scroll_mode = 0
+
+[node name="Scores" type="Label" parent="Result/Paper/Summary/Table"]
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_constants/line_spacing = 9
+horizontal_alignment = 1
+
+[node name="Replay" type="Button" parent="Result/Paper/Summary"]
+mouse_default_cursor_shape = 2
+text = "GAME_AGAIN"
+theme_type_variation = &"Primary"
+
+[node name="Menu" type="Button" parent="Result/Paper/Summary"]
+mouse_default_cursor_shape = 2
+text = "GAME_MENU"
+
+[connection signal="pressed" from="Nav/Menu" to="." method="_exit"]
+[connection signal="pressed" from="Nav/Camera" to="." method="_change_view"]
+[connection signal="pressed" from="Dock/Lobby/Copy" to="." method="_copy_code"]
+[connection signal="pressed" from="Dock/Lobby/Start" to="." method="_send" binds=["start-game", "GAME_START_FAILED"]]
+[connection signal="pressed" from="Dock/Actions/Shop" to="." method="_open_shop"]
+[connection signal="pressed" from="Dock/Actions/Roll" to="." method="_send" binds=["roll-dice", "GAME_ROLL_FAILED"]]
+[connection signal="pressed" from="Dock/Actions/Inventory" to="." method="_open_inventory"]
+[connection signal="pressed" from="Skip" to="." method="_skip"]
+[connection signal="timeout" from="ConfirmTimer" to="." method="_cancel_skip"]
+[connection signal="pressed" from="Result/Paper/Summary/Replay" to="." method="_again"]
+[connection signal="pressed" from="Result/Paper/Summary/Menu" to="." method="_exit"]

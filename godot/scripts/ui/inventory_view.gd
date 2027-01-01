@@ -28,6 +28,7 @@ func refresh() -> void:
 		var item := GameState.items[copy.item_id]
 		var card: Button = item_card_scene.instantiate()
 		card.text = tr("ITEM_" + item.kind.to_upper())
+		card.text += "\n" + tr("HELP_" + item.kind.to_upper())
 		card.pressed.connect(func() -> void: item_selected.emit(copy.id))
 		items.add_child(card)
 		_cards.append(card)

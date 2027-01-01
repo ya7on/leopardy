@@ -1,11 +1,12 @@
 class_name InventoryPopup
 extends ModalPopup
-## This window shows the inventory or the other players in the game.
+## This window shows the inventory or the players in the game.
 
 @export var inventory_view: InventoryView
 @export var player_selection_view: PlayerSelectionView
 
 var _inventory_item_id: String
+var _target_mode: String
 
 
 func _ready() -> void:
@@ -20,7 +21,9 @@ func _on_item_selected(inventory_item_id: String) -> void:
 	var copy := GameState.inventory[inventory_item_id]
 	var item := GameState.items[copy.item_id]
 	match item.target_mode:
-		"other_player":
+		"other_player", "any_player":
+			_target_mode = item.target_mode
+			player_selection_view.select_targets(_target_mode == "any_player")
 			_inventory_item_id = inventory_item_id
 			inventory_view.hide()
 			player_selection_view.show()
@@ -30,7 +33,7 @@ func _on_player_selected(player_id: String) -> void:
 	var body := {
 		"gameId": GameState.game.id,
 		"inventoryItemId": _inventory_item_id,
-		"target": {"mode": "other_player", "playerId": player_id},
+		"target": {"mode": _target_mode, "playerId": player_id},
 	}
 	hide()
 	UI.show_loading()

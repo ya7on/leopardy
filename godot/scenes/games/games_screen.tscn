@@ -20,28 +20,45 @@ retry_button = NodePath("Shadow/Mask/Frame/List/Retry")
 scroll = NodePath("Shadow/Mask/Frame/List/Scroll")
 cards = NodePath("Shadow/Mask/Frame/List/Scroll/Inset/Cards")
 
-[node name="Backdrop" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+
+[node name="Logo" type="Label" parent="."]
+anchor_left = 0.29
+anchor_right = 0.29
+anchor_top = 0.04
+anchor_bottom = 0.04
+grow_horizontal = 2
+theme_type_variation = &"Logo"
+text = "Leopardy"
+
+[node name="Guide" type="Label" parent="."]
+anchor_left = 0.29
+anchor_right = 0.29
+anchor_top = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
-theme_type_variation = &"Cardboard"
+offset_top = -82.0
+offset_bottom = -26.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1,0.98,0.84,1)
+theme_override_colors/font_outline_color = Color(0.23,0.13,0.09,1)
+theme_override_constants/outline_size = 9
+text = "TRAIL_GUIDE"
+horizontal_alignment = 1
 
 [node name="Shadow" type="PanelContainer" parent="."]
-custom_maximum_size = Vector2(560, 672)
+custom_maximum_size = Vector2(490, 614)
 propagate_maximum_size = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchor_left = 0.58
+anchor_right = 0.97
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Shadow"
 
 [node name="Mask" type="PanelContainer" parent="Shadow"]
-clip_children = 1
 layout_mode = 2
+clip_children = 1
 theme_type_variation = &"Rounded"
 
 [node name="Frame" type="PanelContainer" parent="Shadow/Mask"]
@@ -51,24 +68,10 @@ theme_type_variation = &"CreamPaper"
 [node name="List" type="VBoxContainer" parent="Shadow/Mask/Frame"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Shadow/Mask/Frame/List"]
-layout_mode = 2
-theme_type_variation = &"Title"
-text = "GAMES_TITLE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Separator" type="HSeparator" parent="Shadow/Mask/Frame/List/Title"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -9.0
-offset_bottom = -7.0
-
 [node name="CreateTitle" type="Label" parent="Shadow/Mask/Frame/List"]
 layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
 text = "GAMES_CREATE_TITLE"
 
 [node name="Name" type="LineEdit" parent="Shadow/Mask/Frame/List"]
@@ -89,10 +92,11 @@ fit_to_longest_item = false
 [node name="CreateButton" type="Button" parent="Shadow/Mask/Frame/List/Create"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"Primary"
 text = "GAMES_CREATE"
 
 [node name="CreateSeparator" type="HSeparator" parent="Shadow/Mask/Frame/List"]
-custom_minimum_size = Vector2(0, 26)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 
 [node name="Join" type="HBoxContainer" parent="Shadow/Mask/Frame/List"]
@@ -102,6 +106,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "GAMES_JOIN_CODE"
+max_length = 6
 
 [node name="JoinButton" type="Button" parent="Shadow/Mask/Frame/List/Join"]
 layout_mode = 2
@@ -109,8 +114,15 @@ mouse_default_cursor_shape = 2
 text = "GAMES_JOIN"
 
 [node name="JoinSeparator" type="HSeparator" parent="Shadow/Mask/Frame/List"]
-custom_minimum_size = Vector2(0, 26)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
+
+[node name="Title" type="Label" parent="Shadow/Mask/Frame/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "GAMES_TITLE"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Message" type="Label" parent="Shadow/Mask/Frame/List"]
 visible = false
@@ -141,6 +153,7 @@ size_flags_horizontal = 3
 [node name="Cards" type="VBoxContainer" parent="Shadow/Mask/Frame/List/Scroll/Inset"]
 layout_mode = 2
 
+[connection signal="text_submitted" from="Shadow/Mask/Frame/List/Name" to="." method="_create_game" unbinds=1]
 [connection signal="pressed" from="Shadow/Mask/Frame/List/Create/CreateButton" to="." method="_create_game"]
 [connection signal="text_submitted" from="Shadow/Mask/Frame/List/Join/Code" to="." method="_join_game" unbinds=1]
 [connection signal="pressed" from="Shadow/Mask/Frame/List/Join/JoinButton" to="." method="_join_game"]

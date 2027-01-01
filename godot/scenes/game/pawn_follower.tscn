@@ -22,6 +22,6 @@ update_scale = false
 top_level = true
 
 [node name="Camera3D" type="Camera3D" parent="CameraAnchor"]
-position = Vector3(0, 5.69, 6.462198)
-rotation_degrees = Vector3(-37, 0, 0)
-fov = 36.0
+position = Vector3(0, 6.8, 6.4)
+rotation_degrees = Vector3(-45, 0, 0)
+fov = 43.0

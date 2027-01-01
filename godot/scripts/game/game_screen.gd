@@ -3,6 +3,11 @@ extends Node3D
 ## This screen makes the field for the selected game.
 ## When the position of a player changes, the screen moves the pawn along the road.
 
+## The screen emits this signal when the player returns to the game list.
+signal exited
+## The signal gives the ID of a new game or a game to load again.
+signal game_selected(game_id: String)
+
 const MAX_USER_IDS_PER_REQUEST := 100
 const PAWN_LAYOUTS := [
 	[],
@@ -29,21 +34,22 @@ const ITEM_RECEIVE_DURATION := 0.5
 
 @export_category("Items")
 @export var magnet_scene: PackedScene
+@export var die_scene: PackedScene
+@export var curse_scene: PackedScene
 
 @export_category("UI")
-@export var game_ui: CanvasLayer
-@export var coins_label: Label
-@export var join_code_label: Label
-@export var start_button: Button
-@export var turn_label: Label
-@export var turn_buttons: VBoxContainer
-@export var roll_button: Button
-@export var inventory_button: Button
+@export var hud: GameHud
+@export var overview: Camera3D
+@export var timeout: Timer
 
 @export_category("Movement")
 ## This value gives the time in seconds for one step.
 @export var seconds_per_step := 0.3
 
+var _map := true
+var _request_pending := false
+var _buffering := true
+var _pending_events: Array[Callable] = []
 var _my_player_id: String
 var _pawn_followers: Dictionary[String, PawnFollower] = {}
 var _animations: Array[Callable] = []
@@ -52,28 +58,24 @@ var _animations: Array[Callable] = []
 # gdlint: disable=max-returns
 ## After the Realtime subscription starts, the screen requests the data for the selected game.
 ## The screen applies the events in the queue before it makes the pawns.
-## If there is a request error or the player for this user is missing, the client shows an alert.
-## Then the process stops with status 1.
+## If the request fails, the client opens the game list.
 func open(game_id: String) -> void:
 	UI.show_loading()
-	_my_player_id = ""
-
-	var pending_events: Array[Callable] = []
-	var queue_event := func(topic: String, event: String, payload: Dictionary) -> void:
-		pending_events.append(_on_broadcast_received.bind(topic, event, payload))
-
-	Supabase.realtime.broadcast_received.connect(queue_event)
+	Supabase.realtime.broadcast_received.connect(_receive)
 	Supabase.realtime.start(["game:" + game_id])
+	timeout.start()
 	await Supabase.realtime.subscribed
+	timeout.stop()
+	Supabase.realtime.subscribed.connect(_reload)
 
 	var game := await Supabase.functions.invoke("get-game", {"gameId": game_id})
 	if game.error != null:
-		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		_load_failed()
 		return
 
 	var players := await Supabase.functions.invoke("list-players", {"gameId": game_id})
 	if players.error != null:
-		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		_load_failed()
 		return
 
 	var user_ids: Array[String] = []
@@ -83,7 +85,7 @@ func open(game_id: String) -> void:
 			_my_player_id = entry.id
 
 	if _my_player_id.is_empty():
-		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		_load_failed()
 		return
 
 	var users: Array[User] = []
@@ -91,27 +93,35 @@ func open(game_id: String) -> void:
 		var batch := user_ids.slice(start, start + MAX_USER_IDS_PER_REQUEST)
 		var result := await Supabase.functions.invoke("list-users-by-ids", {"userIds": batch})
 		if result.error != null:
-			ProcessHelpers.fatal("GAME_LOAD_FAILED")
+			_load_failed()
 			return
 		for entry in result.data.users:
 			users.append(User.new(entry))
 
 	var board := await Supabase.functions.invoke("get-board", {"boardId": game.data.game.boardId})
 	if board.error != null:
-		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		_load_failed()
 		return
 
 	var items := await Supabase.functions.invoke("list-items")
 	if items.error != null:
-		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		_load_failed()
 		return
 
 	var inventory := await Supabase.functions.invoke("list-my-inventory", {"gameId": game_id})
 	if inventory.error != null:
-		ProcessHelpers.fatal("GAME_LOAD_FAILED")
+		_load_failed()
+		return
+
+	var effects := await Supabase.functions.invoke("list-effects", {"gameId": game_id})
+	if effects.error != null:
+		_load_failed()
 		return
 
 	GameState.clear()
+	for entry in effects.data.effects:
+		GameState.upsert_effect(PlayerEffect.new(entry))
+
 	for user in users:
 		GameState.upsert_user(user)
 
@@ -126,46 +136,138 @@ func open(game_id: String) -> void:
 	for entry in players.data.players:
 		GameState.upsert_player(Player.new(entry))
 
-	Supabase.realtime.broadcast_received.disconnect(queue_event)
-	for pending_event in pending_events:
-		pending_event.call()
-	Supabase.realtime.broadcast_received.connect(_on_broadcast_received)
-
+	_flush_events()
 	_build_board(GameState.board)
 	for player: Player in GameState.players.values():
 		_create_pawn(player)
 	GameState.player_updated.connect(_on_player_updated)
 	GameState.user_updated.connect(_on_user_updated)
 
-	_update_turn_ui(GameState.game)
-	_pawn_followers[_camera_player_id(GameState.game)].camera.make_current()
 	GameState.game_updated.connect(_on_game_updated)
-
-	game_ui.visible = GameState.game.state.type != "finished"
+	GameState.effects_updated.connect(_update_effects)
+	_map = GameState.game.state.type == "lobby"
+	_current_camera().make_current()
+	_update_effects()
+	hud.open(_my_player_id)
+	hud.camera_button.text = "GAME_FOLLOW" if _map else "GAME_MAP"
+	if GameState.game.state.type == "finished":
+		hud.finish()
 	UI.hide_loading()
-	show()
 
 
 # gdlint: enable=max-returns
-## This method has no effect.
+## The screen stops the subscription before the next screen opens.
 func close() -> void:
-	pass
+	UI.close_game_popup()
+	Supabase.realtime.stop()
+	Supabase.realtime.broadcast_received.disconnect(_receive)
+	if Supabase.realtime.subscribed.is_connected(_reload):
+		Supabase.realtime.subscribed.disconnect(_reload)
+	GameState.clear()
+	queue_free()
 
 
-func _send_game_request(function_name: String, error_message: String) -> void:
-	UI.show_loading()
-	var result := await Supabase.functions.invoke(function_name, {"gameId": GameState.game.id})
+func _load_failed() -> void:
 	UI.hide_loading()
+	UI.show_error("GAME_LOAD_FAILED")
+	exited.emit()
+
+
+func _exit() -> void:
+	if not _request_pending:
+		exited.emit()
+
+
+func _replay() -> void:
+	var body := {"boardId": GameState.game.board_id}
+	UI.show_loading()
+	var result := await Supabase.functions.invoke("create-game", body)
+	UI.hide_loading()
+	if result.error:
+		UI.show_error("GAMES_CREATE_FAILED")
+	else:
+		game_selected.emit(result.data.game.id)
+
+
+func _reload(_topic: String) -> void:
+	if not hud.visible:
+		_load_failed()
+		return
+	game_selected.emit(GameState.game.id)
+
+
+func _receive(topic: String, event: String, payload: Dictionary) -> void:
+	if _buffering:
+		_pending_events.append(_on_broadcast_received.bind(topic, event, payload))
+	else:
+		_on_broadcast_received(topic, event, payload)
+
+
+func _flush_events() -> void:
+	_buffering = false
+	for pending in _pending_events:
+		pending.call()
+	_pending_events.clear()
+
+
+func _send_game_request(action: String, body: Dictionary, error: String) -> void:
+	if _request_pending or not _animations.is_empty():
+		return
+	var before := GameState.game
+	_request_pending = true
+	hud.set_busy(true)
+	var rolling := action == "roll-dice"
+	_buffering = rolling
+	if rolling:
+		hud.flash(tr("GAME_PENDING"))
+	var result := await Supabase.functions.invoke(action, body)
 	if result.error != null:
-		UI.show_error(error_message)
+		UI.show_error(error)
+	elif rolling:
+		var cursed := GameState.has_effect(_my_player_id, "cursed_dice")
+		await _roll(int(result.data.value), cursed)
+	_flush_events()
+	if result.error == null and GameState.game == before:
+		await get_tree().create_timer(1.5).timeout
+		if GameState.game == before:
+			game_selected.emit(before.id)
+			return
+	_request_pending = false
+	hud.set_busy(not _animations.is_empty())
 
 
-func _open_inventory() -> void:
-	UI.show_inventory()
-
-
-func _open_shop() -> void:
-	UI.show_shop()
+func _roll(value: int, cursed: bool) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var pivot := Node3D.new()
+	camera.add_child(pivot)
+	pivot.position = Vector3(0, 0, -3)
+	var die: Node3D = (curse_scene if cursed else die_scene).instantiate()
+	pivot.add_child(die)
+	die.position.y = -0.5
+	var faces := [
+		Vector3.ZERO,
+		Vector3(90, 0, 0),
+		Vector3(0, -90, 0),
+		Vector3.ZERO,
+		Vector3(0, 180, 0),
+		Vector3(0, 90, 0),
+		Vector3(-90, 0, 0)
+	]
+	var end: Vector3 = faces[value]
+	var tween := create_tween()
+	(
+		tween
+		. tween_property(pivot, "rotation_degrees", end, 0.67)
+		. from(end + Vector3(360, 360, 180))
+		. set_trans(Tween.TRANS_QUAD)
+		. set_ease(Tween.EASE_OUT)
+	)
+	tween.parallel().tween_property(pivot, "scale", Vector3.ONE * 0.55, 0.3).from(Vector3.ZERO)
+	tween.tween_callback(hud.flash.bind(tr("GAME_ROLLED") % value))
+	tween.tween_interval(0.36)
+	tween.tween_property(pivot, "scale", Vector3.ZERO, 0.13)
+	await tween.finished
+	pivot.queue_free()
 
 
 func _build_board(board: Board) -> void:
@@ -179,8 +281,23 @@ func _build_board(board: Board) -> void:
 		tile.kind = board.tiles[index].kind
 		var follower := PathFollow3D.new()
 		follower.loop = false
+		follower.rotation_mode = PathFollow3D.ROTATION_NONE
 		follower.add_child(tile)
 		_place_on_path(follower, index + 1)
+
+	for step in board.tiles.size() + 1:
+		var marker := Label3D.new()
+		marker.text = "›"
+		marker.font_size = 72
+		marker.pixel_size = 0.007
+		marker.modulate = Color("#8e4926")
+		marker.outline_size = 0
+		var distance := curve.get_baked_length() * (step + 0.5) / (board.tiles.size() + 1)
+		var point := curve.sample_baked(distance)
+		var heading := curve.sample_baked(distance + 0.05) - point
+		marker.position = point + Vector3.UP * 0.064
+		marker.rotation = Vector3(-PI / 2, atan2(-heading.z, heading.x), 0)
+		path.add_child(marker)
 
 
 func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) -> void:
@@ -195,6 +312,10 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":
 			GameState.update_game(Game.new(payload.game))
+		"effect.applied":
+			GameState.upsert_effect(PlayerEffect.new(payload.effect))
+		"effect.removed":
+			GameState.remove_effect(payload.playerId, payload.kind)
 		"inventory.added":
 			var entry: Dictionary = payload.inventoryItem
 			if entry.playerId == _my_player_id:
@@ -232,6 +353,8 @@ func _load_user(user_id: String) -> void:
 
 func _get_item_scene(kind: String) -> PackedScene:
 	match kind:
+		"cursed_dice":
+			return curse_scene
 		"magnet":
 			return magnet_scene
 		_:
@@ -246,41 +369,60 @@ func _camera_player_id(game: Game) -> String:
 	return game.state.playerId
 
 
-func _update_coins_ui(pawn: Pawn, coins: int) -> void:
-	pawn.set_coins(coins)
-	if pawn.player_id == _my_player_id:
-		coins_label.text = str(coins)
+func _current_camera() -> Camera3D:
+	if _map:
+		return overview
+	return _pawn_followers[_camera_player_id(GameState.game)].camera
 
 
-func _update_turn_ui(game: Game) -> void:
-	var waiting: bool = game.state.type == "lobby"
-	join_code_label.visible = waiting
-	start_button.visible = waiting and game.created_by == Supabase.auth.session.user.id
-	turn_buttons.visible = not waiting
-	if waiting:
-		join_code_label.text = tr("GAME_JOIN_CODE") % game.join_code
-		turn_label.visible = not start_button.visible
-		turn_label.text = "GAME_WAITING"
-		return
-
-	var finished: bool = game.state.type == "finished"
-	var is_my_turn: bool = not finished and game.state.playerId == _my_player_id
-	turn_label.visible = not finished
-	turn_label.text = "GAME_YOUR_TURN" if is_my_turn else "GAME_OTHER_TURN"
-	_set_turn_buttons_disabled(not is_my_turn)
+func _toggle_map() -> void:
+	_map = not _map
+	hud.camera_button.text = "GAME_FOLLOW" if _map else "GAME_MAP"
+	_queue_animation(CameraUtils.transition_to.bind(_current_camera()))
 
 
-func _set_turn_buttons_disabled(disabled: bool) -> void:
-	roll_button.disabled = disabled
-	inventory_button.disabled = disabled
+func _update_effects() -> void:
+	for id: String in _pawn_followers:
+		var cursed := GameState.has_effect(id, "cursed_dice")
+		_pawn_followers[id].pawn.curse.visible = (
+			cursed and GameState.game.state.type == "player_turn"
+		)
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
-	_update_turn_ui(current)
-	var player_id := _camera_player_id(current)
-	if _camera_player_id(previous) != player_id:
-		var camera := _pawn_followers[player_id].camera
-		_queue_animation(CameraUtils.transition_to.bind(camera))
+	UI.close_game_popup(current.state.type == "player_turn")
+	hud.set_turn()
+	if previous.state.type == "lobby" or current.state.type == "finished":
+		_map = false
+		hud.camera_button.text = "GAME_MAP"
+	if not _map:
+		_queue_animation(CameraUtils.transition_to.bind(_current_camera()))
+	if current.state.type == "finished":
+		_queue_animation(_finish)
+
+
+func _finish() -> void:
+	_update_effects()
+	var winner := _pawn_followers[GameState.game.state.winnerId].pawn
+	var celebrate := create_tween().set_parallel(true)
+	for index in 10:
+		var angle := TAU * index / 10
+		var coin: Node3D = coin_scene.instantiate()
+		add_child(coin)
+		coin.rotation.x = PI / 2
+		coin.global_position = winner.global_position + Vector3.UP * 0.5
+		var offset := Vector3(cos(angle), 0, sin(angle)) * 1.6 + Vector3.UP * 1.45
+		(
+			celebrate
+			. tween_property(coin, "global_position", coin.global_position + offset, 0.65)
+			. set_trans(Tween.TRANS_QUAD)
+			. set_ease(Tween.EASE_OUT)
+		)
+		celebrate.tween_property(coin, "rotation:y", TAU, 0.75)
+		celebrate.tween_property(coin, "scale", Vector3.ZERO, 0.26).set_delay(0.56)
+		celebrate.tween_callback(coin.queue_free).set_delay(0.83)
+	await celebrate.finished
+	hud.finish()
 
 
 func _on_player_updated(previous: Player, current: Player) -> void:
@@ -290,7 +432,9 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 
 	var follower := _pawn_followers[current.id]
 	if previous.position != current.position:
-		_queue_animation(_move_pawn.bind(follower, current.position))
+		_queue_animation(
+			_move_pawn.bind(follower, current.position, previous.coins - current.coins)
+		)
 	if previous.coins != current.coins:
 		_queue_animation(_animate_coin.bind(follower, previous.coins, current.coins))
 
@@ -307,22 +451,21 @@ func _queue_animation(animation: Callable) -> void:
 	if _animations.size() > 1:
 		return
 
+	hud.set_busy(true)
 	while not _animations.is_empty():
 		await _animations[0].call()
 		_animations.pop_front()
+	hud.set_busy(_request_pending)
 
 
 func _create_pawn(player: Player) -> void:
 	var follower: PawnFollower = pawn_follower_scene.instantiate()
 	follower.pawn.player_id = player.id
 	follower.board_position = player.position
-	var user: User = GameState.users.get(player.user_id)
-	var number := _pawn_followers.size() + 1
-	var player_name := user.display_name if user else tr("PLAYER_PICKER_UNKNOWN") % number
-	follower.pawn.set_player_name(player_name)
+	follower.pawn.set_player_name(GameState.player_name(player.id))
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
-	_update_coins_ui(follower.pawn, player.coins)
+	follower.pawn.set_coins(player.coins)
 	_arrange_pawns(player.position)
 
 
@@ -363,23 +506,44 @@ func _show_item(pawn: Pawn, scene: PackedScene) -> void:
 	model.queue_free()
 
 
-func _move_pawn(follower: PawnFollower, target: int) -> void:
+func _move_pawn(follower: PawnFollower, target: int, loss: int) -> void:
 	var start := follower.board_position
-	var duration := absi(target - start) * seconds_per_step
-	var ratio := float(target) / (GameState.board.tiles.size() + 1)
+	var finish := GameState.board.tiles.size() + 1
+	if follower.pawn.player_id != _my_player_id:
+		hud.flash(tr("GAME_MOVED") % (target - start))
 	follower.pawn.walk()
 	var tween := create_tween()
-	tween.tween_property(follower, "progress_ratio", ratio, duration)
+	for step in range(start + 1, target + 1):
+		var ratio := float(step) / finish
+		tween.tween_property(follower, "progress_ratio", ratio, seconds_per_step)
+		var hop := tween.parallel().tween_property(
+			follower.pawn, "position:y", 0.59, seconds_per_step / 2
+		)
+		hop.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		var land := tween.parallel().tween_property(
+			follower.pawn, "position:y", PawnFollower.TILE_HEIGHT, seconds_per_step / 2
+		)
+		land.set_delay(seconds_per_step / 2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tween.finished
 	follower.pawn.idle()
 	follower.board_position = target
 	_arrange_pawns(start)
 	_arrange_pawns(target)
+	if target <= GameState.board.tiles.size():
+		var kind := GameState.board.tiles[target - 1].kind
+		match kind:
+			"gift":
+				hud.flash(tr("GAME_GIFT"))
+			"penalty":
+				hud.flash(tr("GAME_LOSS") % loss if loss > 0 else tr("GAME_NO_COINS"))
+			"bonus":
+				hud.flash(tr("GAME_GAIN"))
 
 
 func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> void:
 	var previous_camera := get_viewport().get_camera_3d()
-	await CameraUtils.transition_to(follower.camera)
+	if not _map:
+		await CameraUtils.transition_to(follower.camera)
 
 	var gained := coins > previous_coins
 	var inside := follower.pawn.to_global(Vector3.UP * PAWN_HEAD_HEIGHT)
@@ -394,7 +558,7 @@ func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> v
 	tween.tween_property(coin, "rotation:y", TAU, COIN_DURATION)
 	await tween.finished
 	coin.queue_free()
-	_update_coins_ui(follower.pawn, coins)
+	follower.pawn.set_coins(coins)
 	await CameraUtils.transition_to(previous_camera)
 
 

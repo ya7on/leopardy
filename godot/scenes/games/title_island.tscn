@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/games/island.gd" id="island"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/wood/wood.png" id="5_wood"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/boat/boat.glb" id="boat"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/pine/pine.glb" id="pine"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/beacon/beacon.glb" id="beacon"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/leopard/leopard.glb" id="leopard"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/parcel/parcel.glb" id="parcel"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/die/die.glb" id="die"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/coin/coin.glb" id="coin"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/cursed_die/cursed_die.glb" id="cursed_die"]
+
+[sub_resource type="Environment" id="Environment_board"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Material_table"]
+albedo_color = Color(0.78,0.79,0.82,1)
+albedo_texture = ExtResource("5_wood")
+metallic_specular = 0.0
+uv1_scale = Vector3(9, 6, 1)
+texture_filter = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_table"]
+material = SubResource("Material_table")
+size = Vector2(144, 144)
+
+[sub_resource type="StandardMaterial3D" id="Material_cardboard"]
+albedo_color = Color(0.93,0.93,0.94,1)
+albedo_texture = ExtResource("7_cardboard")
+metallic_specular = 0.0
+uv1_scale = Vector3(3, 2, 1)
+texture_filter = 2
+
+[sub_resource type="StandardMaterial3D" id="Binding"]
+albedo_color = Color(0.48,0.25,0.16,1)
+albedo_texture = ExtResource("7_cardboard")
+metallic_specular = 0.0
+
+[node name="Island" type="Node3D" node_paths=PackedStringArray("mascot", "die")]
+script = ExtResource("island")
+mascot = NodePath("Leopard")
+die = NodePath("Die")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 6.2, 11)
+rotation_degrees = Vector3(-24, 0, 0)
+fov = 36.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_board")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-51, -43, 0)
+light_energy = 0.26
+shadow_enabled = true
+shadow_opacity = 0.76
+directional_shadow_max_distance = 48.0
+
+[node name="Table" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.455, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_table")
+
+[node name="Edge" type="CSGPolygon3D" parent="."]
+position = Vector3(-2.5, -0.24, -1)
+rotation_degrees = Vector3(-90, 7, 0)
+scale = Vector3(1.008,1.008,1)
+polygon = PackedVector2Array(-6,-4.1,6,-4.1,6.4,-3.7,6.4,3.7,6,4.1,-6,4.1,-6.4,3.7,-6.4,-3.7)
+depth = 0.21
+material = SubResource("Binding")
+
+[node name="Cardboard" type="CSGPolygon3D" parent="."]
+position = Vector3(-2.5, -0.055, -1)
+rotation_degrees = Vector3(-90, 7, 0)
+scale = Vector3(1,1,1)
+polygon = PackedVector2Array(-6,-4.1,6,-4.1,6.4,-3.7,6.4,3.7,6,4.1,-6,4.1,-6.4,3.7,-6.4,-3.7)
+depth = 0.19
+material = SubResource("Material_cardboard")
+
+[node name="Leopard" parent="." instance=ExtResource("leopard")]
+position = Vector3(-3, -0.055, 1)
+scale = Vector3(1.23, 1.23, 1.23)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="Boat" parent="." instance=ExtResource("boat")]
+position = Vector3(-5.95, -0.055, -1.85)
+scale = Vector3(0.68, 0.68, 0.68)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="Beacon" parent="." instance=ExtResource("beacon")]
+position = Vector3(0.24, -0.055, -1)
+scale = Vector3(0.82, 0.82, 0.82)
+rotation_degrees = Vector3(0, -18, 0)
+
+[node name="Die" parent="." instance=ExtResource("die")]
+position = Vector3(-1.36, 1.25, 1.65)
+scale = Vector3(0.88, 0.88, 0.88)
+rotation_degrees = Vector3(17, 23, -17)
+
+[node name="CursedDie" parent="." instance=ExtResource("cursed_die")]
+position = Vector3(-4.38, 0, 1.63)
+scale = Vector3(0.84, 0.84, 0.84)
+rotation_degrees = Vector3(-8, 22, 6)
+
+[node name="Parcel" parent="." instance=ExtResource("parcel")]
+position = Vector3(-1.3, -0.055, 0.1)
+scale = Vector3(0.85, 0.85, 0.85)
+rotation_degrees = Vector3(0, 12, 0)
+
+[node name="Coin" parent="." instance=ExtResource("coin")]
+position = Vector3(-3.83, 0.14, 2.16)
+scale = Vector3(1.65, 1.65, 1.65)
+rotation_degrees = Vector3(90, 15, 0)
+
+[node name="Pine0" parent="." instance=ExtResource("pine")]
+position = Vector3(-5.7, -0.055, 0.2)
+scale = Vector3(1.28, 1.28, 1.28)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pine1" parent="." instance=ExtResource("pine")]
+position = Vector3(-4.8, -0.055, -0.6)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation_degrees = Vector3(0, 37, 0)
+
+[node name="Pine2" parent="." instance=ExtResource("pine")]
+position = Vector3(-0.3, -0.055, 0.5)
+scale = Vector3(0.68, 0.68, 0.68)
+rotation_degrees = Vector3(0, 74, 0)
+
+[node name="Pine3" parent="." instance=ExtResource("pine")]
+position = Vector3(-6.4, -0.055, 1.4)
+scale = Vector3(0.7, 0.7, 0.7)
+rotation_degrees = Vector3(0, 111, 0)

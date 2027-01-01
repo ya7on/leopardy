@@ -1,5 +1,5 @@
 keys,ru,en
-AUTH_TITLE,Вход,Sign in
+AUTH_TITLE,Кто играет?,Who’s playing?
 AUTH_EMAIL,Электронная почта,Email
 AUTH_PASSWORD,Пароль,Password
 AUTH_REMEMBER,Запомнить меня,Remember me
@@ -13,7 +13,7 @@ AUTH_FAILED,Не удалось войти. Попробуй ещё раз.,Sign
 SUPABASE_INVALID_URL,Игра не запустится. Проверьте протокол в адресе сервера Supabase.,The game cannot start. Check the protocol in the Supabase server URL.
 GAMES_TITLE,Мои игры,My games
 GAMES_CREATE_TITLE,Создать игру,Create a game
-GAMES_NAME,Название игры,Game name
+GAMES_NAME,Название (необязательно),Game name (optional)
 GAMES_CREATE,Создать,Create
 GAMES_BOARDS_EMPTY,Нет доступных досок,No boards available
 GAMES_BOARDS_FAILED,Доски недоступны,Could not load boards
@@ -25,7 +25,7 @@ GAMES_CODE_INVALID,Неверный код входа. Проверьте код
 GAMES_ALREADY_STARTED,Игра уже началась. Войти по коду нельзя.,The game has already started. You can no longer join by code.
 GAMES_JOIN_FAILED,Не удалось войти в игру. Попробуйте ещё раз.,Could not join the game. Try again.
 GAMES_RETRY,Повторить,Try again
-GAMES_EMPTY,Пока нет игр.,No games yet.
+GAMES_EMPTY,Здесь появятся ваши партии.,Your games will appear here.
 GAMES_FAILED,Не удалось загрузить игры.,Could not load games.
 GAMES_UNNAMED,Без названия,Untitled
 GAME_LOAD_FAILED,Не удалось загрузить игру.,Could not load the game.
@@ -54,3 +54,39 @@ ITEM_BANANA,Банан,Banana
 ITEM_MAGNET,Магнит,Magnet
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it
+TRAIL_GUIDE,Бросай кубик и доберись до маяка первым!,Roll the die and reach the lighthouse first!
+BOARD_ISLAND,Остров,Island
+STATUS_LOBBY,Лобби,Lobby
+STATUS_FINISHED,Финиш,Finished
+PLAYER_SELF,(вы),(you)
+GAME_ROUND,Раунд %d,Round %d
+ITEM_CURSED_DICE,Проклятый кубик,Cursed die
+HELP_CURSED_DICE,Следующий бросок выбранного игрока даст от 1 до 3.,The selected player's next roll will be 1 to 3.
+HELP_MAGNET,Забирает до 5 монет у другого игрока.,Take up to 5 coins from another player.
+GAME_MENU,В меню,Menu
+GAME_MAP,Вся карта,Map
+GAME_FOLLOW,К фишке,Follow
+GAME_SKIP,Пропустить ход,Skip turn
+GAME_SKIP_FAILED,Не удалось пропустить ход.,Could not skip this turn.
+GAME_CURSED,Кубик 1–3,Die 1–3
+GAME_WIN,Победа!,You won!
+GAME_END,Победитель,Winner
+GAME_AGAIN,Новая партия,Play again
+GAME_STATS,%d / %d   •   %d мон.,%d / %d   •   %d coins
+GAME_ROLLED,Выпало %d,Rolled %d
+GAME_MOVED,+%d кл.,+%d spaces
+GAME_COINS,%d мон.,%d coins
+GAME_COPY,Скопировать код,Copy code
+GAME_COPIED,Код скопирован,Code copied
+GAME_TURN,Ход · %s,Turn · %s
+GAME_PLAYERS,Игроки · %d,Players · %d
+GAME_LEGEND,+5 бонус    −5 штраф    ? подарок,+5 bonus    −5 penalty    ? gift
+GAME_READY,Можно играть одному или пригласить друзей по коду.,Play solo or invite friends with the code.
+GAME_SKIP_CONFIRM,Точно пропустить?,Confirm skip
+GAME_PENDING,Бросок…,Rolling…
+GAME_MORE_COINS,Нужно ещё %d мон.,Need %d more coins
+GAME_GAIN,Бонус +5,Bonus +5
+GAME_LOSS,Штраф −%d,Penalty −%d
+GAME_NO_COINS,Нет монет для штрафа,No coins to lose
+GAME_GIFT,Подарок,Gift
+TILE_START,СТАРТ,START

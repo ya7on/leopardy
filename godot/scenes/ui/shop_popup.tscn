@@ -28,8 +28,8 @@ size_flags_vertical = 6
 theme_type_variation = &"Shadow"
 
 [node name="Mask" type="PanelContainer" parent="Scroll/Shadow"]
-clip_children = 1
 layout_mode = 2
+clip_children = 1
 theme_type_variation = &"Rounded"
 
 [node name="Frame" type="PanelContainer" parent="Scroll/Shadow/Mask"]
@@ -45,6 +45,7 @@ layout_mode = 2
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"Primary"
 text = "POPUP_CLOSE"
 
 [connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/ShopView" to="." method="_on_item_selected"]
