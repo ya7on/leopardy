@@ -1,12 +1,10 @@
-import { diag, DiagConsoleLogger, DiagLogLevel, SeverityNumber } from 'npm:@opentelemetry/api@1.10.0'
+import { type Attributes, diag, DiagConsoleLogger, DiagLogLevel, SeverityNumber } from 'npm:@opentelemetry/api@1.10.0'
 import { OTLPLogExporter } from 'npm:@opentelemetry/exporter-logs-otlp-http@0.303.0'
 import { BatchLogRecordProcessor, LoggerProvider } from 'npm:@opentelemetry/sdk-logs@3.2.0'
-import type { ItemKind } from './repo/items.ts'
-
-type LogEvent = ['item_used', { item: ItemKind }]
 
 const provider = createProvider()
 const logger = provider?.getLogger('leopardy')
+const functionSlug = Deno.env.get('SUPABASE_FUNCTION_SLUG')
 let flushing = Promise.resolve()
 
 function createProvider() {
@@ -31,24 +29,24 @@ function createProvider() {
 export class Logger {
   readonly #requestId = crypto.randomUUID()
 
-  info(...args: LogEvent) {
-    this.#emit(SeverityNumber.INFO, ...args)
+  info(message: string, attributes?: Attributes) {
+    this.#emit(SeverityNumber.INFO, message, attributes)
   }
 
-  warn(...args: LogEvent) {
-    this.#emit(SeverityNumber.WARN, ...args)
+  warn(message: string, attributes?: Attributes) {
+    this.#emit(SeverityNumber.WARN, message, attributes)
   }
 
-  error(...args: LogEvent) {
-    this.#emit(SeverityNumber.ERROR, ...args)
+  error(message: string, attributes?: Attributes) {
+    this.#emit(SeverityNumber.ERROR, message, attributes)
   }
 
-  #emit(severityNumber: SeverityNumber, ...[event, attributes]: LogEvent) {
+  #emit(severityNumber: SeverityNumber, message: string, attributes?: Attributes) {
     logger?.emit({
-      body: event,
+      body: message,
       severityNumber,
       severityText: SeverityNumber[severityNumber],
-      attributes: { ...attributes, request_id: this.#requestId },
+      attributes: { ...attributes, request_id: this.#requestId, endpoint: functionSlug },
     })
   }
 }
