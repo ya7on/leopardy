@@ -252,6 +252,11 @@ Use these settings in the `supabase` environment on GitHub.
 | `SUPABASE_PROJECT_ID` | Variable | ID of the development project |
 | `SUPABASE_CLI_VERSION` | Variable | Supabase CLI version from the [Makefile](../Makefile) |
 | `SUPABASE_ACCESS_TOKEN` | Secret | Supabase access token for the development project only |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Variable | Base URL of the Grafana Cloud OTLP endpoint, without `/v1/logs` |
+| `GRAFANA_OTLP_AUTH` | Secret | Full value of the `Authorization` header (`Basic <base64>`), without `Authorization=` |
+
+For a scoped Supabase access token, the `edge_functions_secrets_write` permission is necessary for `secrets set`.
+The `logs:write` permission is necessary for the Grafana Cloud token.
 
 1. In GitHub, give only the `main` branch access to the `supabase` environment.
 2. In the [Supabase GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), turn off **Deploy to production** to prevent two deployments.
@@ -259,7 +264,8 @@ Use these settings in the `supabase` environment on GitHub.
 4. In the Supabase Dashboard, turn on anonymous sign-in for the development project.
 5. For a manual deployment, select **Supabase Deploy** in GitHub Actions. Select **Run workflow** for `main`.
 
-If the project ID or the CLI version is empty, the job stops before the database reset.
+The job uses `secrets set` to write the two Grafana values to the Edge Function secrets.
+If a value in the table is empty or `secrets set` returns an error, the job stops before the database reset.
 The `db reset` command removes the user schemas and runs the [migrations](../supabase/migrations/) and [seeds](../supabase/seeds/).
 Then the job runs `functions deploy --prune`.
 The workflow does not change the Auth settings.

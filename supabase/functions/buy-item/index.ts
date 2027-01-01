@@ -6,6 +6,7 @@ import { type InventoryItem, type Player, toInventoryItem, toPlayer } from '../_
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
@@ -26,6 +27,7 @@ type BuyItemResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),

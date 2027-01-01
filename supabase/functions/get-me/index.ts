@@ -3,6 +3,7 @@ import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { getDatabase } from '../_shared/db.ts'
 import { middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as rbac from '../_shared/repo/rbac.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
@@ -15,6 +16,7 @@ type GetMeResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
     ],
