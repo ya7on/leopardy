@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { toGame } from '../functions/_shared/dto.ts'
+import * as turns from '../functions/_shared/ops/turns.ts'
+import * as effects from '../functions/_shared/repo/effects.ts'
 import * as games from '../functions/_shared/repo/games.ts'
 import * as inventory from '../functions/_shared/repo/inventory.ts'
 import * as players from '../functions/_shared/repo/players.ts'
-import * as realtime from '../functions/_shared/repo/realtime.ts'
 import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/skip-turn'
@@ -78,8 +79,8 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
         await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
           gameId, { type: 'player_turn', round: 1, playerId: guestPlayer.id },
         ])
-        const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
-        const copy = await inventory.create(db, { playerId: guestPlayer.id, itemId: banana.id })
+        const { rows: [cursedDice] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
+        const copy = await inventory.create(db, { playerId: guestPlayer.id, itemId: cursedDice.id })
         const game = await games.get(db, { gameId })
         const participants = await players.list(db, { gameIds: [gameId] })
         const playerIds = participants.map(player => player.id)
@@ -111,7 +112,55 @@ Deno.test('only the creator can skip a guest turn and concurrent skips advance i
   })
 })
 
-Deno.test('a rollback cancels the turn change and the game.updated event', async () => {
+Deno.test('skip-turn removes expired effects only when the round changes', async () => {
+  await withUsers(async (db, { id, token, otherId }) => {
+    const gameId = crypto.randomUUID()
+    const boardId = crypto.randomUUID()
+    const [first, second] = [crypto.randomUUID(), crypto.randomUUID()].sort()
+    const playerIds = [first, second]
+    await createBoard(db, boardId)
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'SKP225', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId: first }])
+      await db.query(`
+        INSERT INTO public.players (id, game_id, user_id, created_at)
+        VALUES ($1, $3, $4, NOW()), ($2, $3, $5, NOW())
+      `, [first, second, gameId, id, otherId])
+      await db.query(`
+        INSERT INTO public.player_effects (player_id, kind, expires_round)
+        VALUES ($1, 'cursed_dice', 2), ($2, 'cursed_dice', 2)
+      `, playerIds)
+
+      const skip = (playerId: string) => request(path, { gameId, round: 1, playerId }, token)
+      const middle = await skip(first)
+      assert.equal(middle.status, 200)
+      assert.equal((await effects.list(db, { playerIds })).length, 2)
+      await assertBroadcasts(db, `game:${gameId}`, { event: 'game.updated', payload: middle.body })
+      await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`game:${gameId}`])
+
+      const last = await skip(second)
+      assert.equal(last.status, 200)
+      assert.deepEqual(last.body.game.state, { type: 'player_turn', round: 2, playerId: first })
+      assert.deepEqual(await effects.list(db, { playerIds }), [])
+      const { rows } = await db.query(`
+        SELECT event, payload - 'id' AS payload FROM realtime.messages
+        WHERE topic = $1 AND extension = 'broadcast'
+        ORDER BY cmin::TEXT::INTEGER
+      `, [`game:${gameId}`])
+      assert.deepEqual(rows[0], { event: 'game.updated', payload: last.body })
+      const removed = rows.slice(1).sort((a, b) => a.payload.playerId.localeCompare(b.payload.playerId))
+      assert.deepEqual(removed, playerIds.map(playerId => ({
+        event: 'effect.removed', payload: { playerId, kind: 'cursed_dice' },
+      })))
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
+Deno.test('a rollback cancels the turn change, effect removal and broadcasts', async () => {
   await withUsers(async (db, { id }) => {
     const gameId = crypto.randomUUID()
     const boardId = crypto.randomUUID()
@@ -124,14 +173,18 @@ Deno.test('a rollback cancels the turn change and the game.updated event', async
       const player = await players.create(db, { gameId, userId: id })
       const state: games.GameState = { type: 'player_turn', round: 1, playerId: player.id }
       await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [gameId, state])
+      await db.query(`
+        INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES ($1, 'cursed_dice', 2)
+      `, [player.id])
       const rollback = new Error('Roll back the turn change')
       await assert.rejects(db.transaction(async tx => {
         const game = await games.getForUpdate(tx, { gameId })
-        const updated = await games.update(tx, { ...game, state: { ...state, round: 2 }, started: false, finished: false })
-        await realtime.sendGame(tx, { gameId, event: 'game.updated', payload: { game: toGame(updated) } })
+        await turns.advance(tx, { game })
+        assert.deepEqual(await effects.list(tx, { playerIds: [player.id] }), [])
         throw rollback
       }), error => error === rollback)
       assert.deepEqual((await games.get(db, { gameId })).state, state)
+      assert.equal((await effects.list(db, { playerIds: [player.id] })).length, 1)
       await assertBroadcasts(db, `game:${gameId}`)
     } finally {
       await removeGame(db, gameId, boardId, id)

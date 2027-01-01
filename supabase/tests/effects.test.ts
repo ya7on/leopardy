@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import * as effects from '../functions/_shared/repo/effects.ts'
+import * as players from '../functions/_shared/repo/players.ts'
+import { createBoard, withUsers } from './local-supabase.ts'
+
+Deno.test('effects.list filters by player IDs, game IDs and round and returns each effect once', async () => {
+  await withUsers(async (db, { id, otherId }) => {
+    await db.transaction(async tx => {
+      await tx.query('SAVEPOINT original_effects')
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      const otherGameId = crypto.randomUUID()
+      await createBoard(tx, boardId)
+      await tx.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $3, $4, 'EFF222', '{"type":"lobby"}'), ($2, $3, $4, 'EFF226', '{"type":"lobby"}')
+      `, [gameId, otherGameId, boardId, id])
+      const player = await players.create(tx, { gameId, userId: id })
+      const other = await players.create(tx, { gameId: otherGameId, userId: otherId })
+      const [first, second] = [player.id, other.id].sort()
+      const { rows } = await tx.query<effects.EffectRow>(`
+        INSERT INTO public.player_effects (player_id, kind, expires_round)
+        VALUES ($1, 'cursed_dice', 1), ($2, 'cursed_dice', 5)
+        RETURNING *
+      `, [first, second])
+
+      const all = await effects.list(tx)
+      const playerIds = [second, first, first]
+      assert.deepEqual(all.filter(row => playerIds.includes(row.player_id)), rows)
+      assert.deepEqual(await effects.list(tx, { playerIds: [first] }), [rows[0]])
+      assert.deepEqual(await effects.list(tx, { playerIds }), rows)
+      assert.deepEqual(await effects.list(tx, { playerIds: [] }), [])
+      assert.deepEqual(await effects.list(tx, { gameIds: [] }), [])
+      assert.deepEqual(await effects.list(tx, { gameIds: [gameId, otherGameId, gameId] }), rows)
+      assert.deepEqual(await effects.list(tx, { gameIds: [gameId], playerIds: [other.id] }), [])
+      assert.deepEqual(await effects.list(tx, { gameIds: [gameId, otherGameId], activeInRound: 4 }), [rows[1]])
+      assert.deepEqual(await effects.list(tx, { playerIds, activeInRound: 4 }), [rows[1]])
+      assert.deepEqual(await effects.list(tx, { playerIds, activeInRound: 5 }), [])
+      assert.deepEqual(await effects.list(tx, { playerIds: [first], activeInRound: 1 }), [])
+      await tx.query('ROLLBACK TO SAVEPOINT original_effects')
+    })
+  })
+})
+
+Deno.test('effects.upsert keeps one effect with the latest expiry round', async () => {
+  await withUsers(async (db, { id }) => {
+    await db.transaction(async tx => {
+      await tx.query('SAVEPOINT original_effects')
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      await createBoard(tx, boardId)
+      await tx.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'EFF225', '{"type":"lobby"}')
+      `, [gameId, boardId, id])
+      const player = await players.create(tx, { gameId, userId: id })
+      const input = { playerId: player.id, kind: 'cursed_dice', expiresRound: 3 } as const
+      const original = { player_id: player.id, kind: input.kind, expires_round: 3 }
+      assert.deepEqual(await effects.upsert(tx, input), original)
+      assert.deepEqual(await effects.upsert(tx, input), original)
+      assert.deepEqual(await effects.upsert(tx, { ...input, expiresRound: 2 }), original)
+      const extended = { ...original, expires_round: 4 }
+      assert.deepEqual(await effects.upsert(tx, { ...input, expiresRound: 4 }), extended)
+      assert.deepEqual(await effects.list(tx, { playerIds: [player.id] }), [extended])
+      await tx.query('ROLLBACK TO SAVEPOINT original_effects')
+    })
+  })
+})
+
+Deno.test('effects.removeExpired keeps later effects and effects in other games', async () => {
+  await withUsers(async (db, { id, otherId }) => {
+    await db.transaction(async tx => {
+      await tx.query('SAVEPOINT original_effects')
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      const otherGameId = crypto.randomUUID()
+      await createBoard(tx, boardId)
+      await tx.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $3, $4, 'EFF223', '{"type":"lobby"}'), ($2, $3, $4, 'EFF224', '{"type":"lobby"}')
+      `, [gameId, otherGameId, boardId, id])
+      const player = await players.create(tx, { gameId, userId: id })
+      const other = await players.create(tx, { gameId, userId: otherId })
+      const separate = await players.create(tx, { gameId: otherGameId, userId: id })
+      const { rows } = await tx.query<effects.EffectRow>(`
+        INSERT INTO public.player_effects (player_id, kind, expires_round)
+        VALUES ($1, 'cursed_dice', 2), ($2, 'cursed_dice', 4), ($3, 'cursed_dice', 2)
+        RETURNING *
+      `, [player.id, other.id, separate.id])
+
+      assert.deepEqual(await effects.removeExpired(tx, { gameId, round: 3 }), [rows[0]])
+      assert.deepEqual(await effects.removeExpired(tx, { gameId, round: 3 }), [])
+      assert.deepEqual(await effects.list(tx, { playerIds: [other.id] }), [rows[1]])
+      assert.deepEqual(await effects.list(tx, { playerIds: [separate.id] }), [rows[2]])
+      await tx.query('ROLLBACK TO SAVEPOINT original_effects')
+    })
+  })
+})

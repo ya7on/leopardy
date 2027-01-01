@@ -10,10 +10,10 @@ Deno.test('buy-item requires an active game, membership and an item for sale', a
 
   await withUsers(async (db, { id, token, otherId }) => {
     const { rows: catalog } = await db.query('SELECT id, kind FROM public.items')
-    const banana = catalog.find(item => item.kind === 'banana')
+    const cursedDice = catalog.find(item => item.kind === 'cursed_dice')
     const magnet = catalog.find(item => item.kind === 'magnet')
-    assert.ok(banana && magnet)
-    const itemId = banana.id
+    assert.ok(cursedDice && magnet)
+    const itemId = cursedDice.id
     const buy = () => request(path, { gameId, itemId, userId: otherId }, token)
     assert.equal((await request(path, { gameId, itemId }, token, 'PUT')).status, 400)
     assert.equal((await request(path, { gameId: 'bad', itemId }, token)).status, 400)
@@ -56,8 +56,8 @@ Deno.test('buy-item serializes competing purchases and broadcasts one copy to th
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
     const otherPlayerId = crypto.randomUUID()
-    const { rows: [banana] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
-    const itemId = banana.id
+    const { rows: [cursedDice] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
+    const itemId = cursedDice.id
     await createBoard(db, boardId)
     try {
       await db.query(`
@@ -106,7 +106,7 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
-    const { rows: [item] } = await db.query("SELECT id, price FROM public.items WHERE kind = 'banana'")
+    const { rows: [item] } = await db.query("SELECT id, price FROM public.items WHERE kind = 'cursed_dice'")
     await createBoard(db, boardId)
     try {
       await db.query(`

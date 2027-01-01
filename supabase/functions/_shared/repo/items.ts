@@ -1,8 +1,8 @@
 import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
-export type ItemKind = 'banana' | 'magnet'
-export type TargetMode = 'self' | 'other_player'
+export type ItemKind = 'cursed_dice' | 'magnet'
+export type TargetMode = 'self' | 'other_player' | 'any_player'
 
 export type ItemRow = {
   id: string
