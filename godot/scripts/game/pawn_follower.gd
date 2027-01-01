@@ -8,6 +8,7 @@ const TILE_HEIGHT := 0.22
 
 @export_category("Nodes")
 @export var pawn: Pawn
+@export var token: EffectToken
 @export var camera: Camera3D
 @export var portrait: Camera3D
 @export var steps: Label3D
@@ -35,6 +36,8 @@ func frame(direction: Vector3, shared: bool) -> void:
 		direction = to_center
 	var heading := direction.normalized().rotated(Vector3.UP, 0.43)
 	var right := heading.cross(Vector3.UP)
+	token.global_position = pawn.global_position + right * 0.45 + Vector3.UP * 0.04
+	token.global_rotation = Vector3(deg_to_rad(9), atan2(-heading.x, -heading.z), 0)
 	_focus = pawn.global_position + Vector3.UP * 0.46 + right * 0.47
 	_offset = Vector3.UP * 1.08 - heading * 2.15
 	if shared:

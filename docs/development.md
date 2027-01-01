@@ -132,6 +132,22 @@ Use two local clients with different accounts on local Supabase.
    Make sure that both cameras follow the other player.
 7. Continue until one player wins. Make sure that both cameras stay with the winner.
 
+#### Manual test for effect tokens
+
+1. Do steps 1 thru 4 of the [game start test](#manual-game-start-test).
+2. Continue until the current player gets a **Cursed die** or has 5 coins.
+   If necessary, buy the die in the shop.
+3. In **Inventory**, use the die on the current player.
+   Make sure that one purple [token](godot/architecture.md#effect-tokens) moves to the pawn.
+   The turn menu shows **Curse · 1 roll**.
+4. Select **Map**. Make sure that **1–3** shows above the pawn and in the row for that player.
+5. Put the pointer on one symbol. Select the other symbol.
+   Each symbol must show the same player name and the same effect.
+6. Roll the die. Make sure that the result is 1 thru 3.
+   Make sure that both clients remove the token and the two symbols.
+7. Do steps 2 thru 5 again. As the creator, skip the turn.
+   Make sure that both clients remove the token and the two symbols.
+
 #### Manual test for pawn scale
 
 Use three local clients with different accounts on local Supabase.

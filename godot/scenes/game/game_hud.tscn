@@ -7,9 +7,13 @@
 
 [ext_resource type="PackedScene" path="res://scenes/game/turn_menu.tscn" id="turn"]
 
-[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("turn_menu", "nav", "team", "status", "wallet", "preview", "history", "notes", "player_count", "dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
+[ext_resource type="Script" path="res://scripts/game/effect_layer.gd" id="layer"]
+[ext_resource type="PackedScene" path="res://scenes/game/effect_badge.tscn" id="badge"]
+
+[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("effect_layer", "turn_menu", "nav", "team", "status", "wallet", "preview", "history", "notes", "player_count", "dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
 visible = false
 script = ExtResource("hud")
+effect_layer = NodePath("Effects")
 turn_menu = NodePath("TurnMenu")
 nav = NodePath("Nav")
 team = NodePath("Team")
@@ -41,6 +45,55 @@ result = NodePath("Result")
 outcome = NodePath("Result/Paper/Face/Summary/Outcome")
 winner = NodePath("Result/Paper/Face/Summary/Winner")
 scores = NodePath("Result/Paper/Face/Summary/Table/Scores")
+
+[node name="Effects" type="Control" parent="." node_paths=PackedStringArray("hint", "title", "detail", "timer")]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("layer")
+badge_scene = ExtResource("badge")
+hint = NodePath("Hint")
+title = NodePath("Hint/Paper/Info/Title")
+detail = NodePath("Hint/Paper/Info/Detail")
+timer = NodePath("Timer")
+
+[node name="Timer" type="Timer" parent="Effects"]
+wait_time = 3.5
+one_shot = true
+
+[node name="Hint" type="PanelContainer" parent="Effects"]
+visible = false
+z_index = 3
+mouse_filter = 2
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1
+anchor_bottom = 1
+offset_top = -107.0
+offset_bottom = -107.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"Binding"
+
+[node name="Paper" type="PanelContainer" parent="Effects/Hint"]
+mouse_filter = 2
+theme_type_variation = &"Slip"
+
+[node name="Info" type="VBoxContainer" parent="Effects/Hint/Paper"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Effects/Hint/Paper/Info"]
+theme_type_variation = &"Stamp"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.34, 0.12, 0.54, 1)
+horizontal_alignment = 1
+custom_maximum_size = Vector2(510, -1)
+text_overrun_behavior = 3
+
+[node name="Detail" type="Label" parent="Effects/Hint/Paper/Info"]
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
 
 [node name="Nav" type="HBoxContainer" parent="."]
 anchor_left = 0
@@ -328,3 +381,6 @@ text = "GAME_MENU"
 [connection signal="rolled" from="TurnMenu" to="." method="_send" binds=["roll-dice", "GAME_ROLL_FAILED"]]
 [connection signal="inventory_opened" from="TurnMenu" to="." method="_open_inventory"]
 [connection signal="shop_opened" from="TurnMenu" to="." method="_open_shop"]
+
+[connection signal="visibility_changed" from="Effects" to="Effects" method="_on_visibility_changed"]
+[connection signal="timeout" from="Effects/Timer" to="Effects/Hint" method="hide"]

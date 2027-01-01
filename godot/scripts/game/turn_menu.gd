@@ -9,6 +9,7 @@ signal inventory_opened
 ## The player selected the shop.
 signal shop_opened
 
+@export var badge: Button
 @export var die: ItemPreview
 @export var parcel: ItemPreview
 @export var coin: ItemPreview
@@ -26,7 +27,8 @@ func _ready() -> void:
 ## The menu moves into view after the camera stops.
 func display(cursed: bool, count: int) -> void:
 	die.display("cursed_dice" if cursed else "die")
-	range_label.text = "GAME_CURSED" if cursed else "GAME_DIE_RANGE"
+	badge.visible = cursed
+	range_label.text = "EFFECT_RANGE" if cursed else "GAME_DIE_RANGE"
 	inventory.text = tr("GAME_INVENTORY") + "  ·  " + str(count)
 	if visible:
 		return

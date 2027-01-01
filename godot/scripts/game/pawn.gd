@@ -8,7 +8,6 @@ extends Node3D
 
 @export_category("UI")
 @export var player_info: Label3D
-@export var curse: Label3D
 
 var player_id: String
 var pawn_color: Color

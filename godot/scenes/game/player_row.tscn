@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/game/player_row.gd" id="row"]
 
-[node name="PlayerRow" type="HBoxContainer" node_paths=PackedStringArray("marker", "player_name", "stats")]
+[ext_resource type="PackedScene" path="res://scenes/game/effect_badge.tscn" id="badge"]
+
+[node name="PlayerRow" type="HBoxContainer" node_paths=PackedStringArray("badge", "marker", "player_name", "stats")]
 script = ExtResource("row")
+badge = NodePath("Badge")
 marker = NodePath("Marker")
 player_name = NodePath("Info/Name")
 stats = NodePath("Info/Stats")
@@ -25,3 +28,6 @@ clip_text = true
 
 [node name="Stats" type="Label" parent="Info"]
 theme_type_variation = &"Note"
+
+[node name="Badge" parent="." instance=ExtResource("badge")]
+size_flags_vertical = 4

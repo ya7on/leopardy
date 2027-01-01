@@ -14,7 +14,8 @@ extends Node3D
 func roll(follower: PawnFollower, value: int, cursed: bool) -> void:
 	var camera := follower.portrait
 	await CameraUtils.transition_to(camera)
-	follower.pawn.curse.hide()
+	if cursed:
+		await follower.token.dismiss()
 	var pivot := Node3D.new()
 	add_child(pivot)
 	pivot.global_position = follower.pawn.global_position + Vector3.UP * 0.96

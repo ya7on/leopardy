@@ -14,6 +14,7 @@ signal exited
 signal replayed
 
 @export_category("Status")
+@export var effect_layer: EffectLayer
 @export var turn_menu: TurnMenu
 @export var nav: HBoxContainer
 @export var team: PanelContainer
@@ -65,6 +66,7 @@ var _skip_turn: Dictionary
 ## The screen calls this method after it gets the game data.
 func open(player_id: String) -> void:
 	_player_id = player_id
+	effect_layer.connect_badge(turn_menu.badge, player_id, true)
 	_coins = GameState.players[player_id].coins
 	GameState.player_updated.connect(_refresh.unbind(2))
 	GameState.user_updated.connect(_refresh.unbind(2))
@@ -120,6 +122,8 @@ func _refresh() -> void:
 		balance.text = tr("GAME_ROUND") % int(state.round) + "   ·   " + balance.text
 	wallet.visible = not _targeting
 	nav.visible = ready_for_input
+	effect_layer.close_up = close_up
+	effect_layer.visible = ready_for_input
 	status.visible = ready_for_input and not close_up
 	team.visible = ready_for_input and _map
 	history.visible = team.visible and not _entries.is_empty()
@@ -167,11 +171,12 @@ func _refresh() -> void:
 
 
 ## The color comes from the pawn on the board.
-func add_player(id: String, color: Color) -> void:
+func add_player(follower: PawnFollower) -> void:
 	var row: PlayerRow = player_row.instantiate()
-	row.marker.add_theme_color_override("font_color", color)
+	row.marker.add_theme_color_override("font_color", follower.pawn.pawn_color)
 	roster.add_child(row)
-	_rows[id] = row
+	_rows[follower.pawn.player_id] = row
+	effect_layer.add_pawn(follower, row.badge)
 
 
 ## The list keeps the three most recent events in this view.

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/exports/models/tile/tile.glb" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/game/effect_token.gd" id="2_token"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/noise/noise.png" id="3_noise"]
+
+[sub_resource type="StandardMaterial3D" id="Material_rim"]
+albedo_color = Color(0.98, 0.85, 0.63, 1)
+albedo_texture = ExtResource("3_noise")
+texture_filter = 0
+
+[sub_resource type="StandardMaterial3D" id="Material_face"]
+resource_local_to_scene = true
+albedo_texture = ExtResource("3_noise")
+texture_filter = 0
+
+[node name="EffectToken" node_paths=PackedStringArray("symbol") instance=ExtResource("1_tile")]
+script = ExtResource("2_token")
+symbol = NodePath("Symbol")
+caption = "EFFECT_CURSE"
+current_turn = "EFFECT_NOW"
+next_turn = "EFFECT_NEXT"
+skip = "EFFECT_SKIP"
+face_material = SubResource("Material_face")
+
+[node name="Rim" parent="Parts" index="0"]
+material_override = SubResource("Material_rim")
+
+[node name="Face" parent="Parts" index="1"]
+material_override = SubResource("Material_face")
+
+[node name="Symbol" type="Label3D" parent="."]
+position = Vector3(0, 0.235, 0)
+rotation_degrees = Vector3(-90,0,0)
+pixel_size = 0.010
+font_size = 88
+text = "1–3"
+outline_size = 12
+outline_modulate = Color(0.17,0.05,0.30,1)

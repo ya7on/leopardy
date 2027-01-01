@@ -3,7 +3,9 @@
 [ext_resource type="Script" path="res://scripts/game/turn_menu.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_preview.tscn" id="item"]
 
-[node name="TurnMenu" type="PanelContainer" node_paths=PackedStringArray("die", "parcel", "coin", "inventory", "range_label")]
+[ext_resource type="PackedScene" path="res://scenes/game/effect_badge.tscn" id="badge"]
+
+[node name="TurnMenu" type="PanelContainer" node_paths=PackedStringArray("badge", "die", "parcel", "coin", "inventory", "range_label")]
 visible = false
 anchor_left = 0.80
 anchor_right = 0.80
@@ -14,6 +16,7 @@ offset_right = 206.0
 grow_vertical = 2
 theme_type_variation = &"Shadow"
 script = ExtResource("script")
+badge = NodePath("Stock/Paper/Choices/Effect")
 die = NodePath("Stock/Paper/Choices/Roll/Model")
 parcel = NodePath("Stock/Paper/Choices/Inventory/Model")
 coin = NodePath("Stock/Paper/Choices/Shop/Model")
@@ -34,6 +37,10 @@ theme_type_variation = &"Stamp"
 theme_override_font_sizes/font_size = 48
 text = "GAME_TURN_PROMPT"
 horizontal_alignment = 1
+
+[node name="Effect" parent="Stock/Paper/Choices" instance=ExtResource("badge")]
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 21
 
 [node name="Line" type="HSeparator" parent="Stock/Paper/Choices"]
 

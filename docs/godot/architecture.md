@@ -47,6 +47,7 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It calls `list-users-by-ids` with the Auth user IDs from `list-players`. Each request contains a maximum of 100 IDs.
    It calls `get-board` with the board ID from `get-game`.
    It calls `list-items` for the catalog, then `list-my-inventory` with the game ID.
+   It calls `list-effects` with the same game ID for the effects of all players.
    After the client gets all responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the data from the responses into the autoload.
    It disconnects the temporary listener and uses the events in the queue to update `GameState`.
@@ -270,6 +271,18 @@ Then `GameScreen` removes the coin.
 `GameScreen` sets the balance in `PlayerInfo` to the value from the event that started the animation.
 For the local player, it also sets `CoinsLabel` to this value.
 Then it makes the saved camera active again.
+
+## Effect tokens
+
+[GameScreen](../../godot/scripts/game/game_screen.gd) uses `GameState.next_roll_cursed()` after a change to the turn or the effects.
+If the [curse](../game/rules.md#cursed-dice) applies to the next roll, the pawn has one [token](../../godot/scenes/game/effect_token.tscn).
+When the board opens, the screen shows the token immediately.
+During the game, the token moves to the pawn when the player gets the effect.
+The token moves up and disappears when the player rolls the die or the creator skips that turn.
+
+[EffectLayer](../../godot/scripts/game/effect_layer.gd) uses the symbol and color of the token for the map and the player list.
+The turn menu shows the effect name and the number of rolls.
+When the user selects a token or puts the pointer on it, the client shows the effect and the applicable turn.
 
 ## Camera for each turn
 

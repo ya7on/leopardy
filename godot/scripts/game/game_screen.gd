@@ -359,7 +359,28 @@ func _toggle_map() -> void:
 
 func _update_effects() -> void:
 	for id: String in _pawn_followers:
-		_pawn_followers[id].pawn.curse.visible = GameState.next_roll_cursed(id)
+		var follower := _pawn_followers[id]
+		var token := follower.token
+		var active := GameState.next_roll_cursed(id)
+		if token.active == active:
+			continue
+		token.active = active
+		if not hud.visible:
+			token.visible = active
+		elif active:
+			_queue_animation(_apply_token.bind(follower))
+		else:
+			_queue_animation(token.dismiss)
+
+
+func _apply_token(follower: PawnFollower) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera != overview and camera != follower.portrait:
+		await CameraUtils.transition_to(overview)
+	hud.flash(GameState.player_name(follower.pawn.player_id) + "  ·  " + tr("GAME_CURSED"))
+	await follower.token.arrive()
+	if overview.current and camera != overview:
+		await CameraUtils.transition_to(camera)
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
@@ -457,7 +478,7 @@ func _create_pawn(player: Player) -> void:
 	follower.pawn.set_player_name(GameState.player_name(player.id))
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
-	hud.add_player(player.id, follower.pawn.pawn_color)
+	hud.add_player(follower)
 	follower.pawn.set_coins(player.coins)
 	_arrange_pawns(player.position)
 
@@ -485,6 +506,7 @@ func _arrange_pawns(board_position: int) -> void:
 func _move_pawn(follower: PawnFollower, target: int, loss: int) -> void:
 	var start := follower.board_position
 	var finish := GameState.board.tiles.size() + 1
+	await follower.token.dismiss()
 	var follow := follower.pawn.player_id == _my_player_id or follower.camera.current
 	if follow:
 		await follower.follow()

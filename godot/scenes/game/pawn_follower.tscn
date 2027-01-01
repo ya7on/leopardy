@@ -5,17 +5,24 @@
 
 [ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="numbers"]
 
-[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn", "camera", "portrait", "steps")]
+[ext_resource type="PackedScene" path="res://scenes/game/effect_token.tscn" id="token"]
+
+[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn", "token", "camera", "portrait", "steps")]
 rotation_mode = 1
 loop = false
 script = ExtResource("1_follower")
 pawn = NodePath("Pawn")
+token = NodePath("Token")
 portrait = NodePath("Portrait")
 steps = NodePath("Steps")
 camera = NodePath("CameraAnchor/Camera3D")
 
 [node name="Pawn" parent="." instance=ExtResource("2_pawn")]
 scale = Vector3(0.4, 0.4, 0.4)
+
+[node name="Token" parent="." instance=ExtResource("token")]
+visible = false
+scale = Vector3(0.24, 0.24, 0.24)
 
 [node name="RemoteTransform3D" type="RemoteTransform3D" parent="."]
 remote_path = NodePath("../CameraAnchor")

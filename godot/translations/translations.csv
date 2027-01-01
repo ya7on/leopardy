@@ -107,3 +107,8 @@ TARGET_REPEAT,Проклятие уже действует. Второй куб�
 GAME_TURN_PROMPT,Твой ход!,Your turn!
 GAME_DIE_RANGE,Кубик 1–6,Die 1–6
 GAME_TARGET_HINT,Выбери фишку на поле или игрока в списке.,Pick a pawn on the board or a player in the list.
+EFFECT_CURSE,Проклятие · 1 бросок,Curse · 1 roll
+EFFECT_RANGE,Кубик 1–3,Die 1–3
+EFFECT_NOW,В этот ход выпадет от 1 до 3.,This turn the die rolls 1–3.
+EFFECT_NEXT,В следующий ход выпадет от 1 до 3.,Next turn the die rolls 1–3.
+EFFECT_SKIP,При пропуске хода проклятие исчезнет.,Skipping that turn also ends the curse.

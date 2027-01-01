@@ -2,6 +2,7 @@ class_name PlayerRow
 extends HBoxContainer
 ## The row identifies the player by name and pawn color.
 
+@export var badge: Button
 @export var marker: Label
 @export var player_name: Label
 @export var stats: Label
@@ -19,5 +20,4 @@ func display(player: Player, local: bool) -> void:
 	stats.text = (
 		tr("GAME_STATS") % [player.position, GameState.board.tiles.size() + 1, player.coins]
 	)
-	if GameState.next_roll_cursed(player.id):
-		stats.text += "   ·   1–3"
+	badge.visible = GameState.next_roll_cursed(player.id)
