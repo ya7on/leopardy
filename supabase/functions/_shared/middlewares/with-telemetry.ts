@@ -9,6 +9,7 @@ export const withTelemetry = defineMiddleware({
     const log = new Logger()
     const start = performance.now()
     const response = yield { log }
+    if (req.method === 'OPTIONS') return response
 
     log.info('http_request', {
       method: req.method,
