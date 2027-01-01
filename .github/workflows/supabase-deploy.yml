@@ -34,14 +34,11 @@ jobs:
           OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
           GRAFANA_OTLP_AUTH: ${{ secrets.GRAFANA_OTLP_AUTH }}
         run: |
-          : "${SUPABASE_CLI_VERSION:?}" "${SUPABASE_PROJECT_ID:?}" "${SUPABASE_ACCESS_TOKEN:?}"
-          : "${OTEL_EXPORTER_OTLP_ENDPOINT:?}" "${GRAFANA_OTLP_AUTH:?}"
-          env_file=$(mktemp)
-          trap 'rm -f "$env_file"' EXIT
-          cat > "$env_file" <<EOF
-          OTEL_EXPORTER_OTLP_ENDPOINT=$OTEL_EXPORTER_OTLP_ENDPOINT
-          GRAFANA_OTLP_AUTH="$GRAFANA_OTLP_AUTH"
-          EOF
-          npx --yes "supabase@$SUPABASE_CLI_VERSION" secrets set --remote="$SUPABASE_PROJECT_ID" --env-file "$env_file" --yes
+          : "${SUPABASE_ACCESS_TOKEN:?}"
+          npx --yes "supabase@${SUPABASE_CLI_VERSION:?}" secrets set \
+            --remote="${SUPABASE_PROJECT_ID:?}" \
+            "OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:?}" \
+            "GRAFANA_OTLP_AUTH=${GRAFANA_OTLP_AUTH:?}" \
+            --yes
           npx --yes "supabase@$SUPABASE_CLI_VERSION" db reset --remote="$SUPABASE_PROJECT_ID" --yes
           npx --yes "supabase@$SUPABASE_CLI_VERSION" functions deploy --remote="$SUPABASE_PROJECT_ID" --prune --yes
