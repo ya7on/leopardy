@@ -3,7 +3,7 @@ import { OTLPLogExporter } from 'npm:@opentelemetry/exporter-logs-otlp-http@0.30
 import { InMemoryLogRecordExporter } from 'npm:@opentelemetry/sdk-logs@3.2.0'
 import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 
-Deno.test('concurrent requests return before export and produce one access log each', async () => {
+Deno.test('telemetry skips OPTIONS and exports one access log per concurrent POST', async () => {
   const exporter = new InMemoryLogRecordExporter()
   const started = Promise.withResolvers<void>()
   const release = Promise.withResolvers<void>()
@@ -23,6 +23,9 @@ Deno.test('concurrent requests return before export and produce one access log e
     const { withTelemetry } = await import('../functions/_shared/middlewares/with-telemetry.ts')
     const handler = pipeline([withTelemetry()], async () => new Response(null, { status: 204 }))
     const send = () => handler(new Request('http://localhost/', { method: 'POST' }))
+
+    const preflight = await handler(new Request('http://localhost/', { method: 'OPTIONS' }))
+    assert.equal(preflight.status, 204)
 
     await send()
     await started.promise
