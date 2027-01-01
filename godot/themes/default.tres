@@ -333,6 +333,34 @@ modulate_color = Color(0.7059, 0.149, 0.0667, 1)
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxFlat" id="Marker"]
+bg_color = Color(1, 0.96, 0.86, 1)
+border_color = Color(0.4627, 0.2196, 0.1451, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.2, 0.15, 0.10, 1)
+
+[sub_resource type="StyleBoxFlat" id="Chosen"]
+bg_color = Color(0.7059, 0.149, 0.0667, 1)
+border_color = Color(1, 0.96, 0.86, 1)
+border_width_left = 3
+border_width_right = 3
+border_width_top = 3
+border_width_bottom = 3
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+shadow_size = 2
+shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.2, 0.15, 0.10, 1)
+
 [resource]
 default_font = ExtResource("3_rubik")
 default_font_size = 19
@@ -454,3 +482,16 @@ Rolled/styles/normal = SubResource("Rolled")
 Rolled/colors/font_color = Color(1, 0.96, 0.86, 1)
 ActivePlayer/base_type = &"Label"
 ActivePlayer/colors/font_color = Color(0.7059, 0.149, 0.0667, 1)
+
+TargetLayer/base_type = &"Panel"
+TargetLayer/styles/panel = SubResource("Empty")
+Target/base_type = &"Button"
+Target/styles/normal = SubResource("Marker")
+Target/styles/hover = SubResource("Chosen")
+Target/styles/pressed = SubResource("Chosen")
+Target/colors/font_color = Color(0.2, 0.15, 0.10, 1)
+Target/colors/font_focus_color = Color(0.2, 0.15, 0.10, 1)
+ChosenTarget/base_type = &"Button"
+ChosenTarget/styles/normal = SubResource("Chosen")
+ChosenTarget/styles/hover = SubResource("Chosen")
+ChosenTarget/styles/pressed = SubResource("Chosen")

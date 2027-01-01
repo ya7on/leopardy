@@ -6,7 +6,7 @@ extends VBoxContainer
 signal item_selected(item_id: String)
 
 @export var item_card_scene: PackedScene
-@export var items: VBoxContainer
+@export var items: HBoxContainer
 @export var message_label: Label
 @export var balance: Label
 
@@ -23,6 +23,7 @@ func _ready() -> void:
 		card.display(item)
 		card.action.pressed.connect(func() -> void: item_selected.emit(item.id))
 		items.add_child(card)
+		card.deal(0.0)
 		message_label.hide()
 	for player: Player in GameState.players.values():
 		_update_balance(null, player)
@@ -38,6 +39,6 @@ func _update_balance(_previous: Player, player: Player) -> void:
 		var format_key := "SHOP_BUY_ONE" if item.price == 1 else "SHOP_BUY"
 		card.action.text = tr(format_key) % item.price
 		card.action.disabled = player.coins < item.price
-		card.description.text = tr("HELP_" + item.kind.to_upper())
 		if card.action.disabled:
-			card.description.text += "\n" + tr("GAME_MORE_COINS") % (item.price - player.coins)
+			var missing := tr("GAME_MORE_COINS") % (item.price - player.coins)
+			card.action.text = tr("GAME_COINS") % item.price + "  ·  " + missing

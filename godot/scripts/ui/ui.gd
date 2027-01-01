@@ -19,15 +19,17 @@ func show_error(message: String) -> void:
 
 
 ## The UI puts the inventory window in the queue.
-func show_inventory() -> void:
+func show_inventory() -> InventoryPopup:
 	var popup: InventoryPopup = inventory_popup_scene.instantiate()
 	_enqueue(popup)
+	return popup
 
 
 ## The UI puts the shop window in the queue.
-func show_shop() -> void:
+func show_shop() -> ShopPopup:
 	var popup: ShopPopup = shop_popup_scene.instantiate()
 	_enqueue(popup)
+	return popup
 
 
 ## A turn change closes the inventory. The shop can stay open during another turn.

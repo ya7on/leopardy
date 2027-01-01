@@ -2,7 +2,12 @@ class_name InventoryPopup
 extends ModalPopup
 ## This window shows the inventory or the players in the game.
 
-@export var close_button: Button
+## The screen selects the board camera while the player selects a pawn.
+signal targeting(active: bool)
+
+@export var sidebar: ScrollContainer
+@export var hand: VBoxContainer
+@export var pins: Control
 @export var inventory_view: InventoryView
 @export var player_selection_view: PlayerSelectionView
 
@@ -16,17 +21,26 @@ func _ready() -> void:
 
 func _on_inventory_item_updated(_previous: InventoryItem, _current: InventoryItem) -> void:
 	inventory_view.refresh()
-	if player_selection_view.visible and _inventory_item_id not in GameState.inventory:
+	if sidebar.visible and visible and _inventory_item_id not in GameState.inventory:
 		_back()
 
 
 func _back() -> void:
-	if inventory_view.visible:
+	if hand.visible:
 		close()
 		return
 	player_selection_view.hide()
-	inventory_view.show()
-	close_button.text = "POPUP_CLOSE"
+	sidebar.hide()
+	hand.show()
+	player_selection_view.clear_markers()
+	theme_type_variation = &"Panel"
+	targeting.emit(false)
+
+
+func close() -> void:
+	if sidebar.visible:
+		_back()
+	super.close()
 
 
 func _on_item_selected(inventory_item_id: String) -> void:
@@ -38,10 +52,12 @@ func _on_item_selected(inventory_item_id: String) -> void:
 		"other_player", "any_player":
 			_target_mode = item.target_mode
 			player_selection_view.select_targets(item)
-			close_button.text = "INVENTORY_BACK"
 			_inventory_item_id = inventory_item_id
-			inventory_view.hide()
+			hand.hide()
+			sidebar.show()
 			player_selection_view.show()
+			theme_type_variation = &"TargetLayer"
+			targeting.emit(true)
 
 
 func _on_player_selected(player_id: String) -> void:
@@ -50,6 +66,7 @@ func _on_player_selected(player_id: String) -> void:
 		"inventoryItemId": _inventory_item_id,
 		"target": {"mode": _target_mode, "playerId": player_id},
 	}
+	_back()
 	hide()
 	UI.show_loading()
 	var result := await Supabase.functions.invoke("use-item", body)

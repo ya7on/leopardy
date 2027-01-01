@@ -1,7 +1,7 @@
 extends Node
 ## This autoload moves the view between perspective cameras in a viewport.
 
-const TRANSITION_DURATION := 0.5
+const TRANSITION_DURATION := 0.38
 
 
 ## The method moves the view to [param target]. Then it makes [param target] the current camera.

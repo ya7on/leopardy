@@ -3,11 +3,15 @@
 [ext_resource type="Script" path="res://scripts/game/pawn_follower.gd" id="1_follower"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn.tscn" id="2_pawn"]
 
-[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn", "camera")]
+[ext_resource type="FontFile" path="res://assets/exports/fonts/rubik_dirt/RubikDirt-Regular.ttf" id="numbers"]
+
+[node name="PawnFollower" type="PathFollow3D" node_paths=PackedStringArray("pawn", "camera", "portrait", "steps")]
 rotation_mode = 1
 loop = false
 script = ExtResource("1_follower")
 pawn = NodePath("Pawn")
+portrait = NodePath("Portrait")
+steps = NodePath("Steps")
 camera = NodePath("CameraAnchor/Camera3D")
 
 [node name="Pawn" parent="." instance=ExtResource("2_pawn")]
@@ -22,6 +26,22 @@ update_scale = false
 top_level = true
 
 [node name="Camera3D" type="Camera3D" parent="CameraAnchor"]
-position = Vector3(0, 6.8, 6.4)
-rotation_degrees = Vector3(-45, 0, 0)
+position = Vector3(0, 4.9, 5.25)
+rotation_degrees = Vector3(-40, 0, 0)
 fov = 43.0
+
+[node name="Portrait" type="Camera3D" parent="."]
+top_level = true
+fov = 40.0
+
+[node name="Steps" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 1.7, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.006
+font = ExtResource("numbers")
+font_size = 108
+modulate = Color(1, 0.96, 0.86, 1)
+outline_modulate = Color(0.2, 0.15, 0.10, 1)
+outline_size = 18

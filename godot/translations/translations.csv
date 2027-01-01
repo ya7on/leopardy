@@ -104,3 +104,6 @@ LOG_SKIP,Пропуск хода,Turn skipped
 GAME_REMAINING,До финиша · %d,To finish · %d
 TARGET_NO_COINS,У игрока нет монет. Магнит потратится впустую.,This player has no coins. You will lose the magnet.
 TARGET_REPEAT,Проклятие уже действует. Второй кубик не усилит эффект.,This player is already cursed. A second die has no extra effect.
+GAME_TURN_PROMPT,Твой ход!,Your turn!
+GAME_DIE_RANGE,Кубик 1–6,Die 1–6
+GAME_TARGET_HINT,Выбери фишку на поле или игрока в списке.,Pick a pawn on the board or a player in the list.

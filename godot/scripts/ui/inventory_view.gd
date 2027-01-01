@@ -6,7 +6,7 @@ extends VBoxContainer
 signal item_selected(inventory_item_id: String)
 
 @export var item_card_scene: PackedScene
-@export var items: VBoxContainer
+@export var items: HBoxContainer
 @export var message_label: Label
 
 var _cards: Dictionary[String, ItemCard] = {}
@@ -37,3 +37,6 @@ func refresh() -> void:
 			card.action.pressed.connect(func() -> void: item_selected.emit(copy.id))
 			items.add_child(card)
 		_cards[item.id].title.text = tr("ITEM_" + item.kind.to_upper()) + "  ×%d" % counts[item.id]
+	for index in _cards.size():
+		var card: ItemCard = _cards.values()[index]
+		card.deal((index - (_cards.size() - 1) / 2.0) * 8.0)

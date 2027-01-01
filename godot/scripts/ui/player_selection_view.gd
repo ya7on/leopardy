@@ -11,6 +11,8 @@ signal player_selected(player_id: String)
 @export var hint: Label
 @export var confirm: Button
 
+var _markers: Dictionary[String, Button] = {}
+var _pawns: Dictionary[String, PawnFollower] = {}
 var _cards: Dictionary[String, Button] = {}
 var _item: Item
 var _selected := ""
@@ -40,6 +42,44 @@ func select_targets(item: Item) -> void:
 	_refresh()
 
 
+## The markers and the list use the same selection.
+func mark_pawns(layer: Control, pawns: Dictionary[String, PawnFollower]) -> void:
+	_pawns = pawns
+	for id: String in _cards:
+		var marker := Button.new()
+		marker.theme_type_variation = &"Target"
+		marker.text = str(_markers.size() + 1)
+		marker.custom_minimum_size = Vector2(40, 40)
+		marker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		marker.pressed.connect(_select.bind(id))
+		layer.add_child(marker)
+		_markers[id] = marker
+	_refresh()
+
+
+## The window removes the markers when the player returns to the cards.
+func clear_markers() -> void:
+	for marker: Button in _markers.values():
+		marker.queue_free()
+	_markers.clear()
+
+
+func _process(_delta: float) -> void:
+	if _markers.is_empty() or not is_visible_in_tree():
+		return
+	var camera := get_viewport().get_camera_3d()
+	var placed: Array[Rect2] = []
+	for id: String in _markers:
+		var marker := _markers[id]
+		var point := camera.unproject_position(_pawns[id].pawn.global_position)
+		var rect := Rect2(point - Vector2(20, 40), marker.size)
+		for other in placed:
+			if rect.intersects(other):
+				rect.position.x = other.end.x + 4
+		marker.position = rect.position
+		placed.append(rect)
+
+
 func _select(id: String) -> void:
 	_selected = id
 	_refresh()
@@ -48,14 +88,16 @@ func _select(id: String) -> void:
 func _refresh() -> void:
 	if not _item:
 		return
-	hint.text = (
-		tr("ITEM_" + _item.kind.to_upper()) + "   ·   " + tr("HELP_" + _item.kind.to_upper())
-	)
+	hint.text = (tr("ITEM_" + _item.kind.to_upper()) + "\n" + tr("GAME_TARGET_HINT"))
 	confirm.disabled = _selected.is_empty()
 	confirm.text = "INVENTORY_APPLY"
 	for id: String in _cards:
 		var player := GameState.players[id]
 		var label := GameState.player_name(id)
+		if id in _markers:
+			var marker := _markers[id]
+			label = marker.text + ".  " + label
+			marker.theme_type_variation = &"ChosenTarget" if _selected == id else &"Target"
 		if player.user_id == Supabase.auth.session.user.id:
 			label += " " + tr("PLAYER_SELF")
 		var card := _cards[id]
@@ -65,7 +107,7 @@ func _refresh() -> void:
 			label += "   ·   " + tr("GAME_COINS") % player.coins
 		elif GameState.next_roll_cursed(id):
 			effect = tr("TARGET_CURSED")
-		card.text = label + "   ·   " + effect
+		card.text = label + "\n" + effect
 		card.theme_type_variation = &"Button" if _selected == id else &"Ticket"
 		if id == _selected:
 			confirm.text = tr("INVENTORY_APPLY") + "   ·   " + GameState.player_name(id)

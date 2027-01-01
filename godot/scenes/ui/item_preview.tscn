@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/item_preview.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/die/die.glb" id="die"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/cursed_die/cursed_die.glb" id="curse"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/coin/coin.glb" id="coin"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/magnet/magnet.glb" id="magnet"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/parcel/parcel.glb" id="parcel"]
+
+[sub_resource type="Environment" id="studio"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.48
+
+[node name="ItemPreview" type="SubViewportContainer" node_paths=PackedStringArray("mount")]
+mouse_filter = 2
+stretch = true
+script = ExtResource("script")
+mount = NodePath("Studio/Mount")
+die = ExtResource("die")
+cursed_die = ExtResource("curse")
+magnet = ExtResource("magnet")
+coin = ExtResource("coin")
+parcel = ExtResource("parcel")
+
+[node name="Studio" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+size = Vector2i(128, 128)
+render_target_update_mode = 2
+
+[node name="Mount" type="Node3D" parent="Studio"]
+
+[node name="Camera" type="Camera3D" parent="Studio"]
+environment = SubResource("studio")
+projection = 1
+size = 1.95
+position = Vector3(0, 0, 4)
+
+[node name="Light" type="DirectionalLight3D" parent="Studio"]
+rotation_degrees = Vector3(-46, -38, 0)
+light_energy = 0.64

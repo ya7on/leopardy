@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/turn_menu.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_preview.tscn" id="item"]
+
+[node name="TurnMenu" type="PanelContainer" node_paths=PackedStringArray("die", "parcel", "coin", "inventory", "range_label")]
+visible = false
+anchor_left = 0.80
+anchor_right = 0.80
+anchor_top = 0.52
+anchor_bottom = 0.52
+offset_left = -206.0
+offset_right = 206.0
+grow_vertical = 2
+theme_type_variation = &"Shadow"
+script = ExtResource("script")
+die = NodePath("Stock/Paper/Choices/Roll/Model")
+parcel = NodePath("Stock/Paper/Choices/Inventory/Model")
+coin = NodePath("Stock/Paper/Choices/Shop/Model")
+inventory = NodePath("Stock/Paper/Choices/Inventory/Caption")
+range_label = NodePath("Stock/Paper/Choices/Roll/Range")
+
+[node name="Stock" type="PanelContainer" parent="."]
+theme_type_variation = &"Cardboard"
+
+[node name="Paper" type="PanelContainer" parent="Stock"]
+theme_type_variation = &"Slip"
+
+[node name="Choices" type="VBoxContainer" parent="Stock/Paper"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Stock/Paper/Choices"]
+theme_type_variation = &"Stamp"
+theme_override_font_sizes/font_size = 48
+text = "GAME_TURN_PROMPT"
+horizontal_alignment = 1
+
+[node name="Line" type="HSeparator" parent="Stock/Paper/Choices"]
+
+[node name="Roll" type="Button" parent="Stock/Paper/Choices"]
+custom_minimum_size = Vector2(0, 108)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Primary"
+
+[node name="Caption" type="Label" parent="Stock/Paper/Choices/Roll"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+anchor_right = 1
+offset_left = 104.0
+offset_top = -36.0
+offset_bottom = 8.0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 30
+text = "GAME_ROLL"
+
+[node name="Model" parent="Stock/Paper/Choices/Roll" instance=ExtResource("item")]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 5.0
+offset_right = 105.0
+offset_top = -50.0
+offset_bottom = 50.0
+
+[node name="Range" type="Label" parent="Stock/Paper/Choices/Roll"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+anchor_right = 1
+offset_left = 104.0
+offset_top = 8.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="Inventory" type="Button" parent="Stock/Paper/Choices"]
+custom_minimum_size = Vector2(0, 82)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Button"
+
+[node name="Caption" type="Label" parent="Stock/Paper/Choices/Inventory"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+anchor_right = 1
+offset_left = 88.0
+offset_top = -22.0
+offset_bottom = 22.0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 26
+text = "GAME_INVENTORY"
+
+[node name="Model" parent="Stock/Paper/Choices/Inventory" instance=ExtResource("item")]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 5.0
+offset_right = 79.0
+offset_top = -37.0
+offset_bottom = 37.0
+
+[node name="Shop" type="Button" parent="Stock/Paper/Choices"]
+custom_minimum_size = Vector2(0, 82)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Button"
+
+[node name="Caption" type="Label" parent="Stock/Paper/Choices/Shop"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+anchor_right = 1
+offset_left = 88.0
+offset_top = -22.0
+offset_bottom = 22.0
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 26
+text = "GAME_SHOP"
+
+[node name="Model" parent="Stock/Paper/Choices/Shop" instance=ExtResource("item")]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 5.0
+offset_right = 79.0
+offset_top = -37.0
+offset_bottom = 37.0
+
+[connection signal="pressed" from="Stock/Paper/Choices/Roll" to="." method="_roll"]
+[connection signal="pressed" from="Stock/Paper/Choices/Inventory" to="." method="_inventory"]
+[connection signal="pressed" from="Stock/Paper/Choices/Shop" to="." method="_shop"]

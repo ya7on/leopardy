@@ -5,9 +5,16 @@
 [ext_resource type="PackedScene" path="res://scenes/game/player_row.tscn" id="row"]
 [ext_resource type="Script" path="res://scripts/game/roll_preview.gd" id="preview"]
 
-[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("preview", "history", "notes", "player_count", "dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
+[ext_resource type="PackedScene" path="res://scenes/game/turn_menu.tscn" id="turn"]
+
+[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("turn_menu", "nav", "team", "status", "wallet", "preview", "history", "notes", "player_count", "dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
 visible = false
 script = ExtResource("hud")
+turn_menu = NodePath("TurnMenu")
+nav = NodePath("Nav")
+team = NodePath("Team")
+status = NodePath("Status")
+wallet = NodePath("Wallet")
 preview = NodePath("Status/Face/Info/Preview")
 history = NodePath("History")
 notes = NodePath("History/Face/Notes")
@@ -170,6 +177,8 @@ text = "GAME_HISTORY"
 
 [node name="Perforation" type="HSeparator" parent="History/Face/Notes"]
 
+[node name="TurnMenu" parent="." instance=ExtResource("turn")]
+
 [node name="Notice" type="Label" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
@@ -315,3 +324,7 @@ text = "GAME_MENU"
 [connection signal="timeout" from="ConfirmTimer" to="." method="_cancel_skip"]
 [connection signal="pressed" from="Result/Paper/Face/Summary/Replay" to="." method="_again"]
 [connection signal="pressed" from="Result/Paper/Face/Summary/Menu" to="." method="_exit"]
+
+[connection signal="rolled" from="TurnMenu" to="." method="_send" binds=["roll-dice", "GAME_ROLL_FAILED"]]
+[connection signal="inventory_opened" from="TurnMenu" to="." method="_open_inventory"]
+[connection signal="shop_opened" from="TurnMenu" to="." method="_open_shop"]

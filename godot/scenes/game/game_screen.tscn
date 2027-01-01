@@ -14,18 +14,28 @@
 [ext_resource type="PackedScene" path="res://assets/exports/models/die/die.glb" id="die"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/cursed_die/cursed_die.glb" id="curse"]
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "hud", "overview", "timeout")]
+[ext_resource type="Script" path="res://scripts/game/board_effects.gd" id="effects"]
+[ext_resource type="PackedScene" path="res://scenes/game/gift.tscn" id="gift"]
+
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("effects", "path", "hud", "overview", "target_camera", "timeout")]
 script = ExtResource("1_game")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
+effects = NodePath("Effects")
+hud = NodePath("GameHud")
+target_camera = NodePath("TargetCamera")
+overview = NodePath("Overview")
+timeout = NodePath("Timeout")
+
+[node name="Effects" type="Node3D" parent="." node_paths=PackedStringArray("hud")]
+script = ExtResource("effects")
+hud = NodePath("../GameHud")
+gift_scene = ExtResource("gift")
 coin_scene = ExtResource("9_coin")
 magnet_scene = ExtResource("10_magnet")
 die_scene = ExtResource("die")
 curse_scene = ExtResource("curse")
-hud = NodePath("GameHud")
-overview = NodePath("Overview")
-timeout = NodePath("Timeout")
 
 [node name="Island" parent="." instance=ExtResource("island")]
 
@@ -36,6 +46,12 @@ one_shot = true
 [node name="Overview" type="Camera3D" parent="."]
 script = ExtResource("framing")
 position = Vector3(0, 21.8, 12.6)
+rotation_degrees = Vector3(-60, 0, 0)
+fov = 48.0
+
+[node name="TargetCamera" type="Camera3D" parent="."]
+script = ExtResource("framing")
+position = Vector3(6.5, 24.8, 14.3)
 rotation_degrees = Vector3(-60, 0, 0)
 fov = 48.0
 
@@ -76,3 +92,4 @@ loop = false
 [connection signal="exited" from="GameHud" to="." method="_exit"]
 [connection signal="replayed" from="GameHud" to="." method="_replay"]
 [connection signal="view_changed" from="GameHud" to="." method="_toggle_map"]
+[connection signal="inventory_opened" from="GameHud" to="." method="_on_inventory_opened"]
