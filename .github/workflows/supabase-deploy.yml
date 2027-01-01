@@ -18,9 +18,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: supabase
-      url: https://supabase.com/dashboard/project/${{ vars.SUPABASE_PROJECT_ID }}
+    environment: supabase
     steps:
       - uses: actions/checkout@v7
         with:
