@@ -1,5 +1,6 @@
 import { type Attributes, diag, DiagConsoleLogger, DiagLogLevel, SeverityNumber } from 'npm:@opentelemetry/api@1.10.0'
 import { OTLPLogExporter } from 'npm:@opentelemetry/exporter-logs-otlp-http@0.303.0'
+import { defaultResource, resourceFromAttributes } from 'npm:@opentelemetry/resources@3.2.0'
 import { BatchLogRecordProcessor, LoggerProvider } from 'npm:@opentelemetry/sdk-logs@3.2.0'
 
 const provider = createProvider()
@@ -19,6 +20,7 @@ function createProvider() {
       headers: { Authorization: authorization },
     })
     return new LoggerProvider({
+      resource: defaultResource().merge(resourceFromAttributes({ 'service.name': 'leopardy-supabase' })),
       processors: [new BatchLogRecordProcessor({ exporter })],
     })
   } catch {
