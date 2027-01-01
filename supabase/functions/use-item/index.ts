@@ -13,7 +13,6 @@ import * as items from '../_shared/repo/items.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
-import { log } from '../_shared/telemetry.ts'
 
 const MAGNET_COINS = 5
 
@@ -36,7 +35,7 @@ export default {
       withMethod('POST'),
       withTelemetry(),
     ],
-    async (req, { userClaims }): Promise<Response> => {
+    async (req, { userClaims, log }): Promise<Response> => {
       if (!userClaims) throw new UnauthorizedError()
 
       const userId = userClaims.id

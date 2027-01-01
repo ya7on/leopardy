@@ -12,20 +12,21 @@ Deno.test('concurrent flushes wait for delivery and send each event once', async
     release.promise.then(() => deliver(records, done))
   }
 
-  const { log, flush } = createTelemetry(exporter)
-  const events = Array.from({ length: 100 }, (_, i) => `event_${i}`)
-  async function send(event: string) {
-    log(event)
+  const { createLogger, flush } = createTelemetry(exporter)
+  const requestIds = Array.from({ length: 100 }, () => crypto.randomUUID())
+  async function send(requestId: string) {
+    const log = createLogger(requestId)
+    log('item_used', { item: 'magnet' })
     await flush()
-    assert.ok(exporter.getFinishedLogRecords().some(record => record.body === event))
+    assert.ok(exporter.getFinishedLogRecords().some(record => record.attributes.request_id === requestId))
   }
 
-  const first = send(events[0])
+  const first = send(requestIds[0])
   await started.promise
-  const rest = events.slice(1).map(send)
+  const rest = requestIds.slice(1).map(send)
   release.resolve()
   await Promise.all([first, ...rest])
 
-  const received = exporter.getFinishedLogRecords().map(record => record.body)
-  assert.deepEqual(received.toSorted(), events.toSorted())
+  const received = exporter.getFinishedLogRecords().map(record => record.attributes.request_id)
+  assert.deepEqual(received.toSorted(), requestIds.toSorted())
 })

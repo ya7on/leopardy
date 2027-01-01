@@ -1,6 +1,9 @@
-import { type Attributes, diag, DiagConsoleLogger, DiagLogLevel } from 'npm:@opentelemetry/api@1.10.0'
+import { diag, DiagConsoleLogger, DiagLogLevel } from 'npm:@opentelemetry/api@1.10.0'
 import { OTLPLogExporter } from 'npm:@opentelemetry/exporter-logs-otlp-http@0.303.0'
 import { BatchLogRecordProcessor, LoggerProvider, type LogRecordExporter } from 'npm:@opentelemetry/sdk-logs@3.2.0'
+import type { ItemKind } from './repo/items.ts'
+
+type LogEvent = ['item_used', { item: ItemKind }]
 
 function createExporter() {
   const endpoint = Deno.env.get('OTEL_EXPORTER_OTLP_ENDPOINT')
@@ -25,8 +28,10 @@ export function createTelemetry(exporter?: LogRecordExporter) {
   const logger = provider?.getLogger('leopardy')
   let flushing = Promise.resolve()
 
-  function log(event: string, attributes?: Attributes) {
-    logger?.emit({ body: event, attributes })
+  function createLogger(requestId: string) {
+    return (...[event, attributes]: LogEvent) => {
+      logger?.emit({ body: event, attributes: { ...attributes, request_id: requestId } })
+    }
   }
 
   function flush(): Promise<void> {
@@ -38,7 +43,7 @@ export function createTelemetry(exporter?: LogRecordExporter) {
     return flushing
   }
 
-  return { log, flush }
+  return { createLogger, flush }
 }
 
-export const { log, flush } = createTelemetry(createExporter())
+export const { createLogger, flush } = createTelemetry(createExporter())

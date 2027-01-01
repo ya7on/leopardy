@@ -1,13 +1,13 @@
 import { defineMiddleware } from 'npm:@supabase/middleware@1.0.0'
-import { flush } from '../telemetry.ts'
+import { createLogger, flush } from '../telemetry.ts'
 
 declare const EdgeRuntime: { waitUntil(task: Promise<void>): void }
 
 export const withTelemetry = defineMiddleware({
-  key: 'telemetry',
+  key: 'log',
   run: () => async function* () {
     try {
-      return yield { telemetry: true }
+      return yield { log: createLogger(crypto.randomUUID()) }
     } finally {
       EdgeRuntime.waitUntil(flush())
     }
