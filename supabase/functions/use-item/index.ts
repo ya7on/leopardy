@@ -81,7 +81,7 @@ export default {
             break
           }
         }
-        log('item_used', { item: item.kind })
+        log.info('item_used', { item: item.kind })
         return { inventoryItemId: entry.id }
       })
 
