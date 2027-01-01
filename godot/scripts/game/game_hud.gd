@@ -13,7 +13,12 @@ signal replayed
 
 @export_category("Status")
 @export var roster_scroll: ScrollContainer
-@export var roster: Label
+@export var roster: VBoxContainer
+@export var player_row: PackedScene
+@export var player_count: Label
+@export var history: PanelContainer
+@export var notes: VBoxContainer
+@export var preview: RollPreview
 @export var balance: Label
 @export var title: Label
 @export var detail: Label
@@ -38,6 +43,8 @@ signal replayed
 @export var scores_scroll: ScrollContainer
 @export var scores: Label
 
+var _rows: Dictionary[String, PlayerRow] = {}
+var _entries: Array[Label] = []
 var _player_id: String
 var _busy := false
 var _fade: Tween
@@ -76,21 +83,11 @@ func _refresh() -> void:
 	var active: bool = state.type == "player_turn"
 	var mine: bool = state.get("playerId") == _player_id
 	var player := GameState.players[_player_id]
-	balance.text = (
-		tr("GAME_STATS") % [player.position, GameState.board.tiles.size() + 1, player.coins]
-	)
-	var names := PackedStringArray([tr("GAME_PLAYERS") % GameState.players.size()])
-	for id: String in GameState.players:
-		var name_text := GameState.player_name(id)
-		if id == _player_id:
-			name_text += " " + tr("PLAYER_SELF")
-		if state.get("playerId") == id:
-			name_text = "> " + name_text
-		if active and GameState.has_effect(id, "cursed_dice"):
-			name_text += "  ·  1–3"
-		names.append(name_text + "   ·   " + tr("GAME_COINS") % GameState.players[id].coins)
-	roster.text = "\n".join(names)
-	roster_scroll.custom_minimum_size.y = mini(names.size() * 30, 320)
+	balance.text = tr("GAME_REMAINING") % (GameState.board.tiles.size() + 1 - player.position)
+	player_count.text = tr("GAME_PLAYERS") % GameState.players.size()
+	for id: String in _rows:
+		_rows[id].display(GameState.players[id], id == _player_id)
+	roster_scroll.custom_minimum_size.y = mini(_rows.size() * 52 - 6, 315)
 	dock.visible = active or state.type == "lobby"
 	lobby.visible = state.type == "lobby"
 	start.visible = creator
@@ -103,6 +100,9 @@ func _refresh() -> void:
 	inventory.disabled = _busy or not mine
 	shop.disabled = _busy
 	inventory.text = tr("GAME_INVENTORY") + "  ·  " + str(GameState.inventory.size())
+	if active and _busy and preview.visible:
+		return
+	preview.visible = active
 	if lobby.visible:
 		title.text = tr("GAME_JOIN_CODE") % game.join_code
 		detail.text = "GAME_READY" if creator else "GAME_WAITING"
@@ -113,11 +113,34 @@ func _refresh() -> void:
 			else tr("GAME_TURN") % GameState.player_name(state.playerId)
 		)
 		title.text = tr("GAME_ROUND") % int(state.round) + "   ·   " + turn
-		var cursed := GameState.has_effect(state.playerId, "cursed_dice")
+		var cursed := GameState.next_roll_cursed(state.playerId)
 		detail.text = "GAME_CURSED" if cursed else "GAME_LEGEND"
+		preview.display(GameState.players[state.playerId], cursed)
 	else:
 		title.text = "STATUS_FINISHED"
 		detail.text = GameState.player_name(state.winnerId)
+
+
+## The color comes from the pawn on the board.
+func add_player(id: String, color: Color) -> void:
+	var row: PlayerRow = player_row.instantiate()
+	row.marker.add_theme_color_override("font_color", color)
+	roster.add_child(row)
+	_rows[id] = row
+
+
+## The list keeps the three most recent events in this view.
+func record(id: String, message: String) -> void:
+	var entry := Label.new()
+	entry.text = GameState.player_name(id) + "  ·  " + message
+	entry.theme_type_variation = &"Note"
+	entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notes.add_child(entry)
+	_entries.append(entry)
+	if _entries.size() > 3:
+		var oldest: Label = _entries.pop_front()
+		oldest.queue_free()
+	history.show()
 
 
 ## The method shows the result after the last movement.
@@ -179,10 +202,12 @@ func _cancel_skip() -> void:
 
 
 func _open_inventory() -> void:
+	_cancel_skip()
 	UI.show_inventory()
 
 
 func _open_shop() -> void:
+	_cancel_skip()
 	UI.show_shop()
 
 

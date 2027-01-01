@@ -11,6 +11,7 @@ extends Node3D
 @export var curse: Label3D
 
 var player_id: String
+var pawn_color: Color
 
 var _shape: PawnShape
 var _player_name: String
@@ -23,7 +24,8 @@ func _ready() -> void:
 	var shape_index := (id_hash >> 16) % shapes.size()
 
 	_shape = shapes[shape_index].instantiate()
-	_shape.set_color(colors[color_index])
+	pawn_color = colors[color_index]
+	_shape.set_color(pawn_color)
 	add_child(_shape)
 	idle()
 

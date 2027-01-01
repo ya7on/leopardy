@@ -48,6 +48,7 @@ const ITEM_RECEIVE_DURATION := 0.5
 
 var _map := true
 var _request_pending := false
+var _moved := false
 var _buffering := true
 var _pending_events: Array[Callable] = []
 var _my_player_id: String
@@ -224,7 +225,7 @@ func _send_game_request(action: String, body: Dictionary, error: String) -> void
 	if result.error != null:
 		UI.show_error(error)
 	elif rolling:
-		var cursed := GameState.has_effect(_my_player_id, "cursed_dice")
+		var cursed := GameState.next_roll_cursed(_my_player_id)
 		await _roll(int(result.data.value), cursed)
 	_flush_events()
 	if result.error == null and GameState.game == before:
@@ -263,6 +264,7 @@ func _roll(value: int, cursed: bool) -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	tween.parallel().tween_property(pivot, "scale", Vector3.ONE * 0.55, 0.3).from(Vector3.ZERO)
+	tween.tween_callback(hud.preview.mark.bind(value))
 	tween.tween_callback(hud.flash.bind(tr("GAME_ROLLED") % value))
 	tween.tween_interval(0.36)
 	tween.tween_property(pivot, "scale", Vector3.ZERO, 0.13)
@@ -314,6 +316,8 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.update_game(Game.new(payload.game))
 		"effect.applied":
 			GameState.upsert_effect(PlayerEffect.new(payload.effect))
+			if hud.visible:
+				hud.record(payload.effect.playerId, tr("GAME_CURSED"))
 		"effect.removed":
 			GameState.remove_effect(payload.playerId, payload.kind)
 		"inventory.added":
@@ -328,6 +332,7 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 
 			var scene := _get_item_scene(item.kind)
 			if scene != null:
+				hud.record(entry.playerId, tr("LOG_RECEIVED") % tr("ITEM_" + item.kind.to_upper()))
 				_queue_animation(_receive_item.bind(follower.pawn, scene))
 		"inventory.removed":
 			if payload.playerId == _my_player_id:
@@ -340,6 +345,7 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 
 			var scene := _get_item_scene(item.kind)
 			if scene != null:
+				hud.record(payload.playerId, tr("LOG_USED") % tr("ITEM_" + item.kind.to_upper()))
 				_queue_animation(_show_item.bind(follower.pawn, scene))
 
 
@@ -383,15 +389,16 @@ func _toggle_map() -> void:
 
 func _update_effects() -> void:
 	for id: String in _pawn_followers:
-		var cursed := GameState.has_effect(id, "cursed_dice")
-		_pawn_followers[id].pawn.curse.visible = (
-			cursed and GameState.game.state.type == "player_turn"
-		)
+		_pawn_followers[id].pawn.curse.visible = GameState.next_roll_cursed(id)
 
 
 func _on_game_updated(previous: Game, current: Game) -> void:
+	if previous.state.type == "player_turn" and not _moved:
+		hud.record(previous.state.playerId, tr("LOG_SKIP"))
+	_moved = false
 	UI.close_game_popup(current.state.type == "player_turn")
 	hud.set_turn()
+	_update_effects()
 	if previous.state.type == "lobby" or current.state.type == "finished":
 		_map = false
 		hud.camera_button.text = "GAME_MAP"
@@ -432,10 +439,21 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 
 	var follower := _pawn_followers[current.id]
 	if previous.position != current.position:
+		_moved = true
+		var movement := tr("GAME_MOVED") % (current.position - previous.position)
+		hud.record(
+			current.id,
+			movement + "  ·  " + _landing(current.position, previous.coins - current.coins)
+		)
 		_queue_animation(
 			_move_pawn.bind(follower, current.position, previous.coins - current.coins)
 		)
 	if previous.coins != current.coins:
+		if previous.position == current.position:
+			var sign_text := "+" if current.coins > previous.coins else "−"
+			hud.record(
+				current.id, sign_text + tr("GAME_COINS") % absi(current.coins - previous.coins)
+			)
 		_queue_animation(_animate_coin.bind(follower, previous.coins, current.coins))
 
 
@@ -465,6 +483,7 @@ func _create_pawn(player: Player) -> void:
 	follower.pawn.set_player_name(GameState.player_name(player.id))
 	_place_on_path(follower, player.position)
 	_pawn_followers[player.id] = follower
+	hud.add_player(player.id, follower.pawn.pawn_color)
 	follower.pawn.set_coins(player.coins)
 	_arrange_pawns(player.position)
 
@@ -529,15 +548,20 @@ func _move_pawn(follower: PawnFollower, target: int, loss: int) -> void:
 	follower.board_position = target
 	_arrange_pawns(start)
 	_arrange_pawns(target)
-	if target <= GameState.board.tiles.size():
-		var kind := GameState.board.tiles[target - 1].kind
-		match kind:
-			"gift":
-				hud.flash(tr("GAME_GIFT"))
-			"penalty":
-				hud.flash(tr("GAME_LOSS") % loss if loss > 0 else tr("GAME_NO_COINS"))
-			"bonus":
-				hud.flash(tr("GAME_GAIN"))
+	if target < finish:
+		hud.flash(_landing(target, loss))
+
+
+func _landing(target: int, loss: int) -> String:
+	if target > GameState.board.tiles.size():
+		return tr("STATUS_FINISHED")
+	match GameState.board.tiles[target - 1].kind:
+		"gift":
+			return tr("GAME_GIFT")
+		"penalty":
+			return tr("GAME_LOSS") % loss if loss > 0 else tr("GAME_NO_COINS")
+		_:
+			return tr("GAME_GAIN")
 
 
 func _animate_coin(follower: PawnFollower, previous_coins: int, coins: int) -> void:

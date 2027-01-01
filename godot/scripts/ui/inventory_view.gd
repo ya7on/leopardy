@@ -1,34 +1,39 @@
 class_name InventoryView
 extends VBoxContainer
-## This view shows one button for each copy in the inventory of the player.
+## This view has one card for each type of item in the inventory.
 
 ## The signal gives the ID of the selected copy.
 signal item_selected(inventory_item_id: String)
 
 @export var item_card_scene: PackedScene
-
 @export var items: VBoxContainer
 @export var message_label: Label
 
-var _cards: Array[Button] = []
+var _cards: Dictionary[String, ItemCard] = {}
 
 
 func _ready() -> void:
 	refresh()
 
 
-## The view shows one button for each copy in the current inventory.
+## The action uses the first available copy of the item.
 func refresh() -> void:
-	for card in _cards:
+	for card: ItemCard in _cards.values():
 		card.queue_free()
 	_cards.clear()
-
 	message_label.visible = GameState.inventory.is_empty()
+	var counts: Dictionary[String, int] = {}
 	for copy: InventoryItem in GameState.inventory.values():
 		var item := GameState.items[copy.item_id]
-		var card: Button = item_card_scene.instantiate()
-		card.text = tr("ITEM_" + item.kind.to_upper())
-		card.text += "\n" + tr("HELP_" + item.kind.to_upper())
-		card.pressed.connect(func() -> void: item_selected.emit(copy.id))
-		items.add_child(card)
-		_cards.append(card)
+		counts[item.id] = counts.get(item.id, 0) + 1
+		if item.id not in _cards:
+			var card: ItemCard = item_card_scene.instantiate()
+			_cards[item.id] = card
+			card.display(item)
+			card.action.text = "INVENTORY_CHOOSE"
+			if item.target_mode == "other_player" and GameState.players.size() == 1:
+				card.action.disabled = true
+				card.action.text = "PLAYER_PICKER_EMPTY"
+			card.action.pressed.connect(func() -> void: item_selected.emit(copy.id))
+			items.add_child(card)
+		_cards[item.id].title.text = tr("ITEM_" + item.kind.to_upper()) + "  ×%d" % counts[item.id]

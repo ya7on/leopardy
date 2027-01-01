@@ -16,12 +16,12 @@ ambient_light_energy = 0.38
 albedo_color = Color(0.78,0.79,0.82,1)
 albedo_texture = ExtResource("5_wood")
 metallic_specular = 0.0
-uv1_scale = Vector3(9, 10, 1)
+uv1_scale = Vector3(27, 30, 1)
 texture_filter = 2
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_table"]
 material = SubResource("Material_table")
-size = Vector2(96, 96)
+size = Vector2(288, 288)
 
 [sub_resource type="StandardMaterial3D" id="Material_cardboard"]
 albedo_color = Color(0.93,0.93,0.94,1)

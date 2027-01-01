@@ -6,11 +6,11 @@ extends VBoxContainer
 signal item_selected(item_id: String)
 
 @export var item_card_scene: PackedScene
-
 @export var items: VBoxContainer
 @export var message_label: Label
+@export var balance: Label
 
-var _cards: Dictionary[String,Button] = {}
+var _cards: Dictionary[String, ItemCard] = {}
 
 
 func _ready() -> void:
@@ -18,10 +18,10 @@ func _ready() -> void:
 	for item: Item in GameState.items.values():
 		if item.price == null:
 			continue
-
-		var card: Button = item_card_scene.instantiate()
+		var card: ItemCard = item_card_scene.instantiate()
 		_cards[item.id] = card
-		card.pressed.connect(func() -> void: item_selected.emit(item.id))
+		card.display(item)
+		card.action.pressed.connect(func() -> void: item_selected.emit(item.id))
 		items.add_child(card)
 		message_label.hide()
 	for player: Player in GameState.players.values():
@@ -31,13 +31,13 @@ func _ready() -> void:
 func _update_balance(_previous: Player, player: Player) -> void:
 	if player.user_id != Supabase.auth.session.user.id:
 		return
+	balance.text = tr("GAME_PAWN_COINS") % player.coins
 	for id: String in _cards:
 		var item := GameState.items[id]
 		var card := _cards[id]
-		var item_name := tr("ITEM_" + item.kind.to_upper())
-		var format_key := "SHOP_ITEM_ONE" if item.price == 1 else "SHOP_ITEM"
-		card.text = tr(format_key) % [item_name, item.price]
-		card.text += "\n" + tr("HELP_" + item.kind.to_upper())
-		card.disabled = player.coins < item.price
-		if card.disabled:
-			card.text += "\n" + tr("GAME_MORE_COINS") % (item.price - player.coins)
+		var format_key := "SHOP_BUY_ONE" if item.price == 1 else "SHOP_BUY"
+		card.action.text = tr(format_key) % item.price
+		card.action.disabled = player.coins < item.price
+		card.description.text = tr("HELP_" + item.kind.to_upper())
+		if card.action.disabled:
+			card.description.text += "\n" + tr("GAME_MORE_COINS") % (item.price - player.coins)

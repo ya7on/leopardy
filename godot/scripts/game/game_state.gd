@@ -88,9 +88,16 @@ func remove_inventory_item(inventory_item_id: String) -> void:
 		inventory_item_updated.emit(previous, null)
 
 
-## The result is true if the server has an effect of this type for the player.
-func has_effect(player_id: String, kind: String) -> bool:
-	return effects.has(player_id + "/" + kind)
+## This method checks the effect for the next turn of the specified player.
+func next_roll_cursed(player_id: String) -> bool:
+	var effect: PlayerEffect = effects.get(player_id + "/cursed_dice")
+	if not effect or game.state.type != "player_turn":
+		return false
+	var order := players.keys()
+	var next_round := int(game.state.round)
+	if order.find(player_id) < order.find(game.state.playerId):
+		next_round += 1
+	return effect.expires_round > next_round
 
 
 ## The server keeps one effect of each type for a player.

@@ -12,8 +12,13 @@ extends Node3D
 var kind: String
 
 
+## The board and the roll preview use the same symbols.
+static func symbol_for(tile_kind: String) -> String:
+	return {"bonus": "+5", "penalty": "−5", "gift": "?"}[tile_kind]
+
+
 func _ready() -> void:
-	symbol.text = {"bonus": "+5", "penalty": "−5", "gift": "?"}[kind]
+	symbol.text = symbol_for(kind)
 	match kind:
 		"bonus":
 			face_material.albedo_color = bonus_color

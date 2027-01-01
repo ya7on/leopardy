@@ -4,18 +4,19 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_view.tscn" id="2_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/player_selection_view.tscn" id="3_players"]
 
-[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("inventory_view", "player_selection_view")]
+[node name="InventoryPopup" type="Panel" node_paths=PackedStringArray("inventory_view", "player_selection_view", "close_button")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
+close_button = NodePath("Scroll/Shadow/Mask/Frame/Content/Close")
 inventory_view = NodePath("Scroll/Shadow/Mask/Frame/Content/InventoryView")
 player_selection_view = NodePath("Scroll/Shadow/Mask/Frame/Content/PlayerSelectionView")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
-custom_maximum_size = Vector2(452, -1)
+custom_maximum_size = Vector2(536, -1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,9 +53,8 @@ layout_mode = 2
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_type_variation = &"Primary"
 text = "POPUP_CLOSE"
 
 [connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/InventoryView" to="." method="_on_item_selected"]
 [connection signal="player_selected" from="Scroll/Shadow/Mask/Frame/Content/PlayerSelectionView" to="." method="_on_player_selected"]
-[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="close"]
+[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="_back"]

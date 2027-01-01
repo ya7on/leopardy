@@ -1,11 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/shop_view.gd" id="1_view"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_card.tscn" id="2_card"]
 
-[node name="ShopView" type="VBoxContainer" node_paths=PackedStringArray("items", "message_label")]
+[node name="ShopView" type="VBoxContainer" node_paths=PackedStringArray("items", "message_label", "balance")]
 script = ExtResource("1_view")
 item_card_scene = ExtResource("2_card")
+balance = NodePath("Balance")
 items = NodePath("Items")
 message_label = NodePath("Items/Message")
 
@@ -24,6 +25,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 3.0
 offset_bottom = 5.0
+
+[node name="Balance" type="Label" parent="."]
+horizontal_alignment = 1
 
 [node name="Items" type="VBoxContainer" parent="."]
 custom_minimum_size = Vector2(0, 124)

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/game/board_camera.gd" id="framing"]
 [ext_resource type="Script" path="res://scripts/games/island.gd" id="island"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/wood/wood.png" id="5_wood"]
 [ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
@@ -21,12 +22,12 @@ ambient_light_energy = 0.38
 albedo_color = Color(0.78,0.79,0.82,1)
 albedo_texture = ExtResource("5_wood")
 metallic_specular = 0.0
-uv1_scale = Vector3(9, 6, 1)
+uv1_scale = Vector3(27, 18, 1)
 texture_filter = 2
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_table"]
 material = SubResource("Material_table")
-size = Vector2(144, 144)
+size = Vector2(432, 432)
 
 [sub_resource type="StandardMaterial3D" id="Material_cardboard"]
 albedo_color = Color(0.93,0.93,0.94,1)
@@ -46,6 +47,7 @@ mascot = NodePath("Leopard")
 die = NodePath("Die")
 
 [node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("framing")
 position = Vector3(0, 6.2, 11)
 rotation_degrees = Vector3(-24, 0, 0)
 fov = 36.0

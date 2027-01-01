@@ -2,30 +2,38 @@
 
 [ext_resource type="Script" path="res://scripts/game/game_hud.gd" id="hud"]
 
-[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
+[ext_resource type="PackedScene" path="res://scenes/game/player_row.tscn" id="row"]
+[ext_resource type="Script" path="res://scripts/game/roll_preview.gd" id="preview"]
+
+[node name="GameHud" type="CanvasLayer" node_paths=PackedStringArray("preview", "history", "notes", "player_count", "dock", "roster_scroll", "scores_scroll", "camera_button", "title", "detail", "balance", "roster", "notice", "lobby", "start", "actions", "shop", "roll", "inventory", "skip", "confirm_timer", "result", "outcome", "winner", "scores")]
 visible = false
 script = ExtResource("hud")
+preview = NodePath("Status/Face/Info/Preview")
+history = NodePath("History")
+notes = NodePath("History/Face/Notes")
+player_count = NodePath("Team/Face/Sheet/Heading")
+player_row = ExtResource("row")
 camera_button = NodePath("Nav/Camera")
-title = NodePath("Status/Info/Title")
-detail = NodePath("Status/Info/Detail")
-balance = NodePath("Wallet/Balance")
-roster_scroll = NodePath("Team/List")
-scores_scroll = NodePath("Result/Paper/Summary/Table")
-roster = NodePath("Team/List/Roster")
+title = NodePath("Status/Face/Info/Title")
+detail = NodePath("Status/Face/Info/Detail")
+balance = NodePath("Wallet/Face/Balance")
+roster_scroll = NodePath("Team/Face/Sheet/List")
+scores_scroll = NodePath("Result/Paper/Face/Summary/Table")
+roster = NodePath("Team/Face/Sheet/List/Roster")
 notice = NodePath("Notice")
 dock = NodePath("Dock")
-lobby = NodePath("Dock/Lobby")
-start = NodePath("Dock/Lobby/Start")
-actions = NodePath("Dock/Actions")
-shop = NodePath("Dock/Actions/Shop")
-roll = NodePath("Dock/Actions/Roll")
-inventory = NodePath("Dock/Actions/Inventory")
+lobby = NodePath("Dock/Face/Lobby")
+start = NodePath("Dock/Face/Lobby/Start")
+actions = NodePath("Dock/Face/Actions")
+shop = NodePath("Dock/Face/Actions/Shop")
+roll = NodePath("Dock/Face/Actions/Roll")
+inventory = NodePath("Dock/Face/Actions/Inventory")
 skip = NodePath("Skip")
 confirm_timer = NodePath("ConfirmTimer")
 result = NodePath("Result")
-outcome = NodePath("Result/Paper/Summary/Outcome")
-winner = NodePath("Result/Paper/Summary/Winner")
-scores = NodePath("Result/Paper/Summary/Table/Scores")
+outcome = NodePath("Result/Paper/Face/Summary/Outcome")
+winner = NodePath("Result/Paper/Face/Summary/Winner")
+scores = NodePath("Result/Paper/Face/Summary/Table/Scores")
 
 [node name="Nav" type="HBoxContainer" parent="."]
 anchor_left = 0
@@ -48,7 +56,7 @@ mouse_default_cursor_shape = 2
 text = "GAME_MAP"
 
 [node name="Status" type="PanelContainer" parent="."]
-theme_type_variation = &"Ink"
+theme_type_variation = &"Binding"
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0
@@ -60,24 +68,32 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 1
 
-[node name="Info" type="VBoxContainer" parent="Status"]
+[node name="Face" type="PanelContainer" parent="Status"]
+theme_type_variation = &"Slip"
+
+[node name="Info" type="VBoxContainer" parent="Status/Face"]
 theme_override_constants/separation = 3
 
-[node name="Title" type="Label" parent="Status/Info"]
-theme_override_colors/font_color = Color(1, 0.98, 0.91, 1)
+[node name="Title" type="Label" parent="Status/Face/Info"]
+theme_type_variation = &"Stamp"
 theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
-custom_maximum_size = Vector2(610, -1)
+custom_maximum_size = Vector2(575, -1)
 custom_minimum_size = Vector2(260, 32)
 text_overrun_behavior = 3
 
-[node name="Detail" type="Label" parent="Status/Info"]
-theme_override_colors/font_color = Color(0.95,0.85,0.61, 1)
+[node name="Detail" type="Label" parent="Status/Face/Info"]
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
+[node name="Preview" type="HBoxContainer" parent="Status/Face/Info"]
+visible = false
+alignment = 1
+theme_override_constants/separation = 5
+script = ExtResource("preview")
+
 [node name="Wallet" type="PanelContainer" parent="."]
-theme_type_variation = &"Ink"
+theme_type_variation = &"Binding"
 anchor_left = 1
 anchor_right = 1
 anchor_top = 0
@@ -89,13 +105,15 @@ offset_bottom = 22.0
 grow_horizontal = 0
 grow_vertical = 1
 
-[node name="Balance" type="Label" parent="Wallet"]
-theme_override_colors/font_color = Color(1,0.8,0.26, 1)
-theme_override_font_sizes/font_size = 22
+[node name="Face" type="PanelContainer" parent="Wallet"]
+theme_type_variation = &"Slip"
+
+[node name="Balance" type="Label" parent="Wallet/Face"]
+theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="Team" type="PanelContainer" parent="."]
-theme_type_variation = &"Ink"
+theme_type_variation = &"Binding"
 anchor_left = 0
 anchor_right = 0
 anchor_top = 0
@@ -107,20 +125,50 @@ offset_bottom = 108.0
 grow_horizontal = 1
 grow_vertical = 1
 
-[node name="List" type="ScrollContainer" parent="Team"]
+[node name="Face" type="PanelContainer" parent="Team"]
+theme_type_variation = &"Slip"
+
+[node name="Sheet" type="VBoxContainer" parent="Team/Face"]
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Team/Face/Sheet"]
+theme_type_variation = &"Stamp"
+theme_override_font_sizes/font_size = 20
+
+[node name="Perforation" type="HSeparator" parent="Team/Face/Sheet"]
+
+[node name="List" type="ScrollContainer" parent="Team/Face/Sheet"]
 custom_minimum_size = Vector2(223, 0)
 custom_maximum_size = Vector2(258, 342)
 vertical_scroll_mode = 1
 horizontal_scroll_mode = 0
 
-[node name="Roster" type="Label" parent="Team/List"]
-theme_override_colors/font_color = Color(1, 0.98, 0.91, 1)
-theme_override_font_sizes/font_size = 16
-horizontal_alignment = 0
-theme_override_constants/line_spacing = 9
+[node name="Roster" type="VBoxContainer" parent="Team/Face/Sheet/List"]
+theme_override_constants/separation = 8
 size_flags_horizontal = 3
-custom_maximum_size = Vector2(250, -1)
-autowrap_mode = 3
+
+[node name="History" type="PanelContainer" parent="."]
+visible = false
+theme_type_variation = &"Binding"
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -262.0
+offset_right = -22.0
+offset_top = 176.0
+grow_horizontal = 0
+
+[node name="Face" type="PanelContainer" parent="History"]
+theme_type_variation = &"Slip"
+
+[node name="Notes" type="VBoxContainer" parent="History/Face"]
+theme_override_constants/separation = 7
+
+[node name="Heading" type="Label" parent="History/Face/Notes"]
+theme_type_variation = &"Stamp"
+theme_override_font_sizes/font_size = 20
+text = "GAME_HISTORY"
+
+[node name="Perforation" type="HSeparator" parent="History/Face/Notes"]
 
 [node name="Notice" type="Label" parent="."]
 anchor_left = 0.5
@@ -141,7 +189,7 @@ theme_override_constants/outline_size = 10
 visible = false
 
 [node name="Dock" type="PanelContainer" parent="."]
-theme_type_variation = &"Ink"
+theme_type_variation = &"Binding"
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 1
@@ -153,29 +201,32 @@ offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="Lobby" type="HBoxContainer" parent="Dock"]
+[node name="Face" type="PanelContainer" parent="Dock"]
+theme_type_variation = &"Cardboard"
 
-[node name="Copy" type="Button" parent="Dock/Lobby"]
+[node name="Lobby" type="HBoxContainer" parent="Dock/Face"]
+
+[node name="Copy" type="Button" parent="Dock/Face/Lobby"]
 mouse_default_cursor_shape = 2
 text = "GAME_COPY"
 
-[node name="Start" type="Button" parent="Dock/Lobby"]
+[node name="Start" type="Button" parent="Dock/Face/Lobby"]
 mouse_default_cursor_shape = 2
 text = "GAME_START"
 theme_type_variation = &"Primary"
 
-[node name="Actions" type="HBoxContainer" parent="Dock"]
+[node name="Actions" type="HBoxContainer" parent="Dock/Face"]
 
-[node name="Shop" type="Button" parent="Dock/Actions"]
+[node name="Shop" type="Button" parent="Dock/Face/Actions"]
 mouse_default_cursor_shape = 2
 text = "GAME_SHOP"
 
-[node name="Roll" type="Button" parent="Dock/Actions"]
+[node name="Roll" type="Button" parent="Dock/Face/Actions"]
 mouse_default_cursor_shape = 2
 text = "GAME_ROLL"
 theme_type_variation = &"Primary"
 
-[node name="Inventory" type="Button" parent="Dock/Actions"]
+[node name="Inventory" type="Button" parent="Dock/Face/Actions"]
 mouse_default_cursor_shape = 2
 text = "GAME_INVENTORY"
 
@@ -204,7 +255,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Paper" type="PanelContainer" parent="Result"]
-theme_type_variation = &"CreamPaper"
+theme_type_variation = &"Shadow"
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.5
@@ -216,48 +267,51 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Summary" type="VBoxContainer" parent="Result/Paper"]
+[node name="Face" type="PanelContainer" parent="Result/Paper"]
+theme_type_variation = &"CreamPaper"
 
-[node name="Outcome" type="Label" parent="Result/Paper/Summary"]
+[node name="Summary" type="VBoxContainer" parent="Result/Paper/Face"]
+
+[node name="Outcome" type="Label" parent="Result/Paper/Face/Summary"]
 theme_type_variation = &"Title"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 44
 
-[node name="Winner" type="Label" parent="Result/Paper/Summary"]
+[node name="Winner" type="Label" parent="Result/Paper/Face/Summary"]
 horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 29
 
-[node name="Line" type="HSeparator" parent="Result/Paper/Summary"]
+[node name="Line" type="HSeparator" parent="Result/Paper/Face/Summary"]
 
-[node name="Table" type="ScrollContainer" parent="Result/Paper/Summary"]
+[node name="Table" type="ScrollContainer" parent="Result/Paper/Face/Summary"]
 custom_maximum_size = Vector2(-1, 250)
 vertical_scroll_mode = 1
 horizontal_scroll_mode = 0
 
-[node name="Scores" type="Label" parent="Result/Paper/Summary/Table"]
+[node name="Scores" type="Label" parent="Result/Paper/Face/Summary/Table"]
 size_flags_horizontal = 3
 autowrap_mode = 3
 theme_override_constants/line_spacing = 9
 horizontal_alignment = 1
 
-[node name="Replay" type="Button" parent="Result/Paper/Summary"]
+[node name="Replay" type="Button" parent="Result/Paper/Face/Summary"]
 mouse_default_cursor_shape = 2
 text = "GAME_AGAIN"
 theme_type_variation = &"Primary"
 
-[node name="Menu" type="Button" parent="Result/Paper/Summary"]
+[node name="Menu" type="Button" parent="Result/Paper/Face/Summary"]
 mouse_default_cursor_shape = 2
 text = "GAME_MENU"
 
 [connection signal="pressed" from="Nav/Menu" to="." method="_exit"]
 [connection signal="pressed" from="Nav/Camera" to="." method="_change_view"]
-[connection signal="pressed" from="Dock/Lobby/Copy" to="." method="_copy_code"]
-[connection signal="pressed" from="Dock/Lobby/Start" to="." method="_send" binds=["start-game", "GAME_START_FAILED"]]
-[connection signal="pressed" from="Dock/Actions/Shop" to="." method="_open_shop"]
-[connection signal="pressed" from="Dock/Actions/Roll" to="." method="_send" binds=["roll-dice", "GAME_ROLL_FAILED"]]
-[connection signal="pressed" from="Dock/Actions/Inventory" to="." method="_open_inventory"]
+[connection signal="pressed" from="Dock/Face/Lobby/Copy" to="." method="_copy_code"]
+[connection signal="pressed" from="Dock/Face/Lobby/Start" to="." method="_send" binds=["start-game", "GAME_START_FAILED"]]
+[connection signal="pressed" from="Dock/Face/Actions/Shop" to="." method="_open_shop"]
+[connection signal="pressed" from="Dock/Face/Actions/Roll" to="." method="_send" binds=["roll-dice", "GAME_ROLL_FAILED"]]
+[connection signal="pressed" from="Dock/Face/Actions/Inventory" to="." method="_open_inventory"]
 [connection signal="pressed" from="Skip" to="." method="_skip"]
 [connection signal="timeout" from="ConfirmTimer" to="." method="_cancel_skip"]
-[connection signal="pressed" from="Result/Paper/Summary/Replay" to="." method="_again"]
-[connection signal="pressed" from="Result/Paper/Summary/Menu" to="." method="_exit"]
+[connection signal="pressed" from="Result/Paper/Face/Summary/Replay" to="." method="_again"]
+[connection signal="pressed" from="Result/Paper/Face/Summary/Menu" to="." method="_exit"]

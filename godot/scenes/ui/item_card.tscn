@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/item_card.gd" id="1_card"]
+
+[node name="ItemCard" type="PanelContainer" node_paths=PackedStringArray("stamp", "title", "description", "action")]
+theme_type_variation = &"Cardboard"
+script = ExtResource("1_card")
+stamp = NodePath("Layout/Top/Stamp")
+title = NodePath("Layout/Top/Title")
+description = NodePath("Layout/Description")
+action = NodePath("Layout/Action")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 9
+
+[node name="Top" type="HBoxContainer" parent="Layout"]
+
+[node name="Title" type="Label" parent="Layout/Top"]
+size_flags_horizontal = 3
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 25
+
+[node name="Stamp" type="Label" parent="Layout/Top"]
+theme_type_variation = &"Stamp"
+
+[node name="Perforation" type="HSeparator" parent="Layout"]
+
+[node name="Description" type="Label" parent="Layout"]
+autowrap_mode = 3
+
+[node name="Action" type="Button" parent="Layout"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Primary"
+theme_override_font_sizes/font_size = 20

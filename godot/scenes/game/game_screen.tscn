@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/game/board_camera.gd" id="framing"]
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/start/start.glb" id="3_start"]
@@ -33,6 +34,7 @@ wait_time = 15.0
 one_shot = true
 
 [node name="Overview" type="Camera3D" parent="."]
+script = ExtResource("framing")
 position = Vector3(0, 21.8, 12.6)
 rotation_degrees = Vector3(-60, 0, 0)
 fov = 48.0

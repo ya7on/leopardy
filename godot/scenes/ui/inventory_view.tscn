@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_view.gd" id="1_view"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_card.tscn" id="2_card"]
 
 [node name="InventoryView" type="VBoxContainer" node_paths=PackedStringArray("items", "message_label")]
 script = ExtResource("1_view")

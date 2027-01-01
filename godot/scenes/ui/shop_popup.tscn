@@ -12,7 +12,7 @@ grow_vertical = 2
 script = ExtResource("1_popup")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
-custom_maximum_size = Vector2(452, -1)
+custom_maximum_size = Vector2(536, -1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,7 +45,6 @@ layout_mode = 2
 [node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_type_variation = &"Primary"
 text = "POPUP_CLOSE"
 
 [connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/ShopView" to="." method="_on_item_selected"]

@@ -42,10 +42,10 @@ GAME_BUY_ITEM_FAILED,Не удалось купить предмет.,Could not 
 GAME_USE_ITEM_FAILED,Не удалось использовать предмет.,Could not use the item.
 GAME_INVENTORY,Инвентарь,Inventory
 GAME_SHOP,Магазин,Shop
-SHOP_ITEM,%s — %d мон.,%s — %d coins
-SHOP_ITEM_ONE,%s — %d мон.,%s — %d coin
+SHOP_BUY,Купить за %d мон.,Buy for %d coins
+SHOP_BUY_ONE,Купить за %d мон.,Buy for %d coin
 SHOP_EMPTY,Нет товаров,No items for sale
-INVENTORY_EMPTY,Инвентарь пуст,Inventory is empty
+INVENTORY_EMPTY,Здесь пока пусто. Найдите подарок на поле или купите предмет в магазине.,Find a gift on the board or buy an item in the shop.
 POPUP_CLOSE,Закрыть,Close
 PLAYER_PICKER_TITLE,Выберите игрока,Select a player
 PLAYER_PICKER_EMPTY,Нет других игроков,No other players
@@ -61,14 +61,14 @@ STATUS_FINISHED,Финиш,Finished
 PLAYER_SELF,(вы),(you)
 GAME_ROUND,Раунд %d,Round %d
 ITEM_CURSED_DICE,Проклятый кубик,Cursed die
-HELP_CURSED_DICE,Следующий бросок выбранного игрока даст от 1 до 3.,The selected player's next roll will be 1 to 3.
+HELP_CURSED_DICE,На один ход кубик даёт от 1 до 3. Можно выбрать себя.,Limit one roll to 1–3. You can choose yourself.
 HELP_MAGNET,Забирает до 5 монет у другого игрока.,Take up to 5 coins from another player.
 GAME_MENU,В меню,Menu
 GAME_MAP,Вся карта,Map
 GAME_FOLLOW,К фишке,Follow
 GAME_SKIP,Пропустить ход,Skip turn
 GAME_SKIP_FAILED,Не удалось пропустить ход.,Could not skip this turn.
-GAME_CURSED,Кубик 1–3,Die 1–3
+GAME_CURSED,Проклятие · 1–3,Cursed die · 1–3
 GAME_WIN,Победа!,You won!
 GAME_END,Победитель,Winner
 GAME_AGAIN,Новая партия,Play again
@@ -90,3 +90,17 @@ GAME_LOSS,Штраф −%d,Penalty −%d
 GAME_NO_COINS,Нет монет для штрафа,No coins to lose
 GAME_GIFT,Подарок,Gift
 TILE_START,СТАРТ,START
+INVENTORY_CHOOSE,Выбрать игрока,Choose a player
+INVENTORY_BACK,К предметам,Back to items
+INVENTORY_APPLY,Применить,Use item
+TARGET_TAKE,Забрать %d мон.,Take %d coins
+TARGET_CURSED,Уже действует · 1–3,Already cursed · 1–3
+PREVIEW_ROLL,Бросок,Roll
+PREVIEW_TILE,Клетка,Tile
+GAME_HISTORY,События,Events
+LOG_RECEIVED,Получено · %s,Received · %s
+LOG_USED,Использован · %s,Used · %s
+LOG_SKIP,Пропуск хода,Turn skipped
+GAME_REMAINING,До финиша · %d,To finish · %d
+TARGET_NO_COINS,У игрока нет монет. Магнит потратится впустую.,This player has no coins. You will lose the magnet.
+TARGET_REPEAT,Проклятие уже действует. Второй кубик не усилит эффект.,This player is already cursed. A second die has no extra effect.
