@@ -249,19 +249,20 @@ Use these settings in the `supabase` environment on GitHub.
 
 | Name | Type | Value |
 | --- | --- | --- |
-| `SUPABASE_PROJECT_ID` | Variable | `cethcquprdncalknenlz` |
+| `SUPABASE_PROJECT_ID` | Variable | ID of the development project |
+| `SUPABASE_CLI_VERSION` | Variable | Supabase CLI version from the [Makefile](../Makefile) |
 | `SUPABASE_ACCESS_TOKEN` | Secret | Supabase access token for the development project only |
 | `SUPABASE_DB_PASSWORD` | Secret | Database password for the development project |
 
 1. In GitHub, give only the `main` branch access to the `supabase` environment.
 2. In the [Supabase GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), turn off **Deploy to production** to prevent two deployments.
-3. In the Supabase Dashboard, turn on anonymous sign-in for the development project.
-4. For a manual deployment, select **Supabase Deploy** in GitHub Actions. Select **Run workflow** for `main`.
+3. Compare `SUPABASE_PROJECT_ID` with the ID of the development project in the Supabase Dashboard.
+4. In the Supabase Dashboard, turn on anonymous sign-in for the development project.
+5. For a manual deployment, select **Supabase Deploy** in GitHub Actions. Select **Run workflow** for `main`.
 
-The job runs [`make deploy-supabase`](../Makefile).
-If the project ID is incorrect, Make stops before the database reset.
+If the project ID or the CLI version is empty, the job stops before the database reset.
 The `db reset` command removes the user schemas and runs the [migrations](../supabase/migrations/) and [seeds](../supabase/seeds/).
-Then Make runs `functions deploy --prune`.
+Then the job runs `functions deploy --prune`.
 The workflow does not change the Auth settings.
 
 To deploy the current version again, start a new manual deployment from `main`.
