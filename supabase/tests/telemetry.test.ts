@@ -32,7 +32,9 @@ Deno.test('concurrent requests return before export and produce one access log e
     const records = exporter.getFinishedLogRecords()
     assert.equal(records.length, 100)
     assert.equal(new Set(records.map(record => record.attributes.request_id)).size, 100)
-    for (const { body, attributes } of records) {
+    for (const { body, attributes, resource, instrumentationScope } of records) {
+      assert.equal(resource.attributes['service.name'], 'leopardy-supabase')
+      assert.equal(instrumentationScope.name, 'leopardy')
       assert.equal(body, 'http_request')
       assert.equal(attributes.method, 'POST')
       assert.equal(attributes.status, 204)
