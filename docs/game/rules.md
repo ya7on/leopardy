@@ -24,8 +24,10 @@ This rule also applies to a game with one player.
 In an active game, only the game creator can use [`skip-turn`](api.md#edge-functions) to end the current turn without a roll.
 The same rules for the next player and round apply to a skip. All players keep their positions, coins and inventory.
 
-The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1, 2 or 3.
-It adds this value to the position of the player.
+The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1 thru 6.
+For a player with the [`cursed_dice` effect](#cursed-dice), the die value is 1 thru 3.
+
+The server adds the die value to the position of the player.
 If the result is more than the finish position, the player stops at the finish.
 The response keeps the die value.
 Only the position at the end of the move has an effect.
@@ -43,8 +45,8 @@ The finish position is the number of tiles plus one. The number of points on the
 
 For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/boards.sql).
 With a roll of 1, the player gets the bonus at position 10.
-With a roll of 2 or 3, the player stops at position 11 and wins.
-For a roll of 3, the response gives 3, although the player moves only 2 positions.
+With a roll of 2 thru 6, the player stops at position 11 and wins.
+For a roll of 6, the response gives 6, although the player moves only 2 positions.
 
 ## Purchases and gifts
 
@@ -58,7 +60,7 @@ An item with a null `drop_weight` cannot be a gift.
 For each other item, the probability is its positive weight divided by the sum of all positive weights.
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-In the [initial catalog](../../supabase/seeds/items.sql), the price of a banana is 5 coins.
+In the [initial catalog](../../supabase/seeds/items.sql), the price of `cursed_dice` is 5 coins.
 A player cannot buy a magnet. Each item has a weight of 2.
 Thus, each item has a probability of 50% on a gift tile.
 
@@ -68,13 +70,36 @@ Each copy has a different `id`. All copies of the same catalog item have the sam
 In an active game, only the current player can [use an item](../../supabase/functions/use-item/index.ts).
 The server removes the selected copy from the inventory of this player in this game.
 The current player keeps the turn. All players keep their positions.
-The banana has no other effect.
 
 For a magnet, the current player must select a different player in the same game.
 If the selected player has 5 coins or more, the server subtracts 5 coins from that balance.
 If the selected player has less than 5 coins, the server subtracts all the coins.
 It adds the same number of coins to the balance of the current player.
 If the selected player has no coins, the server removes the magnet and both balances stay the same.
+
+### Cursed dice
+
+The [target](api.md#edge-functions) of `cursed_dice` can be any player in the same game, including the current player.
+For the current player, the effect changes the [die value](#turns-and-movement) on this turn.
+For a different player, the effect changes the die value on the next turn of that player.
+If the creator skips that turn, the effect does not continue to the next turn of that player.
+
+The [server](../../supabase/functions/use-item/index.ts) sets `expiresRound` to the number of the round after that turn.
+At the start of that round, the server [removes the effect](api.md#private-broadcasts).
+
+For example, the turn sequence is A, B, C. Player B uses `cursed_dice` in round 2.
+
+| Selected player | Turn with the effect | `expiresRound` |
+| --- | --- | --- |
+| A | Round 3, because the turn of A in round 2 is complete | 4 |
+| B | The current turn in round 2 | 3 |
+| C | The next turn in round 2 | 3 |
+
+Each player can have only one effect of each kind.
+If the player gets the same effect again, the server keeps the greater of the two values of `expiresRound`.
+Two copies of `cursed_dice` for the same turn still affect only that turn.
+
+## Repeat requests
 
 The game keeps no history of rolls. A second request can cause one more purchase or use one more turn.
 

@@ -1,6 +1,7 @@
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
-CREATE TYPE public.item_kind AS ENUM ('banana', 'magnet');
-CREATE TYPE public.target_mode AS ENUM ('self', 'other_player');
+CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet');
+CREATE TYPE public.target_mode AS ENUM ('self', 'other_player', 'any_player');
+CREATE TYPE public.effect_kind AS ENUM ('cursed_dice');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -119,10 +120,18 @@ CREATE TABLE public.inventory (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE public.player_effects (
+  player_id UUID NOT NULL REFERENCES public.players (id),
+  kind public.effect_kind NOT NULL,
+  expires_round INTEGER NOT NULL CHECK (expires_round > 0),
+  PRIMARY KEY (player_id, kind)
+);
+
 ALTER TABLE public.boards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.players ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inventory ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.boards, public.items, public.games, public.players, public.inventory
+ALTER TABLE public.player_effects ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.boards, public.items, public.games, public.players, public.inventory, public.player_effects
   FROM PUBLIC, anon, authenticated;

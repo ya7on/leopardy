@@ -1,4 +1,5 @@
 import type { BoardRow, CurvePoint, Tile } from './repo/boards.ts'
+import type { EffectKind, EffectRow } from './repo/effects.ts'
 import type { GameRow, GameState } from './repo/games.ts'
 import type { InventoryEntryRow } from './repo/inventory.ts'
 import type { ItemKind, ItemRow, TargetMode } from './repo/items.ts'
@@ -70,6 +71,20 @@ export function toPlayer(player: PlayerRow): Player {
     userId: player.user_id,
     position: player.position,
     coins: player.coins,
+  }
+}
+
+export type Effect = {
+  playerId: string
+  kind: EffectKind
+  expiresRound: number
+}
+
+export function toEffect(effect: EffectRow): Effect {
+  return {
+    playerId: effect.player_id,
+    kind: effect.kind,
+    expiresRound: effect.expires_round,
   }
 }
 

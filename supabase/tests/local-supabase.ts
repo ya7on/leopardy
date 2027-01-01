@@ -77,6 +77,11 @@ export async function createBoard(db: QueryExecutor, id: string, kinds: TileKind
 export async function removeGame(db: Database, gameId: string, boardId: string, userId: string) {
   await db.query('DELETE FROM realtime.messages WHERE topic IN ($1, $2)', [`game:${gameId}`, `user:${userId}`])
   await db.query(`
+    DELETE FROM public.player_effects WHERE player_id IN (
+      SELECT id FROM public.players WHERE game_id = $1
+    )
+  `, [gameId])
+  await db.query(`
     DELETE FROM public.inventory WHERE player_id IN (
       SELECT id FROM public.players WHERE game_id = $1
     )

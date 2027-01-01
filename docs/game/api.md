@@ -35,19 +35,24 @@ For equal values, the next key gives the sequence.
 | `start-game` | `gameId` | `{ game: Game }` | Game with the start time in `startedAt` and the current turn in `state` |
 | `get-game` | `gameId` | `{ game: Game }` | One game |
 | `list-players` | `gameId` | `{ players: Player[] }` | All players. Sort keys are join time (`ASC`), then player ID (`ASC`) |
+| `list-effects` | `gameId` | `{ effects: Effect[] }` | All effects for all players in the game. Sort keys are `playerId ASC`, then `kind ASC` |
 | `get-board` | `boardId` | `{ board: Board }` | One board from the shared set. Both arrays keep the sequence from the database. |
 | `list-items` | None | `{ items: Item[] }` | All catalog items, also those with a null price. The sort key is `kind ASC` |
 | `list-my-inventory` | `gameId` | `{ inventory: InventoryItem[] }` | Copies for the caller. Sort keys are `createdAt ASC`, then `id ASC` |
 | `buy-item` | `gameId`, `itemId` | `{ player: Player, inventoryItem: InventoryItem }` | Updated player and new copy |
 | `use-item` | `gameId`, `inventoryItemId`, `target` | `{ inventoryItemId }` | ID of the copy that the server removed from the inventory of the current player |
-| `roll-dice` | `gameId` | `{ value, position }` | Die value and position after the roll of the current player |
+| `roll-dice` | `gameId` | `{ value, position }` | [Die value](rules.md#turns-and-movement) and position after the roll of the current player |
 | `skip-turn` | `gameId`, `round`, `playerId` | `{ game: Game }` | Game with the next player and round in `state` |
 
 The [response types](../../supabase/functions/_shared/dto.ts) use ISO 8601 timestamps in UTC.
 An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
 The value of `Game.createdBy` is the Auth user ID of the game creator.
-In the response from `list-items`, `Item.targetMode` is `self` for the current player or `other_player` for a different player.
+
+For [`list-effects`](../../supabase/functions/list-effects/index.ts), the server does not compare `expiresRound` with the current round.
+After a player wins, the response includes all effects that the server kept for the game.
+Each `Effect` has the same fields as the `effect` object in [`effect.applied`](#private-broadcasts).
+
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
 For `use-item`, `inventoryItemId` is the `id` of one copy in the response from `list-my-inventory`.
 The response and the `inventory.removed` event give the same `inventoryItemId`.
@@ -57,14 +62,20 @@ The response contains one `User` for each different account in the array.
 The server returns no data for unknown accounts or accounts with a soft deletion.
 Each `User` contains only `id` and `displayName`. The value of `User.id` is the Auth user ID.
 
-Each `use-item` request must include a `target` object.
-For `{ "mode": "self" }`, the object must not include `playerId`.
-For `{ "mode": "other_player", "playerId": "<uuid>" }`, `playerId` is the `Player.id` of the selected player.
+Each [`use-item`](../../supabase/functions/use-item/index.ts) request must include a `target` object.
+The value of `target.mode` must agree with `Item.targetMode` from `list-items`.
+For a selection by ID, `playerId` is the `Player.id` of the selected player in this game.
 
-For a [magnet](rules.md#purchases-and-gifts), the selected player must be a different player in the same game.
-The server returns HTTP 400 for `self` or the ID of the current player.
+| `target` | Permitted selection | Catalog item |
+| --- | --- | --- |
+| `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | None |
+| `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet`](rules.md#purchases-and-gifts) |
+| `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice`](rules.md#cursed-dice) |
+
+An incorrect mode or an incorrect UUID format gives HTTP 400.
+For `other_player`, the ID of the current player also gives HTTP 400.
 If the UUID does not identify a player in this game, the server returns HTTP 404.
-For these errors, the player keeps the magnet and the server sends no events.
+For these errors, the player keeps the copy and the server sends no events.
 
 For [`create-game`](../../supabase/functions/create-game/index.ts), `name` is optional.
 If `name` is missing or `null`, the server sets `Game.name` to `null`.
@@ -144,7 +155,7 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | 403 | `FORBIDDEN` | `start-game` from a player other than the creator, or `start-game` or `join-game` after the start |
 | 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect round or player ID |
 | 403 | `FORBIDDEN` | Game not active for a roll, purchase or item use, incorrect turn, item unavailable for purchase or balance less than the price |
-| 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership or missing copy in the inventory of the caller |
+| 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership, missing copy or selected player outside the game |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 | 503 | `SERVICE_UNAVAILABLE` | No database connection |
 
@@ -165,12 +176,23 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
+| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful `use-item` request for `cursed_dice` |
+| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes at the start of the next round |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
 
-For each roll, the server sends `player.updated` first and `game.updated` last.
+For each roll, the server sends `player.updated` before `game.updated`.
 If the player gets a gift, the server sends `inventory.added` between these two events.
+
+For [`cursed_dice`](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
+The `effect` object contains `playerId` for the selected player, `kind` (`cursed_dice`) and `expiresRound`.
+The value of `expiresRound` gives the first round without the effect.
+The server sends `effect.applied` even if `expiresRound` stays the same.
+
+When a roll or skip starts the next round, the server sends `game.updated` before it removes effects.
+It removes each effect with `expiresRound` equal to or less than the round number.
+It sends one `effect.removed` event for each effect that it removes.
 
 For a magnet, the server sends `inventory.removed` first.
 If the selected player has coins, the server sends `player.updated` for the selected player and then for the current player.
@@ -189,6 +211,7 @@ After the server accepts the subscription to `game:<gameId>` again, use the `gam
 1. Get the game with `get-game`.
 2. Get the players with `list-players`.
 3. Get the inventory of the caller with `list-my-inventory`.
+4. Get the effects for all players with `list-effects`.
 
 Each response gives the current data for one request.
 The API does not give a history of events that the client did not receive.

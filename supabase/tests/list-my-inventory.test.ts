@@ -33,10 +33,10 @@ Deno.test('list-my-inventory returns only the caller’s copies in the requested
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $5, $6)
       `, [otherPlayerId, gameId, otherId, secondGamePlayerId, otherGameId, id])
-      const { rows: [banana, magnet] } = await db.query('SELECT id FROM public.items ORDER BY kind')
+      const { rows: [cursedDice, magnet] } = await db.query('SELECT id FROM public.items ORDER BY kind')
       await db.query(`
         INSERT INTO public.inventory (player_id, item_id) VALUES ($1, $3), ($2, $3)
-      `, [otherPlayerId, secondGamePlayerId, banana.id])
+      `, [otherPlayerId, secondGamePlayerId, cursedDice.id])
       const hidden = await spoofed()
       assert.equal(hidden.status, 404)
       assert.deepEqual(hidden.body, missing.body)
@@ -52,13 +52,13 @@ Deno.test('list-my-inventory returns only the caller’s copies in the requested
       await db.query(`
         INSERT INTO public.inventory (id, player_id, item_id, created_at) VALUES
           ($1, $4, $5, $7), ($2, $4, $6, $8), ($3, $4, $6, $8)
-      `, [last, second, first, playerId, magnet.id, banana.id, later, earlier])
+      `, [last, second, first, playerId, magnet.id, cursedDice.id, later, earlier])
       const response = await spoofed()
       assert.equal(response.status, 200)
       assert.deepEqual(response.body, {
         inventory: [
-          { id: first, playerId, itemId: banana.id, createdAt: earlier },
-          { id: second, playerId, itemId: banana.id, createdAt: earlier },
+          { id: first, playerId, itemId: cursedDice.id, createdAt: earlier },
+          { id: second, playerId, itemId: cursedDice.id, createdAt: earlier },
           { id: last, playerId, itemId: magnet.id, createdAt: later },
         ],
       })
