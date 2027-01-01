@@ -2,14 +2,14 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
-import { type Game, toGame } from '../_shared/dto.ts'
+import type { Game } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
+import * as turns from '../_shared/ops/turns.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as players from '../_shared/repo/players.ts'
-import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
 const SkipTurnRequest = z.object({
@@ -47,20 +47,7 @@ export default {
           throw new ForbiddenError('Incorrect turn')
         }
 
-        const participants = await players.list(tx, { gameIds: [game.id] })
-        const current = participants.findIndex(p => p.id === playerId)
-        const next = participants[current + 1]
-        const updated = await games.update(tx, {
-          ...game,
-          state: next
-            ? { ...game.state, playerId: next.id }
-            : { type: 'player_turn', round: game.state.round + 1, playerId: participants[0].id },
-          started: false,
-          finished: false,
-        })
-        const response = { game: toGame(updated) }
-        await realtime.sendGame(tx, { gameId: game.id, event: 'game.updated', payload: response })
-        return response
+        return { game: await turns.advance(tx, { game }) }
       })
 
       return jsonResponse(result)

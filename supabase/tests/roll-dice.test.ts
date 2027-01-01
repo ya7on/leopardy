@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import type { BroadcastEvent } from '../functions/_shared/events.ts'
 import type { TileKind } from '../functions/_shared/repo/boards.ts'
+import * as effects from '../functions/_shared/repo/effects.ts'
 import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/roll-dice'
@@ -36,7 +37,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)
     assert.equal((await roll()).status, 404, 'The game does not exist')
 
-    await createBoard(db, boardId, Array<TileKind>(17).fill('bonus'))
+    await createBoard(db, boardId, Array<TileKind>(25).fill('bonus'))
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, state)
@@ -79,7 +80,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
       const response = await roll()
       assert.equal(response.status, 200)
       const { value, position } = response.body
-      assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
+      assert.ok(Number.isInteger(value) && value >= 1 && value <= 6)
       assert.equal(position, 7 + value)
       await assertState(2, position, 17)
       const { rows } = await db.query('SELECT started_at = $2 AS unchanged FROM public.games WHERE id = $1', [
@@ -102,6 +103,38 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
   })
 })
 
+Deno.test('roll-dice limits rolls to 1 thru 3 for a player with cursed_dice', async () => {
+  await withUsers(async (db, { id, token }) => {
+    const boardId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const playerId = crypto.randomUUID()
+    await createBoard(db, boardId, Array<TileKind>(12).fill('bonus'))
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'DCE228', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
+      await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
+      await db.query(`
+        INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES ($1, 'cursed_dice', 5)
+      `, [playerId])
+      let position = 0
+      for (let round = 1; round <= 4; round++) {
+        const roll = await request(path, { gameId }, token)
+        assert.equal(roll.status, 200)
+        const { value } = roll.body
+        assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
+        position += value
+        assert.equal(roll.body.position, position)
+        const remaining = await effects.list(db, { playerIds: [playerId] })
+        assert.equal(remaining.length, round < 4 ? 1 : 0)
+      }
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
 Deno.test('roll-dice follows list-players order and rejects concurrent repeat turns', async () => {
   await withUsers(async (db, first) => {
     await withUsers(async (_, second) => {
@@ -109,7 +142,8 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       const gameId = crypto.randomUUID()
       const [a, b] = [crypto.randomUUID(), crypto.randomUUID()].sort()
       const roll = (token: string) => request(path, { gameId, playerId: a, userId: first.id }, token)
-      await createBoard(db, boardId, ['penalty', 'bonus', 'penalty', 'bonus', 'penalty', 'bonus'])
+      const tiles: TileKind[] = Array.from({ length: 12 }, (_, i) => i % 2 === 0 ? 'penalty' : 'bonus')
+      await createBoard(db, boardId, tiles)
       try {
         await db.query(`
           INSERT INTO public.games (id, board_id, created_by, join_code, name, started_at, state)
@@ -128,7 +162,7 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
         const attempts = await Promise.all([roll(first.token), roll(first.token)])
         assert.deepEqual(attempts.map(r => r.status).sort(), [200, 403])
         const position = attempts.find(r => r.status === 200)!.body.position
-        const coins = position === 2 ? 5 : 0
+        const coins = tiles[position - 1] === 'bonus' ? 5 : 0
         await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, second.token, b, 1), {
           event: 'player.updated', payload: { player: { id: a, userId: first.id, position, coins } },
         })
@@ -186,7 +220,7 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         assert.equal(denied.status, 403)
         assert.equal((await request(path, { gameId }, other.token)).status, 403, 'The game has ended')
         assert.equal(roll.body.position, 6)
-        assert.ok(roll.body.value >= 1 && roll.body.value <= 3)
+        assert.ok(roll.body.value >= 1 && roll.body.value <= 6)
         const saved = await db.query(`
           SELECT id, position FROM public.players WHERE game_id = $1 ORDER BY position
         `, [gameId])
@@ -224,7 +258,7 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
       const boardId = crypto.randomUUID()
       const gameId = crypto.randomUUID()
       const playerId = crypto.randomUUID()
-      await createBoard(db, boardId, Array<TileKind>(10).fill(kind))
+      await createBoard(db, boardId, Array<TileKind>(13).fill(kind))
       try {
         await db.query(`
           INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
@@ -256,8 +290,8 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
-    const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'banana'")
-    await createBoard(db, boardId, ['bonus', 'bonus', 'bonus'])
+    const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
+    await createBoard(db, boardId, Array<TileKind>(6).fill('bonus'))
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
@@ -288,7 +322,7 @@ Deno.test('roll-dice and buy-item preserve both changes when the same player act
   })
 })
 
-Deno.test('roll-dice sends inventory.added between player.updated and game.updated only for a gift', async () => {
+Deno.test('roll-dice sends game.updated after any gift and before effect.removed', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
     const magnet = catalog.find(item => item.kind === 'magnet')
@@ -300,7 +334,7 @@ Deno.test('roll-dice sends inventory.added between player.updated and game.updat
         const boardId = crypto.randomUUID()
         const gameId = crypto.randomUUID()
         const playerId = crypto.randomUUID()
-        await createBoard(db, boardId, ['gift', 'gift', 'gift'])
+        await createBoard(db, boardId, Array<TileKind>(6).fill('gift'))
         try {
           await db.query(`
             INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
@@ -310,6 +344,9 @@ Deno.test('roll-dice sends inventory.added between player.updated and game.updat
             INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 7)
           `, [playerId, gameId, id])
 
+          await db.query(`
+            INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES ($1, 'cursed_dice', 2)
+          `, [playerId])
           const response = await request(path, { gameId, userId: otherId }, token)
           assert.equal(response.status, 200)
           const { value } = response.body
@@ -330,6 +367,7 @@ Deno.test('roll-dice sends inventory.added between player.updated and game.updat
             messages.push({ event: 'inventory.added', payload: { inventoryItem } })
           }
           messages.push(await gameUpdate(gameId, token, playerId, 2))
+          messages.push({ event: 'effect.removed', payload: { playerId, kind: 'cursed_dice' } })
 
           const { rows } = await db.query(`
             SELECT event, private, payload - 'id' AS payload

@@ -9,7 +9,9 @@ import type { BroadcastEvent } from '../_shared/events.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
+import * as turns from '../_shared/ops/turns.ts'
 import * as boards from '../_shared/repo/boards.ts'
+import * as effects from '../_shared/repo/effects.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
@@ -18,7 +20,8 @@ import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
 const MIN_ROLL = 1
-const MAX_ROLL = 3
+const MAX_ROLL = 6
+const CURSED_MAX_ROLL = 3
 const BONUS_COINS = 5
 const PENALTY_COINS = 5
 
@@ -53,7 +56,10 @@ export default {
         }
         if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
-        const value = randomInt(MIN_ROLL, MAX_ROLL + 1)
+        const playerEffects = await effects.list(tx, { playerIds: [player.id], activeInRound: game.state.round })
+        const cursed = playerEffects.some(effect => effect.kind === 'cursed_dice')
+        const maxRoll = cursed ? CURSED_MAX_ROLL : MAX_ROLL
+        const value = randomInt(MIN_ROLL, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
         const position = Math.min(player.position + value, finish)
@@ -95,29 +101,21 @@ export default {
           await realtime.sendGame(tx, { gameId: player.game_id, ...event })
         }
 
-        let state: games.GameState
         if (finished) {
-          state = { type: 'finished', winnerId: player.id }
+          const updatedGame = await games.update(tx, {
+            ...game,
+            state: { type: 'finished', winnerId: player.id },
+            started: false,
+            finished: true,
+          })
+          await realtime.sendGame(tx, {
+            gameId: game.id,
+            event: 'game.updated',
+            payload: { game: toGame(updatedGame) },
+          })
         } else {
-          const participants = await players.list(tx, { gameIds: [game.id] })
-          const current = participants.findIndex(p => p.id === player.id)
-          const next = participants[current + 1]
-          state = next
-            ? { ...game.state, playerId: next.id }
-            : { type: 'player_turn', round: game.state.round + 1, playerId: participants[0].id }
+          await turns.advance(tx, { game })
         }
-
-        const updatedGame = await games.update(tx, {
-          ...game,
-          state,
-          started: false,
-          finished,
-        })
-        await realtime.sendGame(tx, {
-          gameId: player.game_id,
-          event: 'game.updated',
-          payload: { game: toGame(updatedGame) },
-        })
 
         return { value, position: updated.position }
       })

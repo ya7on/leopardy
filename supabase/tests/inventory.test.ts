@@ -16,12 +16,12 @@ Deno.test('inventory.list filters by player IDs and returns each copy once, olde
       `, [gameId, boardId, id])
       const player = await players.create(tx, { gameId, userId: id })
       const other = await players.create(tx, { gameId, userId: otherId })
-      const { rows: [banana] } = await tx.query("SELECT id FROM public.items WHERE kind = 'banana'")
+      const { rows: [cursedDice] } = await tx.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
       const { rows: [first, second, third] } = await tx.query<inventory.InventoryEntryRow>(`
         INSERT INTO public.inventory (player_id, item_id, created_at)
         VALUES ($1, $3, '2020-01-01'), ($2, $3, '2020-01-02'), ($1, $3, '2020-01-03')
         RETURNING *
-      `, [player.id, other.id, banana.id])
+      `, [player.id, other.id, cursedDice.id])
 
       const all = await inventory.list(tx)
       const playerIds = [other.id, player.id, player.id]

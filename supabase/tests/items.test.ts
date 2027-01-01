@@ -7,7 +7,7 @@ Deno.test('items.findRandomDrop gives each item its share of the weight range', 
   await getDatabase().transaction(async tx => {
     await tx.query('SAVEPOINT original_weights')
     await tx.query(`
-      UPDATE public.items SET drop_weight = CASE kind WHEN 'banana' THEN 1 WHEN 'magnet' THEN 3 END
+      UPDATE public.items SET drop_weight = CASE kind WHEN 'cursed_dice' THEN 1 WHEN 'magnet' THEN 3 END
     `)
     const { rows: catalog } = await tx.query<items.ItemRow>('SELECT * FROM public.items ORDER BY kind')
 

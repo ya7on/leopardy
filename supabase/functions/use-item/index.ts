@@ -2,11 +2,12 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
-import { toPlayer } from '../_shared/dto.ts'
+import { toEffect, toPlayer } from '../_shared/dto.ts'
 import { BadRequestError, ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
+import * as effects from '../_shared/repo/effects.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
@@ -14,6 +15,7 @@ import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
+const CURSED_DICE_TURNS = 1
 const MAGNET_COINS = 5
 
 const UseItemRequest = z.object({
@@ -22,6 +24,7 @@ const UseItemRequest = z.object({
   target: z.discriminatedUnion('mode', [
     z.strictObject({ mode: z.literal('self') }),
     z.strictObject({ mode: z.literal('other_player'), playerId: z.uuid() }),
+    z.strictObject({ mode: z.literal('any_player'), playerId: z.uuid() }),
   ]),
 })
 
@@ -58,10 +61,22 @@ export default {
         })
 
         switch (item.kind) {
-          case 'banana':
-            if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
-            // TODO: Add the banana effect.
+          case 'cursed_dice': {
+            if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
+            const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
+
+            const participants = await players.list(tx, { gameIds: [game.id] })
+            const current = participants.findIndex(p => p.id === player.id)
+            const selected = participants.findIndex(p => p.id === targetPlayer.id)
+            const targetRound = selected >= current ? game.state.round : game.state.round + 1
+            const effect = await effects.upsert(tx, {
+              playerId: targetPlayer.id, kind: item.kind, expiresRound: targetRound + CURSED_DICE_TURNS,
+            })
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
+            })
             break
+          }
           case 'magnet': {
             if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
             const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
