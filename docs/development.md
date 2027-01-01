@@ -236,19 +236,46 @@ Run the Itch Deploy workflow again for that push.
 
 ### Deploy Supabase
 
-Put each new seed in a new SQL file in [`supabase/seeds/`](../supabase/seeds/).
-Local Supabase and the production project use the same files.
-Supabase uses the file path to identify each seed. A change to the contents alone does not run the SQL again.
+The [Supabase Deploy workflow](../.github/workflows/supabase-deploy.yml) starts manually or on a push to `main` with changes in `supabase/`.
+Only the `main` branch has access to the `supabase` environment.
+GitHub Actions runs one deployment at a time in the `supabase-deploy` queue.
+The itch.io deployment runs independently.
 
-1. In the [GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), set the working directory to the repository root.
-2. Compare `remotes.production.project_id` in [config.toml](../supabase/config.toml) with the ID of the target project.
-3. Before deployment, examine the Auth settings with `npx --yes supabase@3.6.0 config diff --remote=cethcquprdncalknenlz`.
-4. Enable production deployment from `main`.
-5. Examine the migrations, seeds and Edge Functions in the target project.
-6. For email accounts, enable email sign-in.
-7. Create each email account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
+**CAUTION** Use this workflow only for the development project.
+Each deployment removes all game data, even if only the tests change.
+The `--prune` option removes remote Edge Functions that are missing from the commit.
+
+Use these settings in the `supabase` environment on GitHub.
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `SUPABASE_PROJECT_ID` | Variable | ID of the development project |
+| `SUPABASE_CLI_VERSION` | Variable | Supabase CLI version from the [Makefile](../Makefile) |
+| `SUPABASE_ACCESS_TOKEN` | Secret | Supabase access token for the development project only |
+
+1. In GitHub, give only the `main` branch access to the `supabase` environment.
+2. In the [Supabase GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), turn off **Deploy to production** to prevent two deployments.
+3. Compare `SUPABASE_PROJECT_ID` with the ID of the development project in the Supabase Dashboard.
+4. In the Supabase Dashboard, turn on anonymous sign-in for the development project.
+5. For a manual deployment, select **Supabase Deploy** in GitHub Actions. Select **Run workflow** for `main`.
+
+If the project ID or the CLI version is empty, the job stops before the database reset.
+The `db reset` command removes the user schemas and runs the [migrations](../supabase/migrations/) and [seeds](../supabase/seeds/).
+Then the job runs `functions deploy --prune`.
+The workflow does not change the Auth settings.
+
+To deploy the current version again, start a new manual deployment from `main`.
+If you run an old job again, it can remove newer Edge Functions.
+
+For local development, put each new seed in a new SQL file.
+A change to the contents alone does not run the SQL again with `make start`.
+
+#### Set up email accounts
+
+1. Enable email sign-in.
+2. Create each email account with a confirmed email address and a [display name](supabase/architecture.md#user-metadata).
    For `POST /auth/v1/signup`, include `"data": {"display_name": "Leo"}` in the request body.
-8. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
+3. Examine `private.role_permissions` for the two [permissions](supabase/architecture.md#roles-and-permissions) of the `admin` role.
    If a permission is missing, run the [role seed](../supabase/seeds/rbac.sql) in the target database.
 
 The role seed does not give the `admin` role to a user.

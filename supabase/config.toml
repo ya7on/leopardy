@@ -4,12 +4,6 @@ project_id = "leopardy"
 enabled = true
 sql_paths = ["./seeds/*.sql"]
 
-[remotes.production]
-project_id = "cethcquprdncalknenlz"
-
-[remotes.production.db.seed]
-enabled = true
-
 [auth]
 enable_anonymous_sign_ins = true
 
