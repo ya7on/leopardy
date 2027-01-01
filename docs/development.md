@@ -236,13 +236,13 @@ Run the Itch Deploy workflow again for that push.
 
 ### Deploy Supabase
 
-The [Supabase Deploy workflow](../.github/workflows/supabase-deploy.yml) runs only on `main`.
-It starts manually or on a push with changes to `supabase/config.toml`, `supabase/functions/`, `supabase/migrations/` or `supabase/seeds/`.
+The [Supabase Deploy workflow](../.github/workflows/supabase-deploy.yml) starts manually or on a push to `main` with changes in `supabase/`.
+Only the `main` branch has access to the `supabase` environment.
 GitHub Actions runs one deployment at a time in the `supabase-deploy` queue.
 The itch.io deployment runs independently.
 
 **CAUTION** Use this workflow only for the development project.
-Each deployment removes all game data, even after a change to only one Edge Function.
+Each deployment removes all game data, even if only the tests change.
 The `--prune` option removes remote Edge Functions that are missing from the commit.
 
 Use these settings in the `supabase` environment on GitHub.
@@ -255,14 +255,14 @@ Use these settings in the `supabase` environment on GitHub.
 
 1. In GitHub, give only the `main` branch access to the `supabase` environment.
 2. In the [Supabase GitHub integration](https://supabase.com/docs/guides/deployment/branching/github-integration), turn off **Deploy to production** to prevent two deployments.
-3. Before the first deployment, examine the Auth settings with `npx --yes "supabase@$(make -s supabase-version)" config diff --remote=cethcquprdncalknenlz`.
+3. In the Supabase Dashboard, turn on anonymous sign-in for the development project.
 4. For a manual deployment, select **Supabase Deploy** in GitHub Actions. Select **Run workflow** for `main`.
 
-The job stops before deployment if the project ID is incorrect or a secret is empty.
-The job uses the Supabase CLI version from the [Makefile](../Makefile).
-It applies the settings from [config.toml](../supabase/config.toml).
-Then `db reset` removes the user schemas and runs the [migrations](../supabase/migrations/) and [seeds](../supabase/seeds/).
-Then the job runs `functions deploy --prune`.
+The job runs [`make deploy-supabase`](../Makefile).
+If the project ID is incorrect, Make stops before the database reset.
+The `db reset` command removes the user schemas and runs the [migrations](../supabase/migrations/) and [seeds](../supabase/seeds/).
+Then Make runs `functions deploy --prune`.
+The workflow does not change the Auth settings.
 
 To deploy the current version again, start a new manual deployment from `main`.
 If you run an old job again, it can remove newer Edge Functions.
