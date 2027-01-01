@@ -204,6 +204,14 @@ Set `url` and `publishable_key` in the `[supabase]` section.
 For error reports, set `url` in the `[sentry]` section to the Sentry envelope URL.
 Git ignores this file. The HTML5 preset includes it in the build.
 
+### Deploy the prototype to GitHub Pages
+
+The [Prototype workflow](../.github/workflows/prototype.yml) publishes the HTML5 game to [GitHub Pages](https://ya7on.github.io/leopardy/) only on pushes to `prototype`.
+In the `prototype` environment, permit deployments only from the `prototype` branch.
+Use the production values of `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the `itch.io` environment.
+
+### Deploy to itch.io
+
 The [Itch Deploy workflow](../.github/workflows/itch-deploy.yml) runs only for pushes to `main` with changes in `godot/`.
 GitHub Actions puts deployments to itch.io in the `itch-deploy` queue.
 Only one deployment in this queue can be in progress at a time.
