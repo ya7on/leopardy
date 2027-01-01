@@ -225,6 +225,9 @@ Git ignores this file. The HTML5 preset includes it in the build.
 The [Prototype workflow](../.github/workflows/prototype.yml) publishes the HTML5 game to [GitHub Pages](https://ya7on.github.io/leopardy/) only on pushes to `prototype`.
 In the `prototype` environment, permit deployments only from the `prototype` branch.
 Use the production values of `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the `itch.io` environment.
+In `prototype`, set the `SENTRY_ENVELOPE_URL` secret to the envelope URL for the prototype Sentry project.
+The HTML5 build includes this URL with its public key.
+If the secret is missing or empty, the job stops before export.
 
 ### Deploy to itch.io
 

@@ -34,12 +34,16 @@ jobs:
           include-templates: true
       - name: Write release settings
         env:
+          SENTRY_ENVELOPE_URL: ${{ secrets.SENTRY_ENVELOPE_URL }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           cat > override.cfg <<EOF
           [application]
           config/version="${GITHUB_SHA::7}"
+
+          [sentry]
+          url="${SENTRY_ENVELOPE_URL:?}"
 
           [supabase]
           url="${SUPABASE_URL:?}"
