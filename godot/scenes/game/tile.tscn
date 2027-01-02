@@ -14,8 +14,9 @@ resource_local_to_scene = true
 albedo_texture = ExtResource("3_noise")
 texture_filter = 0
 
-[node name="Tile" instance=ExtResource("1_tile")]
+[node name="Tile" node_paths=PackedStringArray("symbol") instance=ExtResource("1_tile")]
 script = ExtResource("2_view")
+symbol = NodePath("Symbol")
 face_material = SubResource("Material_face")
 
 [node name="Rim" parent="Parts" index="0"]
@@ -23,3 +24,11 @@ material_override = SubResource("Material_rim")
 
 [node name="Face" parent="Parts" index="1"]
 material_override = SubResource("Material_face")
+
+[node name="Symbol" type="Label3D" parent="."]
+position = Vector3(0, 0.235, 0)
+rotation_degrees = Vector3(-90,0,0)
+pixel_size = 0.012
+font_size = 85
+outline_size = 12
+outline_modulate = Color(0.1,0.18,0.23,1)

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/item_card.gd" id="1_card"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/item_preview.tscn" id="model"]
+
+[node name="ItemCard" type="Control" node_paths=PackedStringArray("model", "paper", "stamp", "title", "description", "action")]
+custom_minimum_size = Vector2(376, 360)
+script = ExtResource("1_card")
+paper = NodePath("Paper")
+model = NodePath("Paper/Stock/Layout/Model")
+stamp = NodePath("Paper/Stock/Layout/Top/Stamp")
+title = NodePath("Paper/Stock/Layout/Top/Title")
+description = NodePath("Paper/Stock/Layout/Description")
+action = NodePath("Paper/Stock/Layout/Action")
+
+[node name="Paper" type="PanelContainer" parent="."]
+pivot_offset = Vector2(188, 360)
+offset_right = 376.0
+offset_bottom = 360.0
+theme_type_variation = &"Shadow"
+
+[node name="Stock" type="PanelContainer" parent="Paper"]
+theme_type_variation = &"CreamPaper"
+
+[node name="Layout" type="VBoxContainer" parent="Paper/Stock"]
+theme_override_constants/separation = 9
+
+[node name="Top" type="HBoxContainer" parent="Paper/Stock/Layout"]
+
+[node name="Title" type="Label" parent="Paper/Stock/Layout/Top"]
+size_flags_horizontal = 3
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 22
+
+[node name="Stamp" type="Label" parent="Paper/Stock/Layout/Top"]
+theme_type_variation = &"Stamp"
+
+[node name="Perforation" type="HSeparator" parent="Paper/Stock/Layout"]
+
+[node name="Model" parent="Paper/Stock/Layout" instance=ExtResource("model")]
+custom_minimum_size = Vector2(118, 118)
+size_flags_horizontal = 4
+
+[node name="Description" type="Label" parent="Paper/Stock/Layout"]
+size_flags_vertical = 3
+clip_text = true
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Action" type="Button" parent="Paper/Stock/Layout"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Primary"
+theme_override_font_sizes/font_size = 20

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/player_row.gd" id="row"]
+
+[ext_resource type="PackedScene" path="res://scenes/game/effect_badge.tscn" id="badge"]
+
+[node name="PlayerRow" type="HBoxContainer" node_paths=PackedStringArray("badge", "marker", "player_name", "stats")]
+script = ExtResource("row")
+badge = NodePath("Badge")
+marker = NodePath("Marker")
+player_name = NodePath("Info/Name")
+stats = NodePath("Info/Stats")
+
+[node name="Marker" type="Label" parent="."]
+text = "●"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_outline_color = Color(0.2, 0.15, 0.10, 1)
+theme_override_constants/outline_size = 4
+
+[node name="Info" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Info"]
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="Stats" type="Label" parent="Info"]
+theme_type_variation = &"Note"
+
+[node name="Badge" parent="." instance=ExtResource("badge")]
+size_flags_vertical = 4

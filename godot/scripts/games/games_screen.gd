@@ -21,6 +21,8 @@ signal game_selected(game_id: String)
 ## The screen schedules the cards for deletion.
 ## Then it requests the games of the current user and the available boards.
 func open() -> void:
+	code_input.clear()
+	name_input.clear()
 	message_label.hide()
 	scroll.hide()
 	for card in cards.get_children():
@@ -50,13 +52,15 @@ func _load_boards() -> void:
 		return
 
 	for board in result.data.boards:
-		board_picker.add_item(board.name)
+		board_picker.add_item(tr("BOARD_ISLAND") if board.name == "Default board" else board.name)
 		board_picker.set_item_metadata(board_picker.item_count - 1, board.id)
 	board_picker.disabled = false
 	create_button.disabled = false
 
 
 func _create_game() -> void:
+	if create_button.disabled:
+		return
 	var body := {"boardId": board_picker.get_selected_metadata()}
 	var game_name := name_input.text.strip_edges()
 	if not game_name.is_empty():
@@ -111,6 +115,12 @@ func _load_games() -> void:
 	for game: Game in response.games:
 		var card: Button = game_card_scene.instantiate()
 		card.text = tr("GAMES_UNNAMED") if game.name.is_empty() else game.name
+		var status := tr("STATUS_LOBBY")
+		if game.state.type == "finished":
+			status = tr("STATUS_FINISHED")
+		elif game.state.type == "player_turn":
+			status = tr("GAME_ROUND") % int(game.state.round)
+		card.text += "   ·   " + status + "   ·   " + game.join_code
 		card.pressed.connect(func() -> void: game_selected.emit(game.id))
 		cards.add_child(card)
 	scroll.show()

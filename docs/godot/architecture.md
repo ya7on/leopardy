@@ -47,6 +47,7 @@ Without `Supabase.auth`, `AuthScreen.open()` has no effect.
    It calls `list-users-by-ids` with the Auth user IDs from `list-players`. Each request contains a maximum of 100 IDs.
    It calls `get-board` with the board ID from `get-game`.
    It calls `list-items` for the catalog, then `list-my-inventory` with the game ID.
+   It calls `list-effects` with the same game ID for the effects of all players.
    After the client gets all responses without errors, the screen clears the [GameState](../../godot/scripts/game/game_state.gd) autoload.
    It loads the data from the responses into the autoload.
    It disconnects the temporary listener and uses the events in the queue to update `GameState`.
@@ -62,7 +63,8 @@ In the top left corner, `CoinsLabel` shows the balance of the local player.
 
 Before the [start](../game/rules.md), all players see the same [join code](../game/api.md#edge-functions) from `Game.joinCode`.
 The screen compares `Game.createdBy` with the Auth user ID in the session.
-Only the creator sees **Start game**. Other players see **Waiting for the game to start**.
+Only the creator sees **Start game**. This button stays disabled until two or more players are in the game.
+Other players see **Waiting for the game to start**.
 When the screen receives `game.updated` for the start, it hides the join code.
 It shows the turn label and the game buttons for all players.
 
@@ -71,7 +73,7 @@ For `player_turn`, the screen compares `state.playerId` with `_my_player_id` at 
 The label at the top of the screen shows **Your turn** or **Another player's turn**.
 After the last roll, the screen hides the label and the two buttons stay disabled.
 
-All players can press the **Shop** button below **Inventory** during each turn.
+Only the current player can use **Shop**. A turn change closes the shop.
 The button calls `UI.show_shop()` without a server request.
 When the [shop window](../../godot/scenes/ui/shop_popup.tscn) opens, [ShopView](../../godot/scenes/ui/shop_view.tscn) reads `GameState.items`.
 It shows the name and price of each item with a price of 0 or more coins.
@@ -98,49 +100,28 @@ If the method removes a copy, it emits `inventory_item_updated` with the removed
 
 For `inventory.added` and `inventory.removed`, `GameScreen` uses `playerId` to get the pawn and `itemId` to get the catalog item.
 For `inventory.added`, these IDs are in `inventoryItem`.
-If the pawn and the item are available, `_get_item_scene()` selects a scene for the item type.
-Only the magnet has a scene.
-`GameScreen` puts the magnet animation in the queue for pawn movements and camera changes.
-
-For `inventory.added`, `_receive_item()` puts the magnet above the pawn of the player who gets it.
-In 0.5 seconds, a `Tween` moves the magnet down into the pawn and decreases its `scale` to 0.
-The magnet does not turn and the active camera does not change.
-Then `_receive_item()` removes the model.
-
-For `inventory.removed`, `_show_item()` puts the model above the pawn of the player who used the magnet.
-A `Tween` increases the `scale` of the model from 0 to 1 in 0.3 seconds.
-After 0.7 seconds, the `Tween` decreases the `scale` to 0 in 0.3 seconds.
-Then `_show_item()` removes the model.
+[BoardEffects](../../godot/scripts/game/board_effects.gd) selects the model for the item.
+For a gift, the model comes out of a box. For a purchase, only the model appears.
+When a player uses an item, the model appears above the pawn of that player.
 
 The **Inventory** button calls `UI.show_inventory()` without a server request.
-[InventoryView](../../godot/scenes/ui/inventory_view.tscn) uses `item_id` to get the item type from the catalog.
-It shows one [button](../../godot/scenes/ui/game_card.tscn) for each copy in `GameState.inventory`.
-Each button shows the localized item name.
+[InventoryView](../../godot/scenes/ui/inventory_view.tscn) shows one card for each item type and the number of copies.
+Each page has a maximum of three cards. The selected card supplies the ID of the first copy.
 If the inventory is empty, the window shows a message.
 
-When the user selects a copy, `InventoryView` emits `item_selected` with the copy ID.
-For `targetMode = other_player`, `InventoryPopup` keeps this ID and hides `InventoryView`.
-It shows [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn) in the same frame. The window stays in the queue.
+For `targetMode = self`, [InventoryPopup](../../godot/scripts/ui/inventory_popup.gd) sends the [request](../game/api.md#edge-functions) without a target player ID.
+For `other_player` and `any_player`, [PlayerSelectionView](../../godot/scenes/ui/player_selection_view.tscn) shows a list of permitted players.
+The user can select a player on the map or in the list.
+For a magnet or a penalty, the list shows the number of coins that each player can lose.
+For dice, the list shows the roll range and identifies a change to an active effect.
+After confirmation, the window sends the selected player ID with the target mode.
+Each `use-item` request includes the game ID and the copy ID.
+The client gets the new balances from `player.updated` events.
 
-`PlayerSelectionView` shows the other players in the sequence from `GameState.players`.
-For each player with a user in `GameState.users`, it shows `display_name`.
-If the name is missing, it shows **Player** and the number.
-The first player in the game has number 1.
-When `GameState` emits `user_updated`, the view sets the text on the button for that user to the display name.
-If there are no other players, the window shows a message.
-
-When the user selects a player, `PlayerSelectionView` emits `player_selected` with the player ID.
-`InventoryPopup` hides the window and calls `UI.show_loading()`.
-It sends one `use-item` request with the game, copy and player IDs.
-When the request completes, `InventoryPopup` calls `UI.hide_loading()`.
-Then the window closes. If the request returns an error, the client shows a localized error message.
-
-The two views use the same **Close** button. It closes the window without a request.
 When `InventoryPopup` receives `inventory_item_updated`, it calls `InventoryView.refresh()` to show the current inventory.
 
-When `StartButton` or `RollButton` emits `pressed`, the screen calls `UI.show_loading()`.
-It sends a `start-game` or `roll-dice` request with the game ID.
-When the request completes, the screen calls `UI.hide_loading()`.
+For a start or a roll, the screen disables the controls and sends a `start-game` or `roll-dice` request with the game ID.
+For a roll, the screen shows the die value from the response before it processes the events in the queue.
 If the request returns an error, the screen shows a localized error message.
 The screen uses the `player.updated` event to move the pawn.
 
@@ -150,7 +131,7 @@ When the current window emits `closed`, `UI` removes it and shows the next windo
 It shows the spinner until the client completes all load operations.
 
 The `transition_to(target)` method of the [CameraUtils](../../godot/scripts/utils/camera.gd) autoload moves the view between perspective cameras.
-It uses a temporary camera for 0.5 seconds.
+The temporary camera uses the larger of the two far plane distances.
 The `WorldEnvironment` in `GameScreen` sets the ambient light for the pawn cameras and the temporary camera.
 
 ## Error reports
@@ -197,6 +178,12 @@ Each point has a position and two offsets to its control points.
 `GameScreen` uses these points in sequence to make a `Curve3D`.
 It sets the curve on `Path3D` in the [field scene](../../godot/scenes/game/game_screen.tscn) before it adds the tiles and pawns.
 
+[BoardSurface](../../godot/scripts/game/board_surface.gd) uses all points from `Curve3D.get_baked_points()` to get the limits of the route.
+The cardboard has a margin of 2.4 meters on each side of these limits.
+The surface and its edge have the same center. The corners have a cut of 0.6 meters.
+[BoardCamera](../../godot/scripts/game/board_camera.gd) uses the four corners of the rectangle and the space between the controls.
+The camera sets its position again when the window size changes.
+
 The road uses the same curve.
 Each platform, tile and [pawn](../../godot/scripts/game/pawn.gd) has a different `PathFollow3D` parent on the same path.
 `RouteStart` keeps the start platform at the first point.
@@ -206,6 +193,9 @@ The position of each tile is its index in `board.tiles` plus one.
 The finish position is the number of tiles plus one.
 For each tile and pawn, `GameScreen` divides the board position by the finish position.
 It sets `progress_ratio` on the parent node to the result.
+For a portal, the arrow shows the position of the destination, which is the destination index plus one.
+The first position event moves the pawn to the portal. The second moves it directly to the destination.
+The client does not apply the effect of the destination tile.
 
 The key in `GameState.players` is the player ID in the selected game.
 Each [player](../../godot/scripts/models/player.gd) also has an Auth user ID.
@@ -271,19 +261,32 @@ Then `GameScreen` removes the coin.
 For the local player, it also sets `CoinsLabel` to this value.
 Then it makes the saved camera active again.
 
+## Effect tokens
+
+[GameScreen](../../godot/scripts/game/game_screen.gd) uses `GameState.dice_effect()` after a change to the turn or the effects.
+For each player, one [token](../../godot/scenes/game/effect_token.tscn) shows the active [dice effect](../game/rules.md#dice-effects).
+The purple token shows 1–3. The gold token shows 4–6.
+The client uses `remainingTurns` from `list-effects` and the `effect.applied` and `effect.updated` events.
+The `effect.removed` event removes the specified effect. A curse tile gives all players the purple token.
+
+[EffectLayer](../../godot/scripts/game/effect_layer.gd) uses the symbol and color of the token for the map and the player list.
+The turn menu shows the effect name and the number of rolls.
+When the user selects a token or puts the pointer on it, the client shows the effect and the applicable turn.
+
 ## Camera for each turn
 
 At load time, `GameState.players` keeps the player IDs in the sequence from `list-players`.
 Then it adds new IDs in the sequence of the `player.created` events.
-In the lobby, `GameScreen` selects the first player in this sequence.
-For each [turn](../game/rules.md#turns-and-movement), it selects the player with the ID in `state.playerId`.
-After the last roll, it uses `state.winnerId`.
-It uses the selected ID to get the camera from `_pawn_followers`.
+The lobby and the turns of other players start with the map.
+The local turn starts with a close view of the local pawn.
+The player can switch between the map and the pawn of the current player.
+For target selection, a separate camera keeps the board to the left of the player list.
+After the last roll, the camera shows the pawn with the ID in `state.winnerId`.
 When all pawns are on the board, `GameScreen` makes the selected camera active immediately.
 
 When `GameScreen` receives `game.updated`, it calls `GameState.update_game()` with the game from the event.
 This method keeps the new game data and emits `game_updated`.
-If the selected player changes, `GameScreen` gets the camera for that player.
+The screen selects the camera for the new game state.
 It puts the call to `CameraUtils.transition_to()` with that camera in the queue for pawn movements and coin animations.
 If the camera is active when the call starts, the method completes immediately.
 

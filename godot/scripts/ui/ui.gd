@@ -19,15 +19,26 @@ func show_error(message: String) -> void:
 
 
 ## The UI puts the inventory window in the queue.
-func show_inventory() -> void:
+func show_inventory() -> InventoryPopup:
 	var popup: InventoryPopup = inventory_popup_scene.instantiate()
 	_enqueue(popup)
+	return popup
 
 
 ## The UI puts the shop window in the queue.
-func show_shop() -> void:
+func show_shop() -> ShopPopup:
 	var popup: ShopPopup = shop_popup_scene.instantiate()
 	_enqueue(popup)
+	return popup
+
+
+## A turn change closes the inventory. The shop can stay open during another turn.
+func close_game_popup(keep_shop: bool = false) -> void:
+	if _queue.is_empty():
+		return
+	var popup := _queue.front() as ModalPopup
+	if popup.visible and (popup is InventoryPopup or (popup is ShopPopup and not keep_shop)):
+		popup.close()
 
 
 ## This method adds 1 to the load count and shows the spinner.

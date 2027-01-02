@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://scripts/ui/player_selection_view.gd" id="1_view"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
 
-[node name="PlayerSelectionView" type="VBoxContainer" node_paths=PackedStringArray("players", "message_label")]
+[node name="PlayerSelectionView" type="VBoxContainer" node_paths=PackedStringArray("players", "message_label", "hint", "confirm")]
 script = ExtResource("1_view")
 player_card_scene = ExtResource("2_card")
+hint = NodePath("Hint")
+confirm = NodePath("Confirm")
 players = NodePath("Players")
 message_label = NodePath("Players/Message")
 
@@ -23,11 +25,15 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -9.0
-offset_bottom = -7.0
+offset_top = 3.0
+offset_bottom = 5.0
+
+[node name="Hint" type="Label" parent="."]
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Players" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 200)
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 
 [node name="Message" type="Label" parent="Players"]
@@ -37,3 +43,13 @@ text = "PLAYER_PICKER_EMPTY"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="Confirm" type="Button" parent="."]
+theme_type_variation = &"Primary"
+theme_override_font_sizes/font_size = 20
+mouse_default_cursor_shape = 2
+disabled = true
+autowrap_mode = 3
+text = "INVENTORY_APPLY"
+
+[connection signal="pressed" from="Confirm" to="." method="_confirm"]

@@ -1,38 +1,61 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_view.gd" id="1_view"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_card.tscn" id="2_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_card.tscn" id="2_card"]
 
-[node name="InventoryView" type="VBoxContainer" node_paths=PackedStringArray("items", "message_label")]
+[node name="InventoryView" type="VBoxContainer" node_paths=PackedStringArray("items", "message_label", "pages", "number")]
 script = ExtResource("1_view")
 item_card_scene = ExtResource("2_card")
 items = NodePath("Items")
+pages = NodePath("Pages")
+number = NodePath("Pages/Number")
 message_label = NodePath("Items/Message")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
 theme_type_variation = &"Title"
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.15, 0.10, 1)
+theme_override_constants/outline_size = 10
 text = "GAME_INVENTORY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Separator" type="HSeparator" parent="Title"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -9.0
-offset_bottom = -7.0
-
-[node name="Items" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(0, 200)
+[node name="Items" type="HBoxContainer" parent="."]
+alignment = 1
+theme_override_constants/separation = 12
+custom_minimum_size = Vector2(0, 124)
 layout_mode = 2
 
 [node name="Message" type="Label" parent="Items"]
 layout_mode = 2
 size_flags_vertical = 3
+custom_minimum_size = Vector2(360, 110)
+theme_type_variation = &"Step"
 text = "INVENTORY_EMPTY"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="Pages" type="HBoxContainer" parent="."]
+visible = false
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Previous" type="Button" parent="Pages"]
+custom_minimum_size = Vector2(96, 0)
+text = "‹"
+mouse_default_cursor_shape = 2
+
+[node name="Number" type="Label" parent="Pages"]
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.15, 0.10, 1)
+theme_override_constants/outline_size = 7
+
+[node name="Next" type="Button" parent="Pages"]
+custom_minimum_size = Vector2(96, 0)
+text = "›"
+mouse_default_cursor_shape = 2
+
+[connection signal="pressed" from="Pages/Previous" to="." method="_page" binds=[-1]]
+[connection signal="pressed" from="Pages/Next" to="." method="_page" binds=[1]]

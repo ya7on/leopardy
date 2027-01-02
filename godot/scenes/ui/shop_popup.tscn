@@ -11,41 +11,22 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_popup")
 
-[node name="Scroll" type="ScrollContainer" parent="."]
-custom_maximum_size = Vector2(452, -1)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Stand" type="VBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
 grow_horizontal = 2
-follow_focus = true
-horizontal_scroll_mode = 0
+grow_vertical = 2
+theme_override_constants/separation = 22
 
-[node name="Shadow" type="PanelContainer" parent="Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 6
-theme_type_variation = &"Shadow"
-
-[node name="Mask" type="PanelContainer" parent="Scroll/Shadow"]
-clip_children = 1
-layout_mode = 2
-theme_type_variation = &"Rounded"
-
-[node name="Frame" type="PanelContainer" parent="Scroll/Shadow/Mask"]
-layout_mode = 2
-theme_type_variation = &"CreamPaper"
-
-[node name="Content" type="VBoxContainer" parent="Scroll/Shadow/Mask/Frame"]
+[node name="ShopView" parent="Stand" instance=ExtResource("2_shop")]
 layout_mode = 2
 
-[node name="ShopView" parent="Scroll/Shadow/Mask/Frame/Content" instance=ExtResource("2_shop")]
-layout_mode = 2
-
-[node name="Close" type="Button" parent="Scroll/Shadow/Mask/Frame/Content"]
+[node name="Close" type="Button" parent="Stand"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "POPUP_CLOSE"
 
-[connection signal="item_selected" from="Scroll/Shadow/Mask/Frame/Content/ShopView" to="." method="_on_item_selected"]
-[connection signal="pressed" from="Scroll/Shadow/Mask/Frame/Content/Close" to="." method="close"]
+[connection signal="item_selected" from="Stand/ShopView" to="." method="_on_item_selected"]
+[connection signal="pressed" from="Stand/Close" to="." method="close"]

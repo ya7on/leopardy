@@ -19,5 +19,5 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var center := size / 2.0
-	var color := get_theme_color("font_color", "Label")
+	var color := Color("#ffca55")
 	draw_arc(center, 24.0, _angle, _angle + TAU * 0.35, 32, color, 6.0, true)

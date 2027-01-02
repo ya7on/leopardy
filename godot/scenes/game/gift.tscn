@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/exports/models/parcel/parcel.glb" id="parcel"]
+[ext_resource type="Script" path="res://scripts/game/gift.gd" id="script"]
+
+[node name="Gift" node_paths=PackedStringArray("lid", "ribbon", "tie") instance=ExtResource("parcel")]
+script = ExtResource("script")
+lid = [NodePath("Parts/Lid"), NodePath("Parts/Bow-1"), NodePath("Parts/Bow1")]
+ribbon = NodePath("Parts/Ribbon")
+tie = NodePath("Parts/Tie")

@@ -1,7 +1,7 @@
 extends Node
 ## This autoload moves the view between perspective cameras in a viewport.
 
-const TRANSITION_DURATION := 0.5
+const TRANSITION_DURATION := 0.38
 
 
 ## The method moves the view to [param target]. Then it makes [param target] the current camera.
@@ -18,6 +18,7 @@ func transition_to(target: Camera3D) -> void:
 	target.add_child(camera)
 	camera.global_transform = source.global_transform
 	camera.fov = source.fov
+	camera.far = maxf(source.far, target.far)
 	camera.make_current()
 
 	var tween := camera.create_tween().set_parallel(true)

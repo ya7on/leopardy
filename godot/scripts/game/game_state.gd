@@ -1,5 +1,5 @@
 extends Node
-## This autoload keeps the current game, board, players, users, catalog and inventory.
+## This autoload keeps the current game, board, players, users, catalog, inventory and effects.
 
 ## The signal follows a game update. The first update has no previous game.
 signal game_updated(previous: Game, current: Game)
@@ -15,6 +15,10 @@ signal item_updated(previous: Item, current: Item)
 ## After removal, the current copy is null.
 signal inventory_item_updated(previous: InventoryItem, current: InventoryItem)
 
+## The signal follows a change to the effects of a player.
+signal effects_updated
+
+var effects: Dictionary[String, PlayerEffect] = {}
 var game: Game
 var board: Board
 var players: Dictionary[String, Player] = {}
@@ -31,6 +35,7 @@ func clear() -> void:
 	users.clear()
 	items.clear()
 	inventory.clear()
+	effects.clear()
 
 
 ## The method stores [code]current[/code] before it emits the signal.
@@ -81,3 +86,34 @@ func remove_inventory_item(inventory_item_id: String) -> void:
 	if previous != null:
 		inventory.erase(inventory_item_id)
 		inventory_item_updated.emit(previous, null)
+
+
+## Only one dice effect can change the next roll.
+func dice_effect(player_id: String) -> String:
+	if game.state.type == "player_turn":
+		for kind: String in ["cursed_dice", "golden_dice"]:
+			var effect: PlayerEffect = effects.get(player_id + "/" + kind)
+			if effect and effect.remaining_turns > 0:
+				return kind
+	return ""
+
+
+## The server keeps one effect of each type for a player.
+func upsert_effect(effect: PlayerEffect) -> void:
+	effects[effect.player_id + "/" + effect.kind] = effect
+	effects_updated.emit()
+
+
+## This method removes an effect when the server reports its removal.
+func remove_effect(player_id: String, kind: String) -> void:
+	if effects.erase(player_id + "/" + kind):
+		effects_updated.emit()
+
+
+## This method gives the name of the player or the player number.
+func player_name(player_id: String) -> String:
+	var player := players[player_id]
+	var user: User = users.get(player.user_id)
+	if user:
+		return user.display_name
+	return tr("PLAYER_PICKER_UNKNOWN") % (players.keys().find(player_id) + 1)

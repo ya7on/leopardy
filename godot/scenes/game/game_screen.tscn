@@ -1,72 +1,67 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/game/board_camera.gd" id="framing"]
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/game/tile.tscn" id="2_tile"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/start/start.glb" id="3_start"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/finish/finish.glb" id="4_finish"]
-[ext_resource type="Texture2D" path="res://assets/exports/textures/wood/wood.png" id="5_wood"]
 [ext_resource type="StandardMaterial3D" path="res://scenes/game/road_material.tres" id="6_road"]
-[ext_resource type="Texture2D" path="res://assets/exports/textures/cardboard/cardboard.png" id="7_cardboard"]
 [ext_resource type="PackedScene" path="res://scenes/game/pawn_follower.tscn" id="8_follower"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/coin/coin.glb" id="9_coin"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/magnet/magnet.glb" id="10_magnet"]
+[ext_resource type="PackedScene" path="res://scenes/game/game_hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/game/island.tscn" id="island"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/die/die.glb" id="die"]
+[ext_resource type="PackedScene" path="res://assets/exports/models/cursed_die/cursed_die.glb" id="curse"]
 
-[sub_resource type="Environment" id="Environment_board"]
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.44
+[ext_resource type="Script" path="res://scripts/game/board_effects.gd" id="effects"]
+[ext_resource type="PackedScene" path="res://scenes/game/gift.tscn" id="gift"]
 
-[sub_resource type="StandardMaterial3D" id="Material_table"]
-albedo_texture = ExtResource("5_wood")
-metallic_specular = 0.0
-uv1_scale = Vector3(8, 10, 1)
-texture_filter = 0
+[ext_resource type="PackedScene" path="res://scenes/game/golden_die.tscn" id="golden_die"]
+[ext_resource type="PackedScene" path="res://scenes/game/penalty.tscn" id="penalty"]
+[ext_resource type="PackedScene" path="res://scenes/game/redistribution.tscn" id="redistribution"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_table"]
-material = SubResource("Material_table")
-size = Vector2(64, 80)
-
-[sub_resource type="StandardMaterial3D" id="Material_cardboard"]
-albedo_texture = ExtResource("7_cardboard")
-metallic_specular = 0.0
-uv1_scale = Vector3(5.25, 4, 1)
-texture_filter = 0
-
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("path", "game_ui", "coins_label", "join_code_label", "start_button", "turn_label", "turn_buttons", "roll_button", "inventory_button")]
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("island", "effects", "path", "hud", "overview", "target_camera", "timeout")]
 script = ExtResource("1_game")
+island = NodePath("Island")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
+effects = NodePath("Effects")
+hud = NodePath("GameHud")
+target_camera = NodePath("TargetCamera")
+overview = NodePath("Overview")
+timeout = NodePath("Timeout")
+
+[node name="Effects" type="Node3D" parent="." node_paths=PackedStringArray("hud")]
+script = ExtResource("effects")
+hud = NodePath("../GameHud")
+gift_scene = ExtResource("gift")
+golden_die = ExtResource("golden_die")
+penalty = ExtResource("penalty")
+redistribution = ExtResource("redistribution")
 coin_scene = ExtResource("9_coin")
 magnet_scene = ExtResource("10_magnet")
-game_ui = NodePath("GameUI")
-coins_label = NodePath("GameUI/CoinsLabel")
-join_code_label = NodePath("GameUI/Header/JoinCodeLabel")
-start_button = NodePath("GameUI/Header/StartButton")
-turn_label = NodePath("GameUI/Header/TurnLabel")
-turn_buttons = NodePath("GameUI/TurnButtons")
-roll_button = NodePath("GameUI/TurnButtons/RollButton")
-inventory_button = NodePath("GameUI/TurnButtons/InventoryButton")
+die_scene = ExtResource("die")
+curse_scene = ExtResource("curse")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_board")
+[node name="Island" parent="." instance=ExtResource("island")]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-50, -125, 0)
-light_energy = 0.18
-shadow_enabled = true
+[node name="Timeout" type="Timer" parent="."]
+wait_time = 15.0
+one_shot = true
 
-[node name="Table" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.455, 0)
-cast_shadow = 0
-mesh = SubResource("PlaneMesh_table")
+[node name="Overview" type="Camera3D" parent="."]
+script = ExtResource("framing")
+position = Vector3(0, 21.8, 12.6)
+rotation_degrees = Vector3(-60, 0, 0)
+fov = 48.0
 
-[node name="Cardboard" type="CSGPolygon3D" parent="."]
-position = Vector3(0, -0.055, -0.48)
-rotation_degrees = Vector3(-90, 0, 0)
-polygon = PackedVector2Array(-9.9, -8, 9.9, -8, 10.5, -7.4, 10.5, 7.4, 9.9, 8, -9.9, 8, -10.5, 7.4, -10.5, -7.4)
-depth = 0.4
-material = SubResource("Material_cardboard")
+[node name="TargetCamera" type="Camera3D" parent="."]
+script = ExtResource("framing")
+margins = Vector4(30, 52, 430, 28)
+rotation_degrees = Vector3(-60, 0, 0)
+fov = 48.0
 
 [node name="Path3D" type="Path3D" parent="."]
 
@@ -78,87 +73,31 @@ path_interval = 0.1
 material = ExtResource("6_road")
 
 [node name="RouteStart" type="PathFollow3D" parent="Path3D"]
+rotation_mode = 0
 loop = false
 
 [node name="Start" parent="Path3D/RouteStart" instance=ExtResource("3_start")]
+
+[node name="StartLabel" type="Label3D" parent="Path3D/RouteStart"]
+position = Vector3(0, 0.234, 0.9)
+rotation_degrees = Vector3(-90,0,0)
+pixel_size = 0.011
+font_size = 45
+modulate = Color(0.72,0.17,0.08,1)
+outline_size = 0
+text = "TILE_START"
 
 [node name="RouteEnd" type="PathFollow3D" parent="Path3D"]
 loop = false
 
 [node name="Finish" parent="Path3D/RouteEnd" instance=ExtResource("4_finish")]
 
-[node name="GameUI" type="CanvasLayer" parent="."]
-visible = false
-
-[node name="CoinsLabel" type="Label" parent="GameUI"]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 24.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(1, 0.768627451, 0, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.15294118, 0.10980392, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 36
-
-[node name="Header" type="VBoxContainer" parent="GameUI"]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_top = 24.0
-offset_bottom = 24.0
-grow_horizontal = 2
-theme_override_constants/separation = 12
-
-[node name="JoinCodeLabel" type="Label" parent="GameUI/Header"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.95294118, 0.8627451, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.15294118, 0.10980392, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 1
-
-[node name="StartButton" type="Button" parent="GameUI/Header"]
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_default_cursor_shape = 2
-text = "GAME_START"
-
-[node name="TurnLabel" type="Label" parent="GameUI/Header"]
-layout_mode = 2
-theme_type_variation = &"Title"
-theme_override_colors/font_color = Color(1, 0.95294118, 0.8627451, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.15294118, 0.10980392, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 52
-horizontal_alignment = 1
-
-[node name="TurnButtons" type="VBoxContainer" parent="GameUI"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -24.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = 24.0
-grow_horizontal = 0
-
-[node name="RollButton" type="Button" parent="GameUI/TurnButtons"]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "GAME_ROLL"
-
-[node name="InventoryButton" type="Button" parent="GameUI/TurnButtons"]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "GAME_INVENTORY"
-
-[node name="ShopButton" type="Button" parent="GameUI/TurnButtons"]
-layout_mode = 2
-mouse_default_cursor_shape = 2
-text = "GAME_SHOP"
+[node name="GameHud" parent="." instance=ExtResource("hud")]
 
 [connection signal="curve_changed" from="Path3D" to="Path3D/RouteEnd" method="set_progress_ratio" binds=[1.0]]
-[connection signal="pressed" from="GameUI/Header/StartButton" to="." method="_send_game_request" binds=["start-game", "GAME_START_FAILED"]]
-[connection signal="pressed" from="GameUI/TurnButtons/RollButton" to="." method="_send_game_request" binds=["roll-dice", "GAME_ROLL_FAILED"]]
-[connection signal="pressed" from="GameUI/TurnButtons/InventoryButton" to="." method="_open_inventory"]
-[connection signal="pressed" from="GameUI/TurnButtons/ShopButton" to="." method="_open_shop"]
+[connection signal="timeout" from="Timeout" to="." method="_load_failed"]
+[connection signal="requested" from="GameHud" to="." method="_send_game_request"]
+[connection signal="exited" from="GameHud" to="." method="_exit"]
+[connection signal="replayed" from="GameHud" to="." method="_replay"]
+[connection signal="view_changed" from="GameHud" to="." method="_toggle_map"]
+[connection signal="inventory_opened" from="GameHud" to="." method="_on_inventory_opened"]

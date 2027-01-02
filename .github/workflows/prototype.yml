@@ -1,0 +1,61 @@
+name: Prototype
+
+on:
+  push:
+    branches: [prototype]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: prototype
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    defaults:
+      run:
+        working-directory: godot
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.8.0"
+          use-dotnet: false
+          include-templates: true
+      - name: Write release settings
+        env:
+          SENTRY_ENVELOPE_URL: ${{ secrets.SENTRY_ENVELOPE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          cat > override.cfg <<EOF
+          [application]
+          config/version="${GITHUB_SHA::7}"
+
+          [sentry]
+          url="${SENTRY_ENVELOPE_URL:?}"
+
+          [supabase]
+          url="${SUPABASE_URL:?}"
+          publishable_key="${SUPABASE_PUBLISHABLE_KEY:?}"
+          EOF
+      - run: godot --headless --import
+      - run: mkdir -p build/web && godot --headless --export-release HTML5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          path: godot/build/web
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
