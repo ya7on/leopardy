@@ -53,9 +53,12 @@ The start and the finish have no tiles.
 
 For example, on the [default board](../../supabase/seeds/boards.sql), the portal at position 2 moves the player to position 7 without a bonus.
 On the next turn, the player starts at position 7.
-With a roll of 2, the portal at position 9 moves the player to position 4 without a bonus.
-With a roll of 3, the player gets the bonus at position 10.
-With a roll of 4 thru 6, the player stops at position 11 and wins.
+With a roll of 6, the portal at position 13 moves the player to position 8 without a bonus.
+
+The default board has 50 tiles. The finish is at position 51.
+For example, a player starts a turn at position 47.
+With a roll of 3, the player gets the bonus at position 50.
+With a roll of 4 thru 6, the player stops at position 51 and wins.
 For a roll of 6, the response gives 6, although the player moves only 4 positions.
 
 ## Purchases and gifts
