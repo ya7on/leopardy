@@ -60,15 +60,15 @@ An item with a null `drop_weight` cannot be a gift.
 For each other item, the probability is its positive weight divided by the sum of all positive weights.
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-The sum of the weights in the [initial catalog](../../supabase/seeds/items.sql) is 7000.
+The sum of the weights in the [initial catalog](../../supabase/seeds/items.sql) is 71.
 
 | Item | Price in coins | Weight | Probability on a gift tile |
 | --- | --- | --- | --- |
-| `cursed_dice` | 5 | 1998 | 1998/7000 |
-| `magnet` | `null` | 1998 | 1998/7000 |
-| `penalty` | 3 | 1998 | 1998/7000 |
-| `birthday` | `null` | 999 | 999/7000 |
-| `redistribution` | `null` | 7 | 7/7000 (0.1%) |
+| `cursed_dice` | 5 | 20 | 20/71 |
+| `magnet` | `null` | 20 | 20/71 |
+| `penalty` | 3 | 20 | 20/71 |
+| `birthday` | `null` | 10 | 10/71 |
+| `redistribution` | `null` | 1 | 1/71 |
 
 Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.

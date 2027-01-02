@@ -6,11 +6,11 @@ SELECT enum_has_labels('public', 'target_mode', ARRAY['self', 'other_player', 'a
 SELECT results_eq($$
   SELECT kind::TEXT, target_mode::TEXT, price, drop_weight FROM public.items ORDER BY kind::TEXT
 $$, $$VALUES
-  ('birthday', 'self', NULL, 999),
-  ('cursed_dice', 'any_player', 5, 1998),
-  ('magnet', 'other_player', NULL, 1998),
-  ('penalty', 'other_player', 3, 1998),
-  ('redistribution', 'self', NULL, 7)
+  ('birthday', 'self', NULL, 10),
+  ('cursed_dice', 'any_player', 5, 20),
+  ('magnet', 'other_player', NULL, 20),
+  ('penalty', 'other_player', 3, 20),
+  ('redistribution', 'self', NULL, 1)
 $$,
   'The seed sets the target mode, price and drop weight for each item');
 SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
