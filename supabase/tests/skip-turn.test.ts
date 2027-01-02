@@ -5,7 +5,7 @@ import * as effects from '../functions/_shared/repo/effects.ts'
 import * as games from '../functions/_shared/repo/games.ts'
 import * as inventory from '../functions/_shared/repo/inventory.ts'
 import * as players from '../functions/_shared/repo/players.ts'
-import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
+import { assertBroadcasts, assertTurnEvents, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/skip-turn'
 
@@ -139,9 +139,10 @@ Deno.test('skip-turn removes only the effects of the player who skips the turn',
       assert.deepEqual(await effects.list(db, { playerIds }), [
         { player_id: second, kind: 'cursed_dice', remaining_turns: 1 },
       ])
-      await assertBroadcasts(db, `game:${gameId}`,
-        { event: 'effect.removed', payload: { playerId: first, kind: 'cursed_dice' } },
+      await assertTurnEvents(db, gameId,
         { event: 'game.updated', payload: middle.body },
+        { event: 'effect.updated', payload: { effect: { playerId: first, kind: 'cursed_dice', remainingTurns: 0 } } },
+        { event: 'effect.removed', payload: { playerId: first, kind: 'cursed_dice' } },
       )
       await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`game:${gameId}`])
 
@@ -149,9 +150,10 @@ Deno.test('skip-turn removes only the effects of the player who skips the turn',
       assert.equal(last.status, 200)
       assert.deepEqual(last.body.game.state, { type: 'player_turn', round: 2, playerId: first })
       assert.deepEqual(await effects.list(db, { playerIds }), [])
-      await assertBroadcasts(db, `game:${gameId}`,
-        { event: 'effect.removed', payload: { playerId: second, kind: 'cursed_dice' } },
+      await assertTurnEvents(db, gameId,
         { event: 'game.updated', payload: last.body },
+        { event: 'effect.updated', payload: { effect: { playerId: second, kind: 'cursed_dice', remainingTurns: 0 } } },
+        { event: 'effect.removed', payload: { playerId: second, kind: 'cursed_dice' } },
       )
     } finally {
       await removeGame(db, gameId, boardId, id)
