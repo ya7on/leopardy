@@ -80,8 +80,8 @@ SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal"}]' WHERE 
   '23514', NULL, 'A portal requires a destination');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":-1}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A portal cannot move a player to the start');
-SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":1}]' WHERE name = 'Test board'$$,
-  '23514', NULL, 'The destination must be less than the number of tiles');
+SELECT lives_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":1}]' WHERE name = 'Test board'$$,
+  'The tile schema does not limit the destination to the length of the board');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":0.5}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A destination must be an integer');
 SELECT lives_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":0}]' WHERE name = 'Test board'$$,

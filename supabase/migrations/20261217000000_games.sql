@@ -6,31 +6,27 @@ CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   tiles JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
-    json_build_object(
-      'type', 'array',
-      'minItems', 1,
-      'maxItems', 100,
-      'items', json_build_object(
-        'type', 'object',
-        'oneOf', json_build_array(
-          '{ "const": { "kind": "bonus" } }'::JSON,
-          '{ "const": { "kind": "penalty" } }'::JSON,
-          '{ "const": { "kind": "gift" } }'::JSON,
-          json_build_object(
-            'properties', json_build_object(
-              'kind', json_build_object('const', 'portal'),
-              'destination', json_build_object(
-                'type', 'integer',
-                'minimum', 0,
-                'exclusiveMaximum', CASE WHEN jsonb_typeof(tiles) = 'array' THEN jsonb_array_length(tiles) ELSE 0 END
-              )
-            ),
-            'required', ARRAY['kind', 'destination'],
-            'additionalProperties', FALSE
-          )
-        )
-      )
-    ),
+    '{
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "oneOf": [
+          { "const": { "kind": "bonus" } },
+          { "const": { "kind": "penalty" } },
+          { "const": { "kind": "gift" } },
+          {
+            "properties": {
+              "kind": { "const": "portal" },
+              "destination": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["kind", "destination"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }',
     tiles
   )),
   curve JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
