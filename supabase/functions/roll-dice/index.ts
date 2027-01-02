@@ -3,7 +3,7 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
-import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
+import { toEffect, toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -105,6 +105,18 @@ export default {
               event: 'inventory.added',
               payload: { inventoryItem: toInventoryItem(entry) },
             })
+            break
+          }
+          case 'curse': {
+            const participants = await players.list(tx, { gameIds: [game.id] })
+            for (const participant of participants) {
+              const effect = await effects.upsert(tx, {
+                playerId: participant.id, kind: 'cursed_dice', remainingTurns: participant.id === player.id ? 2 : 1,
+              })
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
+              })
+            }
             break
           }
         }

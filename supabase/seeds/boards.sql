@@ -6,7 +6,7 @@ VALUES (
     { "kind": "portal", "destination": 6 },
     { "kind": "gift" },
     { "kind": "bonus" },
-    { "kind": "penalty" },
+    { "kind": "curse" },
     { "kind": "gift" },
     { "kind": "bonus" },
     { "kind": "penalty" },

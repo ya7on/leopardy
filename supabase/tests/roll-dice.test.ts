@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import type { BroadcastEvent } from '../functions/_shared/events.ts'
 import * as effects from '../functions/_shared/repo/effects.ts'
+import * as inventory from '../functions/_shared/repo/inventory.ts'
 import { assertBroadcasts, assertTurnEvents, createBoard, removeGame, request, type TestTile, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/roll-dice'
@@ -383,6 +384,114 @@ Deno.test('roll-dice moves the player through one portal and ignores the bonus o
         )
         await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`game:${gameId}`])
       }
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
+for (const { current, next, round } of [
+  { current: 0, next: 1, round: 2 },
+  { current: 1, next: 2, round: 2 },
+  { current: 2, next: 0, round: 3 },
+]) {
+  Deno.test(`curse on turn ${current + 1} of round 2 affects the next turn of each player`, async () => {
+    await withUsers(async (db, owner) => {
+      await withUsers(async (_, guest) => {
+        const boardId = crypto.randomUUID()
+        const gameId = crypto.randomUUID()
+        const playerIds = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()].sort()
+        const playerId = playerIds[current]
+        const users = [owner.otherId, guest.id]
+        users.splice(current, 0, owner.id)
+        await createBoard(db, boardId, Array<TestTile>(6).fill('curse'))
+        try {
+          await db.query(`
+            INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+            VALUES ($1, $2, $3, 'DCE244', NOW(), $4)
+          `, [gameId, boardId, owner.id, { type: 'player_turn', round: 2, playerId }])
+          for (const [i, id] of playerIds.entries()) {
+            await db.query(`
+              INSERT INTO public.players (id, game_id, user_id, created_at)
+              VALUES ($1, $2, $3, $4)
+            `, [id, gameId, users[i], new Date(Date.UTC(2020, 0, i + 1))])
+          }
+
+          const roll = await request(path, { gameId }, owner.token)
+          assert.equal(roll.status, 200)
+          const { value } = roll.body
+          assert.ok(Number.isInteger(value) && value >= 1 && value <= 6)
+          assert.deepEqual(roll.body, { value, position: value })
+          assert.deepEqual(await effects.list(db, { gameIds: [gameId] }), playerIds.map(id => ({
+            player_id: id, kind: 'cursed_dice', remaining_turns: 1,
+          })))
+          await assertTurnEvents(db, gameId,
+            playerUpdate(playerId, owner.id, value, 0),
+            ...playerIds.map((id, i): BroadcastEvent => ({
+              event: 'effect.applied',
+              payload: { effect: { playerId: id, kind: 'cursed_dice', remainingTurns: i === current ? 2 : 1 } },
+            })),
+            await gameUpdate(gameId, owner.token, playerIds[next], round),
+            { event: 'effect.updated', payload: { effect: { playerId, kind: 'cursed_dice', remainingTurns: 1 } } },
+          )
+        } finally {
+          await removeGame(db, gameId, boardId, owner.id)
+        }
+      })
+    })
+  })
+}
+
+Deno.test('a portal skips curse, a solo roll renews cursed_dice and a skip consumes it', async () => {
+  await withUsers(async (db, { id, token }) => {
+    const boardId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const playerId = crypto.randomUUID()
+    await createBoard(db, boardId, [
+      ...Array<TestTile>(6).fill({ kind: 'portal', destination: 6 }),
+      ...Array<TestTile>(10).fill('curse'),
+    ])
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'DCE245', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
+      await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
+      const roll = () => request(path, { gameId }, token)
+      const list = () => effects.list(db, { playerIds: [playerId] })
+      const portal = await roll()
+      assert.equal(portal.status, 200)
+      assert.equal(portal.body.position, 7)
+      assert.deepEqual(await list(), [])
+      await assertTurnEvents(db, gameId,
+        playerUpdate(playerId, id, portal.body.value, 0),
+        playerUpdate(playerId, id, 7, 0),
+        await gameUpdate(gameId, token, playerId, 2),
+      )
+
+      const curse = await roll()
+      assert.equal(curse.status, 200)
+      assert.equal(curse.body.position, 7 + curse.body.value)
+      const expected = [{ player_id: playerId, kind: 'cursed_dice', remaining_turns: 1 }]
+      assert.deepEqual(await list(), expected)
+
+      const repeat = await roll()
+      assert.equal(repeat.status, 200)
+      assert.ok(repeat.body.value >= 1 && repeat.body.value <= 3)
+      assert.equal(repeat.body.position, curse.body.position + repeat.body.value)
+      assert.deepEqual(await list(), expected)
+
+      const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
+      const copy = await inventory.create(db, { playerId, itemId: item.id })
+      const use = await request('/functions/v1/use-item', {
+        gameId, inventoryItemId: copy.id, target: { mode: 'any_player', playerId },
+      }, token)
+      assert.equal(use.status, 200)
+      assert.deepEqual(await list(), expected)
+
+      const skip = await request('/functions/v1/skip-turn', { gameId, round: 4, playerId }, token)
+      assert.equal(skip.status, 200)
+      assert.deepEqual(await list(), [])
     } finally {
       await removeGame(db, gameId, boardId, id)
     }

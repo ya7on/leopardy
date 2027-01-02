@@ -131,7 +131,7 @@ If both values agree, the server sets `Game.state` for the next turn.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
-The `tiles` array contains 1 to 100 tiles. Each tile contains `kind` (`bonus`, `penalty`, `gift` or `portal`).
+The `tiles` array contains 1 to 100 tiles. Each tile contains `kind` (`bonus`, `penalty`, `gift`, `curse` or `portal`).
 The tile at index 0 is at [position 1](rules.md#turns-and-movement).
 
 Each `portal` tile must also contain `destination`. No other tile can have this field.
@@ -181,7 +181,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
-| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful `use-item` request for `cursed_dice` |
+| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful use of `cursed_dice` and each player who gets the effect from a `curse` tile |
 | `game:<gameId>` | `effect.updated` | `{ effect: Effect }` | Each effect for which the server subtracts 1 from `remainingTurns`, including a result of 0 |
 | `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes at the end of a turn |
 
@@ -191,15 +191,16 @@ Only the HTTP response includes the die value.
 For each roll, the server first sends `player.updated` with the position from the die roll and the balance before the tile effect.
 If a tile changes the position or balance, the server sends `player.updated` again with the new values.
 If the player gets a gift, the server sends `inventory.added`.
+For a [`curse` tile](rules.md#cursed-dice), the server sends one `effect.applied` event for each player in the sequence from `list-players`.
 Then the server sends `game.updated` for the next turn or the end of the game.
 If the player wins, the server sends no effect events.
 
-For [`cursed_dice`](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
-The `effect` object contains `playerId` for the selected player, `kind` (`cursed_dice`) and `remainingTurns`.
+For the [`cursed_dice` item](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
+The `effect` object contains `playerId` for the player with the effect, `kind` (`cursed_dice`) and `remainingTurns`.
 The integer `remainingTurns` gives the number of turns that the player still has with the effect.
 The server sends `effect.applied` even if `remainingTurns` stays the same.
 
-When a roll or skip starts the next turn, the server sends `game.updated` before the effect events for the previous player.
+When a roll or skip starts the next turn, the server sends `game.updated` before the `effect.updated` events for the previous player.
 For each effect of that player, the server subtracts 1 from `remainingTurns` and sends `effect.updated` with the result.
 After all `effect.updated` events, the server removes each effect with `remainingTurns` equal to 0 and sends `effect.removed` for that effect.
 
