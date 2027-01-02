@@ -1,5 +1,5 @@
 CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
-CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet');
+CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet', 'penalty');
 CREATE TYPE public.target_mode AS ENUM ('self', 'other_player', 'any_player');
 CREATE TYPE public.effect_kind AS ENUM ('cursed_dice');
 

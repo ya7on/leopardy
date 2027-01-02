@@ -60,9 +60,9 @@ An item with a null `drop_weight` cannot be a gift.
 For each other item, the probability is its positive weight divided by the sum of all positive weights.
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-In the [initial catalog](../../supabase/seeds/items.sql), the price of `cursed_dice` is 5 coins.
-A player cannot buy a magnet. Each item has a weight of 2.
-Thus, each item has a probability of 50% on a gift tile.
+In the [initial catalog](../../supabase/seeds/items.sql), the price of `cursed_dice` is 5 coins and the price of `penalty` is 3 coins.
+A player cannot buy a magnet. Each of the three items has a weight of 2.
+Thus, each item has a probability of 1/3 on a gift tile.
 
 Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
@@ -71,11 +71,13 @@ In an active game, only the current player can [use an item](../../supabase/func
 The server removes the selected copy from the inventory of this player in this game.
 The current player keeps the turn. All players keep their positions.
 
-For a magnet, the current player must select a different player in the same game.
+For `magnet` and `penalty`, the current player must select a different player in the same game.
 If the selected player has 5 coins or more, the server subtracts 5 coins from that balance.
 If the selected player has less than 5 coins, the server subtracts all the coins.
-It adds the same number of coins to the balance of the current player.
-If the selected player has no coins, the server removes the magnet and both balances stay the same.
+If the selected player has no coins, the server removes the copy and all balances stay the same.
+
+For `magnet`, the server adds the same number of coins to the balance of the current player.
+For `penalty`, only the balance of the selected player can change.
 
 ### Cursed dice
 
