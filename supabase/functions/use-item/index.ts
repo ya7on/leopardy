@@ -78,25 +78,35 @@ export default {
             })
             break
           }
-          case 'magnet':
-          case 'penalty': {
+          case 'magnet': {
             if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
             const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
             if (targetPlayer.id === player.id) throw new BadRequestError('Invalid target player')
 
-            const limit = item.kind === 'magnet' ? MAGNET_COINS : PENALTY_COINS
-            const amount = Math.min(limit, targetPlayer.coins)
+            const amount = Math.min(MAGNET_COINS, targetPlayer.coins)
             if (amount === 0) break
 
             const updatedTarget = await players.update(tx, { ...targetPlayer, coins: targetPlayer.coins - amount })
             await realtime.sendGame(tx, {
               gameId: player.game_id, event: 'player.updated', payload: { player: toPlayer(updatedTarget) },
             })
-            if (item.kind === 'penalty') break
-
             const updated = await players.update(tx, { ...player, coins: player.coins + amount })
             await realtime.sendGame(tx, {
               gameId: player.game_id, event: 'player.updated', payload: { player: toPlayer(updated) },
+            })
+            break
+          }
+          case 'penalty': {
+            if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
+            const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
+            if (targetPlayer.id === player.id) throw new BadRequestError('Invalid target player')
+
+            const amount = Math.min(PENALTY_COINS, targetPlayer.coins)
+            if (amount === 0) break
+
+            const updatedTarget = await players.update(tx, { ...targetPlayer, coins: targetPlayer.coins - amount })
+            await realtime.sendGame(tx, {
+              gameId: player.game_id, event: 'player.updated', payload: { player: toPlayer(updatedTarget) },
             })
             break
           }
