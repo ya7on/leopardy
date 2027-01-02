@@ -37,6 +37,7 @@ Only the tile at the position from the die roll has an effect.
 | `bonus` | The player gets 5 coins. |
 | `penalty` | The server subtracts 5 coins. If the result is less than 0, the server sets the balance to 0. |
 | `gift` | If one or more items are available as gifts, the player gets one random item. The balance stays the same. |
+| `curse` | Each player in the game gets the [`cursed_dice` effect](#cursed-dice) for their next turn. The current die value stays the same. |
 | `portal` | The server moves the player to position `destination + 1`. This move causes no other tile effect. |
 | Finish | The player stops at the finish. The server sets `finishedAt`. The game stops for all players. |
 
@@ -116,13 +117,17 @@ If the number of coins is less than the number of players, each balance becomes 
 
 ### Cursed dice
 
-The [target](api.md#edge-functions) of `cursed_dice` can be any player in the same game, including the current player.
+The [target](api.md#edge-functions) of the [`cursed_dice` item](../../supabase/functions/use-item/index.ts) can be the current player or a different player in the same game.
 For the current player, the effect changes the [die value](#turns-and-movement) on this turn.
 For a different player, the effect changes the die value on the next turn of that player.
-If the creator skips that turn, the effect does not continue to the next turn of that player.
 
-The [server](../../supabase/functions/use-item/index.ts) sets `expiresRound` to the number of the round after that turn.
+The [`curse` tile](../../supabase/functions/roll-dice/index.ts) gives the same effect to all players after the roll.
+For the player on the tile, the effect changes the die value on their next turn.
+This rule also applies to a game with one player.
+
+For the item and the tile, `expiresRound` gives the number of the round after the turn with the effect.
 At the start of that round, the server [removes the effect](api.md#private-broadcasts).
+If the creator skips the turn with the effect, the effect does not continue to the next turn of that player.
 
 For example, the turn sequence is A, B, C. Player B uses `cursed_dice` in round 2.
 
@@ -131,6 +136,9 @@ For example, the turn sequence is A, B, C. Player B uses `cursed_dice` in round 
 | A | Round 3, because the turn of A in round 2 is complete | 4 |
 | B | The current turn in round 2 | 3 |
 | C | The next turn in round 2 | 3 |
+
+In a different example, B stops on a `curse` tile in round 2. C gets the effect for round 2.
+A and B get the effect for round 3. Thus, `expiresRound` is 3 for C and 4 for A and B.
 
 Each player can have only one effect of each kind.
 If the player gets the same effect again, the server keeps the greater of the two values of `expiresRound`.
