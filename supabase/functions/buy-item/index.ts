@@ -6,6 +6,7 @@ import { type InventoryItem, type Player, toInventoryItem, toPlayer } from '../_
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as inventory from '../_shared/repo/inventory.ts'
 import * as items from '../_shared/repo/items.ts'
@@ -26,6 +27,7 @@ type BuyItemResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
@@ -37,11 +39,12 @@ export default {
       const { gameId, itemId } = BuyItemRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<BuyItemResponse>(async tx => {
-        const player = await players.getByUserIdForUpdate(tx, { userId, gameId })
-        const game = await games.get(tx, { gameId: player.game_id })
-        if (game.started_at === null || game.finished_at !== null) {
+        const game = await games.getForUpdate(tx, { gameId })
+        const player = await players.getByUserIdForUpdate(tx, { userId, gameId: game.id })
+        if (game.started_at === null || game.finished_at !== null || game.state.type !== 'player_turn') {
           throw new ForbiddenError('Game is not active')
         }
+        if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
         const item = await items.get(tx, { itemId })
         if (item.price === null) throw new ForbiddenError('Item is not for sale')

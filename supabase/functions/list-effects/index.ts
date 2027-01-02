@@ -6,6 +6,7 @@ import { type Effect, toEffect } from '../_shared/dto.ts'
 import { middlewareErrors, NotFoundError, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as effects from '../_shared/repo/effects.ts'
 import * as players from '../_shared/repo/players.ts'
 import { jsonResponse } from '../_shared/response.ts'
@@ -21,6 +22,7 @@ type ListEffectsResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),

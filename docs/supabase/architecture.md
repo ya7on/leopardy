@@ -46,7 +46,7 @@ Row-level security does not always prevent access from server connections.
 
 1. Get the ID of the caller from the verified `userClaims.id`. Do not use an owner ID from the request body.
 2. In SQL, use the `user_id` of the caller as the filter for reads and updates of user-owned rows.
-   The [magnet](#magnet) has a different rule for the selected player.
+   For other players in the game, refer to [Magnet and penalty](#magnet-and-penalty), [Birthday](#birthday) and [Redistribution](#redistribution).
 3. Get IDs for related reads, writes and broadcasts from these results.
 
 ### Updates with a primary key
@@ -55,14 +55,14 @@ For an update to a user-owned row with only the primary key, all three condition
 
 | Condition | Requirement |
 | --- | --- |
-| ID filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller. For the [target of a magnet](#magnet), the query used the game ID and the player ID. |
+| ID filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller. For other players, `use-item` used the game ID and the player ID. |
 | Lock | The query locked the row in the same transaction. |
 | Key | The update uses the primary key from this query. |
 
 For example, [buy-item](../../supabase/functions/buy-item/index.ts) locks the player row for the caller in the specified game.
 Then it uses the player ID to subtract coins and add the item.
 
-For [roll-dice](../../supabase/functions/roll-dice/index.ts), [skip-turn](../../supabase/functions/skip-turn/index.ts) and [use-item](../../supabase/functions/use-item/index.ts),
+For [roll-dice](../../supabase/functions/roll-dice/index.ts), [skip-turn](../../supabase/functions/skip-turn/index.ts), `buy-item` and [use-item](../../supabase/functions/use-item/index.ts),
 the server locks the game before it locks the player.
 Thus, concurrent requests do the turn check in sequence.
 For rolls and purchases, the server locks the player before it calculates the new balance.
@@ -78,6 +78,7 @@ The server adds the player and sends `player.created` in the same transaction.
 For [start-game](../../supabase/functions/start-game/index.ts), the server locks the same game row as for `join-game`.
 Then it locks the player row for the caller.
 The user ID must be equal to `games.created_by`, and `started_at` must be null.
+The server uses `players.list` to make sure that the game has two or more players.
 The server sets `started_at` and `state` in one update and sends `game.updated` in the same transaction.
 
 For `use-item`, the [inventory query](../../supabase/functions/_shared/repo/inventory.ts) uses two IDs to remove one copy.
@@ -87,17 +88,33 @@ The [schema](../../supabase/migrations/20261217000000_games.sql) sets only the i
 
 If a row has an `updated_at` field, set its value in each `UPDATE` statement.
 
-### Magnet
+### Magnet and penalty
 
-For a magnet, `use-item` can also change the balance of a different player in the same game.
+For `magnet` and `penalty`, `use-item` can change the balance of a different player in the same game.
 For the current player, the server calls [`players.getByUserIdForUpdate`](../../supabase/functions/_shared/repo/players.ts) with the user ID from the verified session.
 For the selected player, the server calls `players.getForUpdate` with `target.playerId`.
 Both queries also use the ID of the locked game as a filter.
 The server rejects the request if the two player IDs are the same.
 
 The server calculates the number of coins from the locked row of the selected player.
-If this number is positive, the server calls `players.update` for the selected player and then for the current player.
+If this number is positive, the server calls `players.update` for the selected player.
+Only for `magnet`, the server then calls `players.update` for the current player.
 Each call uses the ID and position from the applicable locked row.
+
+### Birthday
+
+For [`birthday`](../game/rules.md#birthday), `use-item` gets the player IDs and turn sequence from `players.list` for the locked game.
+For each player other than the caller, the server calls `players.getForUpdate` with the player ID and the game ID.
+The server uses the balance from the locked row to calculate the number of coins to subtract.
+If the total is positive, the server adds it to the balance of the caller in one update.
+
+### Redistribution
+
+For [`redistribution`](../game/rules.md#redistribution), `use-item` gets the player IDs and turn sequence from `players.list` for the locked game.
+The server keeps the lock on the row of the caller.
+It locks each other row with `players.getForUpdate` and the applicable player ID and game ID.
+The server calculates the new balance from the locked rows before it changes any balance.
+It updates only the rows with a different balance.
 
 ## Database and errors
 

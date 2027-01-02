@@ -19,7 +19,7 @@ No [application role or permission](../supabase/architecture.md#roles-and-permis
 
 If `gameId` is necessary for a function, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
-A player can roll the die, buy an item or use an item only in an [active game](rules.md).
+In an [active game](rules.md), only the current player can roll the die, buy an item or use an item.
 
 In the table, `ASC` puts smaller values first. `DESC` puts larger values first.
 For equal values, the next key gives the sequence.
@@ -49,8 +49,7 @@ An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
 The value of `Game.createdBy` is the Auth user ID of the game creator.
 
-For [`list-effects`](../../supabase/functions/list-effects/index.ts), the server does not compare `expiresRound` with the current round.
-After a player wins, the response includes all effects that the server kept for the game.
+After a player wins, [`list-effects`](../../supabase/functions/list-effects/index.ts) returns the same effects and values of `remainingTurns` as before the roll.
 Each `Effect` has the same fields as the `effect` object in [`effect.applied`](#private-broadcasts).
 
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
@@ -68,9 +67,9 @@ For a selection by ID, `playerId` is the `Player.id` of the selected player in t
 
 | `target` | Permitted selection | Catalog item |
 | --- | --- | --- |
-| `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | None |
-| `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet`](rules.md#purchases-and-gifts) |
-| `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice`](rules.md#cursed-dice) |
+| `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | [`birthday`](rules.md#birthday) and [`redistribution`](rules.md#redistribution) |
+| `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet` and `penalty`](rules.md#purchases-and-gifts) |
+| `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice` and `golden_dice`](rules.md#dice-effects) |
 
 An incorrect mode or an incorrect UUID format gives HTTP 400.
 For `other_player`, the ID of the current player also gives HTTP 400.
@@ -121,6 +120,7 @@ This includes the game creator.
 For [`start-game`](../../supabase/functions/start-game/index.ts), the caller must be a player in the game and the game creator.
 If the caller is not a player, the server returns HTTP 404.
 If a different player sends the request, the server returns HTTP 403.
+If the creator is the only player, the server gives HTTP 403 without changes or events.
 The response and the `game.updated` event contain the same game with the start time.
 During and after play, a second request gives HTTP 403 without changes or events.
 
@@ -132,8 +132,14 @@ If both values agree, the server sets `Game.state` for the next turn.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
-The `tiles` array contains 1 to 100 tiles. Each tile contains only `kind` (`bonus`, `penalty` or `gift`).
+The `tiles` array contains 1 to 100 tiles. Each tile contains `kind` (`bonus`, `penalty`, `gift`, `curse` or `portal`).
 The tile at index 0 is at [position 1](rules.md#turns-and-movement).
+
+Each `portal` tile must also contain `destination`. No other tile can have this field.
+This field gives the index of the tile in `tiles` as an integer from 0 thru `tiles.length - 1`.
+For example, the tile at position 2 is `{"kind":"portal","destination":6}`.
+The server sends [`player.updated`](#private-broadcasts) for position 2 and then for position 7.
+The `roll-dice` response gives position 7.
 
 The `curve` array contains 2 to 100 points on the Bézier curve from start to finish.
 Each point contains three vectors, each with coordinates `[x, y, z]`.
@@ -152,7 +158,8 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | `start-game` from a player other than the creator, or `start-game` or `join-game` after the start |
+| 403 | `FORBIDDEN` | `start-game` from a player other than the creator or when the creator is the only player |
+| 403 | `FORBIDDEN` | `start-game` or `join-game` after the start |
 | 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect round or player ID |
 | 403 | `FORBIDDEN` | Game not active for a roll, purchase or item use, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership, missing copy or selected player outside the game |
@@ -172,31 +179,52 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
-| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from a magnet |
+| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase, each position or balance change from a tile and each balance change from `magnet`, `penalty`, `birthday` or `redistribution` |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
-| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful `use-item` request for `cursed_dice` |
-| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes at the start of the next round |
+| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful use of `cursed_dice` or `golden_dice` and each player who gets the effect from a `curse` tile |
+| `game:<gameId>` | `effect.updated` | `{ effect: Effect }` | Each effect for which the server subtracts 1 from `remainingTurns`, including a result of 0 |
+| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes before a different dice effect or at the end of a turn |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
 
-For each roll, the server sends `player.updated` before `game.updated`.
-If the player gets a gift, the server sends `inventory.added` between these two events.
+For each roll, the server first sends `player.updated` with the position from the die roll and the balance before the tile effect.
+If a tile changes the position or balance, the server sends `player.updated` again with the new values.
+If the player gets a gift, the server sends `inventory.added`.
 
-For [`cursed_dice`](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
-The `effect` object contains `playerId` for the selected player, `kind` (`cursed_dice`) and `expiresRound`.
-The value of `expiresRound` gives the first round without the effect.
-The server sends `effect.applied` even if `expiresRound` stays the same.
+For a [`curse` tile](rules.md#dice-effects), the server sends one `effect.applied` event for each player in the sequence from `list-players`.
+If a player has `golden_dice`, the server sends `effect.removed` immediately before `effect.applied` for that player.
 
-When a roll or skip starts the next round, the server sends `game.updated` before it removes effects.
-It removes each effect with `expiresRound` equal to or less than the round number.
-It sends one `effect.removed` event for each effect that it removes.
+Then the server sends `game.updated` for the next turn or the end of the game.
+If the player wins, the server sends no effect events.
 
-For a magnet, the server sends `inventory.removed` first.
-If the selected player has coins, the server sends `player.updated` for the selected player and then for the current player.
+For the [`cursed_dice` and `golden_dice` items](rules.md#dice-effects), the server sends `inventory.removed` first.
+If the selected player has the other dice effect, the server then sends `effect.removed` for that effect.
+The last event is `effect.applied` for the selected player.
+
+The `effect` object contains `playerId` for the player with the effect, `kind` (`cursed_dice` or `golden_dice`) and `remainingTurns`.
+The integer `remainingTurns` gives the number of turns that the player still has with the effect.
+The server sends `effect.applied` even if `remainingTurns` stays the same.
+
+When a roll or skip starts the next turn, the server sends `game.updated` before the `effect.updated` events for the previous player.
+For each effect of that player, the server subtracts 1 from `remainingTurns` and sends `effect.updated` with the result.
+After all `effect.updated` events, the server removes each effect with `remainingTurns` equal to 0 and sends `effect.removed` for that effect.
+
+For `magnet` and `penalty`, the server sends `inventory.removed` first.
 If the selected player has no coins, the server sends only `inventory.removed`.
+If the selected player has coins, the server sends `player.updated` for the selected player.
+Only for `magnet`, the server then sends `player.updated` for the current player.
+
+For [`birthday`](rules.md#birthday), the server sends `inventory.removed` first.
+If no player gives coins, the server sends only `inventory.removed`.
+For each player who gives coins, the server sends `player.updated` in the sequence from `list-players`.
+If the current player gets coins, the server then sends one `player.updated` for that player.
+
+For [`redistribution`](rules.md#redistribution), the server sends `inventory.removed` first.
+Then it sends one `player.updated` for each balance change, in the sequence from `list-players`.
+If all balances stay the same, the server sends only `inventory.removed`.
 
 All subscribers to `game:<gameId>` receive the inventory events.
 In `inventory.added`, `inventoryItem.playerId` identifies the player that receives the copy.

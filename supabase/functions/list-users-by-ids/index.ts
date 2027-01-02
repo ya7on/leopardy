@@ -6,6 +6,7 @@ import { toUser, type User } from '../_shared/dto.ts'
 import { middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as users from '../_shared/repo/users.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
@@ -20,6 +21,7 @@ type ListUsersByIdsResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),

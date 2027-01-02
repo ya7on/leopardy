@@ -3,11 +3,11 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
-import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
+import { toEffect, toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
-import type { BroadcastEvent } from '../_shared/events.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as turns from '../_shared/ops/turns.ts'
 import * as boards from '../_shared/repo/boards.ts'
 import * as effects from '../_shared/repo/effects.ts'
@@ -21,6 +21,7 @@ import { jsonResponse } from '../_shared/response.ts'
 const MIN_ROLL = 1
 const MAX_ROLL = 6
 const CURSED_MAX_ROLL = 3
+const GOLDEN_MIN_ROLL = 4
 const BONUS_COINS = 5
 const PENALTY_COINS = 5
 
@@ -36,6 +37,7 @@ type RollDiceResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
@@ -54,25 +56,45 @@ export default {
         }
         if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
-        const playerEffects = await effects.list(tx, { playerIds: [player.id], activeInRound: game.state.round })
-        const cursed = playerEffects.some(effect => effect.kind === 'cursed_dice')
-        const maxRoll = cursed ? CURSED_MAX_ROLL : MAX_ROLL
-        const value = randomInt(MIN_ROLL, maxRoll + 1)
+        const playerEffects = await effects.list(tx, { playerIds: [player.id] })
+        const dice = playerEffects.find(effect => effect.kind === 'cursed_dice' || effect.kind === 'golden_dice')
+        const minRoll = dice?.kind === 'golden_dice' ? GOLDEN_MIN_ROLL : MIN_ROLL
+        const maxRoll = dice?.kind === 'cursed_dice' ? CURSED_MAX_ROLL : MAX_ROLL
+        const value = randomInt(minRoll, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
-        const position = Math.min(player.position + value, finish)
-        const finished = position === finish
-        const tile = finished ? null : board.tiles[position - 1]
-        const events: BroadcastEvent[] = []
-        let coins = player.coins
+        const moved = { ...player, position: Math.min(player.position + value, finish) }
+        const finished = moved.position === finish
+        await realtime.sendGame(tx, {
+          gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+        })
 
+        const tile = finished ? null : board.tiles[moved.position - 1]
         switch (tile?.kind) {
+          case 'portal': {
+            const destination = tile.destination + 1
+            if (destination === moved.position) break
+
+            moved.position = destination
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
+            break
+          }
           case 'bonus': {
-            coins += BONUS_COINS
+            moved.coins += BONUS_COINS
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'penalty': {
-            coins = Math.max(0, coins - PENALTY_COINS)
+            if (moved.coins === 0) break
+
+            moved.coins = Math.max(0, moved.coins - PENALTY_COINS)
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'gift': {
@@ -80,24 +102,34 @@ export default {
             if (!item) break
 
             const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
-            events.push({
+            await realtime.sendGame(tx, {
+              gameId: game.id,
               event: 'inventory.added',
               payload: { inventoryItem: toInventoryItem(entry) },
             })
             break
           }
+          case 'curse': {
+            const participants = await players.list(tx, { gameIds: [game.id] })
+            for (const participant of participants) {
+              const removed = await effects.remove(tx, { playerId: participant.id, kinds: ['golden_dice'] })
+              for (const effect of removed) {
+                await realtime.sendGame(tx, {
+                  gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
+                })
+              }
+              const effect = await effects.upsert(tx, {
+                playerId: participant.id, kind: 'cursed_dice', remainingTurns: participant.id === player.id ? 2 : 1,
+              })
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
+              })
+            }
+            break
+          }
         }
 
-        const updated = await players.update(tx, { ...player, position, coins })
-        await realtime.sendGame(tx, {
-          gameId: player.game_id,
-          event: 'player.updated',
-          payload: { player: toPlayer(updated) },
-        })
-
-        for (const event of events) {
-          await realtime.sendGame(tx, { gameId: player.game_id, ...event })
-        }
+        const updated = await players.update(tx, moved)
 
         if (finished) {
           const updatedGame = await games.update(tx, {

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(54);
+SELECT plan(55);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -85,30 +85,33 @@ INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
 
-SELECT enum_has_labels('public', 'effect_kind', ARRAY['cursed_dice']);
+SELECT enum_has_labels('public', 'effect_kind', ARRAY['cursed_dice', 'golden_dice']);
 SELECT col_is_pk('public', 'player_effects', ARRAY['player_id', 'kind']::NAME[],
   'The player ID and effect kind form the primary key');
 SELECT col_type_is('public', 'player_effects', 'kind', 'effect_kind', 'Each effect has an effect kind');
 SELECT fk_ok('public', 'player_effects', 'player_id', 'public', 'players', 'id');
 SELECT lives_ok($$
-  INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES
+  INSERT INTO public.player_effects (player_id, kind, remaining_turns) VALUES
     ('20000000-0000-4000-a000-000000000001', 'cursed_dice', 2),
     ('20000000-0000-4000-a000-000000000002', 'cursed_dice', 3)
 $$, 'The same user can have the same effect in two games');
 SELECT throws_ok($$
-  INSERT INTO public.player_effects (player_id, kind, expires_round)
+  INSERT INTO public.player_effects (player_id, kind, remaining_turns)
   VALUES ('20000000-0000-4000-a000-000000000001', 'cursed_dice', 4)
 $$, '23505', NULL, 'A player cannot have two effects of the same kind');
 SELECT throws_ok($$
-  INSERT INTO public.player_effects (player_id, kind, expires_round)
+  INSERT INTO public.player_effects (player_id, kind, remaining_turns)
   VALUES ('20000000-0000-4000-a000-000000000003', 'cursed_dice', 2)
 $$, '23503', NULL, 'An effect cannot refer to an unknown player');
 SELECT throws_ok($$
-  UPDATE public.player_effects SET expires_round = NULL WHERE player_id = '20000000-0000-4000-a000-000000000001'
-$$, '23502', NULL, 'An effect must have an expiry round');
+  UPDATE public.player_effects SET remaining_turns = NULL WHERE player_id = '20000000-0000-4000-a000-000000000001'
+$$, '23502', NULL, 'An effect must have a number of turns');
+SELECT lives_ok($$
+  UPDATE public.player_effects SET remaining_turns = 0 WHERE player_id = '20000000-0000-4000-a000-000000000001'
+$$, 'The number of turns can be zero');
 SELECT throws_ok($$
-  UPDATE public.player_effects SET expires_round = 0 WHERE player_id = '20000000-0000-4000-a000-000000000001'
-$$, '23514', NULL, 'The expiry round must be positive');
+  UPDATE public.player_effects SET remaining_turns = -1 WHERE player_id = '20000000-0000-4000-a000-000000000001'
+$$, '23514', NULL, 'The number of turns cannot be negative');
 SELECT throws_ok($$
   UPDATE public.player_effects SET kind = 'unknown' WHERE player_id = '20000000-0000-4000-a000-000000000001'
 $$, '22P02', NULL, 'An effect cannot have an unknown kind');

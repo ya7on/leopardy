@@ -1,11 +1,18 @@
 BEGIN;
 SELECT plan(11);
 
-SELECT enum_has_labels('public', 'item_kind', ARRAY['cursed_dice', 'magnet']);
+SELECT enum_has_labels('public', 'item_kind', ARRAY['cursed_dice', 'magnet', 'penalty', 'birthday', 'redistribution', 'golden_dice']);
 SELECT enum_has_labels('public', 'target_mode', ARRAY['self', 'other_player', 'any_player']);
 SELECT results_eq($$
   SELECT kind::TEXT, target_mode::TEXT, price, drop_weight FROM public.items ORDER BY kind::TEXT
-$$, $$VALUES ('cursed_dice', 'any_player', 5, 2), ('magnet', 'other_player', NULL, 2)$$,
+$$, $$VALUES
+  ('birthday', 'self', NULL, 10),
+  ('cursed_dice', 'any_player', 5, 20),
+  ('golden_dice', 'any_player', 5, 20),
+  ('magnet', 'other_player', NULL, 20),
+  ('penalty', 'other_player', 3, 20),
+  ('redistribution', 'self', NULL, 1)
+$$,
   'The seed sets the target mode, price and drop weight for each item');
 SELECT throws_ok($$INSERT INTO public.items DEFAULT VALUES$$,
   '23502', NULL, 'A catalog item requires a kind');

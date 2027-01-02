@@ -1,25 +1,33 @@
-CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
-CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet');
+CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet', 'penalty', 'birthday', 'redistribution', 'golden_dice');
 CREATE TYPE public.target_mode AS ENUM ('self', 'other_player', 'any_player');
-CREATE TYPE public.effect_kind AS ENUM ('cursed_dice');
+CREATE TYPE public.effect_kind AS ENUM ('cursed_dice', 'golden_dice');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   tiles JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
-    json_build_object(
-      'type', 'array',
-      'minItems', 1,
-      'maxItems', 100,
-      'items', json_build_object(
-        'type', 'object',
-        'properties', json_build_object(
-          'kind', json_build_object('enum', enum_range(NULL::public.tile_kind))
-        ),
-        'required', ARRAY['kind'],
-        'additionalProperties', FALSE
-      )
-    ),
+    '{
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "oneOf": [
+          { "const": { "kind": "bonus" } },
+          { "const": { "kind": "penalty" } },
+          { "const": { "kind": "gift" } },
+          { "const": { "kind": "curse" } },
+          {
+            "properties": {
+              "kind": { "const": "portal" },
+              "destination": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["kind", "destination"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }',
     tiles
   )),
   curve JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
@@ -123,7 +131,7 @@ CREATE TABLE public.inventory (
 CREATE TABLE public.player_effects (
   player_id UUID NOT NULL REFERENCES public.players (id),
   kind public.effect_kind NOT NULL,
-  expires_round INTEGER NOT NULL CHECK (expires_round > 0),
+  remaining_turns INTEGER NOT NULL CHECK (remaining_turns >= 0),
   PRIMARY KEY (player_id, kind)
 );
 

@@ -6,6 +6,7 @@ import { type Game, toGame } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as games from '../_shared/repo/games.ts'
 import * as players from '../_shared/repo/players.ts'
 import * as realtime from '../_shared/repo/realtime.ts'
@@ -22,6 +23,7 @@ type StartGameResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
@@ -38,10 +40,12 @@ export default {
         if (game.created_by !== player.user_id) throw new ForbiddenError('Only the creator can start the game')
         if (game.started_at !== null) throw new ForbiddenError('Game has started')
 
-        const [first] = await players.list(tx, { gameIds: [game.id] })
+        const participants = await players.list(tx, { gameIds: [game.id] })
+        if (participants.length < 2) throw new ForbiddenError('At least two players are required to start the game')
+
         const updated = await games.update(tx, {
           ...game,
-          state: { type: 'player_turn', round: 1, playerId: first.id },
+          state: { type: 'player_turn', round: 1, playerId: participants[0].id },
           started: true,
           finished: false,
         })

@@ -17,7 +17,7 @@ Deno.test('get-board requires a session and returns ordered tiles and curve poin
     assert.equal(missing.status, 404)
     assert.equal(missing.body.code, 'NOT_FOUND')
 
-    const board = await createBoard(db, boardId, ['gift', 'penalty', 'bonus'])
+    const board = await createBoard(db, boardId, ['gift', { kind: 'portal', destination: 0 }, 'penalty', 'bonus'])
     try {
       await createBoard(db, otherBoardId)
       const result = await get()

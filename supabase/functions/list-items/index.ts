@@ -5,6 +5,7 @@ import { type Item, toItem } from '../_shared/dto.ts'
 import { middlewareErrors } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
+import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
 import * as items from '../_shared/repo/items.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
@@ -15,6 +16,7 @@ type ListItemsResponse = {
 export default {
   fetch: pipeline(
     [
+      withTelemetry(),
       withSupabase({ auth: 'user', errors: middlewareErrors }),
       withErrors(),
       withMethod('POST'),
