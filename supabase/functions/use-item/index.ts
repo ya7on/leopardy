@@ -132,6 +132,30 @@ export default {
             })
             break
           }
+          case 'redistribution': {
+            if (target.mode !== 'self') throw new BadRequestError('Invalid target mode')
+
+            const participants = await players.list(tx, { gameIds: [game.id] })
+            const lockedPlayers: players.PlayerRow[] = []
+            let total = 0
+            for (const participant of participants) {
+              const locked = participant.id === player.id
+                ? player
+                : await players.getForUpdate(tx, { playerId: participant.id, gameId: game.id })
+              lockedPlayers.push(locked)
+              total += locked.coins
+            }
+
+            const coins = Math.floor(total / lockedPlayers.length)
+            for (const participant of lockedPlayers) {
+              if (participant.coins === coins) continue
+              const updated = await players.update(tx, { ...participant, coins })
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'player.updated', payload: { player: toPlayer(updated) },
+              })
+            }
+            break
+          }
         }
         return { inventoryItemId: entry.id }
       })

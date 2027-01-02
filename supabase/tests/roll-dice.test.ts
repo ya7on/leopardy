@@ -303,6 +303,52 @@ Deno.test('roll-dice sends the move first and sends a new balance only if the ti
   })
 })
 
+Deno.test('a concurrent purchase can only succeed before roll-dice passes the turn to another player', async () => {
+  await withUsers(async (db, { id, token, otherId }) => {
+    const boardId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const [playerId, otherPlayerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
+    const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
+    await createBoard(db, boardId, Array<TestTile>(6).fill('bonus'))
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'DCE229', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
+      await db.query(`
+        INSERT INTO public.players (id, game_id, user_id, coins)
+        VALUES ($1, $2, $3, 10), ($4, $2, $5, 0)
+      `, [playerId, gameId, id, otherPlayerId, otherId])
+
+      const [roll, purchase] = await Promise.all([
+        request(path, { gameId }, token),
+        request('/functions/v1/buy-item', { gameId, itemId: item.id }, token),
+      ])
+      assert.equal(roll.status, 200)
+      if (purchase.status === 200) {
+        assert.equal(purchase.body.player.position, 0)
+      } else {
+        assert.equal(purchase.status, 403)
+        assert.equal(purchase.body.code, 'FORBIDDEN')
+      }
+      const { rows } = await db.query(`
+        SELECT p.position, p.coins, g.state, i.item_id
+        FROM public.players AS p
+        JOIN public.games AS g ON g.id = p.game_id
+        LEFT JOIN public.inventory AS i ON i.player_id = p.id
+        WHERE p.id = $1
+      `, [playerId])
+      const state = { type: 'player_turn', round: 1, playerId: otherPlayerId }
+      const bought = purchase.status === 200
+      assert.deepEqual(rows, [{
+        position: roll.body.value, coins: bought ? 10 : 15, state, item_id: bought ? item.id : null,
+      }])
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
 Deno.test('roll-dice moves the player through one portal and ignores the bonus or portal at the destination', async () => {
   await withUsers(async (db, { id, token }) => {
     const boardId = crypto.randomUUID()
@@ -386,10 +432,11 @@ Deno.test('roll-dice sends game.updated after any gift, then effect.updated with
     const magnet = catalog.find(item => item.kind === 'magnet')
     const penalty = catalog.find(item => item.kind === 'penalty')
     const birthday = catalog.find(item => item.kind === 'birthday')
-    assert.ok(magnet && penalty && birthday)
+    const redistribution = catalog.find(item => item.kind === 'redistribution')
+    assert.ok(magnet && penalty && birthday && redistribution)
 
     try {
-      for (const reward of [magnet.id, penalty.id, birthday.id, null]) {
+      for (const reward of [magnet.id, penalty.id, birthday.id, redistribution.id, null]) {
         await db.query('UPDATE public.items SET drop_weight = CASE WHEN id = $1 THEN 2 END', [reward])
         const boardId = crypto.randomUUID()
         const gameId = crypto.randomUUID()

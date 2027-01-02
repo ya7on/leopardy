@@ -19,7 +19,7 @@ No [application role or permission](../supabase/architecture.md#roles-and-permis
 
 If `gameId` is necessary for a function, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
-A player can roll the die, buy an item or use an item only in an [active game](rules.md).
+In an [active game](rules.md), only the current player can roll the die, buy an item or use an item.
 
 In the table, `ASC` puts smaller values first. `DESC` puts larger values first.
 For equal values, the next key gives the sequence.
@@ -67,7 +67,7 @@ For a selection by ID, `playerId` is the `Player.id` of the selected player in t
 
 | `target` | Permitted selection | Catalog item |
 | --- | --- | --- |
-| `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | [`birthday`](rules.md#birthday) |
+| `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | [`birthday`](rules.md#birthday) and [`redistribution`](rules.md#redistribution) |
 | `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet` and `penalty`](rules.md#purchases-and-gifts) |
 | `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice`](rules.md#cursed-dice) |
 
@@ -177,7 +177,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
-| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase, each position or balance change from a tile and each balance change from `magnet`, `penalty` or `birthday` |
+| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase, each position or balance change from a tile and each balance change from `magnet`, `penalty`, `birthday` or `redistribution` |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
@@ -212,6 +212,10 @@ For [`birthday`](rules.md#birthday), the server sends `inventory.removed` first.
 If no player gives coins, the server sends only `inventory.removed`.
 For each player who gives coins, the server sends `player.updated` in the sequence from `list-players`.
 If the current player gets coins, the server then sends one `player.updated` for that player.
+
+For [`redistribution`](rules.md#redistribution), the server sends `inventory.removed` first.
+Then it sends one `player.updated` for each balance change, in the sequence from `list-players`.
+If all balances stay the same, the server sends only `inventory.removed`.
 
 All subscribers to `game:<gameId>` receive the inventory events.
 In `inventory.added`, `inventoryItem.playerId` identifies the player that receives the copy.
