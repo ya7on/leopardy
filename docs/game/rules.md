@@ -67,10 +67,15 @@ An item with a null `drop_weight` cannot be a gift.
 For each other item, the probability is its positive weight divided by the sum of all positive weights.
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-In the [initial catalog](../../supabase/seeds/items.sql), the price of `cursed_dice` is 5 coins and the price of `penalty` is 3 coins.
-A player cannot buy `magnet` or `birthday`.
-On a gift tile, `birthday` has a weight of 1 and a probability of 1/7.
-Each of the other three items has a weight of 2 and a probability of 2/7.
+The sum of the weights in the [initial catalog](../../supabase/seeds/items.sql) is 71.
+
+| Item | Price in coins | Weight | Probability on a gift tile |
+| --- | --- | --- | --- |
+| `cursed_dice` | 5 | 20 | 20/71 |
+| `magnet` | `null` | 20 | 20/71 |
+| `penalty` | 3 | 20 | 20/71 |
+| `birthday` | `null` | 10 | 10/71 |
+| `redistribution` | `null` | 1 | 1/71 |
 
 Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
@@ -96,6 +101,18 @@ If the current player is the only player or no other player has coins, the serve
 
 For example, the current player has 2 coins and three other players have 5 coins each.
 After the current player uses `birthday`, the current player has 11 coins and each other player has 2 coins.
+
+### Redistribution
+
+For `redistribution`, the server calculates the sum of all player balances in the game.
+This sum includes the balance of the current player.
+It divides the sum by the number of players and discards the remainder.
+The integer quotient gives the new balance of each player.
+If all balances are equal or the game has only one player, the server still removes the copy.
+
+For example, three players have 2, 5 and 10 coins.
+Each player gets a balance of 5 coins and the server discards 2 coins.
+If the number of coins is less than the number of players, each balance becomes 0.
 
 ### Cursed dice
 
