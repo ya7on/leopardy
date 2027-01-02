@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import type { BroadcastEvent } from '../functions/_shared/events.ts'
-import type { TileKind } from '../functions/_shared/repo/boards.ts'
 import * as effects from '../functions/_shared/repo/effects.ts'
-import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
+import { assertBroadcasts, createBoard, removeGame, request, type TestTile, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/roll-dice'
 
@@ -37,7 +36,7 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
     assert.equal((await request(path, { gameId: 'bad' }, token)).status, 400)
     assert.equal((await roll()).status, 404, 'The game does not exist')
 
-    await createBoard(db, boardId, Array<TileKind>(25).fill('bonus'))
+    await createBoard(db, boardId, Array<TestTile>(25).fill('bonus'))
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, state)
@@ -108,7 +107,7 @@ Deno.test('roll-dice limits rolls to 1 thru 3 for a player with cursed_dice', as
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
-    await createBoard(db, boardId, Array<TileKind>(12).fill('bonus'))
+    await createBoard(db, boardId, Array<TestTile>(12).fill('bonus'))
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
@@ -142,7 +141,7 @@ Deno.test('roll-dice follows list-players order and rejects concurrent repeat tu
       const gameId = crypto.randomUUID()
       const [a, b] = [crypto.randomUUID(), crypto.randomUUID()].sort()
       const roll = (token: string) => request(path, { gameId, playerId: a, userId: first.id }, token)
-      const tiles: TileKind[] = Array.from({ length: 12 }, (_, i) => i % 2 === 0 ? 'penalty' : 'bonus')
+      const tiles: TestTile[] = Array.from({ length: 12 }, (_, i) => i % 2 === 0 ? 'penalty' : 'bonus')
       await createBoard(db, boardId, tiles)
       try {
         await db.query(`
@@ -258,7 +257,7 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
       const boardId = crypto.randomUUID()
       const gameId = crypto.randomUUID()
       const playerId = crypto.randomUUID()
-      await createBoard(db, boardId, Array<TileKind>(13).fill(kind))
+      await createBoard(db, boardId, Array<TestTile>(13).fill(kind))
       try {
         await db.query(`
           INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
@@ -285,13 +284,48 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
   })
 })
 
+Deno.test('roll-dice moves the player through one portal and ignores the bonus or portal at the destination', async () => {
+  await withUsers(async (db, { id, token }) => {
+    const boardId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const playerId = crypto.randomUUID()
+    await createBoard(db, boardId, [
+      ...Array<TestTile>(6).fill({ kind: 'portal', destination: 6 }),
+      'bonus',
+      ...Array<TestTile>(6).fill({ kind: 'portal', destination: 0 }),
+    ])
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'DCE242', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
+      await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
+
+      for (const { position, round } of [{ position: 7, round: 2 }, { position: 1, round: 3 }]) {
+        const roll = await request(path, { gameId }, token)
+        assert.equal(roll.status, 200)
+        assert.ok(roll.body.value >= 1 && roll.body.value <= 6)
+        assert.equal(roll.body.position, position)
+        const saved = await db.query('SELECT position, coins FROM public.players WHERE id = $1', [playerId])
+        assert.deepEqual(saved.rows, [{ position, coins: 0 }])
+        await assertBroadcasts(db, `game:${gameId}`, await gameUpdate(gameId, token, playerId, round), {
+          event: 'player.updated', payload: { player: { id: playerId, userId: id, position, coins: 0 } },
+        })
+        await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`game:${gameId}`])
+      }
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
 Deno.test('roll-dice and buy-item preserve both changes when the same player acts concurrently', async () => {
   await withUsers(async (db, { id, token }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
     const playerId = crypto.randomUUID()
     const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
-    await createBoard(db, boardId, Array<TileKind>(6).fill('bonus'))
+    await createBoard(db, boardId, Array<TestTile>(6).fill('bonus'))
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
@@ -334,7 +368,7 @@ Deno.test('roll-dice sends game.updated after any gift and before effect.removed
         const boardId = crypto.randomUUID()
         const gameId = crypto.randomUUID()
         const playerId = crypto.randomUUID()
-        await createBoard(db, boardId, Array<TileKind>(6).fill('gift'))
+        await createBoard(db, boardId, Array<TestTile>(6).fill('gift'))
         try {
           await db.query(`
             INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)

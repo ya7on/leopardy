@@ -62,13 +62,17 @@ export default {
         const value = randomInt(MIN_ROLL, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
-        const position = Math.min(player.position + value, finish)
+        let position = Math.min(player.position + value, finish)
         const finished = position === finish
         const tile = finished ? null : board.tiles[position - 1]
         const events: BroadcastEvent[] = []
         let coins = player.coins
 
         switch (tile?.kind) {
+          case 'portal': {
+            position = tile.destination + 1
+            break
+          }
           case 'bonus': {
             coins += BONUS_COINS
             break

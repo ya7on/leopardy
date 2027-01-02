@@ -3,14 +3,14 @@ VALUES (
   'Default board',
   '[
     { "kind": "bonus" },
-    { "kind": "penalty" },
+    { "kind": "portal", "destination": 6 },
     { "kind": "gift" },
     { "kind": "bonus" },
     { "kind": "penalty" },
     { "kind": "gift" },
     { "kind": "bonus" },
     { "kind": "penalty" },
-    { "kind": "gift" },
+    { "kind": "portal", "destination": 3 },
     { "kind": "bonus" }
   ]',
   '[

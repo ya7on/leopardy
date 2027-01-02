@@ -1,18 +1,18 @@
 BEGIN;
-SELECT plan(26);
+SELECT plan(33);
 
-SELECT enum_has_labels('public', 'tile_kind', ARRAY['bonus', 'penalty', 'gift']);
+SELECT enum_has_labels('public', 'tile_kind', ARRAY['bonus', 'penalty', 'gift', 'portal']);
 SELECT results_eq($$
-  SELECT position::INTEGER, tile ->> 'kind'
+  SELECT position::INTEGER, tile ->> 'kind', (tile ->> 'destination')::INTEGER
   FROM public.boards
   CROSS JOIN jsonb_array_elements(tiles) WITH ORDINALITY AS t(tile, position)
   WHERE name = 'Default board'
   ORDER BY position
 $$, $$VALUES
-  (1, 'bonus'), (2, 'penalty'), (3, 'gift'),
-  (4, 'bonus'), (5, 'penalty'), (6, 'gift'),
-  (7, 'bonus'), (8, 'penalty'), (9, 'gift'),
-  (10, 'bonus')
+  (1, 'bonus', NULL), (2, 'portal', 6), (3, 'gift', NULL),
+  (4, 'bonus', NULL), (5, 'penalty', NULL), (6, 'gift', NULL),
+  (7, 'bonus', NULL), (8, 'penalty', NULL), (9, 'portal', 3),
+  (10, 'bonus', NULL)
 $$, 'The default board has the expected tiles at positions 1 through 10');
 SELECT results_eq($$
   SELECT jsonb_array_length(curve), curve -> 0, curve -> -1
@@ -69,6 +69,22 @@ SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"unknown"}]' WHERE
   '23514', NULL, 'A tile cannot have an unknown kind');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"gift","position":1}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A tile cannot have additional fields');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"gift","destination":0}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'Only a portal can have a destination');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal"}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A portal requires a destination');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":-1}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A portal cannot move a player to the start');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":1}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'The destination must be less than the number of tiles');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":0.5}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A destination must be an integer');
+SELECT lives_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":0}]' WHERE name = 'Test board'$$,
+  'A portal can have its own index as the destination');
+SELECT lives_ok($$
+  UPDATE public.boards SET tiles = '[{"kind":"portal","destination":1},{"kind":"portal","destination":0}]'
+  WHERE name = 'Test board'
+$$, 'Two portals can move players in opposite directions between the first and last tiles');
 
 SELECT throws_ok($$UPDATE public.boards SET curve = '{}' WHERE name = 'Test board'$$,
   '23514', NULL, 'The curve must be an array');

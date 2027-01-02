@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import type { BroadcastEvent } from '../functions/_shared/events.ts'
 import { closePool, type Database, getDatabase, type QueryExecutor } from '../functions/_shared/db.ts'
 import type { Board } from '../functions/_shared/dto.ts'
-import type { TileKind } from '../functions/_shared/repo/boards.ts'
+import type { Tile, TileKind } from '../functions/_shared/repo/boards.ts'
 
 const status = Deno.env.get('SUPABASE_STATUS')
 assert.ok(status, 'Run make check to supply local Supabase settings')
@@ -58,11 +58,13 @@ export async function assertBroadcasts(db: Database, topic: string, ...messages:
   assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
 }
 
-export async function createBoard(db: QueryExecutor, id: string, kinds: TileKind[] = ['bonus']): Promise<Board> {
+export type TestTile = Exclude<TileKind, 'portal'> | Tile
+
+export async function createBoard(db: QueryExecutor, id: string, tiles: TestTile[] = ['bonus']): Promise<Board> {
   const board: Board = {
     id,
     name: 'Test board',
-    tiles: kinds.map(kind => ({ kind })),
+    tiles: tiles.map(tile => typeof tile === 'string' ? { kind: tile } : tile),
     curve: [
       { position: [-2, 0, 1], in: [0, 0, 0], out: [1.5, 0, 0] },
       { position: [3, 0, -1], in: [-1, 0, 0], out: [0, 0, 0] },

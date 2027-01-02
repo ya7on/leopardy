@@ -132,8 +132,13 @@ If both values agree, the server sets `Game.state` for the next turn.
 The response and the `game.updated` event contain the same game.
 
 `Board` contains `id`, `name`, `tiles` and `curve`.
-The `tiles` array contains 1 to 100 tiles. Each tile contains only `kind` (`bonus`, `penalty` or `gift`).
+The `tiles` array contains 1 to 100 tiles. Each tile contains `kind` (`bonus`, `penalty`, `gift` or `portal`).
 The tile at index 0 is at [position 1](rules.md#turns-and-movement).
+
+Each `portal` tile must also contain `destination`. No other tile can have this field.
+This field gives the index of the tile in `tiles` as an integer from 0 thru `tiles.length - 1`.
+For example, `{"kind":"portal","destination":6}` moves the player to position 7.
+The `roll-dice` response and the `player.updated` event give position 7 for this portal.
 
 The `curve` array contains 2 to 100 points on the Bézier curve from start to finish.
 Each point contains three vectors, each with coordinates `[x, y, z]`.
