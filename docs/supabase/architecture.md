@@ -46,7 +46,7 @@ Row-level security does not always prevent access from server connections.
 
 1. Get the ID of the caller from the verified `userClaims.id`. Do not use an owner ID from the request body.
 2. In SQL, use the `user_id` of the caller as the filter for reads and updates of user-owned rows.
-   For [magnet and penalty](#magnet-and-penalty), a different rule applies to the selected player.
+   For other players in the game, refer to [Magnet and penalty](#magnet-and-penalty) and [Birthday](#birthday).
 3. Get IDs for related reads, writes and broadcasts from these results.
 
 ### Updates with a primary key
@@ -55,7 +55,7 @@ For an update to a user-owned row with only the primary key, all three condition
 
 | Condition | Requirement |
 | --- | --- |
-| ID filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller. For the [selected player](#magnet-and-penalty), the query used the game ID and the player ID. |
+| ID filter | A `SELECT ... FOR UPDATE` query used the `user_id` of the caller. For other players, `use-item` used the game ID and the player ID. |
 | Lock | The query locked the row in the same transaction. |
 | Key | The update uses the primary key from this query. |
 
@@ -99,6 +99,13 @@ The server calculates the number of coins from the locked row of the selected pl
 If this number is positive, the server calls `players.update` for the selected player.
 Only for `magnet`, the server then calls `players.update` for the current player.
 Each call uses the ID and position from the applicable locked row.
+
+### Birthday
+
+For [`birthday`](../game/rules.md#birthday), `use-item` gets the player IDs and turn sequence from `players.list` for the locked game.
+For each player other than the caller, the server calls `players.getForUpdate` with the player ID and the game ID.
+The server uses the balance from the locked row to calculate the number of coins to subtract.
+If the total is positive, the server adds it to the balance of the caller in one update.
 
 ## Database and errors
 
