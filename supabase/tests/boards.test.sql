@@ -1,7 +1,6 @@
 BEGIN;
-SELECT plan(33);
+SELECT plan(35);
 
-SELECT enum_has_labels('public', 'tile_kind', ARRAY['bonus', 'penalty', 'gift', 'portal']);
 SELECT results_eq($$
   SELECT position::INTEGER, tile ->> 'kind', (tile ->> 'destination')::INTEGER
   FROM public.boards
@@ -69,8 +68,14 @@ SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"unknown"}]' WHERE
   '23514', NULL, 'A tile cannot have an unknown kind');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"gift","position":1}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A tile cannot have additional fields');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"bonus","destination":0}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A bonus tile cannot have a destination');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"penalty","destination":0}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A penalty tile cannot have a destination');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"gift","destination":0}]' WHERE name = 'Test board'$$,
-  '23514', NULL, 'Only a portal can have a destination');
+  '23514', NULL, 'A gift tile cannot have a destination');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"destination":0}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A tile with a destination requires a kind');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal"}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A portal requires a destination');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal","destination":-1}]' WHERE name = 'Test board'$$,

@@ -2,10 +2,10 @@ import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
 export type Tile =
-  | { kind: 'bonus' | 'penalty' | 'gift' }
+  | { kind: 'bonus' }
+  | { kind: 'penalty' }
+  | { kind: 'gift' }
   | { kind: 'portal'; destination: number }
-
-export type TileKind = Tile['kind']
 
 export type Vector3 = [number, number, number]
 

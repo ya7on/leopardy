@@ -1,4 +1,3 @@
-CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift', 'portal');
 CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet');
 CREATE TYPE public.target_mode AS ENUM ('self', 'other_player', 'any_player');
 CREATE TYPE public.effect_kind AS ENUM ('cursed_dice');
@@ -13,14 +12,10 @@ CREATE TABLE public.boards (
       'maxItems', 100,
       'items', json_build_object(
         'type', 'object',
-        'required', ARRAY['kind'],
         'oneOf', json_build_array(
-          json_build_object(
-            'properties', json_build_object(
-              'kind', json_build_object('enum', array_remove(enum_range(NULL::public.tile_kind), 'portal'))
-            ),
-            'additionalProperties', FALSE
-          ),
+          '{ "const": { "kind": "bonus" } }'::JSON,
+          '{ "const": { "kind": "penalty" } }'::JSON,
+          '{ "const": { "kind": "gift" } }'::JSON,
           json_build_object(
             'properties', json_build_object(
               'kind', json_build_object('const', 'portal'),
@@ -30,7 +25,7 @@ CREATE TABLE public.boards (
                 'exclusiveMaximum', CASE WHEN jsonb_typeof(tiles) = 'array' THEN jsonb_array_length(tiles) ELSE 0 END
               )
             ),
-            'required', ARRAY['destination'],
+            'required', ARRAY['kind', 'destination'],
             'additionalProperties', FALSE
           )
         )
