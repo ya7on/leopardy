@@ -61,28 +61,38 @@ export default {
         const value = randomInt(MIN_ROLL, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
-        const rollPosition = Math.min(player.position + value, finish)
-        const finished = rollPosition === finish
+        const moved = { ...player, position: Math.min(player.position + value, finish) }
+        const finished = moved.position === finish
         await realtime.sendGame(tx, {
-          gameId: game.id,
-          event: 'player.updated',
-          payload: { player: toPlayer({ ...player, position: rollPosition }) },
+          gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
         })
 
-        const tile = finished ? null : board.tiles[rollPosition - 1]
-        let position = rollPosition
-        let coins = player.coins
+        const tile = finished ? null : board.tiles[moved.position - 1]
         switch (tile?.kind) {
           case 'portal': {
-            position = tile.destination + 1
+            const destination = tile.destination + 1
+            if (destination === moved.position) break
+
+            moved.position = destination
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'bonus': {
-            coins += BONUS_COINS
+            moved.coins += BONUS_COINS
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'penalty': {
-            coins = Math.max(0, coins - PENALTY_COINS)
+            if (moved.coins === 0) break
+
+            moved.coins = Math.max(0, moved.coins - PENALTY_COINS)
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'gift': {
@@ -99,14 +109,7 @@ export default {
           }
         }
 
-        const updated = await players.update(tx, { ...player, position, coins })
-        if (updated.position !== rollPosition || updated.coins !== player.coins) {
-          await realtime.sendGame(tx, {
-            gameId: game.id,
-            event: 'player.updated',
-            payload: { player: toPlayer(updated) },
-          })
-        }
+        const updated = await players.update(tx, moved)
 
         if (finished) {
           const updatedGame = await games.update(tx, {
