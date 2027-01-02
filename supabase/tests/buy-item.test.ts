@@ -3,9 +3,11 @@ import { assertBroadcasts, createBoard, removeGame, request, withUsers } from '.
 
 const path = '/functions/v1/buy-item'
 
-Deno.test('buy-item requires an active game, membership and an item for sale', async () => {
+Deno.test('buy-item requires an active game, the current turn and an item for sale', async () => {
   const boardId = crypto.randomUUID()
   const gameId = crypto.randomUUID()
+  const playerId = crypto.randomUUID()
+  const otherPlayerId = crypto.randomUUID()
   assert.equal((await request(path, {})).status, 401)
 
   await withUsers(async (db, { id, token, otherId }) => {
@@ -27,13 +29,27 @@ Deno.test('buy-item requires an active game, membership and an item for sale', a
         INSERT INTO public.games (id, board_id, created_by, join_code, state)
         VALUES ($1, $2, $3, 'BUY222', '{"type":"lobby"}')
       `, [gameId, boardId, id])
-      await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, otherId])
+      await db.query('INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)', [
+        otherPlayerId, gameId, otherId,
+      ])
       assert.equal((await buy()).status, 404, 'The caller cannot buy for another player')
-      await db.query('INSERT INTO public.players (game_id, user_id, coins) VALUES ($1, $2, 10)', [gameId, id])
+      await db.query('INSERT INTO public.players (id, game_id, user_id, coins) VALUES ($1, $2, $3, 10)', [
+        playerId, gameId, id,
+      ])
       assert.equal((await buy()).status, 403, 'The game has not started')
       await db.query('UPDATE public.games SET started_at = NOW(), finished_at = NOW() WHERE id = $1', [gameId])
       assert.equal((await buy()).status, 403, 'Finished game')
       await db.query('UPDATE public.games SET finished_at = NULL WHERE id = $1', [gameId])
+      assert.equal((await buy()).status, 403, 'A start time alone does not allow a purchase in the lobby')
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 1, playerId: otherPlayerId },
+      ])
+      const denied = await buy()
+      assert.equal(denied.status, 403)
+      assert.equal(denied.body.code, 'FORBIDDEN')
+      await db.query('UPDATE public.games SET state = $2, updated_at = NOW() WHERE id = $1', [
+        gameId, { type: 'player_turn', round: 1, playerId },
+      ])
       assert.equal((await request(path, { gameId, itemId: crypto.randomUUID() }, token)).status, 404)
       assert.equal((await request(path, { gameId, itemId: magnet.id, price: 0 }, token)).status, 403)
       assert.equal((await request(path, { gameId, itemId: birthday.id, price: 0 }, token)).status, 403)
@@ -64,8 +80,8 @@ Deno.test('buy-item serializes competing purchases and broadcasts one copy to th
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-        VALUES ($1, $2, $3, 'BUY223', NOW(), '{"type":"lobby"}')
-      `, [gameId, boardId, id])
+        VALUES ($1, $2, $3, 'BUY223', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id, position, coins)
         VALUES ($1, $2, $3, 7, 5), ($4, $2, $5, 0, 10)
@@ -113,8 +129,8 @@ Deno.test('buy-item allows repeat purchases at zero price and records each copy 
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-        VALUES ($1, $2, $3, 'BUY224', NOW(), '{"type":"lobby"}')
-      `, [gameId, boardId, id])
+        VALUES ($1, $2, $3, 'BUY224', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
       await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
       await db.query('UPDATE public.items SET price = 0 WHERE id = $1', [item.id])
       const copies = []

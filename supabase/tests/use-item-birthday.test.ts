@@ -110,7 +110,7 @@ Deno.test('birthday rejects other targets and rolls back all transfers and broad
   })
 })
 
-Deno.test('birthday and a concurrent purchase by a payer preserve both changes', async () => {
+Deno.test('birthday transfers coins while the server rejects a concurrent purchase by a payer', async () => {
   await withUsers(async (db, first) => {
     await withUsers(async (_, second) => {
       const boardId = crypto.randomUUID()
@@ -134,13 +134,14 @@ Deno.test('birthday and a concurrent purchase by a payer preserve both changes',
           request('/functions/v1/buy-item', { gameId, itemId: cursedDice.id }, second.token),
         ])
         assert.equal(use.status, 200)
-        assert.equal(purchase.status, 200)
+        assert.equal(purchase.status, 403)
+        assert.equal(purchase.body.code, 'FORBIDDEN')
         const saved = await db.query(`
           SELECT p.coins, i.item_id FROM public.players AS p
           LEFT JOIN public.inventory AS i ON i.player_id = p.id
           WHERE p.game_id = $1 ORDER BY p.id
         `, [gameId])
-        assert.deepEqual(saved.rows, [{ coins: 3, item_id: null }, { coins: 0, item_id: cursedDice.id }])
+        assert.deepEqual(saved.rows, [{ coins: 3, item_id: null }, { coins: 5, item_id: null }])
       } finally {
         await removeGame(db, gameId, boardId, first.id)
       }

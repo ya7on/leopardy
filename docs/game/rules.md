@@ -57,8 +57,8 @@ For a roll of 6, the response gives 6, although the player moves only 4 position
 
 ## Purchases and gifts
 
-In an active game, each player can [buy an item](../../supabase/functions/buy-item/index.ts).
-The player can also do this during the turn of a different player. A purchase does not use a turn.
+In an active game, only the current player can [buy an item](../../supabase/functions/buy-item/index.ts).
+The player keeps the turn after a purchase and can buy more items during the same turn.
 The player must have sufficient coins for the catalog price.
 If the price is `0`, the purchase does not change the balance. A price of `null` prevents a purchase.
 
