@@ -109,10 +109,11 @@ Each player can have only one effect of each kind.
 If the player gets the same effect again, the server keeps the greater of the two values of `remainingTurns`.
 Two copies of `cursed_dice` for the same turn still affect only that turn.
 
-At the end of each turn, the [server](../../supabase/functions/_shared/ops/turns.ts) subtracts 1 from `remainingTurns` for each effect of that player.
-This includes a skip and a roll that wins the game.
+If the game continues after a roll or skip, the [server](../../supabase/functions/_shared/ops/turns.ts) updates the effects of the player who had the turn.
+At the end of that turn, the server subtracts 1 from `remainingTurns` for each effect of that player.
 If the result is 0, the server [removes the effect](api.md#private-broadcasts).
 The effects of other players stay the same.
+If a player wins, all players keep their effects with the same values of `remainingTurns`.
 
 For example, the turn sequence is A, B, C. Player B uses `cursed_dice` in round 2.
 

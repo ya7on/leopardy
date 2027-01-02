@@ -6,26 +6,21 @@ import * as games from '../repo/games.ts'
 import * as players from '../repo/players.ts'
 import * as realtime from '../repo/realtime.ts'
 
-type TurnInput = { game: games.GameRow; finished?: boolean }
+type TurnInput = { game: games.GameRow }
 
-export async function advance(tx: QueryExecutor, { game, finished = false }: TurnInput): Promise<Game> {
+export async function advance(tx: QueryExecutor, { game }: TurnInput): Promise<Game> {
   const { state } = game
   if (state.type !== 'player_turn') throw new ForbiddenError('Game is not active')
 
-  let nextState: games.GameState
-  if (finished) {
-    nextState = { type: 'finished', winnerId: state.playerId }
-  } else {
-    const participants = await players.list(tx, { gameIds: [game.id] })
-    const current = participants.findIndex(p => p.id === state.playerId)
-    if (current < 0) throw new ForbiddenError('Player is not in the game')
-    const next = participants[current + 1]
-    nextState = next
-      ? { ...state, playerId: next.id }
-      : { type: 'player_turn', round: state.round + 1, playerId: participants[0].id }
-  }
+  const participants = await players.list(tx, { gameIds: [game.id] })
+  const current = participants.findIndex(p => p.id === state.playerId)
+  if (current < 0) throw new ForbiddenError('Player is not in the game')
+  const next = participants[current + 1]
+  const nextState: games.GameState = next
+    ? { ...state, playerId: next.id }
+    : { type: 'player_turn', round: state.round + 1, playerId: participants[0].id }
 
-  const updatedGame = toGame(await games.update(tx, { ...game, state: nextState, started: false, finished }))
+  const updatedGame = toGame(await games.update(tx, { ...game, state: nextState, started: false, finished: false }))
   await realtime.sendGame(tx, { gameId: game.id, event: 'game.updated', payload: { game: updatedGame } })
 
   const { removed, updated } = await effects.consumeTurn(tx, { playerId: state.playerId })

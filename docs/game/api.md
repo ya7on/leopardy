@@ -49,7 +49,7 @@ An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
 The value of `Game.createdBy` is the Auth user ID of the game creator.
 
-After a player wins, [`list-effects`](../../supabase/functions/list-effects/index.ts) includes all effects that the server kept after the last turn.
+After a player wins, [`list-effects`](../../supabase/functions/list-effects/index.ts) returns the same effects and values of `remainingTurns` as before the roll.
 Each `Effect` has the same fields as the `effect` object in [`effect.applied`](#private-broadcasts).
 
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
@@ -192,14 +192,14 @@ For each roll, the server first sends `player.updated` with the position from th
 If a tile changes the position or balance, the server sends `player.updated` again with the new values.
 If the player gets a gift, the server sends `inventory.added`.
 Then the server sends `game.updated` for the next turn or the end of the game.
+If the player wins, the server sends no effect events.
 
 For [`cursed_dice`](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
 The `effect` object contains `playerId` for the selected player, `kind` (`cursed_dice`) and `remainingTurns`.
 The positive integer `remainingTurns` gives the number of turns that the player still has with the effect.
 The server sends `effect.applied` even if `remainingTurns` stays the same.
 
-After each roll or skip, the server sends `game.updated` before the events for the effects of the player who had the turn.
-This sequence also applies to a roll that wins the game.
+When a roll or skip starts the next turn, the server sends `game.updated` before the effect events for the previous player.
 If `remainingTurns` is 1, the server removes the effect and sends `effect.removed`.
 If `remainingTurns` is more than 1, the server subtracts 1 and sends `effect.updated` with the new value.
 

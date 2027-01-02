@@ -235,6 +235,7 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
           await effects.upsert(db, { playerId, kind: 'cursed_dice', remainingTurns: 1 })
         }
 
+        const before = await effects.list(db, { gameIds: [gameId] })
         const results = await Promise.all(players.map(async player => ({
           player, response: await request(path, { gameId }, player.token),
         })))
@@ -244,9 +245,7 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         assert.equal((await request(path, { gameId }, other.token)).status, 403, 'The game has ended')
         assert.equal(roll.body.position, 6)
         assert.ok(roll.body.value >= 1 && roll.body.value <= 3)
-        assert.deepEqual(await effects.list(db, { gameIds: [gameId] }), [
-          { player_id: other.playerId, kind: 'cursed_dice', remaining_turns: 1 },
-        ])
+        assert.deepEqual(await effects.list(db, { gameIds: [gameId] }), before)
         const saved = await db.query(`
           SELECT id, position FROM public.players WHERE game_id = $1 ORDER BY position
         `, [gameId])
@@ -262,7 +261,6 @@ Deno.test('roll-dice stops at the finish and broadcasts the finished game once f
         await assertRollEvents(db, gameId,
           playerUpdate(winner.playerId, winner.id, 6, 0),
           { event: 'game.updated', payload: game.body },
-          { event: 'effect.removed', payload: { playerId: winner.playerId, kind: 'cursed_dice' } },
         )
         await assertBroadcasts(db, `user:${winner.id}`)
         await assertBroadcasts(db, `user:${other.id}`)
