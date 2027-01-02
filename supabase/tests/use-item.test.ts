@@ -79,10 +79,10 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
       assert.deepEqual(copies.rows.map(row => row.id).sort(), [inventoryItemId, otherCopy, secondGameCopy].sort())
 
       const targets = [[inventoryItemId, 'any_player']]
-      for (const kind of ['magnet', 'penalty']) {
+      for (const kind of ['magnet', 'penalty', 'golden_dice']) {
         const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
         const copy = await inventory.create(db, { playerId, itemId: item.id })
-        targets.push([copy.id, 'other_player'])
+        targets.push([copy.id, kind === 'golden_dice' ? 'any_player' : 'other_player'])
       }
       for (const [copyId, mode] of targets) {
         const useOn = (playerId: string, targetMode = mode) => request(path, {
@@ -144,6 +144,7 @@ Deno.test('a failed credit restores the magnet and both balances and cancels the
 
 for (const { kind, coins, amount } of [
   { kind: 'cursed_dice', coins: 15, amount: 0 },
+  { kind: 'golden_dice', coins: 15, amount: 0 },
   { kind: 'magnet', coins: 0, amount: 0 },
   { kind: 'magnet', coins: 3, amount: 3 },
   { kind: 'magnet', coins: 5, amount: 5 },
@@ -176,7 +177,8 @@ for (const { kind, coins, amount } of [
           INSERT INTO public.inventory (id, player_id, item_id) VALUES ($1, $3, $4), ($2, $3, $4)
         `, [remainingId, inventoryItemId, playerId, item.id])
 
-        const target = { mode: kind === 'cursed_dice' ? 'any_player' : 'other_player', playerId: otherPlayerId }
+        const dice = kind === 'cursed_dice' || kind === 'golden_dice'
+        const target = { mode: dice ? 'any_player' : 'other_player', playerId: otherPlayerId }
         const use = () => request(path, { gameId, inventoryItemId, target }, token)
         const responses = await Promise.all([use(), use()])
         responses.sort((a, b) => a.status - b.status)
@@ -207,7 +209,7 @@ for (const { kind, coins, amount } of [
         const other = { id: otherPlayerId, userId: otherId, position: 0, coins: coins - amount }
         assert.deepEqual(messages.rows, [
           { event: 'inventory.removed', private: true, payload: { inventoryItemId, playerId, itemId: item.id } },
-          ...(kind === 'cursed_dice' ? [
+          ...(dice ? [
             { event: 'effect.applied', private: true, payload: { effect: { playerId: otherPlayerId, kind, remainingTurns: 1 } } },
           ] : []),
           ...(amount === 0 ? [] : [
@@ -217,7 +219,7 @@ for (const { kind, coins, amount } of [
             { event: 'player.updated', private: true, payload: { player: owner } },
           ]),
         ])
-        assert.deepEqual(await effects.list(db, { playerIds: [playerId, otherPlayerId] }), kind === 'cursed_dice'
+        assert.deepEqual(await effects.list(db, { playerIds: [playerId, otherPlayerId] }), dice
           ? [{ player_id: otherPlayerId, kind, remaining_turns: 1 }]
           : [])
         await assertBroadcasts(db, `user:${id}`)

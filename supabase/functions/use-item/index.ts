@@ -16,6 +16,7 @@ import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
 const CURSED_DICE_TURNS = 1
+const GOLDEN_DICE_TURNS = 1
 const MAGNET_COINS = 5
 const PENALTY_COINS = 5
 const BIRTHDAY_COINS = 3
@@ -67,8 +68,32 @@ export default {
             if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
             const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
 
+            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kinds: ['golden_dice'] })
+            for (const effect of removed) {
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
+              })
+            }
             const effect = await effects.upsert(tx, {
               playerId: targetPlayer.id, kind: item.kind, remainingTurns: CURSED_DICE_TURNS,
+            })
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
+            })
+            break
+          }
+          case 'golden_dice': {
+            if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
+            const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
+
+            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kinds: ['cursed_dice'] })
+            for (const effect of removed) {
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
+              })
+            }
+            const effect = await effects.upsert(tx, {
+              playerId: targetPlayer.id, kind: item.kind, remainingTurns: GOLDEN_DICE_TURNS,
             })
             await realtime.sendGame(tx, {
               gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },

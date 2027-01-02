@@ -21,6 +21,7 @@ import { jsonResponse } from '../_shared/response.ts'
 const MIN_ROLL = 1
 const MAX_ROLL = 6
 const CURSED_MAX_ROLL = 3
+const GOLDEN_MIN_ROLL = 4
 const BONUS_COINS = 5
 const PENALTY_COINS = 5
 
@@ -56,9 +57,10 @@ export default {
         if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
         const playerEffects = await effects.list(tx, { playerIds: [player.id] })
-        const cursed = playerEffects.some(effect => effect.kind === 'cursed_dice')
-        const maxRoll = cursed ? CURSED_MAX_ROLL : MAX_ROLL
-        const value = randomInt(MIN_ROLL, maxRoll + 1)
+        const dice = playerEffects.find(effect => effect.kind === 'cursed_dice' || effect.kind === 'golden_dice')
+        const minRoll = dice?.kind === 'golden_dice' ? GOLDEN_MIN_ROLL : MIN_ROLL
+        const maxRoll = dice?.kind === 'cursed_dice' ? CURSED_MAX_ROLL : MAX_ROLL
+        const value = randomInt(minRoll, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
         const moved = { ...player, position: Math.min(player.position + value, finish) }
@@ -110,6 +112,12 @@ export default {
           case 'curse': {
             const participants = await players.list(tx, { gameIds: [game.id] })
             for (const participant of participants) {
+              const removed = await effects.remove(tx, { playerId: participant.id, kinds: ['golden_dice'] })
+              for (const effect of removed) {
+                await realtime.sendGame(tx, {
+                  gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
+                })
+              }
               const effect = await effects.upsert(tx, {
                 playerId: participant.id, kind: 'cursed_dice', remainingTurns: participant.id === player.id ? 2 : 1,
               })
