@@ -77,13 +77,42 @@ Deno.test('only the creator can start a multiplayer game, even if another player
   })
 })
 
-Deno.test('concurrent solo starts give one game.updated and cannot restart an active or finished game', async () => {
-  await withUsers(async (db, { id, token }) => {
+Deno.test('the creator cannot start until a second player joins', async () => {
+  await withUsers(async (db, creator) => {
+    await withUsers(async (_, guest) => {
+      const boardId = crypto.randomUUID()
+      await createBoard(db, boardId)
+      const created = await request('/functions/v1/create-game', { boardId }, creator.token)
+      const { id: gameId, joinCode } = created.body.game
+      try {
+        const start = () => request(path, { gameId }, creator.token)
+        const lobby = await games.get(db, { gameId })
+        const denied = await start()
+        assert.equal(denied.status, 403)
+        assert.equal(denied.body.code, 'FORBIDDEN')
+        assert.deepEqual(await games.get(db, { gameId }), lobby)
+        await assertBroadcasts(db, `game:${gameId}`)
+
+        const joined = await request('/functions/v1/join-game', { kind: 'code', code: joinCode }, guest.token)
+        assert.equal(joined.status, 200)
+        const started = await start()
+        assert.equal(started.status, 200)
+        assert.ok(started.body.game.startedAt)
+      } finally {
+        await removeGame(db, gameId, boardId, creator.id)
+      }
+    })
+  })
+})
+
+Deno.test('concurrent starts give one game.updated and cannot restart an active or finished game', async () => {
+  await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     await createBoard(db, boardId)
-    const created = await request('/functions/v1/create-game', { boardId, name: 'Solo' }, token)
+    const created = await request('/functions/v1/create-game', { boardId }, token)
     const gameId = created.body.game.id
     try {
+      await players.create(db, { gameId, userId: otherId })
       const start = () => request(path, { gameId }, token)
       const results = await Promise.all([start(), start()])
       assert.deepEqual(results.map(r => r.status).sort(), [200, 403])
@@ -112,7 +141,7 @@ Deno.test('concurrent solo starts give one game.updated and cannot restart an ac
   })
 })
 
-Deno.test('a concurrent join either enters the lobby before the start or gets 403', async () => {
+Deno.test('a third player who joins during the start either enters the lobby or gets 403', async () => {
   await withUsers(async (db, creator) => {
     await withUsers(async (_, guest) => {
       const boardId = crypto.randomUUID()
@@ -120,6 +149,7 @@ Deno.test('a concurrent join either enters the lobby before the start or gets 40
       const created = await request('/functions/v1/create-game', { boardId }, creator.token)
       const { id: gameId, joinCode } = created.body.game
       try {
+        await players.create(db, { gameId, userId: creator.otherId })
         const [start, join] = await Promise.all([
           request(path, { gameId }, creator.token),
           request('/functions/v1/join-game', { kind: 'code', code: joinCode }, guest.token),
@@ -146,12 +176,13 @@ Deno.test('a concurrent join either enters the lobby before the start or gets 40
 })
 
 Deno.test('a rollback cancels the start time, first turn and game.updated event', async () => {
-  await withUsers(async (db, { id, token }) => {
+  await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     await createBoard(db, boardId)
     const created = await request('/functions/v1/create-game', { boardId }, token)
     const gameId = created.body.game.id
     try {
+      await players.create(db, { gameId, userId: otherId })
       const rollback = new Error('Roll back the start')
       await assert.rejects(db.transaction(async tx => {
         const game = await games.getForUpdate(tx, { gameId })

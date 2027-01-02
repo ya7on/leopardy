@@ -8,7 +8,8 @@ Each player starts at position 0 with no coins.
 
 Before the start of the game, `startedAt` is `null`.
 Only the game creator can [start the game](api.md#edge-functions).
-The creator must be a player in the game and can start the game without other players.
+The game must have two or more players. The creator must be one of them.
+
 When the game starts, `startedAt` gives the start time.
 The game cannot start again.
 The game is active when `startedAt` is not `null` and `finishedAt` is `null`.
