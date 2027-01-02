@@ -34,15 +34,15 @@ export async function upsert(db: QueryExecutor, { playerId, kind, remainingTurns
   return rows[0]
 }
 
-type RemoveInput = { playerId: string; kind: EffectKind }
+type RemoveInput = { playerId: string; kinds: EffectKind[] }
 
-export async function remove(db: QueryExecutor, { playerId, kind }: RemoveInput): Promise<EffectRow | null> {
+export async function remove(db: QueryExecutor, { playerId, kinds }: RemoveInput): Promise<EffectRow[]> {
   const { rows } = await db.query<EffectRow>(`
     DELETE FROM public.player_effects
-    WHERE player_id = $1 AND kind = $2
+    WHERE player_id = $1 AND kind = ANY($2::public.effect_kind[])
     RETURNING *
-  `, [playerId, kind])
-  return rows[0] ?? null
+  `, [playerId, kinds])
+  return rows
 }
 
 type PlayerInput = { playerId: string }

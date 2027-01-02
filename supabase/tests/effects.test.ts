@@ -63,6 +63,39 @@ Deno.test('effects.upsert keeps one effect with the largest number of turns', as
   })
 })
 
+Deno.test('effects.remove returns each matching effect once and only for the specified player', async () => {
+  await withUsers(async (db, { id, otherId }) => {
+    await db.transaction(async tx => {
+      await tx.query('SAVEPOINT original_effects')
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      await createBoard(tx, boardId)
+      await tx.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, state)
+        VALUES ($1, $2, $3, 'EFF227', '{"type":"lobby"}')
+      `, [gameId, boardId, id])
+      const { id: playerId } = await players.create(tx, { gameId, userId: id })
+      const other = await players.create(tx, { gameId, userId: otherId })
+      const curse = await effects.upsert(tx, { playerId, kind: 'cursed_dice', remainingTurns: 2 })
+      const gold = await effects.upsert(tx, { playerId, kind: 'golden_dice', remainingTurns: 1 })
+      const separate = await effects.upsert(tx, { playerId: other.id, kind: 'golden_dice', remainingTurns: 1 })
+
+      assert.deepEqual(await effects.remove(tx, { playerId, kinds: [] }), [])
+      await tx.query('SAVEPOINT before_removal')
+      assert.deepEqual(await effects.remove(tx, { playerId, kinds: ['golden_dice'] }), [gold])
+      assert.deepEqual(await effects.list(tx, { playerIds: [playerId] }), [curse])
+      await tx.query('ROLLBACK TO SAVEPOINT before_removal')
+
+      const kinds: effects.EffectKind[] = ['golden_dice', 'cursed_dice', 'golden_dice']
+      const removed = await effects.remove(tx, { playerId, kinds })
+      assert.deepEqual(removed.sort((a, b) => a.kind.localeCompare(b.kind)), [curse, gold])
+      assert.deepEqual(await effects.remove(tx, { playerId, kinds }), [])
+      assert.deepEqual(await effects.list(tx, { gameIds: [gameId] }), [separate])
+      await tx.query('ROLLBACK TO SAVEPOINT original_effects')
+    })
+  })
+})
+
 Deno.test('effects.decrement and effects.removeExpired change only the effects of the specified player', async () => {
   await withUsers(async (db, { id, otherId }) => {
     await db.transaction(async tx => {

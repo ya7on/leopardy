@@ -68,10 +68,10 @@ export default {
             if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
             const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
 
-            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kind: 'golden_dice' })
-            if (removed) {
+            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kinds: ['golden_dice'] })
+            for (const effect of removed) {
               await realtime.sendGame(tx, {
-                gameId: game.id, event: 'effect.removed', payload: { playerId: removed.player_id, kind: removed.kind },
+                gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
               })
             }
             const effect = await effects.upsert(tx, {
@@ -86,10 +86,10 @@ export default {
             if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
             const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
 
-            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kind: 'cursed_dice' })
-            if (removed) {
+            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kinds: ['cursed_dice'] })
+            for (const effect of removed) {
               await realtime.sendGame(tx, {
-                gameId: game.id, event: 'effect.removed', payload: { playerId: removed.player_id, kind: removed.kind },
+                gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
               })
             }
             const effect = await effects.upsert(tx, {

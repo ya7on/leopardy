@@ -112,10 +112,10 @@ export default {
           case 'curse': {
             const participants = await players.list(tx, { gameIds: [game.id] })
             for (const participant of participants) {
-              const removed = await effects.remove(tx, { playerId: participant.id, kind: 'golden_dice' })
-              if (removed) {
+              const removed = await effects.remove(tx, { playerId: participant.id, kinds: ['golden_dice'] })
+              for (const effect of removed) {
                 await realtime.sendGame(tx, {
-                  gameId: game.id, event: 'effect.removed', payload: { playerId: removed.player_id, kind: removed.kind },
+                  gameId: game.id, event: 'effect.removed', payload: { playerId: effect.player_id, kind: effect.kind },
                 })
               }
               const effect = await effects.upsert(tx, {
