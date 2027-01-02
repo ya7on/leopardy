@@ -5,7 +5,6 @@ import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
-import type { BroadcastEvent } from '../_shared/events.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
@@ -62,12 +61,17 @@ export default {
         const value = randomInt(MIN_ROLL, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
-        let position = Math.min(player.position + value, finish)
-        const finished = position === finish
-        const tile = finished ? null : board.tiles[position - 1]
-        const events: BroadcastEvent[] = []
-        let coins = player.coins
+        const rollPosition = Math.min(player.position + value, finish)
+        const finished = rollPosition === finish
+        await realtime.sendGame(tx, {
+          gameId: game.id,
+          event: 'player.updated',
+          payload: { player: toPlayer({ ...player, position: rollPosition }) },
+        })
 
+        const tile = finished ? null : board.tiles[rollPosition - 1]
+        let position = rollPosition
+        let coins = player.coins
         switch (tile?.kind) {
           case 'portal': {
             position = tile.destination + 1
@@ -86,7 +90,8 @@ export default {
             if (!item) break
 
             const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
-            events.push({
+            await realtime.sendGame(tx, {
+              gameId: game.id,
               event: 'inventory.added',
               payload: { inventoryItem: toInventoryItem(entry) },
             })
@@ -95,14 +100,12 @@ export default {
         }
 
         const updated = await players.update(tx, { ...player, position, coins })
-        await realtime.sendGame(tx, {
-          gameId: player.game_id,
-          event: 'player.updated',
-          payload: { player: toPlayer(updated) },
-        })
-
-        for (const event of events) {
-          await realtime.sendGame(tx, { gameId: player.game_id, ...event })
+        if (updated.position !== rollPosition || updated.coins !== player.coins) {
+          await realtime.sendGame(tx, {
+            gameId: game.id,
+            event: 'player.updated',
+            payload: { player: toPlayer(updated) },
+          })
         }
 
         if (finished) {
