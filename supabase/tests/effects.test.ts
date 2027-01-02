@@ -63,7 +63,7 @@ Deno.test('effects.upsert keeps one effect with the largest number of turns', as
   })
 })
 
-Deno.test('effects.consumeTurn changes only the effects of the specified player', async () => {
+Deno.test('effects.removeExpired and effects.decrement change only the effects of the specified player', async () => {
   await withUsers(async (db, { id, otherId }) => {
     await db.transaction(async tx => {
       await tx.query('SAVEPOINT original_effects')
@@ -80,15 +80,17 @@ Deno.test('effects.consumeTurn changes only the effects of the specified player'
       const separate = await players.create(tx, { gameId: otherGameId, userId: id })
       const { rows } = await tx.query<effects.EffectRow>(`
         INSERT INTO public.player_effects (player_id, kind, remaining_turns)
-        VALUES ($1, 'cursed_dice', 2), ($2, 'cursed_dice', 4), ($3, 'cursed_dice', 2)
+        VALUES ($1, 'cursed_dice', 2), ($2, 'cursed_dice', 4), ($3, 'cursed_dice', 1)
         RETURNING *
       `, [player.id, other.id, separate.id])
 
       const input = { playerId: player.id }
       const last = { ...rows[0], remaining_turns: 1 }
-      assert.deepEqual(await effects.consumeTurn(tx, input), { removed: [], updated: [last] })
+      assert.deepEqual(await effects.removeExpired(tx, input), [])
+      assert.deepEqual(await effects.decrement(tx, input), [last])
+      assert.deepEqual(await effects.decrement(tx, input), [])
       assert.deepEqual(await effects.list(tx, { playerIds: [player.id] }), [last])
-      assert.deepEqual(await effects.consumeTurn(tx, input), { removed: [last], updated: [] })
+      assert.deepEqual(await effects.removeExpired(tx, input), [last])
       assert.deepEqual(await effects.list(tx, { playerIds: [player.id] }), [])
       assert.deepEqual(await effects.list(tx, { playerIds: [other.id] }), [rows[1]])
       assert.deepEqual(await effects.list(tx, { playerIds: [separate.id] }), [rows[2]])

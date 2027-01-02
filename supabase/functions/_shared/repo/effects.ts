@@ -34,19 +34,23 @@ export async function upsert(db: QueryExecutor, { playerId, kind, remainingTurns
   return rows[0]
 }
 
-type ConsumeTurnInput = { playerId: string }
+type PlayerInput = { playerId: string }
 
-export async function consumeTurn(db: QueryExecutor, { playerId }: ConsumeTurnInput) {
-  const { rows: removed } = await db.query<EffectRow>(`
+export async function removeExpired(db: QueryExecutor, { playerId }: PlayerInput): Promise<EffectRow[]> {
+  const { rows } = await db.query<EffectRow>(`
     DELETE FROM public.player_effects
     WHERE player_id = $1 AND remaining_turns = 1
     RETURNING *
   `, [playerId])
-  const { rows: updated } = await db.query<EffectRow>(`
+  return rows
+}
+
+export async function decrement(db: QueryExecutor, { playerId }: PlayerInput): Promise<EffectRow[]> {
+  const { rows } = await db.query<EffectRow>(`
     UPDATE public.player_effects
     SET remaining_turns = remaining_turns - 1
     WHERE player_id = $1 AND remaining_turns > 1
     RETURNING *
   `, [playerId])
-  return { removed, updated }
+  return rows
 }
