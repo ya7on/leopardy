@@ -385,10 +385,12 @@ Deno.test('roll-dice sends game.updated after any gift and before effect.removed
   await withUsers(async (db, { id, token, otherId }) => {
     const { rows: catalog } = await db.query('SELECT id, kind, drop_weight FROM public.items')
     const magnet = catalog.find(item => item.kind === 'magnet')
-    assert.ok(magnet)
+    const penalty = catalog.find(item => item.kind === 'penalty')
+    const birthday = catalog.find(item => item.kind === 'birthday')
+    assert.ok(magnet && penalty && birthday)
 
     try {
-      for (const reward of [magnet.id, null]) {
+      for (const reward of [magnet.id, penalty.id, birthday.id, null]) {
         await db.query('UPDATE public.items SET drop_weight = CASE WHEN id = $1 THEN 2 END', [reward])
         const boardId = crypto.randomUUID()
         const gameId = crypto.randomUUID()

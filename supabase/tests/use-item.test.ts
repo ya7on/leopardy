@@ -78,9 +78,13 @@ Deno.test('use-item requires access, an active game, the current turn and a copy
       ])
       assert.deepEqual(copies.rows.map(row => row.id).sort(), [inventoryItemId, otherCopy, secondGameCopy].sort())
 
-      const { rows: [magnet] } = await db.query("SELECT id FROM public.items WHERE kind = 'magnet'")
-      const copy = await inventory.create(db, { playerId, itemId: magnet.id })
-      for (const [copyId, mode] of [[inventoryItemId, 'any_player'], [copy.id, 'other_player']]) {
+      const targets = [[inventoryItemId, 'any_player']]
+      for (const kind of ['magnet', 'penalty']) {
+        const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
+        const copy = await inventory.create(db, { playerId, itemId: item.id })
+        targets.push([copy.id, 'other_player'])
+      }
+      for (const [copyId, mode] of targets) {
         const useOn = (playerId: string, targetMode = mode) => request(path, {
           gameId, inventoryItemId: copyId, target: { mode: targetMode, playerId },
         }, token)
@@ -144,6 +148,10 @@ for (const { kind, coins, amount } of [
   { kind: 'magnet', coins: 3, amount: 3 },
   { kind: 'magnet', coins: 5, amount: 5 },
   { kind: 'magnet', coins: 15, amount: 5 },
+  { kind: 'penalty', coins: 0, amount: 0 },
+  { kind: 'penalty', coins: 3, amount: 3 },
+  { kind: 'penalty', coins: 5, amount: 5 },
+  { kind: 'penalty', coins: 8, amount: 5 },
 ]) {
   Deno.test(`use-item consumes one ${kind} and takes ${amount} of ${coins} coins once`, async () => {
     await withUsers(async (db, { id, token, otherId }) => {
@@ -182,8 +190,9 @@ for (const { kind, coins, amount } of [
           LEFT JOIN public.inventory AS i ON i.player_id = p.id
           WHERE p.game_id = $1 ORDER BY p.id
         `, [gameId])
+        const credit = kind === 'magnet' ? amount : 0
         assert.deepEqual(saved.rows, [
-          { state, position: 1, coins: 5 + amount, id: remainingId },
+          { state, position: 1, coins: 5 + credit, id: remainingId },
           { state, position: 0, coins: coins - amount, id: null },
         ])
 
@@ -194,7 +203,7 @@ for (const { kind, coins, amount } of [
           WHERE topic = $1 AND extension = 'broadcast'
           ORDER BY cmin::TEXT::INTEGER
         `, [`game:${gameId}`])
-        const owner = { id: playerId, userId: id, position: 1, coins: 5 + amount }
+        const owner = { id: playerId, userId: id, position: 1, coins: 5 + credit }
         const other = { id: otherPlayerId, userId: otherId, position: 0, coins: coins - amount }
         assert.deepEqual(messages.rows, [
           { event: 'inventory.removed', private: true, payload: { inventoryItemId, playerId, itemId: item.id } },
@@ -203,6 +212,8 @@ for (const { kind, coins, amount } of [
           ] : []),
           ...(amount === 0 ? [] : [
             { event: 'player.updated', private: true, payload: { player: other } },
+          ]),
+          ...(credit === 0 ? [] : [
             { event: 'player.updated', private: true, payload: { player: owner } },
           ]),
         ])
