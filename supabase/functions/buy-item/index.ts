@@ -39,11 +39,12 @@ export default {
       const { gameId, itemId } = BuyItemRequest.parse(await req.json().catch(() => null))
 
       const result = await getDatabase().transaction<BuyItemResponse>(async tx => {
-        const player = await players.getByUserIdForUpdate(tx, { userId, gameId })
-        const game = await games.get(tx, { gameId: player.game_id })
-        if (game.started_at === null || game.finished_at !== null) {
+        const game = await games.getForUpdate(tx, { gameId })
+        const player = await players.getByUserIdForUpdate(tx, { userId, gameId: game.id })
+        if (game.started_at === null || game.finished_at !== null || game.state.type !== 'player_turn') {
           throw new ForbiddenError('Game is not active')
         }
+        if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
         const item = await items.get(tx, { itemId })
         if (item.price === null) throw new ForbiddenError('Item is not for sale')

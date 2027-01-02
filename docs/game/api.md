@@ -19,7 +19,7 @@ No [application role or permission](../supabase/architecture.md#roles-and-permis
 
 If `gameId` is necessary for a function, the caller must also be a player in the specified game.
 Players can read their games before, during and after play.
-A player can roll the die, buy an item or use an item only in an [active game](rules.md).
+In an [active game](rules.md), only the current player can roll the die, buy an item or use an item.
 
 In the table, `ASC` puts smaller values first. `DESC` puts larger values first.
 For equal values, the next key gives the sequence.
