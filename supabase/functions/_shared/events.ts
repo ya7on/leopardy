@@ -8,4 +8,5 @@ export type BroadcastEvent =
   | { event: 'inventory.added'; payload: { inventoryItem: InventoryItem } }
   | { event: 'inventory.removed'; payload: { inventoryItemId: string; playerId: string; itemId: string } }
   | { event: 'effect.applied'; payload: { effect: Effect } }
+  | { event: 'effect.updated'; payload: { effect: Effect } }
   | { event: 'effect.removed'; payload: { playerId: string; kind: EffectKind } }

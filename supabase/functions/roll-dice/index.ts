@@ -56,7 +56,7 @@ export default {
         }
         if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
-        const playerEffects = await effects.list(tx, { playerIds: [player.id], activeInRound: game.state.round })
+        const playerEffects = await effects.list(tx, { playerIds: [player.id] })
         const dice = playerEffects.find(effect => effect.kind === 'cursed_dice' || effect.kind === 'golden_dice')
         const minRoll = dice?.kind === 'golden_dice' ? GOLDEN_MIN_ROLL : MIN_ROLL
         const maxRoll = dice?.kind === 'cursed_dice' ? CURSED_MAX_ROLL : MAX_ROLL
@@ -111,9 +111,7 @@ export default {
           }
           case 'curse': {
             const participants = await players.list(tx, { gameIds: [game.id] })
-            const current = participants.findIndex(p => p.id === player.id)
-            for (const [index, participant] of participants.entries()) {
-              const targetRound = index > current ? game.state.round : game.state.round + 1
+            for (const participant of participants) {
               const removed = await effects.remove(tx, { playerId: participant.id, kind: 'golden_dice' })
               if (removed) {
                 await realtime.sendGame(tx, {
@@ -121,7 +119,7 @@ export default {
                 })
               }
               const effect = await effects.upsert(tx, {
-                playerId: participant.id, kind: 'cursed_dice', expiresRound: targetRound + 1,
+                playerId: participant.id, kind: 'cursed_dice', remainingTurns: participant.id === player.id ? 2 : 1,
               })
               await realtime.sendGame(tx, {
                 gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },

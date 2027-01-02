@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as effects from '../functions/_shared/repo/effects.ts'
 import * as inventory from '../functions/_shared/repo/inventory.ts'
-import { assertBroadcasts, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
+import { assertBroadcasts, assertTurnEvents, createBoard, removeGame, request, withUsers } from './local-supabase.ts'
 
 const path = '/functions/v1/use-item'
 
@@ -24,23 +24,19 @@ for (const { kind, previous } of [
           INSERT INTO public.players (id, game_id, user_id, created_at)
           VALUES ($1, $3, $4, '2020-01-01'), ($2, $3, $5, '2020-01-02')
         `, [targetId, playerId, gameId, otherId, id])
-        await effects.upsert(db, { playerId, kind: previous, expiresRound: 2 })
-        await effects.upsert(db, { playerId: targetId, kind: previous, expiresRound: 4 })
+        await effects.upsert(db, { playerId, kind: previous, remainingTurns: 1 })
+        await effects.upsert(db, { playerId: targetId, kind: previous, remainingTurns: 3 })
         const { rows: [item] } = await db.query('SELECT id FROM public.items WHERE kind = $1', [kind])
         const target = { mode: 'any_player', playerId: targetId }
         const use = (inventoryItemId: string) => request(path, { gameId, inventoryItemId, target }, token)
         const copy = await inventory.create(db, { playerId, itemId: item.id })
         assert.equal((await use(copy.id)).status, 200)
-        const effect = { playerId: targetId, kind, expiresRound: 3 }
-        const { rows } = await db.query(`
-          SELECT event, payload - 'id' AS payload FROM realtime.messages
-          WHERE topic = $1 AND extension = 'broadcast' ORDER BY cmin::TEXT::INTEGER
-        `, [`game:${gameId}`])
-        assert.deepEqual(rows, [
+        const effect = { playerId: targetId, kind, remainingTurns: 1 }
+        await assertTurnEvents(db, gameId,
           { event: 'inventory.removed', payload: { inventoryItemId: copy.id, playerId, itemId: item.id } },
           { event: 'effect.removed', payload: { playerId: targetId, kind: previous } },
           { event: 'effect.applied', payload: { effect } },
-        ])
+        )
 
         const repeat = await inventory.create(db, { playerId, itemId: item.id })
         assert.equal((await use(repeat.id)).status, 200)
@@ -49,20 +45,19 @@ for (const { kind, previous } of [
           assert.equal(result.status, 200)
           return result.body.effects
         }
-        assert.deepEqual(await list(), [effect, { playerId, kind: previous, expiresRound: 2 }])
+        assert.deepEqual(await list(), [effect, { playerId, kind: previous, remainingTurns: 1 }])
         const skip = (round: number, playerId: string) => request('/functions/v1/skip-turn', { gameId, round, playerId }, token)
         assert.equal((await skip(1, playerId)).status, 200)
         assert.deepEqual(await list(), [effect])
-        assert.equal((await skip(2, targetId)).status, 200)
-        assert.equal((await skip(2, playerId)).status, 200)
+        await db.query('DELETE FROM realtime.messages WHERE topic = $1', [`game:${gameId}`])
+        const skipped = await skip(2, targetId)
+        assert.equal(skipped.status, 200)
         assert.deepEqual(await list(), [])
-        const removed = await db.query(`
-          SELECT payload ->> 'kind' AS kind FROM realtime.messages
-          WHERE topic = $1 AND extension = 'broadcast' AND event = 'effect.removed'
-            AND payload ->> 'playerId' = $2
-          ORDER BY kind
-        `, [`game:${gameId}`, targetId])
-        assert.deepEqual(removed.rows, [{ kind: 'cursed_dice' }, { kind: 'golden_dice' }])
+        await assertTurnEvents(db, gameId,
+          { event: 'game.updated', payload: skipped.body },
+          { event: 'effect.updated', payload: { effect: { ...effect, remainingTurns: 0 } } },
+          { event: 'effect.removed', payload: { playerId: targetId, kind } },
+        )
       } finally {
         await removeGame(db, gameId, boardId, id)
       }
@@ -91,7 +86,7 @@ Deno.test('a player can buy golden_dice for five coins and finish from four step
       }, token)
       assert.equal(use.status, 200)
       assert.deepEqual(await effects.list(db, { playerIds: [playerId] }), [
-        { player_id: playerId, kind: 'golden_dice', expires_round: 2 },
+        { player_id: playerId, kind: 'golden_dice', remaining_turns: 1 },
       ])
       const roll = await request('/functions/v1/roll-dice', { gameId }, token)
       assert.equal(roll.status, 200)
@@ -105,28 +100,27 @@ Deno.test('a player can buy golden_dice for five coins and finish from four step
   })
 })
 
-Deno.test('a failed golden_dice write restores the copy and the curse and cancels the broadcasts', async () => {
+Deno.test('an invalid golden_dice target mode preserves the copy and the curse and cancels the broadcasts', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
     const [targetId, playerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
-    const maxRound = 2_147_483_647
     await createBoard(db, boardId)
     try {
       await db.query(`
         INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
         VALUES ($1, $2, $3, 'DIC224', NOW(), $4)
-      `, [gameId, boardId, id, { type: 'player_turn', round: maxRound - 1, playerId }])
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
       await db.query(`
         INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3), ($4, $2, $5)
       `, [targetId, gameId, otherId, playerId, id])
-      const curse = await effects.upsert(db, { playerId: targetId, kind: 'cursed_dice', expiresRound: maxRound })
+      const curse = await effects.upsert(db, { playerId: targetId, kind: 'cursed_dice', remainingTurns: 1 })
       const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'golden_dice'")
       const copy = await inventory.create(db, { playerId, itemId: item.id })
       const use = await request(path, {
-        gameId, inventoryItemId: copy.id, target: { mode: 'any_player', playerId: targetId },
+        gameId, inventoryItemId: copy.id, target: { mode: 'other_player', playerId: targetId },
       }, token)
-      assert.equal(use.status, 500)
+      assert.equal(use.status, 400)
       assert.deepEqual(await effects.list(db, { gameIds: [gameId] }), [curse])
       assert.deepEqual(await inventory.list(db, { playerIds: [playerId] }), [copy])
       await assertBroadcasts(db, `game:${gameId}`)

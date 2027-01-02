@@ -123,32 +123,38 @@ For [`cursed_dice` and `golden_dice`](../../supabase/functions/use-item/index.ts
 For the current player, the effect changes the [die value](#turns-and-movement) on this turn.
 For a different player, the effect changes the die value on the next turn of that player.
 
+For each item, the server sets `remainingTurns` to 1.
+
 The [`curse` tile](../../supabase/functions/roll-dice/index.ts) gives the `cursed_dice` effect to all players after the roll.
 For the player on the tile, the effect changes the die value on their next turn.
 This rule also applies to a game with one player.
+The server sets `remainingTurns` to 2 for the current player because it subtracts 1 at the end of this turn.
+For each other player, the server sets `remainingTurns` to 1.
 
 Each player can have only one dice effect at a time.
 If a player with `cursed_dice` gets `golden_dice`, the server first removes `cursed_dice` from that player.
 If a player with `golden_dice` gets `cursed_dice` from an item or a tile, the server first removes `golden_dice`.
 The previous effect does not start again.
 
-For the two items and the tile, `expiresRound` gives the number of the round after the turn with the effect.
-At the start of that round, the server [removes the effect](api.md#private-broadcasts).
-If the creator skips the turn with the effect, the effect does not continue to the next turn of that player.
+If the player gets the same effect again, the server keeps the greater of the two values of `remainingTurns`.
+Two copies of the same item for the same turn still affect only that turn.
+
+If the game continues after a roll or skip, the [server](../../supabase/functions/_shared/ops/turns.ts) updates the effects of the player who had the turn.
+At the end of that turn, the server subtracts 1 from `remainingTurns` for each effect of that player.
+If the result is 0, the server [removes the effect](api.md#private-broadcasts).
+The effects of other players stay the same.
+If a player wins, all players keep their effects with the same values of `remainingTurns`.
 
 For example, the turn sequence is A, B, C. Player B uses `cursed_dice` in round 2.
 
-| Selected player | Turn with the effect | `expiresRound` |
-| --- | --- | --- |
-| A | Round 3, because the turn of A in round 2 is complete | 4 |
-| B | The current turn in round 2 | 3 |
-| C | The next turn in round 2 | 3 |
+| Selected player | When the server removes the effect |
+| --- | --- |
+| A | At the end of the turn of A in round 3, because A already had a turn in round 2 |
+| B | At the end of the current turn in round 2 |
+| C | At the end of the turn of C in round 2 |
 
 In a different example, B stops on a `curse` tile in round 2. C gets the effect for round 2.
-A and B get the effect for round 3. Thus, `expiresRound` is 3 for C and 4 for A and B.
-
-If the player gets the same effect again, the server keeps the greater of the two values of `expiresRound`.
-Two copies of the same item for the same turn still affect only that turn.
+A and B get the effect for round 3.
 
 ## Repeat requests
 
