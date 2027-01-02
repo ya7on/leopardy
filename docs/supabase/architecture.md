@@ -78,6 +78,7 @@ The server adds the player and sends `player.created` in the same transaction.
 For [start-game](../../supabase/functions/start-game/index.ts), the server locks the same game row as for `join-game`.
 Then it locks the player row for the caller.
 The user ID must be equal to `games.created_by`, and `started_at` must be null.
+The server uses `players.list` to make sure that the game has two or more players.
 The server sets `started_at` and `state` in one update and sends `game.updated` in the same transaction.
 
 For `use-item`, the [inventory query](../../supabase/functions/_shared/repo/inventory.ts) uses two IDs to remove one copy.
