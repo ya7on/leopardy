@@ -17,6 +17,7 @@ import { jsonResponse } from '../_shared/response.ts'
 
 const CURSED_DICE_TURNS = 1
 const MAGNET_COINS = 5
+const PENALTY_COINS = 5
 
 const UseItemRequest = z.object({
   gameId: z.uuid(),
@@ -92,6 +93,20 @@ export default {
             const updated = await players.update(tx, { ...player, coins: player.coins + amount })
             await realtime.sendGame(tx, {
               gameId: player.game_id, event: 'player.updated', payload: { player: toPlayer(updated) },
+            })
+            break
+          }
+          case 'penalty': {
+            if (target.mode !== 'other_player') throw new BadRequestError('Invalid target mode')
+            const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
+            if (targetPlayer.id === player.id) throw new BadRequestError('Invalid target player')
+
+            const amount = Math.min(PENALTY_COINS, targetPlayer.coins)
+            if (amount === 0) break
+
+            const updatedTarget = await players.update(tx, { ...targetPlayer, coins: targetPlayer.coins - amount })
+            await realtime.sendGame(tx, {
+              gameId: player.game_id, event: 'player.updated', payload: { player: toPlayer(updatedTarget) },
             })
             break
           }

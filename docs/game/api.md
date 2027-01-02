@@ -69,7 +69,7 @@ For a selection by ID, `playerId` is the `Player.id` of the selected player in t
 | `target` | Permitted selection | Catalog item |
 | --- | --- | --- |
 | `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | None |
-| `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet`](rules.md#purchases-and-gifts) |
+| `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet` and `penalty`](rules.md#purchases-and-gifts) |
 | `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice`](rules.md#cursed-dice) |
 
 An incorrect mode or an incorrect UUID format gives HTTP 400.
@@ -172,7 +172,7 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | Topic | Event | Payload | When |
 | --- | --- | --- | --- |
 | `game:<gameId>` | `player.created` | `{ player: Player }` | Each new player from `join-game` |
-| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from a magnet |
+| `game:<gameId>` | `player.updated` | `{ player: Player }` | Each roll or purchase and each balance change from `magnet` or `penalty` |
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
@@ -194,9 +194,10 @@ When a roll or skip starts the next round, the server sends `game.updated` befor
 It removes each effect with `expiresRound` equal to or less than the round number.
 It sends one `effect.removed` event for each effect that it removes.
 
-For a magnet, the server sends `inventory.removed` first.
-If the selected player has coins, the server sends `player.updated` for the selected player and then for the current player.
+For `magnet` and `penalty`, the server sends `inventory.removed` first.
 If the selected player has no coins, the server sends only `inventory.removed`.
+If the selected player has coins, the server sends `player.updated` for the selected player.
+Only for `magnet`, the server then sends `player.updated` for the current player.
 
 All subscribers to `game:<gameId>` receive the inventory events.
 In `inventory.added`, `inventoryItem.playerId` identifies the player that receives the copy.
