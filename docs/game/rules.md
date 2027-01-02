@@ -61,8 +61,9 @@ For each other item, the probability is its positive weight divided by the sum o
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
 In the [initial catalog](../../supabase/seeds/items.sql), the price of `cursed_dice` is 5 coins and the price of `penalty` is 3 coins.
-A player cannot buy a magnet. Each of the three items has a weight of 2.
-Thus, each item has a probability of 1/3 on a gift tile.
+A player cannot buy `magnet` or `birthday`.
+On a gift tile, `birthday` has a weight of 1 and a probability of 1/7.
+Each of the other three items has a weight of 2 and a probability of 2/7.
 
 Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
@@ -78,6 +79,16 @@ If the selected player has no coins, the server removes the copy and all balance
 
 For `magnet`, the server adds the same number of coins to the balance of the current player.
 For `penalty`, only the balance of the selected player can change.
+
+### Birthday
+
+When the current player uses `birthday`, each other player in the same game gives 3 coins to the current player.
+If one of the other players has less than 3 coins, that player gives all the coins.
+The total number of coins in the game stays the same.
+If the current player is the only player or no other player has coins, the server still removes the copy.
+
+For example, the current player has 2 coins and three other players have 5 coins each.
+After the current player uses `birthday`, the current player has 11 coins and each other player has 2 coins.
 
 ### Cursed dice
 
