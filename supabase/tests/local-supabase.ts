@@ -58,6 +58,16 @@ export async function assertBroadcasts(db: Database, topic: string, ...messages:
   assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
 }
 
+export async function assertTurnEvents(db: Database, gameId: string, ...messages: BroadcastEvent[]) {
+  const { rows } = await db.query(`
+    SELECT event, private, payload - 'id' AS payload
+    FROM realtime.messages
+    WHERE topic = $1 AND extension = 'broadcast'
+    ORDER BY cmin::TEXT::INTEGER
+  `, [`game:${gameId}`])
+  assert.deepEqual(rows, messages.map(message => ({ ...message, private: true })))
+}
+
 export type TestTile = Exclude<Tile['kind'], 'portal'> | Tile
 
 export async function createBoard(db: QueryExecutor, id: string, tiles: TestTile[] = ['bonus']): Promise<Board> {

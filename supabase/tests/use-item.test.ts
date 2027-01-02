@@ -208,7 +208,7 @@ for (const { kind, coins, amount } of [
         assert.deepEqual(messages.rows, [
           { event: 'inventory.removed', private: true, payload: { inventoryItemId, playerId, itemId: item.id } },
           ...(kind === 'cursed_dice' ? [
-            { event: 'effect.applied', private: true, payload: { effect: { playerId: otherPlayerId, kind, expiresRound: 2 } } },
+            { event: 'effect.applied', private: true, payload: { effect: { playerId: otherPlayerId, kind, remainingTurns: 1 } } },
           ] : []),
           ...(amount === 0 ? [] : [
             { event: 'player.updated', private: true, payload: { player: other } },
@@ -218,7 +218,7 @@ for (const { kind, coins, amount } of [
           ]),
         ])
         assert.deepEqual(await effects.list(db, { playerIds: [playerId, otherPlayerId] }), kind === 'cursed_dice'
-          ? [{ player_id: otherPlayerId, kind, expires_round: 2 }]
+          ? [{ player_id: otherPlayerId, kind, remaining_turns: 1 }]
           : [])
         await assertBroadcasts(db, `user:${id}`)
         await assertBroadcasts(db, `user:${otherId}`)
@@ -247,7 +247,7 @@ Deno.test('any_player lets the current player use cursed_dice on the current tur
       const response = await request(path, { gameId, inventoryItemId: copy.id, target }, token)
       assert.equal(response.status, 200)
       assert.deepEqual(await effects.list(db, { playerIds: [playerId] }), [
-        { player_id: playerId, kind: 'cursed_dice', expires_round: 2 },
+        { player_id: playerId, kind: 'cursed_dice', remaining_turns: 1 },
       ])
       const roll = await request('/functions/v1/roll-dice', { gameId }, token)
       assert.equal(roll.status, 200)
@@ -259,7 +259,7 @@ Deno.test('any_player lets the current player use cursed_dice on the current tur
   })
 })
 
-Deno.test('use-item sends effect.applied for each use even when the expiry round stays the same', async () => {
+Deno.test('use-item sends effect.applied for each use even when remainingTurns stays the same', async () => {
   await withUsers(async (db, { id, token, otherId }) => {
     const boardId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
@@ -277,10 +277,9 @@ Deno.test('use-item sends effect.applied for each use even when the expiry round
       const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
       const target = { mode: 'any_player', playerId: targetId }
       const list = () => effects.list(db, { playerIds: [playerId, targetId] })
-      await effects.upsert(db, { playerId: targetId, kind: 'cursed_dice', expiresRound: 2 })
-      const expected = [{ player_id: targetId, kind: 'cursed_dice', expires_round: 3 }]
+      const expected = [{ player_id: targetId, kind: 'cursed_dice', remaining_turns: 1 }]
       const applied = {
-        event: 'effect.applied', payload: { effect: { playerId: targetId, kind: 'cursed_dice', expiresRound: 3 } },
+        event: 'effect.applied', payload: { effect: { playerId: targetId, kind: 'cursed_dice', remainingTurns: 1 } },
       }
       for (let uses = 1; uses <= 2; uses++) {
         const copy = await inventory.create(db, { playerId, itemId: item.id })
@@ -298,7 +297,6 @@ Deno.test('use-item sends effect.applied for each use even when the expiry round
       assert.equal((await skip(1, playerId)).status, 200)
       assert.deepEqual(await list(), expected)
       assert.equal((await skip(2, targetId)).status, 200)
-      assert.equal((await skip(2, playerId)).status, 200)
       assert.deepEqual(await list(), [])
     } finally {
       await removeGame(db, gameId, boardId, id)

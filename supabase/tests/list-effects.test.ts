@@ -40,13 +40,13 @@ Deno.test('list-effects returns all stored effects only for the requested game t
         gameId, { type: 'player_turn', round: 2, playerId },
       ])
       await db.query(`
-        INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES
+        INSERT INTO public.player_effects (player_id, kind, remaining_turns) VALUES
           ($1, 'cursed_dice', 3), ($2, 'cursed_dice', 2), ($3, 'cursed_dice', 4)
       `, [otherPlayerId, playerId, separateId])
       const expected = {
         effects: [
-          { playerId, kind: 'cursed_dice', expiresRound: 2 },
-          { playerId: otherPlayerId, kind: 'cursed_dice', expiresRound: 3 },
+          { playerId, kind: 'cursed_dice', remainingTurns: 2 },
+          { playerId: otherPlayerId, kind: 'cursed_dice', remainingTurns: 3 },
         ],
       }
       const response = await list()
