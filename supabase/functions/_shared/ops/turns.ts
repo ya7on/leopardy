@@ -23,8 +23,8 @@ export async function advance(tx: QueryExecutor, { game }: TurnInput): Promise<G
   const updatedGame = toGame(await games.update(tx, { ...game, state: nextState, started: false, finished: false }))
   await realtime.sendGame(tx, { gameId: game.id, event: 'game.updated', payload: { game: updatedGame } })
 
-  const removed = await effects.removeExpired(tx, { playerId: state.playerId })
   const updated = await effects.decrement(tx, { playerId: state.playerId })
+  const removed = await effects.removeExpired(tx, { playerId: state.playerId })
   for (const effect of removed) {
     await realtime.sendGame(tx, {
       gameId: game.id,
@@ -33,6 +33,7 @@ export async function advance(tx: QueryExecutor, { game }: TurnInput): Promise<G
     })
   }
   for (const effect of updated) {
+    if (effect.remaining_turns === 0) continue
     await realtime.sendGame(tx, {
       gameId: game.id, event: 'effect.updated', payload: { effect: toEffect(effect) },
     })

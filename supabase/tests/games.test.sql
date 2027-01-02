@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(54);
+SELECT plan(55);
 
 SELECT col_is_pk('public', 'inventory', 'id', 'Each inventory entry has its own primary key');
 SELECT col_type_is('public', 'inventory', 'id', 'uuid', 'Inventory IDs are UUIDs');
@@ -106,9 +106,12 @@ $$, '23503', NULL, 'An effect cannot refer to an unknown player');
 SELECT throws_ok($$
   UPDATE public.player_effects SET remaining_turns = NULL WHERE player_id = '20000000-0000-4000-a000-000000000001'
 $$, '23502', NULL, 'An effect must have a number of turns');
-SELECT throws_ok($$
+SELECT lives_ok($$
   UPDATE public.player_effects SET remaining_turns = 0 WHERE player_id = '20000000-0000-4000-a000-000000000001'
-$$, '23514', NULL, 'The number of turns must be positive');
+$$, 'The number of turns can be zero');
+SELECT throws_ok($$
+  UPDATE public.player_effects SET remaining_turns = -1 WHERE player_id = '20000000-0000-4000-a000-000000000001'
+$$, '23514', NULL, 'The number of turns cannot be negative');
 SELECT throws_ok($$
   UPDATE public.player_effects SET kind = 'unknown' WHERE player_id = '20000000-0000-4000-a000-000000000001'
 $$, '22P02', NULL, 'An effect cannot have an unknown kind');

@@ -39,7 +39,7 @@ type PlayerInput = { playerId: string }
 export async function removeExpired(db: QueryExecutor, { playerId }: PlayerInput): Promise<EffectRow[]> {
   const { rows } = await db.query<EffectRow>(`
     DELETE FROM public.player_effects
-    WHERE player_id = $1 AND remaining_turns = 1
+    WHERE player_id = $1 AND remaining_turns = 0
     RETURNING *
   `, [playerId])
   return rows
@@ -49,7 +49,7 @@ export async function decrement(db: QueryExecutor, { playerId }: PlayerInput): P
   const { rows } = await db.query<EffectRow>(`
     UPDATE public.player_effects
     SET remaining_turns = remaining_turns - 1
-    WHERE player_id = $1 AND remaining_turns > 1
+    WHERE player_id = $1 AND remaining_turns > 0
     RETURNING *
   `, [playerId])
   return rows
