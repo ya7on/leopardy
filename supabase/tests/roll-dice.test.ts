@@ -120,37 +120,44 @@ Deno.test('roll-dice checks access and game activity and allows consecutive solo
   })
 })
 
-Deno.test('roll-dice limits rolls to 1 thru 3 for a player with cursed_dice', async () => {
-  await withUsers(async (db, { id, token }) => {
-    const boardId = crypto.randomUUID()
-    const gameId = crypto.randomUUID()
-    const playerId = crypto.randomUUID()
-    await createBoard(db, boardId, Array<TestTile>(12).fill('bonus'))
-    try {
-      await db.query(`
-        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
-        VALUES ($1, $2, $3, 'DCE228', NOW(), $4)
-      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
-      await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
-      await db.query(`
-        INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES ($1, 'cursed_dice', 5)
-      `, [playerId])
-      let position = 0
-      for (let round = 1; round <= 4; round++) {
-        const roll = await request(path, { gameId }, token)
-        assert.equal(roll.status, 200)
-        const { value } = roll.body
-        assert.ok(Number.isInteger(value) && value >= 1 && value <= 3)
-        position += value
-        assert.equal(roll.body.position, position)
-        const remaining = await effects.list(db, { playerIds: [playerId] })
-        assert.equal(remaining.length, round < 4 ? 1 : 0)
+for (const { kind, min, max } of [
+  { kind: 'cursed_dice', min: 1, max: 3 },
+  { kind: 'golden_dice', min: 4, max: 6 },
+] as const) {
+  Deno.test(`roll-dice limits rolls to ${min} thru ${max} for a player with ${kind}`, async () => {
+    await withUsers(async (db, { id, token }) => {
+      const boardId = crypto.randomUUID()
+      const gameId = crypto.randomUUID()
+      const playerId = crypto.randomUUID()
+      await createBoard(db, boardId, Array<TestTile>(30).fill('bonus'))
+      try {
+        await db.query(`
+          INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+          VALUES ($1, $2, $3, 'DCE228', NOW(), $4)
+        `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
+        await db.query('INSERT INTO public.players (id, game_id, user_id) VALUES ($1, $2, $3)', [playerId, gameId, id])
+        await effects.upsert(db, { playerId, kind, expiresRound: 5 })
+        let position = 0
+        for (let round = 1; round <= 4; round++) {
+          const roll = await request(path, { gameId }, token)
+          assert.equal(roll.status, 200)
+          const { value } = roll.body
+          assert.ok(Number.isInteger(value) && value >= min && value <= max)
+          position += value
+          assert.equal(roll.body.position, position)
+          const remaining = await effects.list(db, { playerIds: [playerId] })
+          assert.equal(remaining.length, round < 4 ? 1 : 0)
+        }
+        const next = await request(path, { gameId }, token)
+        assert.equal(next.status, 200)
+        assert.ok(Number.isInteger(next.body.value) && next.body.value >= 1 && next.body.value <= 6)
+        assert.equal(next.body.position, position + next.body.value)
+      } finally {
+        await removeGame(db, gameId, boardId, id)
       }
-    } finally {
-      await removeGame(db, gameId, boardId, id)
-    }
+    })
   })
-})
+}
 
 Deno.test('roll-dice follows list-players order and rejects concurrent repeat turns', async () => {
   await withUsers(async (db, first) => {
@@ -391,12 +398,14 @@ Deno.test('roll-dice moves the player through one portal and ignores the bonus o
   })
 })
 
-for (const { current, expires, next, round } of [
+for (const { current, expires, next, round, golden } of [
   { current: 0, expires: [4, 3, 3], next: 1, round: 2 },
   { current: 1, expires: [4, 4, 3], next: 2, round: 2 },
   { current: 2, expires: [4, 4, 4], next: 0, round: 3 },
+  { current: 1, expires: [4, 4, 3], next: 2, round: 2, golden: true },
 ]) {
-  Deno.test(`curse on turn ${current + 1} of round 2 affects the next turn of each player`, async () => {
+  const action = golden ? 'replaces golden_dice for' : 'affects the next turn of'
+  Deno.test(`curse on turn ${current + 1} of round 2 ${action} each player`, async () => {
     await withUsers(async (db, owner) => {
       await withUsers(async (_, guest) => {
         const boardId = crypto.randomUUID()
@@ -416,21 +425,26 @@ for (const { current, expires, next, round } of [
               INSERT INTO public.players (id, game_id, user_id, created_at)
               VALUES ($1, $2, $3, $4)
             `, [id, gameId, users[i], new Date(Date.UTC(2020, 0, i + 1))])
+            if (golden) await effects.upsert(db, { playerId: id, kind: 'golden_dice', expiresRound: 3 })
           }
 
           const roll = await request(path, { gameId }, owner.token)
           assert.equal(roll.status, 200)
           const { value } = roll.body
-          assert.ok(Number.isInteger(value) && value >= 1 && value <= 6)
+          assert.ok(Number.isInteger(value) && value >= (golden ? 4 : 1) && value <= 6)
           assert.deepEqual(roll.body, { value, position: value })
           assert.deepEqual(await effects.list(db, { gameIds: [gameId] }), playerIds.map((id, i) => ({
             player_id: id, kind: 'cursed_dice', expires_round: expires[i],
           })))
           await assertRollEvents(db, gameId,
             playerUpdate(playerId, owner.id, value, 0),
-            ...playerIds.map((id, i): BroadcastEvent => ({
-              event: 'effect.applied', payload: { effect: { playerId: id, kind: 'cursed_dice', expiresRound: expires[i] } },
-            })),
+            ...playerIds.flatMap((id, i): BroadcastEvent[] => {
+              const applied: BroadcastEvent = {
+                event: 'effect.applied', payload: { effect: { playerId: id, kind: 'cursed_dice', expiresRound: expires[i] } },
+              }
+              if (!golden) return [applied]
+              return [{ event: 'effect.removed', payload: { playerId: id, kind: 'golden_dice' } }, applied]
+            }),
             await gameUpdate(gameId, owner.token, playerIds[next], round),
           )
         } finally {
@@ -541,10 +555,11 @@ Deno.test('roll-dice sends game.updated after any gift and before effect.removed
     const penalty = catalog.find(item => item.kind === 'penalty')
     const birthday = catalog.find(item => item.kind === 'birthday')
     const redistribution = catalog.find(item => item.kind === 'redistribution')
-    assert.ok(magnet && penalty && birthday && redistribution)
+    const goldenDice = catalog.find(item => item.kind === 'golden_dice')
+    assert.ok(magnet && penalty && birthday && redistribution && goldenDice)
 
     try {
-      for (const reward of [magnet.id, penalty.id, birthday.id, redistribution.id, null]) {
+      for (const reward of [magnet.id, penalty.id, birthday.id, redistribution.id, goldenDice.id, null]) {
         await db.query('UPDATE public.items SET drop_weight = CASE WHEN id = $1 THEN 2 END', [reward])
         const boardId = crypto.randomUUID()
         const gameId = crypto.randomUUID()

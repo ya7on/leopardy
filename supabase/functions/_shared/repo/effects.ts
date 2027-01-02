@@ -1,6 +1,6 @@
 import type { QueryExecutor } from '../db.ts'
 
-export type EffectKind = 'cursed_dice'
+export type EffectKind = 'cursed_dice' | 'golden_dice'
 
 export type EffectRow = {
   player_id: string
@@ -33,6 +33,17 @@ export async function upsert(db: QueryExecutor, { playerId, kind, expiresRound }
     RETURNING *
   `, [playerId, kind, expiresRound])
   return rows[0]
+}
+
+type RemoveInput = { playerId: string; kind: EffectKind }
+
+export async function remove(db: QueryExecutor, { playerId, kind }: RemoveInput): Promise<EffectRow | null> {
+  const { rows } = await db.query<EffectRow>(`
+    DELETE FROM public.player_effects
+    WHERE player_id = $1 AND kind = $2
+    RETURNING *
+  `, [playerId, kind])
+  return rows[0] ?? null
 }
 
 type RemoveExpiredInput = { gameId: string; round: number }

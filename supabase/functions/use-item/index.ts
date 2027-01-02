@@ -16,6 +16,7 @@ import * as realtime from '../_shared/repo/realtime.ts'
 import { jsonResponse } from '../_shared/response.ts'
 
 const CURSED_DICE_TURNS = 1
+const GOLDEN_DICE_TURNS = 1
 const MAGNET_COINS = 5
 const PENALTY_COINS = 5
 const BIRTHDAY_COINS = 3
@@ -71,8 +72,36 @@ export default {
             const current = participants.findIndex(p => p.id === player.id)
             const selected = participants.findIndex(p => p.id === targetPlayer.id)
             const targetRound = selected >= current ? game.state.round : game.state.round + 1
+            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kind: 'golden_dice' })
+            if (removed) {
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'effect.removed', payload: { playerId: removed.player_id, kind: removed.kind },
+              })
+            }
             const effect = await effects.upsert(tx, {
               playerId: targetPlayer.id, kind: item.kind, expiresRound: targetRound + CURSED_DICE_TURNS,
+            })
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
+            })
+            break
+          }
+          case 'golden_dice': {
+            if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
+            const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
+
+            const participants = await players.list(tx, { gameIds: [game.id] })
+            const current = participants.findIndex(p => p.id === player.id)
+            const selected = participants.findIndex(p => p.id === targetPlayer.id)
+            const targetRound = selected >= current ? game.state.round : game.state.round + 1
+            const removed = await effects.remove(tx, { playerId: targetPlayer.id, kind: 'cursed_dice' })
+            if (removed) {
+              await realtime.sendGame(tx, {
+                gameId: game.id, event: 'effect.removed', payload: { playerId: removed.player_id, kind: removed.kind },
+              })
+            }
+            const effect = await effects.upsert(tx, {
+              playerId: targetPlayer.id, kind: item.kind, expiresRound: targetRound + GOLDEN_DICE_TURNS,
             })
             await realtime.sendGame(tx, {
               gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
