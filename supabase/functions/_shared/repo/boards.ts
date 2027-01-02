@@ -5,6 +5,7 @@ export type Tile =
   | { kind: 'bonus' }
   | { kind: 'penalty' }
   | { kind: 'gift' }
+  | { kind: 'curse' }
   | { kind: 'portal'; destination: number }
 
 export type Vector3 = [number, number, number]

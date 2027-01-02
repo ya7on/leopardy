@@ -16,6 +16,7 @@ CREATE TABLE public.boards (
           { "const": { "kind": "bonus" } },
           { "const": { "kind": "penalty" } },
           { "const": { "kind": "gift" } },
+          { "const": { "kind": "curse" } },
           {
             "properties": {
               "kind": { "const": "portal" },

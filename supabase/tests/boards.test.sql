@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(35);
+SELECT plan(36);
 
 SELECT results_eq($$
   SELECT position::INTEGER, tile ->> 'kind', (tile ->> 'destination')::INTEGER
@@ -9,7 +9,7 @@ SELECT results_eq($$
   ORDER BY position
 $$, $$VALUES
   (1, 'bonus', NULL), (2, 'portal', 6), (3, 'gift', NULL),
-  (4, 'bonus', NULL), (5, 'penalty', NULL), (6, 'gift', NULL),
+  (4, 'bonus', NULL), (5, 'curse', NULL), (6, 'gift', NULL),
   (7, 'bonus', NULL), (8, 'penalty', NULL), (9, 'portal', 3),
   (10, 'bonus', NULL)
 $$, 'The default board has the expected tiles at positions 1 through 10');
@@ -74,6 +74,8 @@ SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"penalty","destina
   '23514', NULL, 'A penalty tile cannot have a destination');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"gift","destination":0}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A gift tile cannot have a destination');
+SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"curse","destination":0}]' WHERE name = 'Test board'$$,
+  '23514', NULL, 'A curse tile cannot have a destination');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"destination":0}]' WHERE name = 'Test board'$$,
   '23514', NULL, 'A tile with a destination requires a kind');
 SELECT throws_ok($$UPDATE public.boards SET tiles = '[{"kind":"portal"}]' WHERE name = 'Test board'$$,
