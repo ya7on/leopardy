@@ -40,10 +40,12 @@ export default {
         if (game.created_by !== player.user_id) throw new ForbiddenError('Only the creator can start the game')
         if (game.started_at !== null) throw new ForbiddenError('Game has started')
 
-        const [first] = await players.list(tx, { gameIds: [game.id] })
+        const participants = await players.list(tx, { gameIds: [game.id] })
+        if (participants.length < 2) throw new ForbiddenError('At least two players are required to start the game')
+
         const updated = await games.update(tx, {
           ...game,
-          state: { type: 'player_turn', round: 1, playerId: first.id },
+          state: { type: 'player_turn', round: 1, playerId: participants[0].id },
           started: true,
           finished: false,
         })

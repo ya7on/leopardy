@@ -121,6 +121,7 @@ This includes the game creator.
 For [`start-game`](../../supabase/functions/start-game/index.ts), the caller must be a player in the game and the game creator.
 If the caller is not a player, the server returns HTTP 404.
 If a different player sends the request, the server returns HTTP 403.
+If the creator is the only player, the server gives HTTP 403 without changes or events.
 The response and the `game.updated` event contain the same game with the start time.
 During and after play, a second request gives HTTP 403 without changes or events.
 
@@ -158,7 +159,8 @@ The `get-me` handler has no HTTP method check. The other handlers accept only `P
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | A missing or incorrect necessary field or an HTTP method that the handler rejects |
 | 401 | `UNAUTHORIZED` or an Auth code | Missing or invalid session |
-| 403 | `FORBIDDEN` | `start-game` from a player other than the creator, or `start-game` or `join-game` after the start |
+| 403 | `FORBIDDEN` | `start-game` from a player other than the creator or when the creator is the only player |
+| 403 | `FORBIDDEN` | `start-game` or `join-game` after the start |
 | 403 | `FORBIDDEN` | `skip-turn` from a player other than the creator, game not active or incorrect round or player ID |
 | 403 | `FORBIDDEN` | Game not active for a roll, purchase or item use, incorrect turn, item unavailable for purchase or balance less than the price |
 | 404 | `NOT_FOUND` | Unknown game, board or item, missing game membership, missing copy or selected player outside the game |

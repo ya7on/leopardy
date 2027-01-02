@@ -16,7 +16,8 @@ It runs the two tools with `npx`.
    Press **Sign in as guest**.
 6. In **My games**, select **Default board**.
 7. Press **Create**. The screen shows the board and your pawn.
-8. Press **Start game**.
+8. On a second client with a different account, enter the join code and press **Join**.
+9. On the first client, wait until the board shows the two pawns. Press **Start game**.
 
 For anonymous sign-in with local Supabase Auth, only a display name is necessary.
 For `POST /auth/v1/signup`, send `{"data": {"display_name": "Leo"}}` without an email address or a password.
@@ -301,6 +302,7 @@ The role seed does not give the `admin` role to a user.
 ### Start a game
 
 1. Sign in as the game creator.
-2. Make sure that the creator is a player in the game and that `startedAt` is `null`.
+2. Make sure that the game has two or more players and that the creator is one of them.
+   Make sure that `startedAt` is `null`.
 3. Send [`start-game`](game/api.md#edge-functions) with the game ID in `gameId`.
 4. Examine `game.startedAt` in the response for the start time.
