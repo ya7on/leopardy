@@ -9,18 +9,31 @@ SELECT results_eq($$
   ORDER BY position
 $$, $$VALUES
   (1, 'bonus', NULL), (2, 'portal', 6), (3, 'gift', NULL),
-  (4, 'bonus', NULL), (5, 'curse', NULL), (6, 'gift', NULL),
-  (7, 'bonus', NULL), (8, 'penalty', NULL), (9, 'portal', 3),
-  (10, 'bonus', NULL)
-$$, 'The default board has the expected tiles at positions 1 through 10');
+  (4, 'bonus', NULL), (5, 'gift', NULL), (6, 'penalty', NULL),
+  (7, 'bonus', NULL), (8, 'bonus', NULL), (9, 'gift', NULL),
+  (10, 'bonus', NULL), (11, 'bonus', NULL), (12, 'gift', NULL),
+  (13, 'portal', 7), (14, 'bonus', NULL), (15, 'penalty', NULL),
+  (16, 'gift', NULL), (17, 'curse', NULL), (18, 'penalty', NULL),
+  (19, 'gift', NULL), (20, 'portal', 24), (21, 'bonus', NULL),
+  (22, 'penalty', NULL), (23, 'gift', NULL), (24, 'bonus', NULL),
+  (25, 'bonus', NULL), (26, 'bonus', NULL), (27, 'penalty', NULL),
+  (28, 'gift', NULL), (29, 'bonus', NULL), (30, 'gift', NULL),
+  (31, 'portal', 25), (32, 'gift', NULL), (33, 'bonus', NULL),
+  (34, 'penalty', NULL), (35, 'bonus', NULL), (36, 'curse', NULL),
+  (37, 'bonus', NULL), (38, 'portal', 42), (39, 'penalty', NULL),
+  (40, 'gift', NULL), (41, 'bonus', NULL), (42, 'penalty', NULL),
+  (43, 'bonus', NULL), (44, 'gift', NULL), (45, 'bonus', NULL),
+  (46, 'bonus', NULL), (47, 'gift', NULL), (48, 'penalty', NULL),
+  (49, 'bonus', NULL), (50, 'bonus', NULL)
+$$, 'The default board has the expected tiles at positions 1 thru 50');
 SELECT results_eq($$
   SELECT jsonb_array_length(curve), curve -> 0, curve -> -1
   FROM public.boards WHERE name = 'Default board'
 $$, $$VALUES (
-  10,
-  '{"position":[-7.4,0,5.78],"in":[0,0,0],"out":[1.6,0,-0.1]}'::JSONB,
-  '{"position":[8,0,-6.4],"in":[-2.25,0,0],"out":[0,0,0]}'::JSONB
-)$$, 'The default curve has ten points and the expected start and finish');
+  14,
+  '{"position":[-3.684,0,13.508],"in":[0,0,0],"out":[-7.368,0,6.14]}'::JSONB,
+  '{"position":[2.456,0,-2.456],"in":[-2.456,0,0],"out":[0,0,0]}'::JSONB
+)$$, 'The default curve has 14 points and the expected start and finish');
 
 WITH board AS (
   INSERT INTO public.boards (name, tiles, curve)
