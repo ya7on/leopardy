@@ -5,7 +5,6 @@ import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
 import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
-import type { BroadcastEvent } from '../_shared/events.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
 import { withTelemetry } from '../_shared/middlewares/with-telemetry.ts'
@@ -62,19 +61,38 @@ export default {
         const value = randomInt(MIN_ROLL, maxRoll + 1)
         const board = await boards.get(tx, { boardId: game.board_id })
         const finish = board.tiles.length + 1
-        const position = Math.min(player.position + value, finish)
-        const finished = position === finish
-        const tile = finished ? null : board.tiles[position - 1]
-        const events: BroadcastEvent[] = []
-        let coins = player.coins
+        const moved = { ...player, position: Math.min(player.position + value, finish) }
+        const finished = moved.position === finish
+        await realtime.sendGame(tx, {
+          gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+        })
 
+        const tile = finished ? null : board.tiles[moved.position - 1]
         switch (tile?.kind) {
+          case 'portal': {
+            const destination = tile.destination + 1
+            if (destination === moved.position) break
+
+            moved.position = destination
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
+            break
+          }
           case 'bonus': {
-            coins += BONUS_COINS
+            moved.coins += BONUS_COINS
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'penalty': {
-            coins = Math.max(0, coins - PENALTY_COINS)
+            if (moved.coins === 0) break
+
+            moved.coins = Math.max(0, moved.coins - PENALTY_COINS)
+            await realtime.sendGame(tx, {
+              gameId: game.id, event: 'player.updated', payload: { player: toPlayer(moved) },
+            })
             break
           }
           case 'gift': {
@@ -82,7 +100,8 @@ export default {
             if (!item) break
 
             const entry = await inventory.create(tx, { playerId: player.id, itemId: item.id })
-            events.push({
+            await realtime.sendGame(tx, {
+              gameId: game.id,
               event: 'inventory.added',
               payload: { inventoryItem: toInventoryItem(entry) },
             })
@@ -90,16 +109,7 @@ export default {
           }
         }
 
-        const updated = await players.update(tx, { ...player, position, coins })
-        await realtime.sendGame(tx, {
-          gameId: player.game_id,
-          event: 'player.updated',
-          payload: { player: toPlayer(updated) },
-        })
-
-        for (const event of events) {
-          await realtime.sendGame(tx, { gameId: player.game_id, ...event })
-        }
+        const updated = await players.update(tx, moved)
 
         if (finished) {
           const updatedGame = await games.update(tx, {

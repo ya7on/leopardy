@@ -1,11 +1,11 @@
 import type { QueryExecutor } from '../db.ts'
 import { NotFoundError } from '../error.ts'
 
-export type TileKind = 'bonus' | 'penalty' | 'gift'
-
-export type Tile = {
-  kind: TileKind
-}
+export type Tile =
+  | { kind: 'bonus' }
+  | { kind: 'penalty' }
+  | { kind: 'gift' }
+  | { kind: 'portal'; destination: number }
 
 export type Vector3 = [number, number, number]
 

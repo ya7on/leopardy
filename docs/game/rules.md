@@ -30,23 +30,30 @@ For a player with the [`cursed_dice` effect](#cursed-dice), the die value is 1 t
 The server adds the die value to the position of the player.
 If the result is more than the finish position, the player stops at the finish.
 The response keeps the die value.
-Only the position at the end of the move has an effect.
+Only the tile at the position from the die roll has an effect.
 
-| Position after the move | Effect |
+| Position from the die roll | Effect |
 | --- | --- |
 | `bonus` | The player gets 5 coins. |
 | `penalty` | The server subtracts 5 coins. If the result is less than 0, the server sets the balance to 0. |
 | `gift` | If one or more items are available as gifts, the player gets one random item. The balance stays the same. |
+| `portal` | The server moves the player to position `destination + 1`. This move causes no other tile effect. |
 | Finish | The player stops at the finish. The server sets `finishedAt`. The game stops for all players. |
 
 Each position between the start and the finish has one tile.
 The tile at position `n` is at index `n - 1` in `board.tiles`.
 The finish position is the number of tiles plus one. The number of points on the curve has no effect on this position.
 
-For example, a player starts a turn at position 9 on the [default board](../../supabase/seeds/boards.sql).
-With a roll of 1, the player gets the bonus at position 10.
-With a roll of 2 thru 6, the player stops at position 11 and wins.
-For a roll of 6, the response gives 6, although the player moves only 2 positions.
+Each tile can be the [destination](api.md#edge-functions) of a portal.
+The destination can be the same portal or a different portal.
+The start and the finish have no tiles.
+
+For example, on the [default board](../../supabase/seeds/boards.sql), the portal at position 2 moves the player to position 7 without a bonus.
+On the next turn, the player starts at position 7.
+With a roll of 2, the portal at position 9 moves the player to position 4 without a bonus.
+With a roll of 3, the player gets the bonus at position 10.
+With a roll of 4 thru 6, the player stops at position 11 and wins.
+For a roll of 6, the response gives 6, although the player moves only 4 positions.
 
 ## Purchases and gifts
 

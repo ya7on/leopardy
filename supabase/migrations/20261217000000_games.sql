@@ -1,4 +1,3 @@
-CREATE TYPE public.tile_kind AS ENUM ('bonus', 'penalty', 'gift');
 CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet', 'penalty', 'birthday', 'redistribution');
 CREATE TYPE public.target_mode AS ENUM ('self', 'other_player', 'any_player');
 CREATE TYPE public.effect_kind AS ENUM ('cursed_dice');
@@ -7,19 +6,27 @@ CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   tiles JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
-    json_build_object(
-      'type', 'array',
-      'minItems', 1,
-      'maxItems', 100,
-      'items', json_build_object(
-        'type', 'object',
-        'properties', json_build_object(
-          'kind', json_build_object('enum', enum_range(NULL::public.tile_kind))
-        ),
-        'required', ARRAY['kind'],
-        'additionalProperties', FALSE
-      )
-    ),
+    '{
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "oneOf": [
+          { "const": { "kind": "bonus" } },
+          { "const": { "kind": "penalty" } },
+          { "const": { "kind": "gift" } },
+          {
+            "properties": {
+              "kind": { "const": "portal" },
+              "destination": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["kind", "destination"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }',
     tiles
   )),
   curve JSONB NOT NULL CHECK (extensions.jsonb_matches_schema(
