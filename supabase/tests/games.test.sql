@@ -91,24 +91,24 @@ SELECT col_is_pk('public', 'player_effects', ARRAY['player_id', 'kind']::NAME[],
 SELECT col_type_is('public', 'player_effects', 'kind', 'effect_kind', 'Each effect has an effect kind');
 SELECT fk_ok('public', 'player_effects', 'player_id', 'public', 'players', 'id');
 SELECT lives_ok($$
-  INSERT INTO public.player_effects (player_id, kind, expires_round) VALUES
+  INSERT INTO public.player_effects (player_id, kind, remaining_turns) VALUES
     ('20000000-0000-4000-a000-000000000001', 'cursed_dice', 2),
     ('20000000-0000-4000-a000-000000000002', 'cursed_dice', 3)
 $$, 'The same user can have the same effect in two games');
 SELECT throws_ok($$
-  INSERT INTO public.player_effects (player_id, kind, expires_round)
+  INSERT INTO public.player_effects (player_id, kind, remaining_turns)
   VALUES ('20000000-0000-4000-a000-000000000001', 'cursed_dice', 4)
 $$, '23505', NULL, 'A player cannot have two effects of the same kind');
 SELECT throws_ok($$
-  INSERT INTO public.player_effects (player_id, kind, expires_round)
+  INSERT INTO public.player_effects (player_id, kind, remaining_turns)
   VALUES ('20000000-0000-4000-a000-000000000003', 'cursed_dice', 2)
 $$, '23503', NULL, 'An effect cannot refer to an unknown player');
 SELECT throws_ok($$
-  UPDATE public.player_effects SET expires_round = NULL WHERE player_id = '20000000-0000-4000-a000-000000000001'
-$$, '23502', NULL, 'An effect must have an expiry round');
+  UPDATE public.player_effects SET remaining_turns = NULL WHERE player_id = '20000000-0000-4000-a000-000000000001'
+$$, '23502', NULL, 'An effect must have a number of turns');
 SELECT throws_ok($$
-  UPDATE public.player_effects SET expires_round = 0 WHERE player_id = '20000000-0000-4000-a000-000000000001'
-$$, '23514', NULL, 'The expiry round must be positive');
+  UPDATE public.player_effects SET remaining_turns = 0 WHERE player_id = '20000000-0000-4000-a000-000000000001'
+$$, '23514', NULL, 'The number of turns must be positive');
 SELECT throws_ok($$
   UPDATE public.player_effects SET kind = 'unknown' WHERE player_id = '20000000-0000-4000-a000-000000000001'
 $$, '22P02', NULL, 'An effect cannot have an unknown kind');

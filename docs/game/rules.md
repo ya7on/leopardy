@@ -104,20 +104,23 @@ For the current player, the effect changes the [die value](#turns-and-movement) 
 For a different player, the effect changes the die value on the next turn of that player.
 If the creator skips that turn, the effect does not continue to the next turn of that player.
 
-The [server](../../supabase/functions/use-item/index.ts) sets `expiresRound` to the number of the round after that turn.
-At the start of that round, the server [removes the effect](api.md#private-broadcasts).
+For `cursed_dice`, the [server](../../supabase/functions/use-item/index.ts) sets `remainingTurns` to 1.
+Each player can have only one effect of each kind.
+If the player gets the same effect again, the server keeps the greater of the two values of `remainingTurns`.
+Two copies of `cursed_dice` for the same turn still affect only that turn.
+
+At the end of each turn, the [server](../../supabase/functions/_shared/ops/turns.ts) subtracts 1 from `remainingTurns` for each effect of that player.
+This includes a skip and a roll that wins the game.
+If the result is 0, the server [removes the effect](api.md#private-broadcasts).
+The effects of other players stay the same.
 
 For example, the turn sequence is A, B, C. Player B uses `cursed_dice` in round 2.
 
-| Selected player | Turn with the effect | `expiresRound` |
-| --- | --- | --- |
-| A | Round 3, because the turn of A in round 2 is complete | 4 |
-| B | The current turn in round 2 | 3 |
-| C | The next turn in round 2 | 3 |
-
-Each player can have only one effect of each kind.
-If the player gets the same effect again, the server keeps the greater of the two values of `expiresRound`.
-Two copies of `cursed_dice` for the same turn still affect only that turn.
+| Selected player | When the server removes the effect |
+| --- | --- |
+| A | At the end of the turn of A in round 3, because A already had a turn in round 2 |
+| B | At the end of the current turn in round 2 |
+| C | At the end of the turn of C in round 2 |
 
 ## Repeat requests
 

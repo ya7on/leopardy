@@ -130,7 +130,7 @@ CREATE TABLE public.inventory (
 CREATE TABLE public.player_effects (
   player_id UUID NOT NULL REFERENCES public.players (id),
   kind public.effect_kind NOT NULL,
-  expires_round INTEGER NOT NULL CHECK (expires_round > 0),
+  remaining_turns INTEGER NOT NULL CHECK (remaining_turns > 0),
   PRIMARY KEY (player_id, kind)
 );
 

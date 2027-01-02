@@ -49,8 +49,7 @@ An empty list is `[]`.
 The value of `Player.userId` is the Auth user ID.
 The value of `Game.createdBy` is the Auth user ID of the game creator.
 
-For [`list-effects`](../../supabase/functions/list-effects/index.ts), the server does not compare `expiresRound` with the current round.
-After a player wins, the response includes all effects that the server kept for the game.
+After a player wins, [`list-effects`](../../supabase/functions/list-effects/index.ts) includes all effects that the server kept after the last turn.
 Each `Effect` has the same fields as the `effect` object in [`effect.applied`](#private-broadcasts).
 
 The value of `InventoryItem.playerId` is the `Player.id` for the player in the specified game.
@@ -183,7 +182,8 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
 | `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful `use-item` request for `cursed_dice` |
-| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes at the start of the next round |
+| `game:<gameId>` | `effect.updated` | `{ effect: Effect }` | Each effect that the server keeps with a smaller value of `remainingTurns` |
+| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes at the end of a turn |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
@@ -194,13 +194,14 @@ If the player gets a gift, the server sends `inventory.added`.
 Then the server sends `game.updated` for the next turn or the end of the game.
 
 For [`cursed_dice`](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
-The `effect` object contains `playerId` for the selected player, `kind` (`cursed_dice`) and `expiresRound`.
-The value of `expiresRound` gives the first round without the effect.
-The server sends `effect.applied` even if `expiresRound` stays the same.
+The `effect` object contains `playerId` for the selected player, `kind` (`cursed_dice`) and `remainingTurns`.
+The positive integer `remainingTurns` gives the number of turns that the player still has with the effect.
+The server sends `effect.applied` even if `remainingTurns` stays the same.
 
-When a roll or skip starts the next round, the server sends `game.updated` before it removes effects.
-It removes each effect with `expiresRound` equal to or less than the round number.
-It sends one `effect.removed` event for each effect that it removes.
+After each roll or skip, the server sends `game.updated` before the events for the effects of the player who had the turn.
+This sequence also applies to a roll that wins the game.
+If `remainingTurns` is 1, the server removes the effect and sends `effect.removed`.
+If `remainingTurns` is more than 1, the server subtracts 1 and sends `effect.updated` with the new value.
 
 For `magnet` and `penalty`, the server sends `inventory.removed` first.
 If the selected player has no coins, the server sends only `inventory.removed`.

@@ -77,14 +77,14 @@ export function toPlayer(player: PlayerRow): Player {
 export type Effect = {
   playerId: string
   kind: EffectKind
-  expiresRound: number
+  remainingTurns: number
 }
 
 export function toEffect(effect: EffectRow): Effect {
   return {
     playerId: effect.player_id,
     kind: effect.kind,
-    expiresRound: effect.expires_round,
+    remainingTurns: effect.remaining_turns,
   }
 }
 

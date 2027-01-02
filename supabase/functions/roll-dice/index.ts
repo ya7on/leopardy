@@ -3,7 +3,7 @@ import { pipeline } from 'npm:@supabase/middleware@1.0.0'
 import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { z } from 'npm:zod@4.6.7'
 import { getDatabase } from '../_shared/db.ts'
-import { toGame, toInventoryItem, toPlayer } from '../_shared/dto.ts'
+import { toInventoryItem, toPlayer } from '../_shared/dto.ts'
 import { ForbiddenError, middlewareErrors, UnauthorizedError } from '../_shared/error.ts'
 import { withErrors } from '../_shared/middlewares/with-errors.ts'
 import { withMethod } from '../_shared/middlewares/with-method.ts'
@@ -55,7 +55,7 @@ export default {
         }
         if (game.state.playerId !== player.id) throw new ForbiddenError('Not your turn')
 
-        const playerEffects = await effects.list(tx, { playerIds: [player.id], activeInRound: game.state.round })
+        const playerEffects = await effects.list(tx, { playerIds: [player.id] })
         const cursed = playerEffects.some(effect => effect.kind === 'cursed_dice')
         const maxRoll = cursed ? CURSED_MAX_ROLL : MAX_ROLL
         const value = randomInt(MIN_ROLL, maxRoll + 1)
@@ -111,21 +111,7 @@ export default {
 
         const updated = await players.update(tx, moved)
 
-        if (finished) {
-          const updatedGame = await games.update(tx, {
-            ...game,
-            state: { type: 'finished', winnerId: player.id },
-            started: false,
-            finished: true,
-          })
-          await realtime.sendGame(tx, {
-            gameId: game.id,
-            event: 'game.updated',
-            payload: { game: toGame(updatedGame) },
-          })
-        } else {
-          await turns.advance(tx, { game })
-        }
+        await turns.advance(tx, { game, finished })
 
         return { value, position: updated.position }
       })

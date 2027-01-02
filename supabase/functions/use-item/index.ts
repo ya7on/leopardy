@@ -67,12 +67,8 @@ export default {
             if (target.mode !== 'any_player') throw new BadRequestError('Invalid target mode')
             const targetPlayer = await players.getForUpdate(tx, { playerId: target.playerId, gameId: game.id })
 
-            const participants = await players.list(tx, { gameIds: [game.id] })
-            const current = participants.findIndex(p => p.id === player.id)
-            const selected = participants.findIndex(p => p.id === targetPlayer.id)
-            const targetRound = selected >= current ? game.state.round : game.state.round + 1
             const effect = await effects.upsert(tx, {
-              playerId: targetPlayer.id, kind: item.kind, expiresRound: targetRound + CURSED_DICE_TURNS,
+              playerId: targetPlayer.id, kind: item.kind, remainingTurns: CURSED_DICE_TURNS,
             })
             await realtime.sendGame(tx, {
               gameId: game.id, event: 'effect.applied', payload: { effect: toEffect(effect) },
