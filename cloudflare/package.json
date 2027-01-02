@@ -1,0 +1,18 @@
+{
+  "name": "leopardy-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "check": "wrangler types && tsc && vitest run"
+  },
+  "dependencies": {
+    "partyserver": "0.5.10"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

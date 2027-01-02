@@ -31,6 +31,15 @@ Users can read the exported settings.
 
 Keep secret keys and service role keys out of the client.
 
+### Cloudflare Worker
+
+The [Worker](../cloudflare/src/index.ts) uses PartyServer. Docker and Supabase are not necessary for local tests.
+
+1. From the repository root, run `npm --prefix cloudflare ci` to install the dependencies.
+2. Run `make cloudflare-start`.
+   Wrangler starts the local Worker at `http://127.0.0.1:8787`.
+3. To stop Wrangler, press **Ctrl+C**.
+
 ## Checks
 
 Run commands from the repository root.
@@ -43,6 +52,14 @@ A new CI run for a pull request cancels the previous run for the same pull reque
 It does not cancel manual runs or runs for other pull requests.
 Before a merge into `main`, the pull request branch must include all changes from `main`.
 The two checks must give satisfactory results.
+
+### Cloudflare
+
+After you install the dependencies, run `make cloudflare-check`.
+
+Wrangler writes the types to `cloudflare/worker-configuration.d.ts`.
+Then the TypeScript compiler does a type check.
+Vitest runs the [tests](../cloudflare/tests/) in the local Workers runtime.
 
 ### Supabase
 
