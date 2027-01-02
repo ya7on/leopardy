@@ -85,7 +85,7 @@ INSERT INTO public.players (id, game_id, user_id) VALUES
   ('20000000-0000-4000-a000-000000000001', '10000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'),
   ('20000000-0000-4000-a000-000000000002', '10000000-0000-4000-a000-000000000002', '00000000-0000-4000-a000-000000000001');
 
-SELECT enum_has_labels('public', 'effect_kind', ARRAY['cursed_dice']);
+SELECT enum_has_labels('public', 'effect_kind', ARRAY['cursed_dice', 'golden_dice']);
 SELECT col_is_pk('public', 'player_effects', ARRAY['player_id', 'kind']::NAME[],
   'The player ID and effect kind form the primary key');
 SELECT col_type_is('public', 'player_effects', 'kind', 'effect_kind', 'Each effect has an effect kind');

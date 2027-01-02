@@ -69,7 +69,7 @@ For a selection by ID, `playerId` is the `Player.id` of the selected player in t
 | --- | --- | --- |
 | `{ "mode": "self" }` | Only the current player. The object cannot include `playerId`. | [`birthday`](rules.md#birthday) and [`redistribution`](rules.md#redistribution) |
 | `{ "mode": "other_player", "playerId": "<uuid>" }` | A different player | [`magnet` and `penalty`](rules.md#purchases-and-gifts) |
-| `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice`](rules.md#cursed-dice) |
+| `{ "mode": "any_player", "playerId": "<uuid>" }` | The current player or a different player | [`cursed_dice` and `golden_dice`](rules.md#dice-effects) |
 
 An incorrect mode or an incorrect UUID format gives HTTP 400.
 For `other_player`, the ID of the current player also gives HTTP 400.
@@ -183,9 +183,9 @@ For topic names, use the UUID strings from the API responses. Keep the lowercase
 | `game:<gameId>` | `game.updated` | `{ game: Game }` | Game start and each roll or skip, including the winning roll |
 | `game:<gameId>` | `inventory.added` | `{ inventoryItem: InventoryItem }` | Each purchase or gift that adds a copy |
 | `game:<gameId>` | `inventory.removed` | `{ inventoryItemId, playerId, itemId }` | Each `use-item` request that removes a copy |
-| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful use of `cursed_dice` and each player who gets the effect from a `curse` tile |
+| `game:<gameId>` | `effect.applied` | `{ effect: Effect }` | Each successful use of `cursed_dice` or `golden_dice` and each player who gets the effect from a `curse` tile |
 | `game:<gameId>` | `effect.updated` | `{ effect: Effect }` | Each effect for which the server subtracts 1 from `remainingTurns`, including a result of 0 |
-| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes at the end of a turn |
+| `game:<gameId>` | `effect.removed` | `{ playerId, kind }` | Each effect that the server removes before a different dice effect or at the end of a turn |
 
 The `player.updated` event contains the player ID, Auth user ID, position and balance.
 Only the HTTP response includes the die value.
@@ -193,12 +193,18 @@ Only the HTTP response includes the die value.
 For each roll, the server first sends `player.updated` with the position from the die roll and the balance before the tile effect.
 If a tile changes the position or balance, the server sends `player.updated` again with the new values.
 If the player gets a gift, the server sends `inventory.added`.
-For a [`curse` tile](rules.md#cursed-dice), the server sends one `effect.applied` event for each player in the sequence from `list-players`.
+
+For a [`curse` tile](rules.md#dice-effects), the server sends one `effect.applied` event for each player in the sequence from `list-players`.
+If a player has `golden_dice`, the server sends `effect.removed` immediately before `effect.applied` for that player.
+
 Then the server sends `game.updated` for the next turn or the end of the game.
 If the player wins, the server sends no effect events.
 
-For the [`cursed_dice` item](rules.md#cursed-dice), the server sends `inventory.removed` and then `effect.applied`.
-The `effect` object contains `playerId` for the player with the effect, `kind` (`cursed_dice`) and `remainingTurns`.
+For the [`cursed_dice` and `golden_dice` items](rules.md#dice-effects), the server sends `inventory.removed` first.
+If the selected player has the other dice effect, the server then sends `effect.removed` for that effect.
+The last event is `effect.applied` for the selected player.
+
+The `effect` object contains `playerId` for the player with the effect, `kind` (`cursed_dice` or `golden_dice`) and `remainingTurns`.
 The integer `remainingTurns` gives the number of turns that the player still has with the effect.
 The server sends `effect.applied` even if `remainingTurns` stays the same.
 

@@ -26,7 +26,8 @@ In an active game, only the game creator can use [`skip-turn`](api.md#edge-funct
 The same rules for the next player and round apply to a skip. All players keep their positions, coins and inventory.
 
 The [server](../../supabase/functions/roll-dice/index.ts) gives a die value of 1 thru 6.
-For a player with the [`cursed_dice` effect](#cursed-dice), the die value is 1 thru 3.
+With the [`cursed_dice` effect](#dice-effects), the die value is 1 thru 3.
+With the [`golden_dice` effect](#dice-effects), the die value is 4 thru 6.
 
 The server adds the die value to the position of the player.
 If the result is more than the finish position, the player stops at the finish.
@@ -38,7 +39,7 @@ Only the tile at the position from the die roll has an effect.
 | `bonus` | The player gets 5 coins. |
 | `penalty` | The server subtracts 5 coins. If the result is less than 0, the server sets the balance to 0. |
 | `gift` | If one or more items are available as gifts, the player gets one random item. The balance stays the same. |
-| `curse` | Each player in the game gets the [`cursed_dice` effect](#cursed-dice) for their next turn. The current die value stays the same. |
+| `curse` | Each player in the game gets the [`cursed_dice` effect](#dice-effects) for their next turn. The current die value stays the same. |
 | `portal` | The server moves the player to position `destination + 1`. This move causes no other tile effect. |
 | Finish | The player stops at the finish. The server sets `finishedAt`. The game stops for all players. |
 
@@ -72,15 +73,16 @@ An item with a null `drop_weight` cannot be a gift.
 For each other item, the probability is its positive weight divided by the sum of all positive weights.
 The table `public.items` contains the weights. The response from `list-items` does not include them.
 
-The sum of the weights in the [initial catalog](../../supabase/seeds/items.sql) is 71.
+The sum of the weights in the [initial catalog](../../supabase/seeds/items.sql) is 91.
 
 | Item | Price in coins | Weight | Probability on a gift tile |
 | --- | --- | --- | --- |
-| `cursed_dice` | 5 | 20 | 20/71 |
-| `magnet` | `null` | 20 | 20/71 |
-| `penalty` | 3 | 20 | 20/71 |
-| `birthday` | `null` | 10 | 10/71 |
-| `redistribution` | `null` | 1 | 1/71 |
+| `cursed_dice` | 5 | 20 | 20/91 |
+| `magnet` | `null` | 20 | 20/91 |
+| `penalty` | 3 | 20 | 20/91 |
+| `birthday` | `null` | 10 | 10/91 |
+| `redistribution` | `null` | 1 | 1/91 |
+| `golden_dice` | 5 | 20 | 20/91 |
 
 Each purchase or gift adds one copy to the inventory of the player in the same game.
 Each copy has a different `id`. All copies of the same catalog item have the same `itemId`.
@@ -119,23 +121,27 @@ For example, three players have 2, 5 and 10 coins.
 Each player gets a balance of 5 coins and the server discards 2 coins.
 If the number of coins is less than the number of players, each balance becomes 0.
 
-### Cursed dice
+### Dice effects
 
-The [target](api.md#edge-functions) of the [`cursed_dice` item](../../supabase/functions/use-item/index.ts) can be the current player or a different player in the same game.
+For [`cursed_dice` and `golden_dice`](../../supabase/functions/use-item/index.ts), the [target](api.md#edge-functions) can be the current player or a different player in the same game.
 For the current player, the effect changes the [die value](#turns-and-movement) on this turn.
 For a different player, the effect changes the die value on the next turn of that player.
 
-For the item, the server sets `remainingTurns` to 1.
+For each item, the server sets `remainingTurns` to 1.
 
-The [`curse` tile](../../supabase/functions/roll-dice/index.ts) gives the same effect to all players after the roll.
+The [`curse` tile](../../supabase/functions/roll-dice/index.ts) gives the `cursed_dice` effect to all players after the roll.
 For the player on the tile, the effect changes the die value on their next turn.
 This rule also applies to a game with one player.
 The server sets `remainingTurns` to 2 for the current player because it subtracts 1 at the end of this turn.
 For each other player, the server sets `remainingTurns` to 1.
 
-Each player can have only one effect of each kind.
+Each player can have only one dice effect at a time.
+If a player with `cursed_dice` gets `golden_dice`, the server first removes `cursed_dice` from that player.
+If a player with `golden_dice` gets `cursed_dice` from an item or a tile, the server first removes `golden_dice`.
+The previous effect does not start again.
+
 If the player gets the same effect again, the server keeps the greater of the two values of `remainingTurns`.
-Two copies of `cursed_dice` for the same turn still affect only that turn.
+Two copies of the same item for the same turn still affect only that turn.
 
 If the game continues after a roll or skip, the [server](../../supabase/functions/_shared/ops/turns.ts) updates the effects of the player who had the turn.
 At the end of that turn, the server subtracts 1 from `remainingTurns` for each effect of that player.

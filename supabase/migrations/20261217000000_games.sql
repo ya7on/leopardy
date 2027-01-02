@@ -1,6 +1,6 @@
-CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet', 'penalty', 'birthday', 'redistribution');
+CREATE TYPE public.item_kind AS ENUM ('cursed_dice', 'magnet', 'penalty', 'birthday', 'redistribution', 'golden_dice');
 CREATE TYPE public.target_mode AS ENUM ('self', 'other_player', 'any_player');
-CREATE TYPE public.effect_kind AS ENUM ('cursed_dice');
+CREATE TYPE public.effect_kind AS ENUM ('cursed_dice', 'golden_dice');
 
 CREATE TABLE public.boards (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
