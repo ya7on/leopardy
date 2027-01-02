@@ -285,6 +285,52 @@ Deno.test('roll-dice applies bonuses and caps penalties at the available balance
   })
 })
 
+Deno.test('a concurrent purchase can only succeed before roll-dice passes the turn to another player', async () => {
+  await withUsers(async (db, { id, token, otherId }) => {
+    const boardId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const [playerId, otherPlayerId] = [crypto.randomUUID(), crypto.randomUUID()].sort()
+    const { rows: [item] } = await db.query("SELECT id FROM public.items WHERE kind = 'cursed_dice'")
+    await createBoard(db, boardId, Array<TileKind>(6).fill('bonus'))
+    try {
+      await db.query(`
+        INSERT INTO public.games (id, board_id, created_by, join_code, started_at, state)
+        VALUES ($1, $2, $3, 'DCE229', NOW(), $4)
+      `, [gameId, boardId, id, { type: 'player_turn', round: 1, playerId }])
+      await db.query(`
+        INSERT INTO public.players (id, game_id, user_id, coins)
+        VALUES ($1, $2, $3, 10), ($4, $2, $5, 0)
+      `, [playerId, gameId, id, otherPlayerId, otherId])
+
+      const [roll, purchase] = await Promise.all([
+        request(path, { gameId }, token),
+        request('/functions/v1/buy-item', { gameId, itemId: item.id }, token),
+      ])
+      assert.equal(roll.status, 200)
+      if (purchase.status === 200) {
+        assert.equal(purchase.body.player.position, 0)
+      } else {
+        assert.equal(purchase.status, 403)
+        assert.equal(purchase.body.code, 'FORBIDDEN')
+      }
+      const { rows } = await db.query(`
+        SELECT p.position, p.coins, g.state, i.item_id
+        FROM public.players AS p
+        JOIN public.games AS g ON g.id = p.game_id
+        LEFT JOIN public.inventory AS i ON i.player_id = p.id
+        WHERE p.id = $1
+      `, [playerId])
+      const state = { type: 'player_turn', round: 1, playerId: otherPlayerId }
+      const bought = purchase.status === 200
+      assert.deepEqual(rows, [{
+        position: roll.body.value, coins: bought ? 10 : 15, state, item_id: bought ? item.id : null,
+      }])
+    } finally {
+      await removeGame(db, gameId, boardId, id)
+    }
+  })
+})
+
 Deno.test('roll-dice and buy-item preserve both changes when the same player acts concurrently', async () => {
   await withUsers(async (db, { id, token }) => {
     const boardId = crypto.randomUUID()
