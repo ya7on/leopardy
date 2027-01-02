@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/exports/models/die/die.glb" id="die"]
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(1, 0.64, 0.035, 1)
+metallic = 0.15
+roughness = 0.45
+
+[node name="GoldenDie" instance=ExtResource("die")]
+
+[node name="Body" parent="Parts" index="0"]
+material_override = SubResource("gold")

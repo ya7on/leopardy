@@ -6,6 +6,9 @@ extends SubViewportContainer
 @export var die: PackedScene
 @export var cursed_die: PackedScene
 @export var magnet: PackedScene
+@export var golden_die: PackedScene
+@export var penalty: PackedScene
+@export var redistribution: PackedScene
 @export var coin: PackedScene
 @export var parcel: PackedScene
 
@@ -21,7 +24,17 @@ func display(kind: String) -> void:
 	if _model:
 		_model.queue_free()
 	var scene: PackedScene = (
-		{"die": die, "cursed_dice": cursed_die, "magnet": magnet, "coin": coin, "parcel": parcel}
+		{
+			"golden_dice": golden_die,
+			"penalty": penalty,
+			"redistribution": redistribution,
+			"birthday": parcel,
+			"die": die,
+			"cursed_dice": cursed_die,
+			"magnet": magnet,
+			"coin": coin,
+			"parcel": parcel
+		}
 		. get(kind)
 	)
 	if not scene:

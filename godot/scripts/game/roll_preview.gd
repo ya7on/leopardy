@@ -18,22 +18,23 @@ func _ready() -> void:
 
 
 ## All rolls that reach the finish use one column.
-func display(player: Player, cursed: bool) -> void:
-	var limit := 3 if cursed else 6
+func display(player: Player, effect: String) -> void:
+	var first := 4 if effect == "golden_dice" else 1
+	var limit := 3 if effect == "cursed_dice" else 6
 	var distance := GameState.board.tiles.size() + 1 - player.position
-	_last = mini(distance, limit)
+	_last = clampi(distance, first, limit)
 	for value in range(1, 7):
 		var step := _steps[value]
 		step.theme_type_variation = &"Step"
-		step.visible = value <= _last
+		step.visible = value >= first and value <= _last
 		if not step.visible:
 			continue
-		if value == distance:
+		if value >= distance:
 			var rolls := str(value) if value == limit else "%d–%d" % [value, limit]
 			step.text = rolls + "\n" + tr("STATUS_FINISHED")
 		else:
 			var tile := GameState.board.tiles[player.position + value - 1]
-			step.text = str(value) + "\n" + TileView.symbol_for(tile.kind)
+			step.text = str(value) + "\n" + TileView.symbol_for(tile)
 
 
 ## The marked column gives the result from the server.

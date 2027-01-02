@@ -18,6 +18,7 @@ func transition_to(target: Camera3D) -> void:
 	target.add_child(camera)
 	camera.global_transform = source.global_transform
 	camera.fov = source.fov
+	camera.far = maxf(source.far, target.far)
 	camera.make_current()
 
 	var tween := camera.create_tween().set_parallel(true)

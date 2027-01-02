@@ -25,10 +25,12 @@ func _ready() -> void:
 
 
 ## The menu moves into view after the camera stops.
-func display(cursed: bool, count: int) -> void:
-	die.display("cursed_dice" if cursed else "die")
-	badge.visible = cursed
-	range_label.text = "EFFECT_RANGE" if cursed else "GAME_DIE_RANGE"
+func display(effect: String, count: int) -> void:
+	die.display(effect if effect else "die")
+	badge.visible = not effect.is_empty()
+	range_label.text = {"cursed_dice": "EFFECT_RANGE", "golden_dice": "GOLDEN_RANGE"}.get(
+		effect, "GAME_DIE_RANGE"
+	)
 	inventory.text = tr("GAME_INVENTORY") + "  ·  " + str(count)
 	if visible:
 		return

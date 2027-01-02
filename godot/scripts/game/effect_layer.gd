@@ -29,17 +29,23 @@ func add_pawn(follower: PawnFollower, row: Button) -> void:
 ## Each button gives the same information about the effect.
 func connect_badge(badge: Button, id: String, caption: bool = false) -> void:
 	var token := _followers[id].token
-	badge.text = token.caption if caption else token.symbol.text
-	var face := badge.get_theme_stylebox("normal") as StyleBoxFlat
-	face.bg_color = EffectToken.COLORS[token.category]
+	var update := func() -> void: _update_badge(badge, token, caption)
+	token.appearance_changed.connect(update)
+	update.call()
 	badge.mouse_entered.connect(_inspect.bind(id, false))
 	badge.pressed.connect(_inspect.bind(id, true))
 	badge.mouse_exited.connect(_leave.bind(id))
 
 
+func _update_badge(badge: Button, token: EffectToken, caption: bool) -> void:
+	badge.text = token.caption if caption else token.symbol.text
+	var face := badge.get_theme_stylebox("normal") as StyleBoxFlat
+	face.bg_color = EffectToken.COLORS[token.category]
+
+
 func _inspect(id: String, pressed: bool) -> void:
 	var token := _followers[id].token
-	if not visible or not token.active:
+	if not visible or token.kind.is_empty():
 		return
 	_inspected = id
 	title.text = GameState.player_name(id) + "  ·  " + tr(token.caption)
@@ -70,7 +76,9 @@ func _process(_delta: float) -> void:
 		var marker := _markers[id]
 		var token := follower.token
 		marker.visible = (
-			token.active and token.visible and not camera.is_position_behind(token.global_position)
+			not token.kind.is_empty()
+			and token.visible
+			and not camera.is_position_behind(token.global_position)
 		)
 		if not marker.visible:
 			continue

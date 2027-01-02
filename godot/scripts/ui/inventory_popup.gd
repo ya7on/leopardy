@@ -48,11 +48,13 @@ func _on_item_selected(inventory_item_id: String) -> void:
 		return
 	var copy := GameState.inventory[inventory_item_id]
 	var item := GameState.items[copy.item_id]
+	_inventory_item_id = inventory_item_id
 	match item.target_mode:
+		"self":
+			_use({"mode": "self"})
 		"other_player", "any_player":
 			_target_mode = item.target_mode
 			player_selection_view.select_targets(item)
-			_inventory_item_id = inventory_item_id
 			hand.hide()
 			sidebar.show()
 			player_selection_view.show()
@@ -61,12 +63,16 @@ func _on_item_selected(inventory_item_id: String) -> void:
 
 
 func _on_player_selected(player_id: String) -> void:
+	_back()
+	_use({"mode": _target_mode, "playerId": player_id})
+
+
+func _use(target: Dictionary) -> void:
 	var body := {
 		"gameId": GameState.game.id,
 		"inventoryItemId": _inventory_item_id,
-		"target": {"mode": _target_mode, "playerId": player_id},
+		"target": target,
 	}
-	_back()
 	hide()
 	UI.show_loading()
 	var result := await Supabase.functions.invoke("use-item", body)

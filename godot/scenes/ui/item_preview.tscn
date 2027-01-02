@@ -7,6 +7,10 @@
 [ext_resource type="PackedScene" path="res://assets/exports/models/magnet/magnet.glb" id="magnet"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/parcel/parcel.glb" id="parcel"]
 
+[ext_resource type="PackedScene" path="res://scenes/game/golden_die.tscn" id="golden_die"]
+[ext_resource type="PackedScene" path="res://scenes/game/penalty.tscn" id="penalty"]
+[ext_resource type="PackedScene" path="res://scenes/game/redistribution.tscn" id="redistribution"]
+
 [sub_resource type="Environment" id="studio"]
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
@@ -20,6 +24,9 @@ mount = NodePath("Studio/Mount")
 die = ExtResource("die")
 cursed_die = ExtResource("curse")
 magnet = ExtResource("magnet")
+golden_die = ExtResource("golden_die")
+penalty = ExtResource("penalty")
+redistribution = ExtResource("redistribution")
 coin = ExtResource("coin")
 parcel = ExtResource("parcel")
 

@@ -88,16 +88,14 @@ func remove_inventory_item(inventory_item_id: String) -> void:
 		inventory_item_updated.emit(previous, null)
 
 
-## This method checks the effect for the next turn of the specified player.
-func next_roll_cursed(player_id: String) -> bool:
-	var effect: PlayerEffect = effects.get(player_id + "/cursed_dice")
-	if not effect or game.state.type != "player_turn":
-		return false
-	var order := players.keys()
-	var next_round := int(game.state.round)
-	if order.find(player_id) < order.find(game.state.playerId):
-		next_round += 1
-	return effect.expires_round > next_round
+## Only one dice effect can change the next roll.
+func dice_effect(player_id: String) -> String:
+	if game.state.type == "player_turn":
+		for kind: String in ["cursed_dice", "golden_dice"]:
+			var effect: PlayerEffect = effects.get(player_id + "/" + kind)
+			if effect and effect.remaining_turns > 0:
+				return kind
+	return ""
 
 
 ## The server keeps one effect of each type for a player.

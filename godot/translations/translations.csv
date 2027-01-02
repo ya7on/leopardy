@@ -54,7 +54,7 @@ ITEM_BANANA,Банан,Banana
 ITEM_MAGNET,Магнит,Magnet
 ERROR_TITLE,Ошибка,Error
 ERROR_OK,Понятно,Got it
-TRAIL_GUIDE,Бросай кубик и доберись до маяка первым!,Roll the die and reach the lighthouse first!
+TRAIL_GUIDE,Бросай кубик и доберись до финиша первым!,Roll the die and reach the finish first!
 BOARD_ISLAND,Остров,Island
 STATUS_LOBBY,Лобби,Lobby
 STATUS_FINISHED,Финиш,Finished
@@ -80,8 +80,8 @@ GAME_COPY,Скопировать код,Copy code
 GAME_COPIED,Код скопирован,Code copied
 GAME_TURN,Ход · %s,Turn · %s
 GAME_PLAYERS,Игроки · %d,Players · %d
-GAME_LEGEND,+5 бонус    −5 штраф    ? подарок,+5 bonus    −5 penalty    ? gift
-GAME_READY,Можно играть одному или пригласить друзей по коду.,Play solo or invite friends with the code.
+GAME_LEGEND,+5 бонус   −5 штраф   ? подарок   → портал   1–3 проклятие,+5 bonus   −5 penalty   ? gift   → portal   1–3 curse
+GAME_READY,Все в сборе. Можно начинать!,Ready to play!
 GAME_SKIP_CONFIRM,Точно пропустить?,Confirm skip
 GAME_PENDING,Бросок…,Rolling…
 GAME_MORE_COINS,Нужно ещё %d мон.,Need %d more coins
@@ -94,7 +94,7 @@ INVENTORY_CHOOSE,Выбрать игрока,Choose a player
 INVENTORY_BACK,К предметам,Back to items
 INVENTORY_APPLY,Применить,Use item
 TARGET_TAKE,Забрать %d мон.,Take %d coins
-TARGET_CURSED,Уже действует · 1–3,Already cursed · 1–3
+TARGET_ACTIVE,Уже действует · %s,Already active · %s
 PREVIEW_ROLL,Бросок,Roll
 PREVIEW_TILE,Клетка,Tile
 GAME_HISTORY,События,Events
@@ -102,8 +102,8 @@ LOG_RECEIVED,Получено · %s,Received · %s
 LOG_USED,Использован · %s,Used · %s
 LOG_SKIP,Пропуск хода,Turn skipped
 GAME_REMAINING,До финиша · %d,To finish · %d
-TARGET_NO_COINS,У игрока нет монет. Магнит потратится впустую.,This player has no coins. You will lose the magnet.
-TARGET_REPEAT,Проклятие уже действует. Второй кубик не усилит эффект.,This player is already cursed. A second die has no extra effect.
+TARGET_NO_COINS,У игрока нет монет. Предмет будет потрачен впустую.,This player has no coins. The item will be lost.
+TARGET_REPEAT,Этот эффект уже действует. Второй кубик его не продлит.,This effect is active. Another die will not extend it.
 GAME_TURN_PROMPT,Твой ход!,Your turn!
 GAME_DIE_RANGE,Кубик 1–6,Die 1–6
 GAME_TARGET_HINT,Выбери фишку на поле или игрока в списке.,Pick a pawn on the board or a player in the list.
@@ -112,3 +112,22 @@ EFFECT_RANGE,Кубик 1–3,Die 1–3
 EFFECT_NOW,В этот ход выпадет от 1 до 3.,This turn the die rolls 1–3.
 EFFECT_NEXT,В следующий ход выпадет от 1 до 3.,Next turn the die rolls 1–3.
 EFFECT_SKIP,При пропуске хода проклятие исчезнет.,Skipping that turn also ends the curse.
+GAME_NEED_PLAYER,Пригласи ещё одного игрока по коду.,Invite one more player with the code.
+GAME_PORTAL,Портал → клетка %d,Portal → tile %d
+GAME_CURSE_ALL,Проклятие для всех · 1–3,Everyone is cursed · 1–3
+GAME_GOLDEN,Золотой кубик · 4–6,Golden die · 4–6
+GOLDEN_RANGE,Кубик 4–6,Die 4–6
+GOLDEN_TITLE,Золотой кубик · 1 бросок,Golden die · 1 roll
+GOLDEN_NOW,В этот ход выпадет от 4 до 6.,This turn the die rolls 4–6.
+GOLDEN_NEXT,В следующий ход выпадет от 4 до 6.,Next turn the die rolls 4–6.
+GOLDEN_SKIP,При пропуске хода эффект исчезнет.,Skipping that turn also ends the effect.
+ITEM_GOLDEN_DICE,Золотой кубик,Golden die
+HELP_GOLDEN_DICE,Один бросок от 4 до 6. Заменяет проклятие.,Roll 4–6 once. Replaces a curse.
+ITEM_PENALTY,Штраф,Penalty
+HELP_PENALTY,Соперник теряет до 5 монет.,An opponent loses up to 5 coins.
+ITEM_BIRTHDAY,День рождения,Birthday
+HELP_BIRTHDAY,Каждый соперник дарит тебе до 3 монет.,Each opponent gives you up to 3 coins.
+ITEM_REDISTRIBUTION,Всем поровну,Redistribution
+HELP_REDISTRIBUTION,Делит все монеты поровну. Остаток сгорает.,Split all coins equally. Discard the remainder.
+TARGET_REPLACE,Заменить эффект на %s,Replace effect with %s
+TARGET_PENALTY,Списать %d мон.,Remove %d coins

@@ -116,7 +116,7 @@ Use two local clients with different accounts on local Supabase.
 
 1. On the first client, select **Default board** in **My games**.
 2. Press **Create**. Wait until the client shows the board.
-3. Read the join code above **Start game**.
+3. Make sure that **Start game** is disabled. Read the join code above **Start game**.
    On the other client, enter the join code and press **Join**.
    Wait until this client shows the board.
    The other player sees the same code above **Waiting for the game to start**.
@@ -125,12 +125,12 @@ Use two local clients with different accounts on local Supabase.
 4. As the creator, press **Start game**.
 5. Before a roll, make sure that each client shows the turn label and the game buttons.
    The clients do not show the join code.
-   Only the game creator can use **Roll the die** and **Inventory** on the first turn.
+   Only the game creator can use **Roll the die**, **Inventory** and **Shop** on the first turn.
 6. As the creator, press **Roll the die**.
    Make sure that each client shows the other player's pawn in the center of the start platform.
    Make sure that the pawn of the creator is in the center of its tile.
-   Only the other player can use **Roll the die** and **Inventory** on the next turn.
-   Make sure that both cameras follow the other player.
+   Only the other player can use **Roll the die**, **Inventory** and **Shop** on the next turn.
+   The other player sees the pawn at close range. The creator sees the map.
 7. Continue until one player wins. Make sure that both cameras stay with the winner.
 
 #### Manual test for effect tokens
@@ -145,9 +145,23 @@ Use two local clients with different accounts on local Supabase.
 5. Put the pointer on one symbol. Select the other symbol.
    Each symbol must show the same player name and the same effect.
 6. Roll the die. Make sure that the result is 1 thru 3.
-   Make sure that both clients remove the token and the two symbols.
+   Unless the pawn stops on a curse tile, both clients must remove the token and the two symbols.
 7. Do steps 2 thru 5 again. As the creator, skip the turn.
    Make sure that both clients remove the token and the two symbols.
+
+#### Manual test for the board and items
+
+1. Start a [game with two players](#manual-game-start-test). Select **Map**.
+2. Examine the [board](godot/architecture.md#board-layout) in a wide window and in a narrow window.
+   Make sure that the cardboard includes the full path, the start and the finish.
+3. On the default board, examine the arrows at positions 2 and 13.
+   The destinations are 7 and 8. A portal move gives no bonus at either destination.
+4. Use **Cursed die** and then **Golden die** on the same player before a roll.
+   Make sure that the gold token replaces the purple token.
+   The next roll for that player must give 4, 5 or 6.
+5. When a player stops on a curse tile, examine the tokens on both clients.
+   Each player must have one purple token for the next turn.
+6. For each [item](game/rules.md#purchases-and-gifts), compare the balances on both clients after use.
 
 #### Manual test for pawn scale
 

@@ -15,7 +15,17 @@ func display(item: Item) -> void:
 	model.display(item.kind)
 	title.text = "ITEM_" + item.kind.to_upper()
 	description.text = "HELP_" + item.kind.to_upper()
-	stamp.text = {"magnet": "+5", "cursed_dice": "1–3"}.get(item.kind, "")
+	stamp.text = (
+		{
+			"magnet": "+5",
+			"cursed_dice": "1–3",
+			"golden_dice": "4–6",
+			"penalty": "−5",
+			"birthday": "+3",
+			"redistribution": "="
+		}
+		. get(item.kind, "")
+	)
 
 
 ## The bottom of the card stays at the center of rotation.

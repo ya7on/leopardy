@@ -1,6 +1,6 @@
 class_name TileView
 extends Node3D
-## In [code]_ready()[/code], the tile uses [code]kind[/code] to select the face color.
+## In [code]_ready()[/code], the tile uses the tile type to select the face color.
 
 @export_category("Appearance")
 @export var symbol: Label3D
@@ -9,17 +9,25 @@ extends Node3D
 @export var penalty_color := Color("#EF6461")
 @export var gift_color := Color("#F5BC42")
 
-var kind: String
+var tile: Tile
 
 
 ## The board and the roll preview use the same symbols.
-static func symbol_for(tile_kind: String) -> String:
-	return {"bonus": "+5", "penalty": "−5", "gift": "?"}[tile_kind]
+static func symbol_for(data: Tile) -> String:
+	if data.kind == "portal":
+		return "→" + str(data.destination)
+	return {"bonus": "+5", "penalty": "−5", "gift": "?", "curse": "1–3"}.get(data.kind, "?")
 
 
 func _ready() -> void:
-	symbol.text = symbol_for(kind)
-	match kind:
+	symbol.text = symbol_for(tile)
+	match tile.kind:
+		"portal":
+			face_material.albedo_color = Color("#218ebd")
+			symbol.font_size = 60
+		"curse":
+			face_material.albedo_color = EffectToken.COLORS[EffectToken.Category.NEGATIVE]
+			symbol.font_size = 65
 		"bonus":
 			face_material.albedo_color = bonus_color
 		"penalty":

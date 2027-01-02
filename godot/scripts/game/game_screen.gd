@@ -23,6 +23,7 @@ const PAWN_LAYOUTS := [
 ]
 
 @export_category("Board")
+@export var island: BoardSurface
 @export var path: Path3D
 @export var tile_scene: PackedScene
 @export var pawn_follower_scene: PackedScene
@@ -30,8 +31,8 @@ const PAWN_LAYOUTS := [
 
 @export_category("UI")
 @export var hud: GameHud
-@export var target_camera: Camera3D
-@export var overview: Camera3D
+@export var target_camera: BoardCamera
+@export var overview: BoardCamera
 @export var timeout: Timer
 
 @export_category("Movement")
@@ -217,8 +218,8 @@ func _send_game_request(action: String, body: Dictionary, error: String) -> void
 	if result.error != null:
 		UI.show_error(error)
 	elif rolling:
-		var cursed := GameState.next_roll_cursed(_my_player_id)
-		await effects.roll(_pawn_followers[_my_player_id], int(result.data.value), cursed)
+		var effect := GameState.dice_effect(_my_player_id)
+		await effects.roll(_pawn_followers[_my_player_id], int(result.data.value), effect)
 	_flush_events()
 	if result.error == null and GameState.game == before:
 		await get_tree().create_timer(1.5).timeout
@@ -234,10 +235,13 @@ func _build_board(board: Board) -> void:
 	for point in board.curve:
 		curve.add_point(point.position, point.in_handle, point.out_handle)
 	path.curve = curve
+	var bounds := island.fit(curve)
+	overview.frame(bounds)
+	target_camera.frame(bounds)
 
 	for index in board.tiles.size():
 		var tile: TileView = tile_scene.instantiate()
-		tile.kind = board.tiles[index].kind
+		tile.tile = board.tiles[index]
 		var follower := PathFollow3D.new()
 		follower.loop = false
 		follower.rotation_mode = PathFollow3D.ROTATION_NONE
@@ -271,10 +275,10 @@ func _on_broadcast_received(_topic: String, event: String, payload: Dictionary) 
 			GameState.upsert_player(Player.new(payload.player))
 		"game.updated":
 			GameState.update_game(Game.new(payload.game))
-		"effect.applied":
+		"effect.applied", "effect.updated":
 			GameState.upsert_effect(PlayerEffect.new(payload.effect))
-			if hud.visible:
-				hud.record(payload.effect.playerId, tr("GAME_CURSED"))
+			if hud.visible and event == "effect.applied" and _mover.is_empty():
+				hud.record(payload.effect.playerId, tr(EffectToken.label_for(payload.effect.kind)))
 		"effect.removed":
 			GameState.remove_effect(payload.playerId, payload.kind)
 		"inventory.added":
@@ -361,23 +365,30 @@ func _update_effects() -> void:
 	for id: String in _pawn_followers:
 		var follower := _pawn_followers[id]
 		var token := follower.token
-		var active := GameState.next_roll_cursed(id)
-		if token.active == active:
+		var effect := GameState.dice_effect(id)
+		if token.kind == effect:
 			continue
-		token.active = active
+		token.kind = effect
 		if not hud.visible:
-			token.visible = active
-		elif active:
-			_queue_animation(_apply_token.bind(follower))
-		else:
+			token.display(effect)
+			token.visible = not effect.is_empty()
+		elif effect.is_empty():
 			_queue_animation(token.dismiss)
+		else:
+			_queue_animation(_apply_token.bind(follower, effect, not _mover.is_empty()))
 
 
-func _apply_token(follower: PawnFollower) -> void:
+func _apply_token(follower: PawnFollower, effect: String, collective: bool) -> void:
 	var camera := get_viewport().get_camera_3d()
+	follower.token.display(effect)
+	if collective:
+		follower.token.show()
+		return
 	if camera != overview and camera != follower.portrait:
 		await CameraUtils.transition_to(overview)
-	hud.flash(GameState.player_name(follower.pawn.player_id) + "  ·  " + tr("GAME_CURSED"))
+	hud.flash(
+		GameState.player_name(follower.pawn.player_id) + "  ·  " + tr(EffectToken.label_for(effect))
+	)
 	await follower.token.arrive()
 	if overview.current and camera != overview:
 		await CameraUtils.transition_to(camera)
@@ -387,7 +398,7 @@ func _on_game_updated(previous: Game, current: Game) -> void:
 	if previous.state.type == "player_turn" and _mover.is_empty():
 		hud.record(previous.state.playerId, tr("LOG_SKIP"))
 	_mover = ""
-	UI.close_game_popup(current.state.type == "player_turn")
+	UI.close_game_popup()
 	hud.set_turn()
 	_update_effects()
 	_map = _use_overview(current)
@@ -430,17 +441,16 @@ func _on_player_updated(previous: Player, current: Player) -> void:
 
 	var follower := _pawn_followers[current.id]
 	if previous.position != current.position:
-		_mover = current.id
-		var movement := tr("GAME_MOVED") % (current.position - previous.position)
-		hud.record(
-			current.id,
-			movement + "  ·  " + _landing(current.position, previous.coins - current.coins)
-		)
-		_queue_animation(
-			_move_pawn.bind(follower, current.position, previous.coins - current.coins)
-		)
+		if _mover == current.id:
+			_queue_animation(_teleport.bind(follower, current.position))
+		else:
+			_mover = current.id
+			var movement := tr("GAME_MOVED") % (current.position - previous.position)
+			var loss := mini(5, previous.coins)
+			hud.record(current.id, movement + "  ·  " + _landing(current.position, loss))
+			_queue_animation(_move_pawn.bind(follower, current.position, loss))
 	if previous.coins != current.coins:
-		if previous.position == current.position:
+		if _mover != current.id and previous.position == current.position:
 			var sign_text := "+" if current.coins > previous.coins else "−"
 			hud.record(
 				current.id, sign_text + tr("GAME_COINS") % absi(current.coins - previous.coins)
@@ -536,17 +546,44 @@ func _move_pawn(follower: PawnFollower, target: int, loss: int) -> void:
 		if follow:
 			await CameraUtils.transition_to(follower.portrait)
 		hud.flash(_landing(target, loss))
-		if GameState.board.tiles[target - 1].kind == "penalty":
+		var landing := GameState.board.tiles[target - 1]
+		if (
+			landing.kind == "curse"
+			and GameState.dice_effect(follower.pawn.player_id) == "cursed_dice"
+		):
+			follower.token.display("cursed_dice")
+			await follower.token.arrive()
+		if landing.kind == "penalty":
 			var shake := follower.pawn.create_tween()
 			for tilt in [-0.18, 0.14, -0.08, 0.0]:
 				shake.tween_property(follower.pawn, "rotation:z", tilt, 0.07)
 			await shake.finished
 
 
+func _teleport(follower: PawnFollower, target: int) -> void:
+	var start := follower.board_position
+	var size := follower.pawn.scale
+	var tween := create_tween()
+	tween.tween_property(follower.pawn, "scale", size * 0.01, 0.18)
+	await tween.finished
+	follower.progress_ratio = float(target) / (GameState.board.tiles.size() + 1)
+	follower.board_position = target
+	_arrange_pawns(start)
+	_arrange_pawns(target)
+	var appear := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	appear.tween_property(follower.pawn, "scale", size, 0.27)
+	await appear.finished
+
+
 func _landing(target: int, loss: int) -> String:
 	if target > GameState.board.tiles.size():
 		return tr("STATUS_FINISHED")
-	match GameState.board.tiles[target - 1].kind:
+	var tile := GameState.board.tiles[target - 1]
+	match tile.kind:
+		"portal":
+			return tr("GAME_PORTAL") % tile.destination
+		"curse":
+			return tr("GAME_CURSE_ALL")
 		"gift":
 			return tr("GAME_GIFT")
 		"penalty":

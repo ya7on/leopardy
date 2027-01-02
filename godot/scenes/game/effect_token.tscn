@@ -17,10 +17,6 @@ texture_filter = 0
 [node name="EffectToken" node_paths=PackedStringArray("symbol") instance=ExtResource("1_tile")]
 script = ExtResource("2_token")
 symbol = NodePath("Symbol")
-caption = "EFFECT_CURSE"
-current_turn = "EFFECT_NOW"
-next_turn = "EFFECT_NEXT"
-skip = "EFFECT_SKIP"
 face_material = SubResource("Material_face")
 
 [node name="Rim" parent="Parts" index="0"]

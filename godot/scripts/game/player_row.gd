@@ -20,4 +20,4 @@ func display(player: Player, local: bool) -> void:
 	stats.text = (
 		tr("GAME_STATS") % [player.position, GameState.board.tiles.size() + 1, player.coins]
 	)
-	badge.visible = GameState.next_roll_cursed(player.id)
+	badge.visible = not GameState.dice_effect(player.id).is_empty()

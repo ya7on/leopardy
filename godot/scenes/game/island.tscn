@@ -7,12 +7,15 @@
 [ext_resource type="PackedScene" path="res://assets/exports/models/leopard/leopard.glb" id="leopard"]
 [ext_resource type="PackedScene" path="res://assets/exports/models/parcel/parcel.glb" id="parcel"]
 
+[ext_resource type="Script" path="res://scripts/game/board_surface.gd" id="script"]
+
 [sub_resource type="Environment" id="Environment_board"]
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.38
 
 [sub_resource type="StandardMaterial3D" id="Material_table"]
+resource_local_to_scene = true
 albedo_color = Color(0.78,0.79,0.82,1)
 albedo_texture = ExtResource("5_wood")
 metallic_specular = 0.0
@@ -20,10 +23,12 @@ uv1_scale = Vector3(27, 30, 1)
 texture_filter = 2
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_table"]
+resource_local_to_scene = true
 material = SubResource("Material_table")
 size = Vector2(288, 288)
 
 [sub_resource type="StandardMaterial3D" id="Material_cardboard"]
+resource_local_to_scene = true
 albedo_color = Color(0.93,0.93,0.94,1)
 albedo_texture = ExtResource("7_cardboard")
 metallic_specular = 0.0
@@ -35,7 +40,13 @@ albedo_color = Color(0.48,0.25,0.16,1)
 albedo_texture = ExtResource("7_cardboard")
 metallic_specular = 0.0
 
-[node name="Island" type="Node3D"]
+[node name="Island" type="Node3D" node_paths=PackedStringArray("surface", "edge", "table", "scenery")]
+script = ExtResource("script")
+surface = NodePath("Cardboard")
+edge = NodePath("Edge")
+table = NodePath("Table")
+scenery = NodePath("Scenery")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_board")
 
@@ -54,7 +65,6 @@ mesh = SubResource("PlaneMesh_table")
 [node name="Edge" type="CSGPolygon3D" parent="."]
 position = Vector3(0, -0.24, 0)
 rotation_degrees = Vector3(-90, 0, 0)
-scale = Vector3(1.008,1.008,1)
 polygon = PackedVector2Array(-10.45,-8.3,10.45,-8.3,11.05,-7.7,11.05,7.7,10.45,8.3,-10.45,8.3,-11.05,7.7,-11.05,-7.7)
 depth = 0.21
 material = SubResource("Binding")
@@ -67,97 +77,99 @@ polygon = PackedVector2Array(-10.45,-8.3,10.45,-8.3,11.05,-7.7,11.05,7.7,10.45,8
 depth = 0.19
 material = SubResource("Material_cardboard")
 
-[node name="Leopard" parent="." instance=ExtResource("leopard")]
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Leopard" parent="Scenery" instance=ExtResource("leopard")]
 position = Vector3(-9.82, -0.055, 4.3)
 scale = Vector3(0.64, 0.64, 0.64)
 rotation_degrees = Vector3(0, 27, 0)
 
-[node name="Beacon" parent="." instance=ExtResource("beacon")]
+[node name="Beacon" parent="Scenery" instance=ExtResource("beacon")]
 position = Vector3(10.13, -0.055, -7.1)
 scale = Vector3(0.741, 0.741, 0.741)
 rotation_degrees = Vector3(0, -12, 0)
 
-[node name="Parcel" parent="." instance=ExtResource("parcel")]
+[node name="Parcel" parent="Scenery" instance=ExtResource("parcel")]
 position = Vector3(-8, -0.055, 3.4)
 scale = Vector3(0.585, 0.585, 0.585)
 rotation_degrees = Vector3(0, -12, 0)
 
-[node name="Pine0" parent="." instance=ExtResource("pine")]
+[node name="Pine0" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(-9, -0.055, 2)
 scale = Vector3(0.936, 0.936, 0.936)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Pine2" parent="." instance=ExtResource("pine")]
+[node name="Pine2" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(-6, -0.055, 2)
 scale = Vector3(0.78, 0.78, 0.78)
 rotation_degrees = Vector3(0, 74, 0)
 
-[node name="Pine3" parent="." instance=ExtResource("pine")]
+[node name="Pine3" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(-5, -0.055, 2.45)
 scale = Vector3(0.484, 0.484, 0.484)
 rotation_degrees = Vector3(0, 111, 0)
 
-[node name="Pine5" parent="." instance=ExtResource("pine")]
+[node name="Pine5" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(0, -0.055, 2.9)
 scale = Vector3(0.53, 0.53, 0.53)
 rotation_degrees = Vector3(0, 185, 0)
 
-[node name="Pine6" parent="." instance=ExtResource("pine")]
+[node name="Pine6" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(1, -0.055, 2.75)
 scale = Vector3(0.71, 0.71, 0.71)
 rotation_degrees = Vector3(0, 222, 0)
 
-[node name="Pine8" parent="." instance=ExtResource("pine")]
+[node name="Pine8" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(6.5, -0.055, 2.55)
 scale = Vector3(0.936, 0.936, 0.936)
 rotation_degrees = Vector3(0, 296, 0)
 
-[node name="Pine9" parent="." instance=ExtResource("pine")]
+[node name="Pine9" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(7, -0.055, 3.3)
 scale = Vector3(0.484, 0.484, 0.484)
 rotation_degrees = Vector3(0, 333, 0)
 
-[node name="Pine11" parent="." instance=ExtResource("pine")]
+[node name="Pine11" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(9, -0.055, 6.7)
 scale = Vector3(0.554, 0.554, 0.554)
 rotation_degrees = Vector3(0, 407, 0)
 
-[node name="Pine12" parent="." instance=ExtResource("pine")]
+[node name="Pine12" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(10, -0.055, -1)
 scale = Vector3(0.718, 0.718, 0.718)
 rotation_degrees = Vector3(0, 444, 0)
 
-[node name="Pine13" parent="." instance=ExtResource("pine")]
+[node name="Pine13" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(8.6, -0.055, -2.5)
 scale = Vector3(0.842, 0.842, 0.842)
 rotation_degrees = Vector3(0, 481, 0)
 
-[node name="Pine14" parent="." instance=ExtResource("pine")]
+[node name="Pine14" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(7.8, -0.055, -2.8)
 scale = Vector3(0.452, 0.452, 0.452)
 rotation_degrees = Vector3(0, 518, 0)
 
-[node name="Pine16" parent="." instance=ExtResource("pine")]
+[node name="Pine16" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(2, -0.055, -2.6)
 scale = Vector3(0.491, 0.491, 0.491)
 rotation_degrees = Vector3(0, 592, 0)
 
-[node name="Pine17" parent="." instance=ExtResource("pine")]
+[node name="Pine17" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(-2.1, -0.055, -2.3)
 scale = Vector3(0.874, 0.874, 0.874)
 rotation_degrees = Vector3(0, 629, 0)
 
-[node name="Pine19" parent="." instance=ExtResource("pine")]
+[node name="Pine19" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(-5.8, -0.055, -2.8)
 scale = Vector3(0.429, 0.429, 0.429)
 rotation_degrees = Vector3(0, 703, 0)
 
-[node name="Pine22" parent="." instance=ExtResource("pine")]
+[node name="Pine22" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(-2, -0.055, -6.9)
 scale = Vector3(0.468, 0.468, 0.468)
 rotation_degrees = Vector3(0, 814, 0)
 
-[node name="Pine23" parent="." instance=ExtResource("pine")]
+[node name="Pine23" parent="Scenery" instance=ExtResource("pine")]
 position = Vector3(0, -0.055, -6.7)
 scale = Vector3(0.764, 0.764, 0.764)
 rotation_degrees = Vector3(0, 851, 0)

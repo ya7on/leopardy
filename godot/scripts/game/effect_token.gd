@@ -2,28 +2,39 @@ class_name EffectToken
 extends Node3D
 ## The token shows the effect next to the pawn.
 
-enum Category { NEGATIVE, POSITIVE, PROTECTIVE }
+## The controls use the new symbol and color.
+signal appearance_changed
 
-const COLORS := [Color("#803dc4"), Color("#168654"), Color("#2775bd")]
+enum Category { NEGATIVE, POSITIVE, PROTECTIVE, GOLDEN }
+
+const COLORS := [Color("#803dc4"), Color("#168654"), Color("#2775bd"), Color("#b37108")]
 
 @export var face_material: StandardMaterial3D
 @export var symbol: Label3D
-@export var category := Category.NEGATIVE
-@export var caption: String
-@export var current_turn: String
-@export var next_turn: String
-@export var skip: String
-
-var active := false
+var category := Category.NEGATIVE
+var caption: String
+var kind := ""
 
 
-func _ready() -> void:
+## The label gives the range of the die.
+static func label_for(effect: String) -> String:
+	return "GAME_GOLDEN" if effect == "golden_dice" else "GAME_CURSED"
+
+
+## The same token can show either dice effect.
+func display(effect: String) -> void:
+	var golden := effect == "golden_dice"
+	category = Category.GOLDEN if golden else Category.NEGATIVE
+	caption = "GOLDEN_TITLE" if golden else "EFFECT_CURSE"
+	symbol.text = "4–6" if golden else "1–3"
 	face_material.albedo_color = COLORS[category]
+	appearance_changed.emit()
 
 
 ## The description shows when the effect starts and stops.
 func description(current: bool) -> String:
-	return tr(current_turn if current else next_turn) + "\n" + tr(skip)
+	var prefix := "GOLDEN_" if category == Category.GOLDEN else "EFFECT_"
+	return tr(prefix + ("NOW" if current else "NEXT")) + "\n" + tr(prefix + "SKIP")
 
 
 ## The token moves to the pawn when the player gets the effect.

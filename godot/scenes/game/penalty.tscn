@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/exports/models/tile/tile.glb" id="1_tile"]
+[ext_resource type="Texture2D" path="res://assets/exports/textures/noise/noise.png" id="3_noise"]
+
+[sub_resource type="StandardMaterial3D" id="Material_rim"]
+albedo_color = Color(0.98, 0.85, 0.63, 1)
+albedo_texture = ExtResource("3_noise")
+texture_filter = 0
+
+[sub_resource type="StandardMaterial3D" id="Material_face"]
+albedo_color = Color(0.86, 0.14, 0.12, 1)
+albedo_texture = ExtResource("3_noise")
+texture_filter = 0
+
+[node name="Penalty" type="Node3D"]
+
+[node name="Chip" parent="." instance=ExtResource("1_tile")]
+position = Vector3(0, 0.5, 0)
+rotation_degrees = Vector3(64, 0, 0)
+scale = Vector3(0.73, 0.73, 0.73)
+
+
+[node name="Rim" parent="Chip/Parts" index="0"]
+material_override = SubResource("Material_rim")
+
+[node name="Face" parent="Chip/Parts" index="1"]
+material_override = SubResource("Material_face")
+
+[node name="Symbol" type="Label3D" parent="Chip"]
+position = Vector3(0, 0.235, 0)
+rotation_degrees = Vector3(-90,0,0)
+pixel_size = 0.010
+font_size = 108
+text = "−5"
+outline_size = 12
+outline_modulate = Color(0.17,0.05,0.30,1)

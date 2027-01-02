@@ -128,7 +128,7 @@ func _refresh() -> void:
 	team.visible = ready_for_input and _map
 	history.visible = team.visible and not _entries.is_empty()
 	if close_up and ready_for_input:
-		turn_menu.display(GameState.next_roll_cursed(_player_id), GameState.inventory.size())
+		turn_menu.display(GameState.dice_effect(_player_id), GameState.inventory.size())
 	else:
 		turn_menu.hide()
 	player_count.text = tr("GAME_PLAYERS") % GameState.players.size()
@@ -140,14 +140,14 @@ func _refresh() -> void:
 	inventory.visible = mine
 	lobby.visible = state.type == "lobby"
 	start.visible = creator
-	start.disabled = _busy
+	start.disabled = _busy or GameState.players.size() < 2
 	actions.visible = active
 	skip.visible = creator and active and ready_for_input and not close_up
 	skip.disabled = _busy
 	camera_button.disabled = _busy
 	roll.disabled = _busy or not mine
 	inventory.disabled = _busy or not mine
-	shop.disabled = _busy
+	shop.disabled = _busy or not mine
 	inventory.text = tr("GAME_INVENTORY") + "  ·  " + str(GameState.inventory.size())
 	if active and _busy and preview.visible:
 		return
@@ -155,6 +155,8 @@ func _refresh() -> void:
 	if lobby.visible:
 		title.text = tr("GAME_JOIN_CODE") % game.join_code
 		detail.text = "GAME_READY" if creator else "GAME_WAITING"
+		if GameState.players.size() < 2:
+			detail.text = "GAME_NEED_PLAYER"
 	elif active:
 		var turn := (
 			tr("GAME_YOUR_TURN")
@@ -162,9 +164,9 @@ func _refresh() -> void:
 			else tr("GAME_TURN") % GameState.player_name(state.playerId)
 		)
 		title.text = tr("GAME_ROUND") % int(state.round) + "   ·   " + turn
-		var cursed := GameState.next_roll_cursed(state.playerId)
-		detail.text = "GAME_CURSED" if cursed else "GAME_LEGEND"
-		preview.display(GameState.players[state.playerId], cursed)
+		var effect := GameState.dice_effect(state.playerId)
+		detail.text = EffectToken.label_for(effect) if effect else "GAME_LEGEND"
+		preview.display(GameState.players[state.playerId], effect)
 	else:
 		title.text = "STATUS_FINISHED"
 		detail.text = GameState.player_name(state.winnerId)

@@ -3,6 +3,9 @@ extends Node3D
 ## The board uses these models for the roll, items and coins.
 
 @export var hud: GameHud
+@export var golden_die: PackedScene
+@export var penalty: PackedScene
+@export var redistribution: PackedScene
 @export var coin_scene: PackedScene
 @export var magnet_scene: PackedScene
 @export var die_scene: PackedScene
@@ -11,16 +14,16 @@ extends Node3D
 
 
 ## The final face gives the die value from the server.
-func roll(follower: PawnFollower, value: int, cursed: bool) -> void:
+func roll(follower: PawnFollower, value: int, effect: String) -> void:
 	var camera := follower.portrait
 	await CameraUtils.transition_to(camera)
-	if cursed:
+	if effect:
 		await follower.token.dismiss()
 	var pivot := Node3D.new()
 	add_child(pivot)
 	pivot.global_position = follower.pawn.global_position + Vector3.UP * 0.96
 	pivot.global_basis = camera.global_basis
-	var die: Node3D = (curse_scene if cursed else die_scene).instantiate()
+	var die: Node3D = (item_scene(effect) if effect else die_scene).instantiate()
 	var spinner := Node3D.new()
 	pivot.add_child(spinner)
 	spinner.add_child(die)
@@ -55,13 +58,17 @@ func roll(follower: PawnFollower, value: int, cursed: bool) -> void:
 
 ## The catalog type identifies the model for the item.
 func item_scene(kind: String) -> PackedScene:
-	match kind:
-		"cursed_dice":
-			return curse_scene
-		"magnet":
-			return magnet_scene
-		_:
-			return null
+	return (
+		{
+			"golden_dice": golden_die,
+			"birthday": gift_scene,
+			"penalty": penalty,
+			"redistribution": redistribution,
+			"cursed_dice": curse_scene,
+			"magnet": magnet_scene
+		}
+		. get(kind)
+	)
 
 
 ## Only a gift tile supplies an item in a box.

@@ -17,8 +17,13 @@
 [ext_resource type="Script" path="res://scripts/game/board_effects.gd" id="effects"]
 [ext_resource type="PackedScene" path="res://scenes/game/gift.tscn" id="gift"]
 
-[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("effects", "path", "hud", "overview", "target_camera", "timeout")]
+[ext_resource type="PackedScene" path="res://scenes/game/golden_die.tscn" id="golden_die"]
+[ext_resource type="PackedScene" path="res://scenes/game/penalty.tscn" id="penalty"]
+[ext_resource type="PackedScene" path="res://scenes/game/redistribution.tscn" id="redistribution"]
+
+[node name="GameScreen" type="Node3D" node_paths=PackedStringArray("island", "effects", "path", "hud", "overview", "target_camera", "timeout")]
 script = ExtResource("1_game")
+island = NodePath("Island")
 path = NodePath("Path3D")
 tile_scene = ExtResource("2_tile")
 pawn_follower_scene = ExtResource("8_follower")
@@ -32,6 +37,9 @@ timeout = NodePath("Timeout")
 script = ExtResource("effects")
 hud = NodePath("../GameHud")
 gift_scene = ExtResource("gift")
+golden_die = ExtResource("golden_die")
+penalty = ExtResource("penalty")
+redistribution = ExtResource("redistribution")
 coin_scene = ExtResource("9_coin")
 magnet_scene = ExtResource("10_magnet")
 die_scene = ExtResource("die")
@@ -51,7 +59,7 @@ fov = 48.0
 
 [node name="TargetCamera" type="Camera3D" parent="."]
 script = ExtResource("framing")
-position = Vector3(6.5, 24.8, 14.3)
+margins = Vector4(30, 52, 430, 28)
 rotation_degrees = Vector3(-60, 0, 0)
 fov = 48.0
 

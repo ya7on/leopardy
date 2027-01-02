@@ -101,19 +101,24 @@ func _refresh() -> void:
 		if player.user_id == Supabase.auth.session.user.id:
 			label += " " + tr("PLAYER_SELF")
 		var card := _cards[id]
-		var effect := "1–3"
-		if _item.kind == "magnet":
-			effect = tr("TARGET_TAKE") % mini(5, player.coins)
+		var coins := _item.target_mode == "other_player"
+		var current := GameState.dice_effect(id)
+		var effect := "4–6" if _item.kind == "golden_dice" else "1–3"
+		if coins:
+			var action := "TARGET_TAKE" if _item.kind == "magnet" else "TARGET_PENALTY"
+			effect = tr(action) % mini(5, player.coins)
 			label += "   ·   " + tr("GAME_COINS") % player.coins
-		elif GameState.next_roll_cursed(id):
-			effect = tr("TARGET_CURSED")
+		elif current == _item.kind:
+			effect = tr("TARGET_ACTIVE") % effect
+		elif current:
+			effect = tr("TARGET_REPLACE") % effect
 		card.text = label + "\n" + effect
 		card.theme_type_variation = &"Button" if _selected == id else &"Ticket"
 		if id == _selected:
 			confirm.text = tr("INVENTORY_APPLY") + "   ·   " + GameState.player_name(id)
-			if _item.kind == "magnet" and player.coins == 0:
+			if coins and player.coins == 0:
 				hint.text = "TARGET_NO_COINS"
-			elif _item.kind == "cursed_dice" and GameState.next_roll_cursed(id):
+			elif current == _item.kind:
 				hint.text = "TARGET_REPEAT"
 
 
