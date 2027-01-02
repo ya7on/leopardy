@@ -13,7 +13,8 @@ Deno.test('buy-item requires an active game, membership and an item for sale', a
     const cursedDice = catalog.find(item => item.kind === 'cursed_dice')
     const magnet = catalog.find(item => item.kind === 'magnet')
     const birthday = catalog.find(item => item.kind === 'birthday')
-    assert.ok(cursedDice && magnet && birthday)
+    const redistribution = catalog.find(item => item.kind === 'redistribution')
+    assert.ok(cursedDice && magnet && birthday && redistribution)
     const itemId = cursedDice.id
     const buy = () => request(path, { gameId, itemId, userId: otherId }, token)
     assert.equal((await request(path, { gameId, itemId }, token, 'PUT')).status, 400)
@@ -37,6 +38,7 @@ Deno.test('buy-item requires an active game, membership and an item for sale', a
       assert.equal((await request(path, { gameId, itemId: crypto.randomUUID() }, token)).status, 404)
       assert.equal((await request(path, { gameId, itemId: magnet.id, price: 0 }, token)).status, 403)
       assert.equal((await request(path, { gameId, itemId: birthday.id, price: 0 }, token)).status, 403)
+      assert.equal((await request(path, { gameId, itemId: redistribution.id, price: 0 }, token)).status, 403)
 
       const players = await db.query(`
         SELECT p.coins, i.id AS copy FROM public.players AS p

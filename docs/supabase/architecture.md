@@ -46,7 +46,7 @@ Row-level security does not always prevent access from server connections.
 
 1. Get the ID of the caller from the verified `userClaims.id`. Do not use an owner ID from the request body.
 2. In SQL, use the `user_id` of the caller as the filter for reads and updates of user-owned rows.
-   For other players in the game, refer to [Magnet and penalty](#magnet-and-penalty) and [Birthday](#birthday).
+   For other players in the game, refer to [Magnet and penalty](#magnet-and-penalty), [Birthday](#birthday) and [Redistribution](#redistribution).
 3. Get IDs for related reads, writes and broadcasts from these results.
 
 ### Updates with a primary key
@@ -106,6 +106,14 @@ For [`birthday`](../game/rules.md#birthday), `use-item` gets the player IDs and 
 For each player other than the caller, the server calls `players.getForUpdate` with the player ID and the game ID.
 The server uses the balance from the locked row to calculate the number of coins to subtract.
 If the total is positive, the server adds it to the balance of the caller in one update.
+
+### Redistribution
+
+For [`redistribution`](../game/rules.md#redistribution), `use-item` gets the player IDs and turn sequence from `players.list` for the locked game.
+The server keeps the lock on the row of the caller.
+It locks each other row with `players.getForUpdate` and the applicable player ID and game ID.
+The server calculates the new balance from the locked rows before it changes any balance.
+It updates only the rows with a different balance.
 
 ## Database and errors
 
